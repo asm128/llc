@@ -4,11 +4,11 @@
 #include "llc_math.h"
 #include <ctype.h>
 
-llc::err_t			llc::skipToNextCharacter		(u2_t & indexCurrentChar, vcst_t expression)		{
-	vcst_t trimmed;
+llc::err_t	llc::skipToNextCharacter		(u2_t & indexCurrentChar, vcst_c & expression)		{
+	vcst_t			trimmed;
 	if_fail_fe(expression.slice(trimmed, indexCurrentChar));
-	cnst err_t count = ltrim(trimmed, trimmed, SPACE_CHARACTERS);
-	if_fail_fe(count);
+	err_t			count;
+	if_fail_fe(count = ltrim(trimmed, trimmed, SPACE_CHARACTERS));
 	indexCurrentChar += count;
 	return 0;
 }
@@ -51,9 +51,10 @@ llc::err_t			llc::parseArbitraryBaseInteger	(u2_t base, vcst_t symbolList, vcst_
 	llc_safe_assign(number_, number);
 	return totalCharsProcessed;
 }
-llc::err_t			stripLiteralsParseToken			(::llc::SStripLiteralState & work_state, ::llc::apod<::llc::SStripLiteralType> & out_types, ::llc::vcst_t in_format)		{
+llc::err_t			stripLiteralsParseToken			(::llc::SStripLiteralReader & stripLiteralReader, ::llc::apod<::llc::SStripLiteralType> & out_types, ::llc::vcst_t in_format)		{
 	(void)in_format;
-	::llc::SReaderState<::llc::STRIP_LITERAL_TYPE> & readerState = work_state.ReaderState;
+	::llc::SReaderState<::llc::STRIP_LITERAL_TYPE> & readerState = stripLiteralReader.Reader.State;
+	::llc::SStripLiteralState & work_state = stripLiteralReader.State;
 	switch(readerState.CharCurrent) {
 	default		: break;
 	case '{'	:
@@ -86,9 +87,10 @@ llc::err_t			stripLiteralsParseToken			(::llc::SStripLiteralState & work_state, 
 	}
 	return 0;
 }
-llc::err_t			stripLiteralsParseLiteral		(::llc::SStripLiteralState & work_state, ::llc::apod<::llc::SStripLiteralType> & out_types, ::llc::vcst_t in_format)		{
+llc::err_t			stripLiteralsParseLiteral		(::llc::SStripLiteralReader & stripLiteralReader, ::llc::apod<::llc::SStripLiteralType> & out_types, ::llc::vcst_t in_format)		{
 	(void)in_format;
-	::llc::SReaderState<::llc::STRIP_LITERAL_TYPE> & readerState = work_state.ReaderState;
+	::llc::SReaderState<::llc::STRIP_LITERAL_TYPE> & readerState = stripLiteralReader.Reader.State;
+	::llc::SStripLiteralState & work_state = stripLiteralReader.State;
 	switch(readerState.CharCurrent) {
 	default		: break;
 	case '{'	:
@@ -114,25 +116,25 @@ llc::err_t			stripLiteralsParseLiteral		(::llc::SStripLiteralState & work_state,
 	}
 	return 0;
 }
-llc::err_t			llc::stripLiteralParseStep		(SStripLiteralState & stripLiteralState, apod<SStripLiteralType> & out_types, vcst_t in_format)		{
-	if_fail_fe(::llc::readerStateParseStep<STRIP_LITERAL_TYPE>(stripLiteralState.ReaderState, out_types, in_format, [&stripLiteralState](SReaderState<STRIP_LITERAL_TYPE> & readerState, apod<SStripLiteralType> & outputTokens, const vcst_t & documentCharacters) {
-			if(stripLiteralState.InsideToken) {
-				if_fail_fe(::stripLiteralsParseToken(stripLiteralState, outputTokens, documentCharacters));
+llc::err_t			llc::stripLiteralParseStep		(::llc::SStripLiteralReader & stripLiteralReader, apod<SStripLiteralType> & out_types, vcst_t in_format)		{
+	if_fail_fe(::llc::readerStateParseStep<STRIP_LITERAL_TYPE>(stripLiteralReader.Reader.State, out_types, in_format, [&stripLiteralReader](SReaderState<STRIP_LITERAL_TYPE> & readerState, apod<SStripLiteralType> & outputTokens, const vcst_t & documentCharacters) {
+			if(stripLiteralReader.State.InsideToken) {
+				if_fail_fe(::stripLiteralsParseToken(stripLiteralReader, outputTokens, documentCharacters));
 				rtn0;
 			}
 			if(0 == outputTokens.size()) {	// The format string always start from a literal.
 				readerState.IndexCurrentElement				= outputTokens.push_back({-1, STRIP_LITERAL_TYPE_LITERAL, false, {readerState.IndexCurrentChar, readerState.IndexCurrentChar}});
 				readerState.CurrentElement					= &outputTokens[readerState.IndexCurrentElement];
 			}
-			if_fail_fe(::stripLiteralsParseLiteral(stripLiteralState, outputTokens, documentCharacters));
+			if_fail_fe(::stripLiteralsParseLiteral(stripLiteralReader, outputTokens, documentCharacters));
 			rtn0;
 		}
 	));
 	return 0;
 }
-llc::err_t			llc::stripLiteralParse			(SStripLiteralState & stateReading, apod<SStripLiteralType> & out_types, vcst_t in_format)		{
-	for(stateReading.ReaderState.IndexCurrentChar = 0; stateReading.ReaderState.IndexCurrentChar < in_format.size(); ++stateReading.ReaderState.IndexCurrentChar) {
-		if_fail_fe(llc::stripLiteralParseStep(stateReading, out_types, in_format));
+llc::err_t			llc::stripLiteralParse			(::llc::SStripLiteralReader & stripLiteralReader, apod<SStripLiteralType> & out_types, vcst_t in_format)		{
+	for(stripLiteralReader.Reader.State.IndexCurrentChar = 0; stripLiteralReader.Reader.State.IndexCurrentChar < in_format.size(); ++stripLiteralReader.Reader.State.IndexCurrentChar) {
+		if_fail_fe(llc::stripLiteralParseStep(stripLiteralReader, out_types, in_format));
 	}
 	return 0;
 }

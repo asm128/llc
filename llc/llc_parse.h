@@ -33,19 +33,23 @@ namespace llc
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, COUNT	, 2);
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, UNKNOWN	, -1);
 #pragma pack(push, 1)
+    struct SStripLiteralState {
+        sc_t					BracketsToSkip		= '0';
+        bool					InsideToken			= false;
+    };
+#pragma pack(pop)
+
+    struct SStripLiteralReader : STokenizerBase <STRIP_LITERAL_TYPE> {
+        SStripLiteralState		State;
+    };
+
 	tydf SToken<STRIP_LITERAL_TYPE> SStripLiteralType;
 
-	stct SStripLiteralState {
-		SReaderState<STRIP_LITERAL_TYPE>	ReaderState		= {};
-		bool								InsideToken		= {};
-		s2_t								BracketsToSkip	= {};
-	};
-#pragma pack(pop)
-	err_t				stripLiteralParse				(SStripLiteralState	& stateReading	, apod<SStripLiteralType> & out_types, vcst_t in_format);
-	err_t				stripLiteralParseStep			(SStripLiteralState	& work_state	, apod<SStripLiteralType> & out_types, vcst_t in_format);
-	err_t				stripLiteralGetViews			(aobj<vcst_t>	& out_views, const view<const SStripLiteralType> & in_resultOfParser, vcst_t in_format);
+	err_t				stripLiteralParse				(SStripLiteralReader & stripLiteralReader, apod<SStripLiteralType> & out_types, vcst_t in_format);
+	err_t				stripLiteralParseStep			(SStripLiteralReader & stripLiteralReader, apod<SStripLiteralType> & out_types, vcst_t in_format);
+	err_t				stripLiteralGetViews			(aobj<vcst_t>		& out_views		, cnst view<cnst SStripLiteralType> & in_resultOfParser, vcst_t in_format);
 
-	err_t				skipToNextCharacter				(u2_t & indexCurrentChar, vcst_t expression);
+	err_t				skipToNextCharacter				(u2_t & indexCurrentChar, vcst_c & expression);
 
 } // namespace
 

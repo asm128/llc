@@ -158,7 +158,7 @@ sttc ::llc::err_t testStaticRepresentations(::llc::ATestError & errors) {
 	auto mutableBytes	= data.u8();
 	auto mutableChars	= data.c();
 	auto constBytes		= constData.u8();
-	auto constByteAlias	= constData.as<u0_c>();
+	auto constByteAlias	= constData.tplt as<u0_c>();
 	auto constChars		= constData;
 	LLC_TEST_CHECK(errors, ARRAY_STATIC_TEST_RESULT_REPRESENTATION_TYPE , false == (::std::is_same_v<decltype(mutableBytes), ::llc::view<::llc::u0_t>>));
 	LLC_TEST_CHECK(errors, ARRAY_STATIC_TEST_RESULT_MUTABLE_CHAR_TYPE , false == (::std::is_same_v<decltype(mutableChars), ::llc::view<::llc::sc_t>>));

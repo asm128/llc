@@ -71,7 +71,7 @@ namespace llc
 
 ::llc::err_t llc::timeStringFormat(::llc::vcst_t format, ::llc::s3_t timeInMs, ::llc::asc_t & output) {
 	::llc::apod<::llc::SStripLiteralType> tokens;
-	::llc::SStripLiteralState state;
-	if_fail_fe(::llc::stripLiteralParse(state, tokens, format));
+	::llc::SStripLiteralReader literalReader;
+	if_fail_fe(::llc::stripLiteralParse(literalReader, tokens, format));
 	rtrn ::llc::timeStringFormat(format, tokens, timeInMs, output);
 }

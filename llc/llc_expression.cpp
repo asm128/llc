@@ -7,17 +7,77 @@ LLC_USING_ASTATIC();
 
 #define llc_expression_info_printf(...) //info_printf
 
-sttc	llc::err_t	expressionReaderViews					(apod<::llc::SExpressionToken> & tokens, ::llc::aobj<::llc::vcst_t> & views, ::llc::vcst_t expression) {
+llc::err_t          llc::expressionStringFormat(vcst_t format, cnst FError<vcst_c &, vcst_t &> & resolve, asc_t & output) {
+    apod<SStripLiteralType>	tokens;
+    SStripLiteralReader reader;
+    if_fail_fef(stripLiteralParse(reader, tokens, format), "%.*s", LLC_VIEW_ARGS(format));
+    rtrn expressionStringFormat(format, tokens, resolve, output);
+}
+
+
+llc::err_t          llc::expressionStringFormat(vcst_t format, view<cnst SStripLiteralType> tokens, cnst FError<vcst_c &, vcst_t &> & resolve, asc_t & output) {
+    asc_t					formatted;
+    for(u2_t iType = 0; iType < tokens.size(); ++iType) {
+        cnst SStripLiteralType	& type			= tokens[iType];
+        cnst bool				isToken			= STRIP_LITERAL_TYPE_TOKEN == type.Type;
+        if_true_fef(type.Span.Begin > type.Span.End || type.Span.End > format.size(), "Invalid format span: %u..%u, size:%u.", type.Span.Begin, type.Span.End, format.size());
+        if_true_fef(isToken && type.Span.End - type.Span.Begin < 2, "Invalid token span: %u..%u.", type.Span.Begin, type.Span.End);
+        u2_c					offsetView		= isToken ? type.Span.Begin + 1 : type.Span.Begin;
+        u2_c					lengthView		= isToken ? type.Span.End - type.Span.Begin - 2 : type.Span.End - type.Span.Begin;
+        if(0 == lengthView)
+            continue;
+        vcst_t					viewToAppend	= {&format[offsetView], lengthView};
+        if(isToken) {
+            vcst_t					resolved;
+            if_fail_fef(resolve(viewToAppend, resolved), "Failed to resolve expression: %.*s.", LLC_VIEW_ARGS(viewToAppend));
+            viewToAppend				= resolved;
+        }
+        if_fail_fef(formatted.append(viewToAppend), "iType: %u", iType);
+    }
+    if_fail_fe(output.append(formatted));
+    rtrn 0;
+}
+
+nmsp llc
+{
+    tydf    SToken      <EXPRESSION_READER_TYPE> SExpressionToken;
+    stxp    asttc<EXPRESSION_READER_TYPE, 3> VISIBLE_TOKEN_TYPES =
+        { ::llc::EXPRESSION_READER_TYPE_TERM_INDEX    
+        , ::llc::EXPRESSION_READER_TYPE_TERM_KEY      
+        , ::llc::EXPRESSION_READER_TYPE_LITERAL       
+        };
+} // nmsp
+sttc	llc::err_t	expressionReaderViews					(apod<::llc::SExpressionToken> & tokens, ::llc::aobj<::llc::vcst_t> & views, ::llc::vcst_t expressionText) {
     for(u2_t iTag = 0; iTag < tokens.size(); ++iTag) {
-        const ::llc::SExpressionToken								& type									 = tokens[iTag];
-        if(iTag && (::llc::EXPRESSION_READER_TYPE_TERM_INDEX == type.Type || ::llc::EXPRESSION_READER_TYPE_TERM_KEY == type.Type || ::llc::EXPRESSION_READER_TYPE_LITERAL
-            == type.Type) && (type.Span.End - type.Span.Begin) <= expression.size()) { // doesn't count for root expression
-            if_fail_fe(views.push_back({&expression[type.Span.Begin + 1], type.Span.End - type.Span.Begin - 2}));
+        cnst ::llc::SExpressionToken								& type									 = tokens[iTag];
+        if( iTag // doesn't count for root expression
+         && expressionText.size() >= (type.Span.End - type.Span.Begin) 
+         &&  ::llc::is_any_of(type.Type, {::llc::VISIBLE_TOKEN_TYPES})) { 
+            if_fail_fe(views.push_back({&expressionText[type.Span.Begin + 1], type.Span.End - type.Span.Begin - 2}));
         }
         else
-            if_fail_fe(views.push_back({&expression[type.Span.Begin], type.Span.End - type.Span.Begin}));
+            if_fail_fe(views.push_back({&expressionText[type.Span.Begin], type.Span.End - type.Span.Begin}));
     }
     return 0;
+}
+
+llc::err_t			llc::expressionReaderParse			(SExpressionReader & reader, cnst vcst_t & expressionText, cnst SExpressionParseOptions & options)	{
+    SReaderState<EXPRESSION_READER_TYPE>	& stateReader	= reader.Reader.State;
+    for(stateReader.IndexCurrentChar = 0; stateReader.IndexCurrentChar < expressionText.size(); ++stateReader.IndexCurrentChar) {
+        if_fail_fe(expressionReaderParseStep(reader, expressionText, options));
+        if(stateReader.IndexCurrentChar < expressionText.size() && expressionText[stateReader.IndexCurrentChar] == 0)
+            break;
+        if_fail_fef(stateReader.NestLevel, "Nest level cannot be negative. Current level: %i.", stateReader.NestLevel);
+    }
+    if_true_fef(stateReader.NestLevel, "Nest level: %" LLC_FMT_S2 " (Needs to be zero).", stateReader.NestLevel);
+    if(false == options.All(EXPRESSION_PARSE_OPTION_BUILD_VIEWS)) {
+        if_fail_fe(reader.Reader.View.resize(1));
+        reader.Reader.View[0] = expressionText;
+    }
+    else {
+        if_fail_fef(::expressionReaderViews(reader.Reader.Token, reader.Reader.View, expressionText), "%s", "Failed to build views. Corrupt info?");
+    }	
+    rtrn options.All(EXPRESSION_PARSE_OPTION_BUILD_TREE) ? readerTreeRebuild<EXPRESSION_READER_TYPE>(reader.Reader.Token, reader.Reader.Tree) : 0;
 }
 
 #define seterr_break_if(condition, format, ...)	\
@@ -48,13 +108,7 @@ sttc	llc::err_t	expressionReaderCloseTerm							(::llc::SReaderState<::llc::EXPR
     return 0;
 }
 
-sttc	llc::err_t	expressionReaderOpenLevel							(::llc::SReaderState<::llc::EXPRESSION_READER_TYPE> & stateReader, apod<::llc::SExpressionToken> & tokens, apod<::llc::SExpressionTokenData> & data, ::llc::EXPRESSION_READER_TYPE type, u2_t iChar) {
-	if_fail_fe(::llc::readerOpenLevel(stateReader, tokens, false, type, iChar));
-	if_fail_fe(data.resize(tokens.size()));
-	rtrn 0;
-}
-
-sttc    llc::err_t      expressionReaderProcessStringCharacter  (::llc::SReaderState<::llc::EXPRESSION_READER_TYPE> & stateReader, ::llc::SExpressionReaderState & stateDoc, apod<::llc::SExpressionToken> & tokens, apod<::llc::SExpressionTokenData> & data, const ::llc::vcst_t & expression)	{
+sttc    llc::err_t      expressionReaderProcessStringCharacter  (::llc::SReaderState<::llc::EXPRESSION_READER_TYPE> & stateReader, ::llc::SExpressionReaderState & expressionReaderState, apod<::llc::SExpressionToken> & tokens, const ::llc::vcst_t & expression)	{
     ::llc::SToken<::llc::EXPRESSION_READER_TYPE>    currentElement      = {0, ::llc::EXPRESSION_READER_TYPE_UNKNOWN, false, {}};
     ::llc::err_t			                        errVal		        = 0;
     switch(stateReader.CharCurrent) {
@@ -74,7 +128,6 @@ sttc    llc::err_t      expressionReaderProcessStringCharacter  (::llc::SReaderS
         info_printf("Unicode code point found: %4.4s", &expression[stateReader.IndexCurrentChar]);
         currentElement										= {stateReader.IndexCurrentElement, ::llc::EXPRESSION_READER_TYPE_CODEPOINT, false, {stateReader.IndexCurrentChar, stateReader.IndexCurrentChar + 4}};
         seterr_if(llc::failed(tokens.push_back(currentElement)), "%s", "");
-        if_fail_fe(data.resize(tokens.size()));
         stateReader.CurrentElement									= &tokens[stateReader.IndexCurrentElement];
         stateReader.IndexCurrentChar								+= 3;	// Parse unicode code point
         break;
@@ -85,9 +138,9 @@ sttc    llc::err_t      expressionReaderProcessStringCharacter  (::llc::SReaderS
         }
         break;
     case '"'	:case '\''	:
-        if(false == stateReader.Flags.Escaping && stateDoc.ClosingQuotes == stateReader.CharCurrent) {
+        if(false == stateReader.Flags.Escaping && expressionReaderState.ClosingQuotes == stateReader.CharCurrent) {
             seterr_if(llc::failed(::llc::readerCloseType(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_LITERAL, stateReader.IndexCurrentChar + 1)), "Failed to close string elment. %s", "Unknown error.");
-            if(data[stateReader.IndexCurrentElement].ClosingCondition && stateReader.CurrentElement->Type == ::llc::EXPRESSION_READER_TYPE_TERM_BOOL) {
+            if(expressionReaderState.ClosingCondition && stateReader.CurrentElement->Type == ::llc::EXPRESSION_READER_TYPE_TERM_BOOL) {
                 if_fail_fef(::llc::readerCloseType(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_BOOL, stateReader.IndexCurrentChar + 1), "%s", "Failed to close type.");
             }
             stateReader.Flags.InsideString									= false;
@@ -105,16 +158,16 @@ sttc    llc::err_t      expressionReaderProcessStringCharacter  (::llc::SReaderS
     return errVal;
 }
 
-sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc::EXPRESSION_READER_TYPE> & stateReader, ::llc::SExpressionReaderState & stateDoc, apod<::llc::SExpressionToken> & tokens, apod<::llc::SExpressionTokenData> & data, const ::llc::vcst_t & expression)	{
+sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc::EXPRESSION_READER_TYPE> & stateReader, ::llc::SExpressionReaderState & stateDoc, apod<::llc::SExpressionToken> & tokens, cnst ::llc::vcst_t & expressionText)	{
     if(0 == tokens.size()) {
-        if_fail_fef(::expressionReaderOpenLevel(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_ANY, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_ANY, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);
     }
 #define test_first_position()	if_true_fef(0 == stateReader.CharCurrent, "Character found at invalid position. Index: %u. Character: %c.", stateReader.IndexCurrentChar, stateReader.CharCurrent);
 #define skip_if_escaping()		if(true == stateReader.Flags.Escaping) break
     switch(stateReader.CharCurrent) {
     case '"'	:case '\''	:
         if_true_fef(stateReader.Flags.ExpectingSeparator, "Separator expected, found: %c (%i).", stateReader.CharCurrent, (int32_t)stateReader.CharCurrent);
-        if_fail_fef(::expressionReaderOpenLevel(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_LITERAL, stateReader.IndexCurrentChar), "Failed to open string at index %i", stateReader.IndexCurrentChar);	// skip the " character in order to set the begin the string
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_LITERAL, stateReader.IndexCurrentChar), "Failed to open string at index %i", stateReader.IndexCurrentChar);	// skip the " character in order to set the begin the string
         stateReader.Flags.InsideString				= true;
         stateDoc.ClosingQuotes						= stateReader.CharCurrent;
         break;
@@ -129,29 +182,29 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
          || ::llc::EXPRESSION_READER_TYPE_TERM_EQUALS	== stateReader.CurrentElement->Type
          || ::llc::EXPRESSION_READER_TYPE_UNARY_NOT		== stateReader.CurrentElement->Type
          ) {
-            if_fail_fef(::expressionReaderOpenLevel(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_KEY, stateReader.IndexCurrentChar), "Failed to open key at index %i", stateReader.IndexCurrentChar);
+            if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_KEY, stateReader.IndexCurrentChar), "Failed to open key at index %i", stateReader.IndexCurrentChar);
         }
         else if(0x20 > stateReader.CharCurrent || 0x7F < stateReader.CharCurrent)
             error_printf("Invalid character: %c. Only ascii printable characters are allowed in expressions.", stateReader.CharCurrent);
         break;
-    case '/':
+    case '/': // Possible EOL trailig inline comment if followed by a second / slash, forming a // trailign inline comment 
         skip_if_escaping();
         if( ::llc::EXPRESSION_READER_TYPE_KEY	== stateReader.CurrentElement->Type ) {
             if_fail_fef(::llc::readerCloseType(stateReader, tokens, stateReader.CurrentElement->Type, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_label(stateReader.CurrentElement->Type).begin(), "%s", "Failed to close type.");
             stateReader.Flags.ExpectingSeparator		= true;
         }
-        if(stateReader.IndexCurrentChar + 1 < expression.size() && '/' == expression[stateReader.IndexCurrentChar + 1]) {	// This is an end-of-line comment.
-            while(stateReader.IndexCurrentChar < expression.size() &&  '\n' != expression[stateReader.IndexCurrentChar])
+        if(stateReader.IndexCurrentChar + 1 < expressionText.size() && '/' == expressionText[stateReader.IndexCurrentChar + 1]) {	// This is an end-of-line comment.
+            while(stateReader.IndexCurrentChar < expressionText.size() &&  '\n' != expressionText[stateReader.IndexCurrentChar])
                 ++stateReader.IndexCurrentChar;
         }
         break;
-    case '=':
+    case '=': // could be a comparison operator if followed by a second equal sign 
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
-        if_true_fef(stateReader.IndexCurrentChar >= expression.size() - 1 || '=' != expression[stateReader.IndexCurrentChar + 1], "%s", "Invalid syntax.");
+        if_true_fef(stateReader.IndexCurrentChar >= expressionText.size() - 1 || '=' != expressionText[stateReader.IndexCurrentChar + 1], "%s", "Invalid syntax.");
         if_fail_fef(::expressionReaderCloseTerm(stateReader, tokens), "Failed to close term at index %i", stateReader.IndexCurrentChar);
         ++stateReader.IndexCurrentChar;
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_EQUALS	, stateReader.IndexCurrentChar + 1), "Failed to open key at index %i", stateReader.IndexCurrentChar);
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_EQUALS, stateReader.IndexCurrentChar + 1), "Failed to open key at index %i", stateReader.IndexCurrentChar);
 
         break;
     case ' ': case '\t': case '\r': case '\n'	: case '\f'	: case '\b'	:
@@ -160,24 +213,24 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
             if_fail_fef(::llc::readerCloseType(stateReader, tokens, stateReader.CurrentElement->Type, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_label(stateReader.CurrentElement->Type).begin(), "%s", "Failed to close type.");
             stateReader.Flags.ExpectingSeparator		= true;
         }
-        ::llc::skipToNextCharacter(stateReader.IndexCurrentChar, expression);	// Skip blanks after this.
+        ::llc::skipToNextCharacter(stateReader.IndexCurrentChar, expressionText);	// Skip blanks after this.
         --stateReader.IndexCurrentChar;
         break;
     case '&':
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
-        if_true_fef(stateReader.IndexCurrentChar >= expression.size() - 1 || '&' != expression[stateReader.IndexCurrentChar + 1], "%s", "Invalid syntax.");
+        if_true_fef(stateReader.IndexCurrentChar >= expressionText.size() - 1 || '&' != expressionText[stateReader.IndexCurrentChar + 1], "%s", "Invalid syntax.");
         if_fail_fef(::expressionReaderCloseTerm(stateReader, tokens), "Failed to close term at index %i", stateReader.IndexCurrentChar);
         ++stateReader.IndexCurrentChar;
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_AND	, stateReader.IndexCurrentChar + 1), "Failed to open key at index %i", stateReader.IndexCurrentChar);
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_AND	, stateReader.IndexCurrentChar + 1), "Failed to open key at index %i", stateReader.IndexCurrentChar);
         break;
     case '|':
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
-        if_true_fef(stateReader.IndexCurrentChar >= expression.size() - 2 || '|' != expression[stateReader.IndexCurrentChar + 1], "%s", "Invalid syntax.");
+        if_true_fef(stateReader.IndexCurrentChar >= expressionText.size() - 2 || '|' != expressionText[stateReader.IndexCurrentChar + 1], "%s", "Invalid syntax.");
         if_fail_fef(::expressionReaderCloseTerm(stateReader, tokens), "Failed to close term at index %i", stateReader.IndexCurrentChar);
         ++stateReader.IndexCurrentChar;
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_OR		, stateReader.IndexCurrentChar + 1), "Failed to open key at index %i", stateReader.IndexCurrentChar);
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_OR		, stateReader.IndexCurrentChar + 1), "Failed to open key at index %i", stateReader.IndexCurrentChar);
         break;
     case '.':
         stateReader.Flags.ExpectingSeparator		= false;
@@ -185,8 +238,8 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
         skip_if_escaping();
         if_fail_fef(::llc::readerCloseIfType(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_KEY			), "%s", "Failed to close type.");
         ++stateReader.IndexCurrentChar;
-        ::llc::skipToNextCharacter(stateReader.IndexCurrentChar, expression);	// Skip blanks after this.
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_KEY			, stateReader.IndexCurrentChar), "Failed to open key at index %i", stateReader.IndexCurrentChar);
+        ::llc::skipToNextCharacter(stateReader.IndexCurrentChar, expressionText);	// Skip blanks after this.
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_KEY			, stateReader.IndexCurrentChar), "Failed to open key at index %i", stateReader.IndexCurrentChar);
         --stateReader.IndexCurrentChar;
         break;
     case '?':
@@ -194,20 +247,20 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
         if_fail_fef(::expressionReaderCloseTerm(stateReader, tokens, false), "Failed to close term at index %i", stateReader.IndexCurrentChar);
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_BOOL	, stateReader.IndexCurrentChar + 1), "Failed to open evaluation at index %i", stateReader.IndexCurrentChar + 1);
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_BOOL	, stateReader.IndexCurrentChar + 1), "Failed to open evaluation at index %i", stateReader.IndexCurrentChar + 1);
         break;
     case ':':
         test_first_position();
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
         if_fail_fef(::expressionReaderCloseTerm	(stateReader, tokens), "Failed to close term at index %i", stateReader.IndexCurrentChar);
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_BOOL	, stateReader.IndexCurrentChar + 1), "Failed to open evaluation at index %i", stateReader.IndexCurrentChar + 1);
-        data[stateReader.IndexCurrentElement].ClosingCondition		= true;
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_BOOL	, stateReader.IndexCurrentChar + 1), "Failed to open evaluation at index %i", stateReader.IndexCurrentChar + 1);
+        stateDoc.ClosingCondition		= true;
         break;
     case '{':
         skip_if_escaping();
         if_true_fef(stateReader.Flags.ExpectingSeparator, "%s", "This character can only be used after the . separator, so this requirement should be canceled already.");
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_KEY, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_KEY, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
         break;
     case '}':
         test_first_position();
@@ -220,7 +273,7 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
         if_fail_fef(::llc::readerCloseIfType(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_KEY			), "%s", "Failed to close type.");
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_INDEX	, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_INDEX	, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
         break;
     case ']':
         test_first_position();
@@ -235,7 +288,7 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
     case '(':
         skip_if_escaping();
         if_true_fef(stateReader.Flags.ExpectingSeparator, "%s", "This character can only be used after some separator, so this requirement should be canceled already.");
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_TERM_ANY	, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_TERM_ANY	, stateReader.IndexCurrentChar), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
         break;
     case ')':
         test_first_position();
@@ -246,11 +299,11 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
         break;
     case '!':
         skip_if_escaping();
-        if_fail_fef(::expressionReaderOpenLevel	(stateReader, tokens, data, ::llc::EXPRESSION_READER_TYPE_UNARY_NOT	, stateReader.IndexCurrentChar + 1), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_UNARY_NOT	, stateReader.IndexCurrentChar + 1), "Failed to open expression at index %i", stateReader.IndexCurrentChar);	// Enter sub-expression
         break;
     }
-    if(stateReader.IndexCurrentChar >= expression.size() - 1) { // if this is the last character, make sure to close open key and root expression
-        if(stateReader.IndexCurrentChar == expression.size() - 1)
+    if(stateReader.IndexCurrentChar >= expressionText.size() - 1) { // if this is the last character, make sure to close open key and root expression
+        if(stateReader.IndexCurrentChar == expressionText.size() - 1)
             ++stateReader.IndexCurrentChar;
         if_fail_fef(::expressionReaderCloseTerm	(stateReader, tokens), "Failed to close term at index %i", stateReader.IndexCurrentChar);
         if_fail_fef(::llc::readerCloseIfType(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_ANY), "%s", "Failed to close type.");
@@ -259,59 +312,14 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
     return 0;
 }
 
-llc::err_t			llc::expressionReaderParseStep			(SExpressionReader & reader, vcst_t expression)	{
-    rtrn readerParseStep<EXPRESSION_READER_TYPE>(reader.Reader, expression, [&reader](SReader<EXPRESSION_READER_TYPE> & tokenReader, vcst_t text) {
+llc::err_t			llc::expressionReaderParseStep			(SExpressionReader & reader, cnst vcst_t & expressionText, cnst SExpressionParseOptions & )	{
+    rtrn readerParseStep<EXPRESSION_READER_TYPE>(reader.Reader, expressionText, [&reader](SReader<EXPRESSION_READER_TYPE> & tokenReader, vcst_t text) {
         if(tokenReader.State.Flags.InsideString) {
-            if_fail_fef(::expressionReaderProcessStringCharacter(tokenReader.State, reader.State, tokenReader.Token, reader.Data, text), "text:%.*s", LLC_VIEW_ARGS(text));
+            if_fail_fef(::expressionReaderProcessStringCharacter(tokenReader.State, reader.State, tokenReader.Token, text), "text:%.*s", LLC_VIEW_ARGS(text));
         }
         else {
-            if_fail_fef(::expressionReaderProcessDocCharacter   (tokenReader.State, reader.State, tokenReader.Token, reader.Data, text), "text:%.*s", LLC_VIEW_ARGS(text));
+            if_fail_fef(::expressionReaderProcessDocCharacter   (tokenReader.State, reader.State, tokenReader.Token, text), "text:%.*s", LLC_VIEW_ARGS(text));
         }
         rtn0;
     });
-}
-
-llc::err_t			llc::expressionReaderParse			(::llc::SExpressionReader & reader, ::llc::vcst_t expression)	{
-    ::llc::SReaderState<::llc::EXPRESSION_READER_TYPE>	& stateReader	= reader.Reader.State;
-    apod<::llc::SExpressionToken>						& tokens		= reader.Reader.Token;
-    for(stateReader.IndexCurrentChar = 0; stateReader.IndexCurrentChar < expression.size(); ++stateReader.IndexCurrentChar) {
-        if_fail_fe(llc::expressionReaderParseStep(reader, expression));
-        if(stateReader.IndexCurrentChar < expression.size() && expression[stateReader.IndexCurrentChar] == 0)
-            break;
-        if_fail_fef(stateReader.NestLevel, "Nest level cannot be negative. Current level: %i.", stateReader.NestLevel);
-    }
-    if_true_fef(0 != stateReader.NestLevel, "Nest level: %i (Needs to be zero).", stateReader.NestLevel);
-    if_fail_fef(::expressionReaderViews(tokens, reader.Reader.View, expression), "%s", "Failed to build views. Corrupt info?");
-    if_fail_fef(::llc::readerTreeRebuild<EXPRESSION_READER_TYPE>(tokens, reader.Reader.Tree), "%s", "Failed to rebuild tree. Corrupt tree?");
-    return 0;
-}
-
-::llc::err_t llc::expressionStringFormat(::llc::vcst_t format, ::llc::view<cnst ::llc::SStripLiteralType> tokens, cnst ::llc::FError<::llc::vcst_c &, ::llc::vcst_t &> & resolve, ::llc::asc_t & output) {
-    ::llc::asc_t					formatted;
-    for(u2_t iType = 0; iType < tokens.size(); ++iType) {
-        cnst ::llc::SStripLiteralType	& type			= tokens[iType];
-        cnst bool						isToken			= ::llc::STRIP_LITERAL_TYPE_TOKEN == type.Type;
-        if_true_fef(type.Span.Begin > type.Span.End || type.Span.End > format.size(), "Invalid format span: %u..%u, size:%u.", type.Span.Begin, type.Span.End, format.size());
-        if_true_fef(isToken && type.Span.End - type.Span.Begin < 2, "Invalid token span: %u..%u.", type.Span.Begin, type.Span.End);
-        ::llc::u2_c						offsetView		= isToken ? type.Span.Begin + 1 : type.Span.Begin;
-        ::llc::u2_c						lengthView		= isToken ? type.Span.End - type.Span.Begin - 2 : type.Span.End - type.Span.Begin;
-        if(0 == lengthView)
-            continue;
-        ::llc::vcst_t					viewToAppend	= {&format[offsetView], lengthView};
-        if(isToken) {
-            ::llc::vcst_t					resolved;
-            if_fail_fef(resolve(viewToAppend, resolved), "Failed to resolve expression: %.*s.", LLC_VIEW_ARGS(viewToAppend));
-            viewToAppend				= resolved;
-        }
-        if_fail_fef(formatted.append(viewToAppend), "iType: %u", iType);
-    }
-    if_fail_fe(output.append(formatted));
-    rtrn 0;
-}
-
-::llc::err_t llc::expressionStringFormat(::llc::vcst_t format, cnst ::llc::FError<::llc::vcst_c &, ::llc::vcst_t &> & resolve, ::llc::asc_t & output) {
-    apod<::llc::SStripLiteralType>	tokens;
-    ::llc::SStripLiteralState				state;
-    if_fail_fef(::llc::stripLiteralParse(state, tokens, format), "%.*s", LLC_VIEW_ARGS(format));
-    rtrn ::llc::expressionStringFormat(format, tokens, resolve, output);
 }

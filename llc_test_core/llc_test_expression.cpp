@@ -118,9 +118,9 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_ROOT_VIEW, validReader.Reader.View[0] != validExpression , "Root:%.*s, expected:%.*s." , LLC_VIEW_ARGS(validReader.Reader.View[0]), LLC_VIEW_ARGS(validExpression) );
 	for(::llc::u2_t iNode = 0; iNode < validReader.Reader.Tree.size(); ++iNode) {
 		always_printf("Token:%u type:%s parent:%i span:%u..%u text:'%.*s'.", iNode, ::llc::get_value_namep(validReader.Reader.Token[iNode].Type), validReader.Reader.Token[iNode].ParentIndex, validReader.Reader.Token[iNode].Span.Begin, validReader.Reader.Token[iNode].Span.End, LLC_VIEW_ARGS(validReader.Reader.View[iNode]));
-		LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, 0 == validReader.Reader.Tree[iNode].get_ref() , "Null node:%u." , iNode );
-		if(validReader.Reader.Tree[iNode])
-			LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, validReader.Reader.Tree[iNode]->Token != &validReader.Reader.Token[iNode] , "Node:%u, token:%p, expected:%p." , iNode, validReader.Reader.Tree[iNode]->Token, &validReader.Reader.Token[iNode] );
+		LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, 0 == validReader.Reader[iNode].get_ref() , "Null node:%u." , iNode );
+		if(validReader.Reader[iNode])
+			LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, validReader.Reader[iNode]->Token != &validReader.Reader.Token[iNode] , "Node:%u, token:%p, expected:%p." , iNode, validReader.Reader[iNode]->Token, &validReader.Reader.Token[iNode] );
 	}
 
 	::llc::SExpressionReader	invalidReader			= {};

@@ -46,23 +46,16 @@ namespace llc
 
 
 
-    stct SJSONReader {
-        SReader<JSON_TYPE>		Reader;
-
-        inln err_t Reset() {
-            if_fail_fe(Reader.Reset());
-            rtrn clear(Reader.View);
-        }
-    };
+    tydf STokenizerBase<JSON_TYPE> SJSONReader;
 
     // Reader functions: Populate a SJSONReader structure from an input JSON string.
-    err_t			jsonParse			(SJSONReader & reader, vcst_t jsonAsString, SJSONParseOptions options = JSON_PARSE_LLC);
-    err_t			jsonParseStep		(SJSONReader & reader, vcst_t jsonAsString, SJSONParseOptions options = JSON_PARSE_LLC);
-    stin err_t		jsonParse			(SJSONReader & reader, vcst_t jsonAsString, bool buildTree, bool buildViews = true) {
+    err_t			jsonParse			(SJSONReader & reader, vcst_c & jsonText, cnst SJSONParseOptions & options = JSON_PARSE_LLC);
+    err_t			jsonParseStep		(SJSONReader & reader, vcst_c & jsonText, cnst SJSONParseOptions & options = JSON_PARSE_LLC);
+    stin err_t		jsonParse			(SJSONReader & reader, vcst_c & jsonText, bool buildTree, bool buildViews = true) {
         SJSONParseOptions options = JSON_PARSE_LLC;
-        options.Set(JSON_PARSE_OPTION_BUILD_TREE , buildTree );
-        options.Set(JSON_PARSE_OPTION_BUILD_VIEWS, buildViews);
-        rtrn jsonParse(reader, jsonAsString, options);
+        if(buildTree ) options.Set(JSON_PARSE_OPTION_BUILD_TREE );
+        if(buildViews) options.Set(JSON_PARSE_OPTION_BUILD_VIEWS);
+        rtrn jsonParse(reader, jsonText, options);
     }
     tydf SReaderNode<JSON_TYPE> SJSONNode;
     tydf SToken<JSON_TYPE> SJSONToken;
@@ -80,13 +73,13 @@ namespace llc
 
 
     // Access functions: Iterate over children looking for keys or values.
-    ndsi	err_t	jsonArraySize		(cnst SJSONReader & json, u2_t iNode)											{ if_true_fwf(iNode >= json.Reader.Token.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Token.size()); if_null_fe(json.Reader.Tree[iNode]); rtrn jsonArraySize      (*json.Reader.Tree[iNode]); }
-    ndsi	err_t	jsonObjectKeyCount	(cnst SJSONReader & json, u2_t iNode)											{ if_true_fwf(iNode >= json.Reader.Token.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Token.size()); if_null_fe(json.Reader.Tree[iNode]); rtrn jsonObjectKeyCount (*json.Reader.Tree[iNode]); }
-    ndsi	err_t	jsonArrayValueGet	(cnst SJSONReader & json, u2_t iNode, u2_t indexOfValueToGet)					{ if_true_fwf(iNode >= json.Reader.Token.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Token.size()); if_null_fe(json.Reader.Tree[iNode]); rtrn jsonArrayValueGet  (*json.Reader.Tree[iNode], indexOfValueToGet); }
-    ndsi	err_t	jsonObjectValueGet	(cnst SJSONReader & json, u2_t iNode, vcst_t key)								{ if_true_fwf(iNode >= json.Reader.Token.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Token.size()); if_null_fe(json.Reader.Tree[iNode]); rtrn jsonObjectValueGet (*json.Reader.Tree[iNode], json.Reader.View, {key.begin(), key.size()}); }
-    stin	err_t	jsonObjectKeyList	(cnst SJSONReader & json, u2_t iNode, as2_t & indices)						    { if_true_fwf(iNode >= json.Reader.Token.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Token.size()); if_null_fe(json.Reader.Tree[iNode]); rtrn jsonObjectKeyList  (*json.Reader.Tree[iNode], indices); }
-    stin	err_t	jsonObjectKeyList	(cnst SJSONReader & json, u2_t iNode, aobj<vcst_t> & keys)					    { if_true_fwf(iNode >= json.Reader.Token.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Token.size()); if_null_fe(json.Reader.Tree[iNode]); rtrn jsonObjectKeyList  (*json.Reader.Tree[iNode], json.Reader.View, keys); }
-    stin	err_t	jsonObjectKeyList	(cnst SJSONReader & json, u2_t iNode, as2_t & indices, aobj<vcst_t> & keys)	    { if_true_fwf(iNode >= json.Reader.Token.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Token.size()); if_null_fe(json.Reader.Tree[iNode]); rtrn jsonObjectKeyList  (*json.Reader.Tree[iNode], json.Reader.View, indices, keys); }
+    ndsi	err_t	jsonArraySize		(cnst SJSONReader & json, u2_t iNode)											{ if_true_fwf(iNode >= json.Reader.Tree.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Tree.size()); if_null_fe(json[iNode]); rtrn jsonArraySize      (*json[iNode]); }
+    ndsi	err_t	jsonObjectKeyCount	(cnst SJSONReader & json, u2_t iNode)											{ if_true_fwf(iNode >= json.Reader.Tree.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Tree.size()); if_null_fe(json[iNode]); rtrn jsonObjectKeyCount (*json[iNode]); }
+    ndsi	err_t	jsonArrayValueGet	(cnst SJSONReader & json, u2_t iNode, u2_t indexOfValueToGet)					{ if_true_fwf(iNode >= json.Reader.Tree.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Tree.size()); if_null_fe(json[iNode]); rtrn jsonArrayValueGet  (*json[iNode], indexOfValueToGet); }
+    ndsi	err_t	jsonObjectValueGet	(cnst SJSONReader & json, u2_t iNode, vcst_t key)								{ if_true_fwf(iNode >= json.Reader.Tree.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Tree.size()); if_null_fe(json[iNode]); rtrn jsonObjectValueGet (*json[iNode], json.Reader.View, {key.begin(), key.size()}); }
+    stin	err_t	jsonObjectKeyList	(cnst SJSONReader & json, u2_t iNode, as2_t & indices)						    { if_true_fwf(iNode >= json.Reader.Tree.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Tree.size()); if_null_fe(json[iNode]); rtrn jsonObjectKeyList  (*json[iNode], indices); }
+    stin	err_t	jsonObjectKeyList	(cnst SJSONReader & json, u2_t iNode, aobj<vcst_t> & keys)					    { if_true_fwf(iNode >= json.Reader.Tree.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Tree.size()); if_null_fe(json[iNode]); rtrn jsonObjectKeyList  (*json[iNode], json.Reader.View, keys); }
+    stin	err_t	jsonObjectKeyList	(cnst SJSONReader & json, u2_t iNode, as2_t & indices, aobj<vcst_t> & keys)	    { if_true_fwf(iNode >= json.Reader.Tree.size(), "Invalid node index: %" LLC_FMT_S2 ". Total nodes: %" LLC_FMT_U2, iNode, json.Reader.Tree.size()); if_null_fe(json[iNode]); rtrn jsonObjectKeyList  (*json[iNode], json.Reader.View, indices, keys); }
 
     ndsi	err_t	jsonCompareArray	(cnst SJSONNode & node, cnst SJSONNode & other, view<cnst vcst_t> views)	{ rtrn jsonCompareArray		(node, views, other, views); }
     ndsi	err_t	jsonCompareObject	(cnst SJSONNode & node, cnst SJSONNode & other, view<cnst vcst_t> views)	{ rtrn jsonCompareObject	(node, views, other, views); }
@@ -154,7 +147,7 @@ namespace llc
     tydf keyval<vcst_t, SJSONFile>	TKeyValJSONFile;
 
     err_t			jsonFileRead			(SJSONFile & file, vcst_t filename);
-    err_t			jsonWrite				(cnst SJSONNode * node, view<cnst vcst_t> jsonViews, string & output);
+    err_t			jsonWrite				(cnst SJSONNode * node, cnst view<vcst_c> & jsonViews, asc_t & output);
     err_t			jsonArraySplit			(cnst SJSONNode & jsonArrayToSplit, view<cnst vcst_t> jsonViews, u2_c blockSize, aobj<string> & outputJsons);
 
     stct SJSONFieldBinding {

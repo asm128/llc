@@ -113,16 +113,21 @@ nmsp llc
         tydf SReaderNode<T>     TNode;
         tydf pobj<TNode>        PNode;
 
-        SReaderState<T>          State;
-        apod    <TToken>         Token;
+        SReaderState<T>         State;
+        apod    <TToken>        Token;
         aobj    <vcst_t>        View;
         apobj   <TNode>	        Tree;
         apas2_t                 TreeMap;
- 
-        inxp    cnst pobj<TNode>& oper[]	(u2_t index)	cnst	{ rtrn Tree[index]; }
-        inxp    pobj<TNode>*    begin	()				csnx	{ rtrn Tree.begin(); }
-        inxp    pobj<TNode>*    end		()				csnx	{ rtrn Tree.end(); }
-        inln    err_t		    Reset	()						{
+
+        ndix    cnst TToken&    oper[]	(u2_t index)	cnst	{ rtrn Token[index]; }
+        ndix    cnst TToken*    begin	()				csnx	{ rtrn Token.begin(); }
+        ndix    cnst TToken*    end		()				csnx	{ rtrn Token.end(); }
+        ndix    u2_t            size    ()              csnx    { rtrn Token.size(); }
+
+        ndix    TToken&         oper[]	(u2_t index)            { rtrn Token[index]; }
+        ndix    TToken*         begin	()              nxpt    { rtrn Token.begin(); }
+        ndix    TToken*         end		()              nxpt    { rtrn Token.end(); }
+        inln    err_t	        Reset	()						{
             State                   = {};
             rtrn clear(Token);
         }
@@ -223,7 +228,24 @@ nmsp llc
         rtrn 0;
     }
 
+    tpl(TokenType)
+    stct STokenizerBase {
+        tydf TokenType              TToken;
+        tydf SReaderNode<TToken>    TNode;
+        tydf pobj<TNode>            PNode;
+        SReader<TToken>             Reader;
 
+        ndix    cnst PNode&         oper[]  (u2_t index)    cnst    { rtrn Reader.Tree[index]; }
+        ndix    cnst PNode*         begin   ()              csnx    { rtrn Reader.Tree.begin(); }
+        ndix    cnst PNode*         end     ()              csnx    { rtrn Reader.Tree.end(); }
+        ndix    u2_t                size    ()              csnx    { rtrn Reader.Tree.size(); }
+
+        ndin    PNode&              oper[]  (u2_t index)            { rtrn Reader.Tree[index]; }
+        ndin    PNode*              begin   ()              nxpt    { rtrn Reader.Tree.begin(); }
+        ndin    PNode*              end     ()              nxpt    { rtrn Reader.Tree.end(); }
+
+        inln    err_t               Reset   ()                      { rtrn Reader.Reset(); }
+    };
 } // nmsp
 
 #endif // LLC_READER_H_261125
