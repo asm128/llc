@@ -24,6 +24,7 @@ llc::err_t test_bitmap_target	(::llc::ATestError & errors, [[maybe_unused]] vcst
 llc::err_t test_block			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_block_container	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_camera			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+llc::err_t test_client_server	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_collision		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_complus			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_packed_int		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);

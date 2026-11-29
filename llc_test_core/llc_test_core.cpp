@@ -44,6 +44,7 @@ sttc ::llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues) {
 		, LLC_TEST_SUITE(block)
 		, LLC_TEST_SUITE(block_container)
 		, LLC_TEST_SUITE(camera)
+		, LLC_TEST_SUITE(client_server)
 		, LLC_TEST_SUITE(collision)
 		, LLC_TEST_SUITE(complus)
 		, LLC_TEST_SUITE(cpow)

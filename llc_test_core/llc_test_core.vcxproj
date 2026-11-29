@@ -52,6 +52,7 @@
     <ClCompile Include="llc_test_block.cpp" />
     <ClCompile Include="llc_test_block_container.cpp" />
     <ClCompile Include="llc_test_camera.cpp" />
+    <ClCompile Include="..\llc_test_client_server\llc_test_client_server.cpp" />
     <ClCompile Include="llc_test_collision.cpp" />
     <ClCompile Include="llc_test_complus.cpp" />
     <ClCompile Include="llc_test_core.cpp" />
