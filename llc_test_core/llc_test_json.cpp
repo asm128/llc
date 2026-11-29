@@ -45,7 +45,7 @@ GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_ROOT_PRESENT		, 48, "The cach
 GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_ROOT_REFERENCE	, 49, "The cached JSON root reference is null before reset.");
 GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_RESULT			, 50, "SJSONReader::Reset() failed.");
 GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_TOKENS			, 51, "SJSONReader::Reset() retained tokens.");
-GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_VIEWS			, 52, "SJSONReader::Reset() retained views.");
+GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_VIEWS			, 52, "SJSONReader::Reset() changed cached views.");
 GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_TREE_COUNT		, 53, "SJSONReader::Reset() changed the cached tree count.");
 GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_TREE_STORAGE		, 54, "SJSONReader::Reset() changed the cached tree storage.");
 GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, RESET_ROOT_STORAGE		, 55, "SJSONReader::Reset() changed the cached root reference.");
@@ -74,7 +74,7 @@ tydf ::llc::err_t (*TJSONObjectKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews
 tydf ::llc::err_t (*TJSONObjectIndexedKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::as2_t &, ::llc::aobj<::llc::vcst_t> &);
 tydf ::llc::err_t (*TJSONCompare)(cnst ::llc::SJSONNode &, TJSONConstViews, cnst ::llc::SJSONNode &, TJSONConstViews);
 tydf ::llc::err_t (*TJSONCompareSharedViews)(cnst ::llc::SJSONNode &, cnst ::llc::SJSONNode &, TJSONConstViews);
-tydf ::llc::err_t (*TJSONWrite)(cnst ::llc::SJSONNode *, TJSONConstViews, ::llc::string &);
+tydf ::llc::err_t (*TJSONWrite)(cnst ::llc::SJSONNode *, cnst TJSONConstViews &, ::llc::asc_t &);
 tydf ::llc::err_t (*TJSONArraySplit)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::u2_t, ::llc::aobj<::llc::string> &);
 
 static_assert(::llc::is_cnst<TJSONConstViews::T>::Value, "JSON view collections must expose const view descriptors.");
@@ -108,7 +108,7 @@ sttc ::llc::err_t testJSONStructure(::llc::ATestError & errors, cnst ::llc::SJSO
 		cnst ::llc::SJSONToken & token = reader.Reader.Token[iToken];
 		cnst ::llc::vcst_t & tokenView = reader.Reader.View[iToken];
 		always_printf("JSON token:%u type:%s parent:%i span:%u..%u text:'%.*s'.", iToken, ::llc::get_value_namep(token.Type), token.ParentIndex, token.Span.Begin, token.Span.End, LLC_VIEW_ARGS(tokenView));
-		cnst ::llc::pobj<::llc::SJSONNode> & node = reader.Reader[iToken];
+		cnst ::llc::pobj<::llc::SJSONNode> & node = reader[iToken];
 		cnst bool hasParent = token.ParentIndex >= 0 && (::llc::u2_t)token.ParentIndex < reader.Reader.Tree.size();
 		LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_TOKEN_SPAN_ORDER, token.Span.Begin > token.Span.End , "Token:%u span:%u..%u." , iToken, token.Span.Begin, token.Span.End );
 		LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_TOKEN_SPAN_BOUNDS, token.Span.End > input.size() , "Token:%u end:%u, input size:%u." , iToken, token.Span.End, input.size() );
@@ -117,7 +117,7 @@ sttc ::llc::err_t testJSONStructure(::llc::ATestError & errors, cnst ::llc::SJSO
 		LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_TREE_NODE_PRESENT, 0 == node.get_ref() , "Token:%u node:%p, expected non-null." , iToken, node.get_ref() );
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_TOKEN, node->Token != &reader.Reader.Token[iToken] , "Node:%u token:%p, expected:%p." , iToken, node->Token, &reader.Reader.Token[iToken] );
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_INDEX, node->ObjectIndex != (::llc::tid_t)iToken , "Node:%u object index:%i." , iToken, node->ObjectIndex );
-		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_PARENT, node->Parent != (hasParent ? reader.Reader[token.ParentIndex].operator->() : 0) , "Node:%u parent:%p, expected:%p." , iToken, node->Parent, hasParent ? reader.Reader[token.ParentIndex].operator->() : 0 );
+		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_PARENT, node->Parent != (hasParent ? reader[token.ParentIndex].operator->() : 0) , "Node:%u parent:%p, expected:%p." , iToken, node->Parent, hasParent ? reader[token.ParentIndex].operator->() : 0 );
 	}
 	rtrn 0;
 }
@@ -137,13 +137,13 @@ sttc ::llc::err_t testJSONDocument
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_READER_ELEMENT_INDEX, reader.Reader.State.IndexCurrentElement != -1 , "Current element index:%i, expected:-1." , reader.Reader.State.IndexCurrentElement );
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_READER_CURRENT_ELEMENT, reader.Reader.State.CurrentElement , "Current element:%p, expected:null." , reader.Reader.State.CurrentElement );
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_PRESENT, 0 == reader.Reader.Tree.size() , "Missing JSON root. tree nodes:%u." , reader.Reader.Tree.size() );
-	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_REFERENCE, 0 == reader.Reader[0].get_ref() , "Root reference:%p, expected non-null." , reader.Reader[0].get_ref() );
-	cnst ::llc::pobj<::llc::SJSONNode> & treeRoot = reader.Reader[0];
+	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_REFERENCE, 0 == reader[0].get_ref() , "Root reference:%p, expected non-null." , reader[0].get_ref() );
+	cnst ::llc::pobj<::llc::SJSONNode> & treeRoot = reader[0];
 	cnst ::llc::pobj<::llc::SJSONNode> & root = treeRoot->Token->Type == ::llc::JSON_TYPE_VALUE && treeRoot->Children.size() ? treeRoot->Children[0] : treeRoot;
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_VALUE_REFERENCE, 0 == root.get_ref() , "Semantic root reference:%p, expected non-null." , root.get_ref() );
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_TYPE, root->Token->Type != expectedType , "Root type mismatch. actual:%i, expected:%i, tree nodes:%u." , (::llc::s2_t)root->Token->Type, (::llc::s2_t)expectedType, reader.Reader.Tree.size() );
 	::llc::string output;
-	cnst ::llc::err_t writeResult = ::llc::jsonWrite(reader.Reader[0], reader.Reader.View, output);
+	cnst ::llc::err_t writeResult = ::llc::jsonWrite(reader[0], reader.Reader.View, output);
 	always_printf("JSON write result:%i\nExpected:\n%.*s\nActual:\n%.*s\nText comparison:%s.", writeResult, LLC_VIEW_ARGS(expected), (int)output.size(), output.begin(), jsonTextMismatch(output, expected) ? "FAIL" : "PASS");
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_WRITE, ::llc::failed(writeResult) , "JSON write failed. result:%i, root type:%i." , writeResult, (::llc::s2_t)root->Token->Type );
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_ROUND_TRIP, jsonTextMismatch(output, expected) , "Round-trip mismatch. input:'%.*s', actual:'%.*s', expected:'%.*s'." , (int)input.size(), input.begin(), (int)output.size(), output.begin(), (int)expected.size(), expected.begin() );
@@ -169,22 +169,24 @@ sttc ::llc::err_t testJSONReset(::llc::ATestError & errors) {
 	::llc::SJSONReader reader;
 	if_fail_fe(::llc::jsonParse(reader, "{\"values\":[1,2,3],\"flag\":true}"));
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_PRESENT, 0 == reader.Reader.Tree.size() , "Cached tree nodes:%u, expected at least one." , reader.Reader.Tree.size() );
-	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_REFERENCE, 0 == reader.Reader[0].get_ref() , "Cached root reference:%p, expected non-null." , reader.Reader[0].get_ref() );
+	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_REFERENCE, 0 == reader[0].get_ref() , "Cached root reference:%p, expected non-null." , reader[0].get_ref() );
 	::llc::u2_c treeSize = reader.Reader.Tree.size();
+	::llc::u2_c viewSize = reader.Reader.View.size();
+	cnst ::llc::view<const ::llc::vcst_t> viewStorage = {reader.Reader.View.begin(), reader.Reader.View.size()};
 	cnst ::llc::view<const ::llc::pobj<::llc::SJSONNode>> treeStorage = {reader.Reader.Tree.begin(), reader.Reader.Tree.size()};
-	cnst ::llc::view<const ::llc::gref<::llc::SJSONNode>> rootReference = {reader.Reader[0].get_ref(), 1};
-	cnst ::llc::view<const ::llc::pobj<::llc::SJSONNode>> childStorage = {reader.Reader[0]->Children.begin(), reader.Reader[0]->Children.size()};
+	cnst ::llc::view<const ::llc::gref<::llc::SJSONNode>> rootReference = {reader[0].get_ref(), 1};
+	cnst ::llc::view<const ::llc::pobj<::llc::SJSONNode>> childStorage = {reader[0]->Children.begin(), reader[0]->Children.size()};
 	cnst ::llc::err_t result = reader.Reset();
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_RESULT, ::llc::failed(result), "Reset result:%i.", result);
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_TOKENS, reader.Reader.Token.size(), "Tokens after reset:%u.", reader.Reader.Token.size());
-	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_VIEWS, reader.Reader.View.size(), "Views after reset:%u.", reader.Reader.View.size());
+	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_VIEWS, reader.Reader.View.size() != viewSize || reader.Reader.View.begin() != viewStorage.begin(), "Views after reset:%u at %p, expected:%u at %p.", reader.Reader.View.size(), reader.Reader.View.begin(), viewSize, viewStorage.begin());
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_TREE_COUNT, reader.Reader.Tree.size() != treeSize , "Tree nodes after reset:%u, expected:%u." , reader.Reader.Tree.size(), treeSize );
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_TREE_STORAGE, reader.Reader.Tree.begin() != treeStorage.begin() , "Tree storage after reset:%p, expected:%p." , reader.Reader.Tree.begin(), treeStorage.begin() );
 	if(reader.Reader.Tree.size()) {
-		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_REFERENCE_AFTER, 0 == reader.Reader[0].get_ref() , "Root reference after reset:%p, expected non-null." , reader.Reader[0].get_ref() );
-		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_STORAGE, reader.Reader[0].get_ref() != rootReference.begin() , "Root reference after reset:%p, expected:%p." , reader.Reader[0].get_ref(), rootReference.begin() );
-		if(reader.Reader[0].get_ref()) {
-			LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_CHILD_STORAGE, reader.Reader[0]->Children.begin() != childStorage.begin() , "Child storage after reset:%p, expected:%p." , reader.Reader[0]->Children.begin(), childStorage.begin() );
+		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_REFERENCE_AFTER, 0 == reader[0].get_ref() , "Root reference after reset:%p, expected non-null." , reader[0].get_ref() );
+		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_STORAGE, reader[0].get_ref() != rootReference.begin() , "Root reference after reset:%p, expected:%p." , reader[0].get_ref(), rootReference.begin() );
+		if(reader[0].get_ref()) {
+			LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_CHILD_STORAGE, reader[0]->Children.begin() != childStorage.begin() , "Child storage after reset:%p, expected:%p." , reader[0]->Children.begin(), childStorage.begin() );
 		}
 	}
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_CHAR_INDEX, reader.Reader.State.IndexCurrentChar , "Character index after reset:%u." , reader.Reader.State.IndexCurrentChar );
@@ -204,8 +206,8 @@ sttc ::llc::err_t testJSONReset(::llc::ATestError & errors) {
 	if(structureFailures != testErrorCount(errors))
 		rtrn 0;
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_REUSE_TREE_STORAGE, reader.Reader.Tree.begin() != treeStorage.begin() , "Tree storage after rebuild:%p, expected:%p." , reader.Reader.Tree.begin(), treeStorage.begin() );
-	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_REUSE_ROOT_STORAGE, reader.Reader[0].get_ref() != rootReference.begin() , "Root reference after rebuild:%p, expected:%p." , reader.Reader[0].get_ref(), rootReference.begin() );
-	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_REUSE_CHILD_STORAGE, reader.Reader[0]->Children.begin() != childStorage.begin() , "Child storage after rebuild:%p, expected:%p." , reader.Reader[0]->Children.begin(), childStorage.begin() );
+	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_REUSE_ROOT_STORAGE, reader[0].get_ref() != rootReference.begin() , "Root reference after rebuild:%p, expected:%p." , reader[0].get_ref(), rootReference.begin() );
+	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_REUSE_CHILD_STORAGE, reader[0]->Children.begin() != childStorage.begin() , "Child storage after rebuild:%p, expected:%p." , reader[0]->Children.begin(), childStorage.begin() );
 	rtrn 0;
 }
 
@@ -213,8 +215,8 @@ sttc ::llc::err_t testJSONSignedInteger(::llc::ATestError & errors) {
 	::llc::SJSONReader reader;
 	if_fail_fe(::llc::jsonParse(reader, "-42"));
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_INTEGER_ROOT_PRESENT, 0 == reader.Reader.Tree.size() , "Missing signed-integer root. tree nodes:%u." , reader.Reader.Tree.size() );
-	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_INTEGER_ROOT_REFERENCE, 0 == reader.Reader[0].get_ref() , "Signed-integer root reference:%p, expected non-null." , reader.Reader[0].get_ref() );
-	cnst ::llc::pobj<::llc::SJSONNode> & treeRoot = reader.Reader[0];
+	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_INTEGER_ROOT_REFERENCE, 0 == reader[0].get_ref() , "Signed-integer root reference:%p, expected non-null." , reader[0].get_ref() );
+	cnst ::llc::pobj<::llc::SJSONNode> & treeRoot = reader[0];
 	cnst ::llc::pobj<::llc::SJSONNode> & root = treeRoot->Token->Type == ::llc::JSON_TYPE_VALUE && treeRoot->Children.size() ? treeRoot->Children[0] : treeRoot;
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_VALUE_REFERENCE, 0 == root.get_ref() , "Signed-integer semantic root reference:%p, expected non-null." , root.get_ref() );
 	::llc::s3_t value = {};

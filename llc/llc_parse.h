@@ -34,7 +34,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, UNKNOWN	, -1);
 #pragma pack(push, 1)
     struct SStripLiteralState {
-        sc_t					BracketsToSkip		= '0';
+        sc_t					BracketsToSkip		= 0;
         bool					InsideToken			= false;
     };
 #pragma pack(pop)

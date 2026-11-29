@@ -96,11 +96,13 @@ sttc ::llc::err_t testVOXAppendDict(::llc::au0_t & output, ::llc::view<cnst ::ll
 
 sttc ::llc::err_t testVOXAppendChunk(::llc::au0_t & output, ::llc::vcst_t type, ::llc::vcu0_t content, ::llc::u2_t childBytes = 0) {
 	if_true_fe(4 != type.size());
-	::llc::SVOXChunkHeader header = {};
-	memcpy(header.Type.begin(), type.begin(), type.size());
+	cnst ::llc::astsc_t<4> typeStorage = {type[0], type[1], type[2], type[3]};
+	::llc::SVOXChunkHeader header = {typeStorage};
 	header.ChunkSize = content.size();
 	header.ChildChunks = childBytes;
-	if_fail_fe(::llc::savePOD(output, header));
+	if_fail_fe(::llc::savePOD(output, header.Type.Storage));
+	if_fail_fe(::llc::savePOD(output, header.ChunkSize));
+	if_fail_fe(::llc::savePOD(output, header.ChildChunks));
 	if_fail_fe(output.append(content));
 	rtrn 0;
 }
@@ -195,10 +197,10 @@ sttc ::llc::err_t testVOXDocumentBuild(::llc::au0_t & output) {
 	if_fail_fe(testVOXAppendDict(content, frameAttributes));
 	if_fail_fe(testVOXAppendChunk(children, "nTRN", content));
 
-	::llc::SVOXFileHeader fileHeader = {};
-	memcpy(fileHeader.MagicNumber.begin(), "VOX ", fileHeader.MagicNumber.size());
+	::llc::SVOXFileHeader fileHeader = {::llc::astsc_t<4>{'V', 'O', 'X', ' '}};
 	fileHeader.Version = 150;
-	if_fail_fe(::llc::savePOD(output, fileHeader));
+	if_fail_fe(::llc::savePOD(output, fileHeader.MagicNumber.Storage));
+	if_fail_fe(::llc::savePOD(output, fileHeader.Version));
 	if_fail_fe(testVOXAppendChunk(output, "MAIN", {}, children.size()));
 	if_fail_fe(output.append(children));
 	rtrn 0;
@@ -216,8 +218,7 @@ sttc ::llc::err_t testVOXDocumentBuild(::llc::au0_t & output) {
 	cnst ::llc::err_t loadResult = data.Load(input);
 	LLC_TEST_REQUIREF(errors, VOX_TEST_RESULT_LOAD_RESULT, ::llc::failed(loadResult), "Result:%i.", loadResult);
 	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_INPUT_CONSUMED, input.size(), "Remaining bytes:%u.", input.size());
-	cnst ::llc::vcst_t loadedMagic{data.Header.MagicNumber};
-	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_HEADER_MAGIC, loadedMagic != "VOX ", "Magic:%.*s.", LLC_VIEW_ARGS(loadedMagic));
+	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_HEADER_MAGIC, data.Header.MagicNumber != "VOX ", "Magic:%.*s.", LLC_VIEW_ARGS(data.Header.MagicNumber));
 	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_HEADER_VERSION, data.Header.Version != 150, "Version:%u, expected:150.", data.Header.Version);
 
 	cnst ::llc::n3u0_t parsedDimensions = data.GetDimensions();

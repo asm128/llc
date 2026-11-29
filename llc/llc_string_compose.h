@@ -7,19 +7,20 @@
 nmsp llc
 {
 	stin		err_t	append_string			(asc_t & output, sc_c arg)					{ if_fail_fe(output.push_back(arg)); rtrn 1; }
-	stin		err_t	append_string			(asc_t & output, s1_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, s2_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, s3_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, u0_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, u1_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, u2_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, u3_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, f2_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, f3_c arg)					{ rtrn output.append(str(arg)); }
-	stin		err_t	append_string			(asc_t & output, b8_c arg)					{ rtrn output.append(str(arg)); }
+	tplN2ustin	err_t	append_string			(asc_t & output, sc_c (&arg)[N])			{ rtrn output.append_string(arg); }
+	stin		err_t	append_string			(asc_t & output, s1_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, s2_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, s3_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, u0_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, u1_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, u2_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, u3_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, f2_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, f3_c arg)					{ rtrn output.append_string(str(arg)); }
+	stin		err_t	append_string			(asc_t & output, b8_c arg)					{ rtrn output.append_string(str(arg)); }
 	stin		err_t	append_string			(asc_t & output, vcst_t arg)				{ rtrn output.append(arg); }
 	stin		err_t	append_string			(asc_t & output, cnst string & arg)			{ rtrn output.append(arg); }
-	tplN2ustin	err_t	append_string			(asc_t & output, cnst sstring<N> & arg)		{ rtrn output.append(arg); }
+	tplN2ustin	err_t	append_string			(asc_t & output, cnst sstring<N> & arg)		{ rtrn output.append_string(arg); }
 	tplTstin	err_t	append_string			(asc_t & output, cnst view<cnst T> & arg)	{ rtrn output.append(vcst_t{arg}); }
 	tpl_vtArgs	err_t	append_strings			(asc_t & output, _tArgs&&... args)			{ 
 		err_t					err			= 0;
