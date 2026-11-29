@@ -167,7 +167,7 @@ namespace llc
 			memmove(&Data[iFirst], chainToAppend, szof(T) * chainLength);
 			Count					+= chainLength;
 			Data[Count]				= {};
-			return iFirst;
+			return chainLength;
 		}
 		err_t				reserve				(u2_t newCount)										{
 			if(newCount > Size) {

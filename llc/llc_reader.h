@@ -55,10 +55,10 @@ nmsp llc
 
         inln    err_t   str                 (asc_t & output) cnst {
             rtrn append_strings(output
-                , "Escaping             :", b82st(Escaping           )
-                , "InsideString         :", b82st(InsideString       )
-                , "ExpectingSeparator   :", b82st(ExpectingSeparator )
-                , "DoneReading          :", b82st(DoneReading        )
+                , "Escaping             :", Escaping           
+                , "InsideString         :", InsideString       
+                , "ExpectingSeparator   :", ExpectingSeparator 
+                , "DoneReading          :", DoneReading        
                 );
         }
     };
@@ -73,10 +73,10 @@ nmsp llc
 
         inln    err_t   str         (asc_t & output) cnst {
             if_fail_fe(append_strings(output
-                , "IndexCurrentChar   :", ::llc::str(IndexCurrentChar   )
-                , "IndexCurrentElement:", ::llc::str(IndexCurrentElement)
-                , "* CurrentElement   :", ::llc::str(CurrentElement     )
-                , "NestLevel          :", ::llc::str(NestLevel          )
+                , "IndexCurrentChar   :", IndexCurrentChar   
+                , "IndexCurrentElement:", IndexCurrentElement
+                , "* CurrentElement   :", ::llc::str(CurrentElement)
+                , "NestLevel          :", NestLevel          
                 , "CharCurrent        :", CharCurrent
                 ));
             if_fail_fe(Flags.str(output));

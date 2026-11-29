@@ -1,57 +1,57 @@
 #include "llc_string_compose.h"
 #include "llc_append_xml.h"
 
-llc::err_t	llc::appendXmlOpenTag		(::llc::string & output, ::llc::vcst_t tagName) 							{ return llc::append_strings(output, '<', tagName); }
-llc::err_t	llc::appendXmlTagClosing	(::llc::string & output, ::llc::vcst_t tagName) 							{ return llc::append_strings(output, "</", tagName, '>'); }
-llc::err_t	llc::appendXmlTagOpening	(::llc::string & output, ::llc::vcst_t tagName, ::llc::vcst_t tagAttributes)	{
+llc::err_t	llc::appendXmlOpenTag		(asc_t & output, vcst_c & tagName) 							{ return append_strings(output, '<', tagName); }
+llc::err_t	llc::appendXmlTagClosing	(asc_t & output, vcst_c & tagName) 							{ return append_strings(output, "</", tagName, '>'); }
+llc::err_t	llc::appendXmlTagOpening	(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes)	{
 	return tagAttributes.size()
-		? ::llc::append_strings(output, '<', tagName, ' ', tagAttributes, " >")
-		: ::llc::append_strings(output, '<', tagName, '>')
+		? append_strings(output, '<', tagName, ' ', tagAttributes, " >")
+		: append_strings(output, '<', tagName, '>')
 		;
 }
-llc::err_t	llc::appendXmlTagVoid		(::llc::string & output, ::llc::vcst_t tagName, ::llc::vcst_t tagAttributes) {
+llc::err_t	llc::appendXmlTagVoid		(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes) {
 	return tagAttributes.size()
-		? ::llc::append_strings(output, '<', tagName, ' ', tagAttributes, " >")
-		: ::llc::append_strings(output, '<', tagName, " />")
+		? append_strings(output, '<', tagName, ' ', tagAttributes, " >")
+		: append_strings(output, '<', tagName, " />")
 		;
 }
-llc::err_t	llc::appendXmlTag			(::llc::string & output, ::llc::vcst_t tagName, ::llc::vcst_t tagAttributes, ::llc::vcst_t innerHtml) {
+llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes, vcst_c & innerHtml) {
 	return tagAttributes.size()
-		? ::llc::append_strings(output, '<', tagName, ' ', tagAttributes, " >", innerHtml, "</", tagName, '>')
-		: ::llc::append_strings(output, '<', tagName, '>', innerHtml, "</", tagName, '>')
+		? append_strings(output, '<', tagName, ' ', tagAttributes, " >", innerHtml, "</", tagName, '>')
+		: append_strings(output, '<', tagName, '>', innerHtml, "</", tagName, '>')
 		;
 }
-llc::err_t	llc::appendXmlAttr			(::llc::string & output, ::llc::vcst_t attrName, ::llc::vcst_t attrValue)	{
+llc::err_t	llc::appendXmlAttr			(asc_t & output, vcst_c & attrName, vcst_c & attrValue)	{
 	return attrValue.size()
-		? ::llc::append_strings(output, " ", attrName, "=\"", attrValue, '"')
-		: ::llc::append_strings(output, " ", attrName)
+		? append_strings(output, " ", attrName, "=\"", attrValue, '"')
+		: append_strings(output, " ", attrName)
 		;
 }
-llc::err_t	llc::appendXmlTag			(::llc::string & output, ::llc::vcst_t tagName, ::llc::vcst_t tagAttributes, const ::llc::FAppend & funcAppend) {
+llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes, const FAppend & funcAppend) {
 	int32_t			result						= 0;
 
-					{ int32_t _result; if_fail_fe(_result = llc::appendXmlTagOpening(output, tagName, tagAttributes)); 	result += _result; }
-	if(funcAppend)	{ int32_t _result; if_fail_fe(_result = funcAppend(output));											result += _result; }
-					{ int32_t _result; if_fail_fe(_result = llc::appendXmlTagClosing(output, tagName)); 					result += _result; }
+					{ s2_t _result; if_fail_fe(_result = appendXmlTagOpening(output, tagName, tagAttributes)); 	result += _result; }
+	if(funcAppend)	{ s2_t _result; if_fail_fe(_result = funcAppend(output));											result += _result; }
+					{ s2_t _result; if_fail_fe(_result = appendXmlTagClosing(output, tagName)); 					result += _result; }
 	return result;
 }
-llc::err_t	llc::appendXmlTag			(::llc::string & output, ::llc::vcst_t tagName, ::llc::vcst_t tagAttributes, const ::llc::function<llc::err_t()> & funcAppend) {
+llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes, const function<llc::err_t()> & funcAppend) {
 	int32_t			result						= 0;
 
-					{ int32_t _result; if_fail_fe(_result = llc::appendXmlTagOpening(output, tagName, tagAttributes)); 	result += _result; }
+					{ int32_t _result; if_fail_fe(_result = appendXmlTagOpening(output, tagName, tagAttributes)); 	result += _result; }
 	if(funcAppend)	{ int32_t _result; if_fail_fe(_result = funcAppend());												result += _result; }
-					{ int32_t _result; if_fail_fe(_result = llc::appendXmlTagClosing(output, tagName)); 					result += _result; }
+					{ int32_t _result; if_fail_fe(_result = appendXmlTagClosing(output, tagName)); 					result += _result; }
 	return result;
 }
-llc::err_t	llc::appendXmlTag			(::llc::string & output, ::llc::vcst_t tagName, const ::llc::function<llc::err_t()> & funcAppendAttrs, const ::llc::function<llc::err_t()> & funcAppend) {
+llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, const function<err_t()> & funcAppendAttrs, const function<llc::err_t()> & funcAppend) {
 	int32_t			result						= 0;
 	if(!funcAppendAttrs)
-		return ::llc::appendXmlTag(output, tagName, ::llc::vcst_t{}, funcAppend);
+		return appendXmlTag(output, tagName, vcst_t{}, funcAppend);
 
-					{ int32_t _result; if_fail_fe(_result = llc::append_strings(output, '<', tagName, ' '));	result += _result; }
+					{ int32_t _result; if_fail_fe(_result = append_strings(output, '<', tagName, ' '));	result += _result; }
 					{ int32_t _result; if_fail_fe(_result = funcAppendAttrs());								result += _result; }
-					{ int32_t _result; if_fail_fe(_result = ::llc::append_string(output, " >"));						result += _result; }
+					{ int32_t _result; if_fail_fe(_result = append_string(output, " >"));						result += _result; }
 	if(funcAppend)	{ int32_t _result; if_fail_fe(_result = funcAppend());									result += _result; }
-					{ int32_t _result; if_fail_fe(_result = llc::appendXmlTagClosing(output, tagName));		result += _result; }
+					{ int32_t _result; if_fail_fe(_result = appendXmlTagClosing(output, tagName));		result += _result; }
 	return result;
 }

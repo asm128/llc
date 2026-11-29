@@ -34,10 +34,10 @@ LLC_USING_APOD();
 LLC_USING_VIEW();
 LLC_USING_TYPEINT();
 
-llc::err_t		llc::with			(vcst_t filepath, vcst_t mode, const llc::function<llc::err_t(FILE*&)> & funcFile)	{ 
-	FILE					* fp				= {};
-	if_fail_fe(llc::fopen_s(fp, filepath, mode)); if_null_ve(-1, fp);
-	llc::err_t	result;
+llc::err_t		llc::with			(vcst_c & filepath, vcst_t mode, const function<err_t(FILE*&)> & funcFile)	{ 
+	FILE				* fp				= {};
+	if_fail_fe(fopen_s(fp, filepath, mode)); if_null_ve(-1, fp);
+	err_t				result;
 	if_fail_ef(result = funcFile(fp), "filepath:'%.*s'.", (int)filepath.size(), filepath.begin());
 	if(fp)
 		fclose(fp);
@@ -48,6 +48,18 @@ stxp llc::vcst_t	LLC_OPEN_MODE_READ		= "rb";
 stxp llc::vcst_t	LLC_OPEN_MODE_WRITE		= "wb";
 stxp llc::vcst_t	LLC_OPEN_MODE_APPEND	= "ab+";
 
+llc::err_t	llc::fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & fileBytes, u2_t maxSize, uint64_t offset) {
+	string			filePath			= {};
+	if_fail_fef(pathNameCompose(folderPath, fileName, filePath), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
+	if_fail_fef(fileToMemory(filePath, fileBytes, maxSize, offset), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
+	return 0;
+}
+llc::err_t	llc::fileFromMemory		(vcst_c & folderPath, vcst_c & fileName, vcu0_c & fileInMemory, bool append) {
+	string			filePath			= {}; 
+	if_fail_fef(pathNameCompose(folderPath, fileName, filePath), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
+	if_fail_fef(fileFromMemory(filePath, fileInMemory, append), "folderPath: '%.*s', fileName: '%.*s', append: %s.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName), (sc_c*)llc::b82st(append));
+	return 0;
+}
 #ifdef LLC_ARDUINO
 #	if defined(LLC_ESP32) || defined(LLC_ESP8266)
 stin	fs::FS&		getSoCFileSystem	()	{ rtrn LLC_SOC_FILESYSTEM_INSTANCE; }
@@ -69,7 +81,7 @@ sttc  	llc::err_t	socPath  			(llc::string & fixed, llc::vcst_t path) {
 
 #define llc_file_info_printf(...) do {} while(0) // info_printf
 
-s3_t	llc::	fileSize			(llc::vcst_t fileName)			{
+s3_t	llc::fileSize			(vcst_c & fileName)			{
 #ifdef LLC_ARDUINO
 #	if defined(LLC_ESP32) || defined(LLC_ESP8266)
 	FIX_SOC_PATH(fileName);
@@ -94,7 +106,7 @@ s3_t	llc::	fileSize			(llc::vcst_t fileName)			{
 	return fileSize;
 }
 
-llc::err_t	llc::fileLastWriteTime	(vcst_t fileName, s3_t & modified) {
+llc::err_t	llc::fileLastWriteTime	(vcst_c & fileName, s3_t & modified) {
 #ifdef LLC_WINDOWS
 	struct _stat64	fileStatus	= {};
 	if(_stat64(fileName.begin(), &fileStatus))
@@ -114,7 +126,7 @@ llc::err_t	llc::fileLastWriteTime	(vcst_t fileName, s3_t & modified) {
 }
 
 // Retain the whole-file fast path for files below the streaming threshold.
-sttc llc::err_t fileSplitSmall(llc::vcst_t fileNameSrc, u2_c sizePartMax) {
+sttc llc::err_t fileSplitSmall(vcst_c & fileNameSrc, u2_c sizePartMax) {
 	llc::as0_t			fileInMemory;
 	if_fail_fe(llc::fileToMemory(fileNameSrc, fileInMemory));
 	cnst u2_t			countParts = fileInMemory.size() / sizePartMax + one_if(fileInMemory.size() % sizePartMax);
@@ -132,7 +144,7 @@ sttc llc::err_t fileSplitSmall(llc::vcst_t fileNameSrc, u2_c sizePartMax) {
 }
 
 // Stream large files without retaining a complete part in memory.
-sttc llc::err_t fileSplitLarge(llc::vcst_t fileNameSrc, u2_c sizePartMax, u3_c sizeFile) {
+sttc llc::err_t	fileSplitLarge	(vcst_c & fileNameSrc, u2_c sizePartMax, u3_c sizeFile) {
 	llc::au0_t			buffer;
 	cnst u3_t			countParts = sizeFile / sizePartMax + one_if(sizeFile % sizePartMax);
 	llc::string			fileNameDst;
@@ -155,32 +167,30 @@ sttc llc::err_t fileSplitLarge(llc::vcst_t fileNameSrc, u2_c sizePartMax, u3_c s
 }
 
 // Splits a file into file.## parts; failure retains completed/partial output.
-llc::err_t llc::fileSplit(vcst_t fileNameSrc, u2_c sizePartMax) {
+llc::err_t llc::fileSplit(vcst_c & fileNameSrc, u2_c sizePartMax) {
 	if_zero_fef(sizePartMax, "Invalid part size for '%.*s'.", LLC_VIEW_ARGS(fileNameSrc));
-	stxp u2_c			sizeSmallFileMax = 3U * 1024U * 1024U * 1024U;
-	cnst llc::string		fileName = fileNameSrc;
-	cnst s3_t			sizeFile = llc::fileSize(fileName);
-	if_fail_fef(sizeFile, "Failed to get size for '%.*s'.", LLC_VIEW_ARGS(fileNameSrc));
+	stxp u2_c		sizeSmallFileMax	= 3U * 1024U * 1024U * 1024U;
+	s3_t			sizeFile;
+	if_fail_fef(sizeFile = fileSize(fileNameSrc), "Failed to get size for '%.*s'.", LLC_VIEW_ARGS(fileNameSrc));
 	if(0 == sizeFile)
 		return 0;
 	if_true_fef((u3_t)sizeFile / sizePartMax + one_if(sizeFile % sizePartMax) > 0x7FFFFFFFU, "Too many parts for '%.*s'.", LLC_VIEW_ARGS(fileNameSrc));
-	return (sizeSmallFileMax > sizeFile) ? ::fileSplitSmall(fileName, sizePartMax) : ::fileSplitLarge(fileName, sizePartMax, (u3_t)sizeFile);
+	return (sizeSmallFileMax > sizeFile) ? ::fileSplitSmall(fileNameSrc, sizePartMax) : ::fileSplitLarge(fileNameSrc, sizePartMax, (u3_t)sizeFile);
 }
 // Joins a file split into file.## parts.
-llc::err_t	llc::	fileJoin				(vcst_t fileNameDst)	{
-	string					fileNameSrc				= {};
-	::llc::u2_t				iPart					= 0;
-	if_fail_fe(llc::append_strings(fileNameSrc, fileNameDst, '.', llc::str(iPart)));
-	::FILE					* fpDest					= 0;
-	llc::string				finalPathName				= fileNameDst;
-	if_fail_fef(llc::fopen_s(fpDest, finalPathName, LLC_OPEN_MODE_WRITE), "%s", finalPathName.begin());
-	if_true_fef(0 == fpDest, "Failed to create file: %s.", finalPathName.begin());
-	llc::apod<s0_t>			fileInMemory				= {};
+llc::err_t	llc::fileJoin				(vcst_c & fileNameDst)	{
+	string			fileNameSrc				= {};
+	u2_t			iPart					= 0;
+	if_fail_fe(append_strings(fileNameSrc, fileNameDst, '.', iPart));
+	::FILE				* fpDest					= 0;
+	if_fail_fef(fopen_s(fpDest, fileNameDst, LLC_OPEN_MODE_WRITE), "%.*s", LLC_VIEW_ARGS(fileNameDst));
+	if_true_fef(0 == fpDest, "Failed to create file: %s.", LLC_VIEW_ARGS(fileNameDst));
+	apod<u0_t>			fileInMemory				= {};
 	// Load each .split part and write it to the destionation file.
-	while(0 == llc::fileToMemory(fileNameSrc, fileInMemory)) {	// Load first part and write it to the joined file.
-		if_true_fef(fileInMemory.size() != fwrite(fileInMemory.begin(), 1, fileInMemory.size(), fpDest), "Write operation failed. Disk full? File size: %" LLC_FMT_U2 ". File name: %s.", fileInMemory.size(), fileNameSrc.begin());
+	while(0 == fileToMemory(fileNameSrc, fileInMemory)) {	// Load first part and write it to the joined file.
+		if_true_fef(fileInMemory.size() != fwrite(fileInMemory.begin(), 1, fileInMemory.size(), fpDest), "Write operation failed. Disk full? File size: %" LLC_FMT_U2 ". File name: %.*s.", fileInMemory.size(), LLC_VIEW_ARGS(fileNameSrc));
 		fileNameSrc.clear();
-		if_fail_fe(llc::append_strings(fileNameSrc, fileNameDst, '.', llc::str(++iPart)));
+		if_fail_fe(append_strings(fileNameSrc, fileNameDst, '.', ++iPart));
 		fileInMemory.clear();
 	}
 	fclose(fpDest);
@@ -189,44 +199,44 @@ llc::err_t	llc::	fileJoin				(vcst_t fileNameDst)	{
 
 #define LLC_DEBUG_FILE_CONTENTS
 
-llc::err_t	llc::	fileToMemory			(vcst_t usfileName, llc::au0_t & fileInMemory, ::llc::u2_t maxSize, uint64_t offset)		{
-	llc::string			fileName					= usfileName;
-	llc_file_info_printf("Loading '%s'.", fileName.begin());
+llc::err_t	llc::fileToMemory			(vcst_c & usfileName, au0_t & fileInMemory, u2_t maxSize, u3_t offset)		{
+	llc_file_info_printf("Loading '%.*s'.", LLC_VIEW_ARGS(usfileName));
 
 #ifdef LLC_ARDUINO
 #	if defined(LLC_ESP32) || defined(ESP8266)
+	string			fileName					= usfileName;
 	FIX_SOC_PATH(fileName);
 	File				fp					= getSoCFileSystem().open(fileName.begin(), LLC_OPEN_MODE_READ);
-	if_true_fef(!fp, "Cannot open file: %s.", fileName.begin());
-	u2_c				fileSize					= (::llc::u2_t)fp.size();
+	if_true_fef(!fp, "Cannot open file: %.*s.", LLC_VIEW_ARGS(fileName));
+	u2_c				fileSize					= (u2_t)fp.size();
 	fileInMemory.clear();
 #		ifdef LLC_ESP32
-	if_fail_fef(fileInMemory.resize(fileSize), "Too large to load in memory? File size: %" LLC_FMT_S2 ". Available memory: %" LLC_FMT_S2 ".", fp.size(), heap_caps_get_free_size(MALLOC_CAP_8BIT));
+	if_fail_fef(fileInMemory.resize(fileSize), "%.*s is too large to load in memory? File size: %" LLC_FMT_S2 ". Available memory: %" LLC_FMT_S2 ".", LLC_VIEW_ARGS(fileName), fp.size(), heap_caps_get_free_size(MALLOC_CAP_8BIT));
 #		else
-	if_fail_fef(fileInMemory.resize(fileSize), "Too large to load in memory? File size: %" LLC_FMT_S2 ". Available memory: %" LLC_FMT_S2 ".", fp.size(), umm_free_heap_size_lw());
+	if_fail_fef(fileInMemory.resize(fileSize), "%.*s is too large to load in memory? File size: %" LLC_FMT_S2 ". Available memory: %" LLC_FMT_S2 ".", LLC_VIEW_ARGS(fileName), fp.size(), umm_free_heap_size_lw());
 #		endif // LLC_ESP32
-	if_true_fe(fileSize != (::llc::u2_t)fp.readBytes((char*)fileInMemory.begin(), fileSize));
+	if_true_fe(fileSize != (u2_t)fp.readBytes((char*)fileInMemory.begin(), fileSize));
 	fp.close();
 #	endif // LLC_ESP32 || LLC_ESP8266
-	llc::err_t	result				= 0;
+	err_t			result				= 0;
 #else // !LLC_ARDUINO
 	::FILE				* fp				= 0;
-	const int32_t				fileErr				= llc::fopen_s(fp, fileName, ::LLC_OPEN_MODE_READ);
-	if_true_vef((fileErr > 0) ? -fileErr : fileErr, 0 != fileErr || 0 == fp, "Cannot open file: %s.", fileName.begin());
-	fseek(fp, 0, SEEK_END);
-	const s3_t				fileSize					= llc::ftell(fp);
+	s2_t				fileErr;
+	if_true_vef(0 < fileErr ? -fileErr : fileErr, (fileErr = fopen_s(fp, usfileName, ::LLC_OPEN_MODE_READ)) || 0 == fp, "Cannot open file: %.*s.", LLC_VIEW_ARGS(usfileName));
+	::llc::fseek(fp, 0, FSEEK_END);
+	const s3_t				fileSize					= ::llc::ftell(fp);
 	llc_fail_if_lt(LLC_FMT_LT_S3, fileSize, 0);
 	llc_fail_if_ge(LLC_FMT_GE_S3, s2_t(offset), fileSize);
-	u2_c				maxRead				= (::llc::u2_t)min((s3_t)maxSize, fileSize - (s3_t)offset);
-	llc_fail_if_ne(LLC_FMT_NE_S3, 0, llc::fseek(fp, offset, FSEEK_SET));
-	llc::err_t	result				= 0;
+	u2_c				maxRead				= (u2_t)min((s3_t)maxSize, fileSize - (s3_t)offset);
+	llc_fail_if_ne(LLC_FMT_NE_S3, 0, fseek(fp, offset, FSEEK_SET));
+	err_t	result				= 0;
 	if_failed(fileInMemory.resize(maxRead)) {
 		error_printf("File too large? : %llu.", (uint64_t)fileSize);
 		result					= -1;
 	}
 	else {
 		if(maxRead != fread(fileInMemory.begin(), szof(u0_t), maxRead, fp)) {
-			error_printf("fread() failed! file: '%s'.", fileName.begin());
+			error_printf("fread() failed! file: '%.*s'.", LLC_VIEW_ARGS(usfileName));
 			result					= -1;
 		}
 	}
@@ -234,19 +244,19 @@ llc::err_t	llc::	fileToMemory			(vcst_t usfileName, llc::au0_t & fileInMemory, :
 #endif // LLC_ARDUINO
 
 #ifdef LLC_DEBUG_FILE_CONTENTS
-	llc_file_info_printf("'%s' loaded successfully. Size: %" LLC_FMT_U2 ":\n%.*s\n", fileName.begin(), fileInMemory.size(), (int)fileInMemory.size(), (cnst char*)fileInMemory.begin());
+	llc_file_info_printf("'%.*s' loaded successfully. Size: %" LLC_FMT_U2 ":\n%.*s\n", LLC_VIEW_ARGS(fileName), fileInMemory.size(), LLC_VIEW_ARGS(fileInMemory));
 #else
-	llc_file_info_printf("'%s' loaded successfully. Size: %" LLC_FMT_U2 ".", fileName.begin(), fileInMemory.size());
+	llc_file_info_printf("'%.*s' loaded successfully. Size: %" LLC_FMT_U2 ".", LLC_VIEW_ARGS(fileName), fileInMemory.size());
 #endif // LLC_DEBUG_FILE_CONTENTS
 	return result;
 }
 
-llc::err_t	llc::	fileFromMemory			(vcst_t usfileName, vcu0_t fileInMemory, bool append)	{
-	llc::string			fileName					= usfileName;
+llc::err_t	llc::fileFromMemory			(vcst_c & usfileName, vcu0_c & fileInMemory, bool append)	{
+	string			fileName					= usfileName;
 #ifdef LLC_DEBUG_FILE_CONTENTS
-	llc_file_info_printf("%s '%s':\n%.*s\n", append ? "Appending to" : "Writing", fileName.begin(), (int)fileInMemory.size(), (cnst char*)fileInMemory.begin());
+	llc_file_info_printf("%.*s '%s':\n%.*s\n", append ? "Appending to" : "Writing", LLC_VIEW_ARGS(fileName), (int)fileInMemory.size(), (cnst char*)fileInMemory.begin());
 #else
-	llc_file_info_printf("%s '%s'.", append ? "Appending to" : "Writing", fileName.begin());
+	llc_file_info_printf("%.*s '%s'.", append ? "Appending to" : "Writing", LLC_VIEW_ARGS(fileName));
 #endif // LLC_DEBUG_FILE_CONTENTS
 
 	llc::err_t	result				= 0;
@@ -254,50 +264,38 @@ llc::err_t	llc::	fileFromMemory			(vcst_t usfileName, vcu0_t fileInMemory, bool 
 #	if defined(LLC_ESP32) || defined(ESP8266)
 	FIX_SOC_PATH(fileName);
 	File 				fp	 				= ::getSoCFileSystem().open(fileName.begin(), append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
-	if_true_fef(!fp, "Failed to open '%s'.", fileName.begin());
-	if_true_fef(!fp.write(fileInMemory.begin(), fileInMemory.size()), "Failed to write to '%s'.", fileName.begin());
+	if_true_fef(!fp, "Failed to open '%.*s'.", LLC_VIEW_ARGS(fileName));
+	if_true_fef(!fp.write(fileInMemory.begin(), fileInMemory.size()), "Failed to write to '%s'.", LLC_VIEW_ARGS(fileName));
 #	endif // LLC_ESP32 || LLC_ESP8266
 #else // !LLC_ARDUINO
 	::FILE				* fp				= 0;
 	const int32_t				fileErr				= llc::fopen_s(fp, fileName, append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
-	if_true_vwf((fileErr > 0) ? -fileErr : fileErr, 0 != fileErr || 0 == fp, "Failed to create '%s' for %s.", fileName.begin(), append ? "appending" : "writing");
+	if_true_vwf((fileErr > 0) ? -fileErr : fileErr, 0 != fileErr || 0 == fp, "Failed to create '%s' for %s.", LLC_VIEW_ARGS(fileName), append ? "appending" : "writing");
 	if(fileInMemory.size() != fwrite(fileInMemory.begin(), 1, fileInMemory.size(), fp)) {
-		error_printf("Failed to write '%s'. Disk full? File size: %" LLC_FMT_U2 ".", fileName.begin(), fileInMemory.size());
+		error_printf("Failed to write '%.*s'. Disk full? File size: %" LLC_FMT_U2 ".", LLC_VIEW_ARGS(fileName), fileInMemory.size());
 		result				= -1;
 	}
 	fclose(fp);
 #endif // LLC_ARDUINO
-	llc_file_info_printf("'%s' written successfully.", fileName.begin());
+	llc_file_info_printf("'%s' written successfully.", LLC_VIEW_ARGS(fileName));
 	return result;
 }
 
-llc::err_t	llc::	fileDelete				(vcst_t usfileName)	{
-	llc::string 			fileName				= usfileName;
-	llc_file_info_printf("Deleting '%s'.", fileName.begin());
+llc::err_t	llc::fileDelete		(vcst_c & usfileName)	{
+	string 			fileName			= usfileName;
+	llc_file_info_printf("Deleting '%.*s'.", LLC_VIEW_ARGS(fileName));
 #ifdef LLC_WINDOWS
-	if_true_fef(FALSE == DeleteFileA(fileName.begin()), "Failed to delete '%s'.", fileName.begin());
+	if_true_fef(FALSE == DeleteFileA(fileName.begin()), "Failed to delete '%.*s'.", LLC_VIEW_ARGS(fileName));
 #elif defined(LLC_ANDROID)
 #elif defined(LLC_ARDUINO)
 #	if defined(LLC_ESP32) || defined(ESP8266)
 	FIX_SOC_PATH(fileName);
-	if_true_fef(0 == ::getSoCFileSystem().remove(fileName.begin()), "Failed to delete '%s'.", fileName.begin());
+	if_true_fef(0 == ::getSoCFileSystem().remove(fileNames.begin()), "Failed to delete '%.*s'.", LLC_VIEW_ARGS(fileName));
 #	elif defined(LLC_ATMEL)
 #	endif // LLC_ESP32 || LLC_ESP8266
 #else
-	if_fail_fef(unlink(fileName.begin()), "Failed to delete '%s'.", fileName.begin());
+	if_fail_fef(unlink(fileName.begin()), "Failed to delete '%.*s'.", LLC_VIEW_ARGS(fileName));
 #endif
-	llc_file_info_printf("'%s' deleted successfully.", fileName.begin());
-	return 0;
-}
-llc::err_t	llc::fileToMemory		(vcst_t folderPath, vcst_t fileName, llc::au0_t & fileBytes, ::llc::u2_t maxSize, uint64_t offset) {
-	llc::string			filePath			= {};
-	if_fail_fef(llc::pathNameCompose(folderPath, fileName, filePath), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
-	if_fail_fef(llc::fileToMemory(filePath, fileBytes, maxSize, offset), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
-	return 0;
-}
-llc::err_t	llc::fileFromMemory		(vcst_t folderPath, vcst_t fileName, vcu0_c fileInMemory, bool append) {
-	llc::string			filePath			= {}; 
-	if_fail_fef(llc::pathNameCompose(folderPath, fileName, filePath), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
-	if_fail_fef(llc::fileFromMemory(filePath, fileInMemory, append), "folderPath: '%.*s', fileName: '%.*s', append: %s.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName), (sc_c*)llc::b82st(append));
+	llc_file_info_printf("'%.*s' deleted successfully.", LLC_VIEW_ARGS(usfileName));
 	return 0;
 }
