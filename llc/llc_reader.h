@@ -32,7 +32,12 @@ nmsp llc
                 , "Span         :", ::llc::str      (Span.Begin), ',', ::llc::str(Span.End)
                 );
         }
-    };	
+    };
+
+	tplTstin	err_t	tokenView	(vcst_c & sourceText, cnst SToken<T> & token, vcst_t & output) {
+		rtrn sourceText.slice(output, token.Span.Begin, token.Span.End - token.Span.Begin);
+	}
+
 #ifdef LLC_ARDUINO
     tydf  s1_t tid_t;
 #else
