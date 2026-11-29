@@ -60,7 +60,7 @@ sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 		::llc::string path = {};
 		if_fail_fe(::llc::pathNameCompose(PNG_SUITE_DIRECTORY, PNG_INVALID_SIGNATURES[iFile], path));
 		cnst ::llc::vcst_t pathView = {path.begin(), path.size()};
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SIGNATURE, 0 <= ::llc::pngFileLoad(pngData, pathView) , "File:'%.*s'." , (int)pathView.size(), pathView.begin() );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SIGNATURE, 0 <= ::llc::pngFileLoad(pngData, pathView) , "File:'%.*s'." , LLC_VIEW_ARGS(pathView) );
 	}
 	rtrn 0;
 }
@@ -88,35 +88,35 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 
 		::llc::img8bgra interlacedImage = {}, nonInterlacedImage = {}, sourceImage = {};
 		cnst ::llc::err_t interlacedResult = ::llc::pngFileLoad(pngData, interlacedPathView, interlacedImage);
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed(interlacedResult) , "File:'%.*s', result:%i." , (int)interlacedPathView.size(), interlacedPathView.begin(), interlacedResult );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed(interlacedResult) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), interlacedResult );
 		if(::llc::failed(interlacedResult))
 			continue;
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_WIDTH, 32 != pngData.Header.Size.x , "File:'%.*s', width:%u, expected:32." , (int)pair.Interlaced.size(), pair.Interlaced.begin(), pngData.Header.Size.x );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_HEIGHT, 32 != pngData.Header.Size.y , "File:'%.*s', height:%u, expected:32." , (int)pair.Interlaced.size(), pair.Interlaced.begin(), pngData.Header.Size.y );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_COLOR_TYPE, pair.ColorType != pngData.Header.ColorType , "File:'%.*s', color type:%u, expected:%u." , (int)pair.Interlaced.size(), pair.Interlaced.begin(), (unsigned)pngData.Header.ColorType, (unsigned)pair.ColorType );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_BIT_DEPTH, pair.BitDepth != pngData.Header.BitDepth , "File:'%.*s', bit depth:%i, expected:%i." , (int)pair.Interlaced.size(), pair.Interlaced.begin(), pngData.Header.BitDepth, pair.BitDepth );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_INTERLACE, 1 != pngData.Header.MethodInterlace , "File:'%.*s', interlace:%i, expected:1." , (int)pair.Interlaced.size(), pair.Interlaced.begin(), pngData.Header.MethodInterlace );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_WIDTH, 32 != pngData.Header.Size.x , "File:'%.*s', width:%u, expected:32." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.Size.x );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_HEIGHT, 32 != pngData.Header.Size.y , "File:'%.*s', height:%u, expected:32." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.Size.y );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_COLOR_TYPE, pair.ColorType != pngData.Header.ColorType , "File:'%.*s', color type:%u, expected:%u." , LLC_VIEW_ARGS(pair.Interlaced), (unsigned)pngData.Header.ColorType, (unsigned)pair.ColorType );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_BIT_DEPTH, pair.BitDepth != pngData.Header.BitDepth , "File:'%.*s', bit depth:%i, expected:%i." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.BitDepth, pair.BitDepth );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_INTERLACE, 1 != pngData.Header.MethodInterlace , "File:'%.*s', interlace:%i, expected:1." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.MethodInterlace );
 
 		cnst ::llc::err_t nonInterlacedResult = ::llc::pngFileLoad(pngData, nonInterlacedPathView, nonInterlacedImage);
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed(nonInterlacedResult) , "File:'%.*s', result:%i." , (int)nonInterlacedPathView.size(), nonInterlacedPathView.begin(), nonInterlacedResult );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed(nonInterlacedResult) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(nonInterlacedPathView), nonInterlacedResult );
 		if(::llc::failed(nonInterlacedResult))
 			continue;
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_WIDTH, 32 != pngData.Header.Size.x , "File:'%.*s', width:%u, expected:32." , (int)pair.NonInterlaced.size(), pair.NonInterlaced.begin(), pngData.Header.Size.x );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_HEIGHT, 32 != pngData.Header.Size.y , "File:'%.*s', height:%u, expected:32." , (int)pair.NonInterlaced.size(), pair.NonInterlaced.begin(), pngData.Header.Size.y );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_COLOR_TYPE, pair.ColorType != pngData.Header.ColorType , "File:'%.*s', color type:%u, expected:%u." , (int)pair.NonInterlaced.size(), pair.NonInterlaced.begin(), (unsigned)pngData.Header.ColorType, (unsigned)pair.ColorType );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_BIT_DEPTH, pair.BitDepth != pngData.Header.BitDepth , "File:'%.*s', bit depth:%i, expected:%i." , (int)pair.NonInterlaced.size(), pair.NonInterlaced.begin(), pngData.Header.BitDepth, pair.BitDepth );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_INTERLACE, 0 != pngData.Header.MethodInterlace , "File:'%.*s', interlace:%i, expected:0." , (int)pair.NonInterlaced.size(), pair.NonInterlaced.begin(), pngData.Header.MethodInterlace );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_WIDTH, 32 != pngData.Header.Size.x , "File:'%.*s', width:%u, expected:32." , LLC_VIEW_ARGS(pair.NonInterlaced), pngData.Header.Size.x );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_HEIGHT, 32 != pngData.Header.Size.y , "File:'%.*s', height:%u, expected:32." , LLC_VIEW_ARGS(pair.NonInterlaced), pngData.Header.Size.y );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_COLOR_TYPE, pair.ColorType != pngData.Header.ColorType , "File:'%.*s', color type:%u, expected:%u." , LLC_VIEW_ARGS(pair.NonInterlaced), (unsigned)pngData.Header.ColorType, (unsigned)pair.ColorType );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_BIT_DEPTH, pair.BitDepth != pngData.Header.BitDepth , "File:'%.*s', bit depth:%i, expected:%i." , LLC_VIEW_ARGS(pair.NonInterlaced), pngData.Header.BitDepth, pair.BitDepth );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_INTERLACE, 0 != pngData.Header.MethodInterlace , "File:'%.*s', interlace:%i, expected:0." , LLC_VIEW_ARGS(pair.NonInterlaced), pngData.Header.MethodInterlace );
 
 		::llc::au0_t source = {};
-		if_fail_fef(::llc::fileToMemory(interlacedPathView, source), "Failed to read:'%.*s'.", (int)interlacedPathView.size(), interlacedPathView.begin());
+		if_fail_fef(::llc::fileToMemory(interlacedPathView, source), "Failed to read:'%.*s'.", LLC_VIEW_ARGS(interlacedPathView));
 		cnst ::llc::err_t sourceResult = ::llc::pngFileLoad(pngData, source.as<u0_c>(), sourceImage);
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_LOAD, ::llc::failed(sourceResult) , "File:'%.*s', result:%i." , (int)interlacedPathView.size(), interlacedPathView.begin(), sourceResult );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_LOAD, ::llc::failed(sourceResult) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), sourceResult );
 		if(::llc::failed(sourceResult))
 			continue;
 
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_IMAGE_SIZE, 32 * 32 != interlacedImage.size() , "File:'%.*s', texels:%u, expected:1024." , (int)pair.Interlaced.size(), pair.Interlaced.begin(), interlacedImage.size() );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_IMAGE_SIZE, interlacedImage.size() != nonInterlacedImage.size() , "Files:'%.*s'/'%.*s', texels:%u/%u." , (int)pair.Interlaced.size(), pair.Interlaced.begin() , (int)pair.NonInterlaced.size(), pair.NonInterlaced.begin() , interlacedImage.size(), nonInterlacedImage.size() );
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_IMAGE_SIZE, interlacedImage.size() != sourceImage.size() , "File:'%.*s', file/source texels:%u/%u." , (int)pair.Interlaced.size(), pair.Interlaced.begin(), interlacedImage.size(), sourceImage.size() );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_IMAGE_SIZE, 32 * 32 != interlacedImage.size() , "File:'%.*s', texels:%u, expected:1024." , LLC_VIEW_ARGS(pair.Interlaced), interlacedImage.size() );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_IMAGE_SIZE, interlacedImage.size() != nonInterlacedImage.size() , "Files:'%.*s'/'%.*s', texels:%u/%u." , LLC_VIEW_ARGS(pair.Interlaced) , LLC_VIEW_ARGS(pair.NonInterlaced) , interlacedImage.size(), nonInterlacedImage.size() );
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_IMAGE_SIZE, interlacedImage.size() != sourceImage.size() , "File:'%.*s', file/source texels:%u/%u." , LLC_VIEW_ARGS(pair.Interlaced), interlacedImage.size(), sourceImage.size() );
 		if(32 * 32 != interlacedImage.size() || interlacedImage.size() != nonInterlacedImage.size() || interlacedImage.size() != sourceImage.size())
 			continue;
 
@@ -132,8 +132,8 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 				cnst ::llc::u2_t interlacedTexel = interlacedImage[y][x];
 				cnst ::llc::u2_t nonInterlacedTexel = nonInterlacedImage[y][x];
 				cnst ::llc::u2_t sourceTexel = sourceImage[y][x];
-				LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INTERLACED_TEXEL, interlacedTexel != nonInterlacedTexel , "Files:'%.*s'/'%.*s', cell:{%u,%u}, interlaced:0x%08X, non-interlaced:0x%08X." , (int)pair.Interlaced.size(), pair.Interlaced.begin() , (int)pair.NonInterlaced.size(), pair.NonInterlaced.begin() , x, y, interlacedTexel, nonInterlacedTexel );
-				LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_TEXEL, interlacedTexel != sourceTexel , "File:'%.*s', cell:{%u,%u}, file:0x%08X, source:0x%08X." , (int)pair.Interlaced.size(), pair.Interlaced.begin() , x, y, interlacedTexel, sourceTexel );
+				LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INTERLACED_TEXEL, interlacedTexel != nonInterlacedTexel , "Files:'%.*s'/'%.*s', cell:{%u,%u}, interlaced:0x%08X, non-interlaced:0x%08X." , LLC_VIEW_ARGS(pair.Interlaced) , LLC_VIEW_ARGS(pair.NonInterlaced) , x, y, interlacedTexel, nonInterlacedTexel );
+				LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_TEXEL, interlacedTexel != sourceTexel , "File:'%.*s', cell:{%u,%u}, file:0x%08X, source:0x%08X." , LLC_VIEW_ARGS(pair.Interlaced) , x, y, interlacedTexel, sourceTexel );
 			}
 		}
 		always_printf("PNG pair '%.*s' / '%.*s': expected 32x32, color type:%u, bit depth:%i; actual:%ux%u / %ux%u; file-load returns:%i/%i, memory-load:%i; pixel comparison:%s. Images: %.*s.", LLC_VIEW_ARGS(pair.Interlaced), LLC_VIEW_ARGS(pair.NonInterlaced), (::llc::u2_t)pair.ColorType, pair.BitDepth, interlacedImage.metrics().x, interlacedImage.metrics().y, nonInterlacedImage.metrics().x, nonInterlacedImage.metrics().y, interlacedResult, nonInterlacedResult, sourceResult, testErrorCount(errors) == failuresBefore ? "PASS" : "FAIL", LLC_VIEW_ARGS(::llc::get_value_namev(PNG_TEST_RESULT_INTERLACED_TEXEL)));

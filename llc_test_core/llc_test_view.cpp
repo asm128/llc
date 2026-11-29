@@ -970,10 +970,10 @@ sttc ::llc::err_t testStringSplitCollection(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, result != 2 , "String collection result:%i, expected:2.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, output.size() != 2 , "String collection count:%u, expected:2.", output.size() );
 	if(1 <= output.size()) {
-		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, output[0] != "a" , "String collection field 0:'%.*s', expected:'a'." , (int)output[0].size(), output[0].begin() );
+		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, output[0] != "a" , "String collection field 0:'%.*s', expected:'a'." , LLC_VIEW_ARGS(output[0]) );
 	}
 	if(2 <= output.size()) {
-		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, output[1] != "b" , "String collection field 1:'%.*s', expected:'b'." , (int)output[1].size(), output[1].begin() );
+		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, output[1] != "b" , "String collection field 1:'%.*s', expected:'b'." , LLC_VIEW_ARGS(output[1]) );
 	}
 
 	rtrn 0;

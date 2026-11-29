@@ -131,19 +131,19 @@ sttc ::llc::err_t testBase64Vectors(::llc::ATestError & errors) {
 		cnst SBase64Vector & vector = vectors[iVector];
 		::llc::string encoded;
 		cnst ::llc::err_t encodeResult = ::llc::base64Encode(vector.Binary.as<u0_c>(), encoded);
-		always_printf("Vector:%u input:'%.*s' (%u bytes)\nEncoded:'%.*s'\nExpected:'%.*s'\nReturn:%i.", iVector, (int)vector.Binary.size(), vector.Binary.begin(), vector.Binary.size(), (int)encoded.size(), encoded.begin(), LLC_VIEW_ARGS(vector.Encoded), encodeResult);
+		always_printf("Vector:%u input:'%.*s' (%u bytes)\nEncoded:'%.*s'\nExpected:'%.*s'\nReturn:%i.", iVector, LLC_VIEW_ARGS(vector.Binary), vector.Binary.size(), LLC_VIEW_ARGS(encoded), LLC_VIEW_ARGS(vector.Encoded), encodeResult);
 		LLC_TEST_REQUIREF(errors, BASE64_TEST_RESULT_ENCODE_VECTOR, ::llc::failed(encodeResult) , "Reference encode failed. vector:%u, input:%u, result:%i." , iVector, vector.Binary.size(), encodeResult );
 		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_ENCODE_SIZE, encoded.size() != vector.Encoded.size() , "Encoded size mismatch. vector:%u, input:%u, actual:%u, expected:%u." , iVector, vector.Binary.size(), encoded.size(), vector.Encoded.size() );
-		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_ENCODE_VECTOR, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), vector.Encoded.as<u0_c>()) , "Encoded value mismatch. vector:%u, input:'%.*s', actual:'%.*s', expected:'%.*s'." , iVector, (int)vector.Binary.size(), vector.Binary.begin(), (int)encoded.size(), encoded.begin(), (int)vector.Encoded.size(), vector.Encoded.begin() );
+		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_ENCODE_VECTOR, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), vector.Encoded.as<u0_c>()) , "Encoded value mismatch. vector:%u, input:'%.*s', actual:'%.*s', expected:'%.*s'." , iVector, LLC_VIEW_ARGS(vector.Binary), LLC_VIEW_ARGS(encoded), LLC_VIEW_ARGS(vector.Encoded) );
 		if(encoded.size())
 			LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_TERMINATOR, encoded.begin()[encoded.size()] , "Encoded terminator mismatch. vector:%u, size:%u, terminator:0x%02X." , iVector, encoded.size(), encoded.begin()[encoded.size()] );
 
 		::llc::au0_t decoded;
 		cnst ::llc::err_t decodeResult = ::llc::base64Decode(vector.Encoded, decoded);
-		//always_printf("Decoded:'%.*s' (%u bytes); expected:'%.*s' (%u bytes); return:%i; bytes:%s.", (int)decoded.size(), decoded.begin(), decoded.size(), (int)vector.Binary.size(), vector.Binary.begin(), vector.Binary.size(), decodeResult, bytesMismatch(decoded.as<u0_c>(), vector.Binary.as<u0_c>()) ? "FAIL" : "PASS");
+		//always_printf("Decoded:'%.*s' (%u bytes); expected:'%.*s' (%u bytes); return:%i; bytes:%s.", LLC_VIEW_ARGS(decoded), decoded.size(), LLC_VIEW_ARGS(vector.Binary), vector.Binary.size(), decodeResult, bytesMismatch(decoded.as<u0_c>(), vector.Binary.as<u0_c>()) ? "FAIL" : "PASS");
 		LLC_TEST_REQUIREF(errors, BASE64_TEST_RESULT_DECODE_VECTOR, ::llc::failed(decodeResult) , "Reference decode failed. vector:%u, input:%u, result:%i." , iVector, vector.Encoded.size(), decodeResult );
 		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_DECODE_SIZE, decoded.size() != vector.Binary.size() , "Decoded size mismatch. vector:%u, input:%u, actual:%u, expected:%u." , iVector, vector.Encoded.size(), decoded.size(), vector.Binary.size() );
-		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_DECODE_VECTOR, bytesMismatch(::llc::vcu0_t{decoded.begin(), decoded.size()}, vector.Binary.as<u0_c>()) , "Decoded value mismatch. vector:%u, encoded:'%.*s', actual:%u bytes, expected:%u bytes." , iVector, (int)vector.Encoded.size(), vector.Encoded.begin(), decoded.size(), vector.Binary.size() );
+		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_DECODE_VECTOR, bytesMismatch(::llc::vcu0_t{decoded.begin(), decoded.size()}, vector.Binary.as<u0_c>()) , "Decoded value mismatch. vector:%u, encoded:'%.*s', actual:%u bytes, expected:%u bytes." , iVector, LLC_VIEW_ARGS(vector.Encoded), decoded.size(), vector.Binary.size() );
 		if(decoded.size())
 			LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_TERMINATOR, decoded.begin()[decoded.size()] , "Decoded terminator mismatch. vector:%u, size:%u, terminator:0x%02X." , iVector, decoded.size(), decoded.begin()[decoded.size()] );
 	}
@@ -179,7 +179,7 @@ sttc ::llc::err_t testBase64Alphabets(::llc::ATestError & errors) {
 	::llc::string encoded;
 	cnst ::llc::err_t encodeResult = ::llc::base64EncodeFS({binary}, encoded);
 	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_FILESYSTEM_ENCODE_RESULT, ::llc::failed(encodeResult) , "Filesystem-safe encode result:%i.", encodeResult);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_FILESYSTEM_ALPHABET, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), ::llc::vcst_t{"-_8="}.as<u0_c>()) , "Filesystem-safe encoded:'%.*s', expected:'-_8='.", (int)encoded.size(), encoded.begin());
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_FILESYSTEM_ALPHABET, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), ::llc::vcst_t{"-_8="}.as<u0_c>()) , "Filesystem-safe encoded:'%.*s', expected:'-_8='.", LLC_VIEW_ARGS(encoded));
 	::llc::au0_t decoded;
 	cnst ::llc::err_t decodeResult = ::llc::base64DecodeFS(::llc::vcst_t{encoded.begin(), encoded.size()}, decoded);
 	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_FILESYSTEM_DECODE_RESULT, ::llc::failed(decodeResult) , "Filesystem-safe decode result:%i.", decodeResult);
@@ -189,7 +189,7 @@ sttc ::llc::err_t testBase64Alphabets(::llc::ATestError & errors) {
 	encoded.clear();
 	cnst ::llc::err_t customEncode = ::llc::base64Encode(BASE64_REVERSED_SYMBOLS, '*', {zero}, encoded);
 	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_CUSTOM_ENCODE_RESULT, ::llc::failed(customEncode) , "Custom encode result:%i.", customEncode);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_CUSTOM_ALPHABET, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), ::llc::vcst_t{"//**"}.as<u0_c>()) , "Custom encoded:'%.*s', expected:'//**'.", (int)encoded.size(), encoded.begin());
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_CUSTOM_ALPHABET, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), ::llc::vcst_t{"//**"}.as<u0_c>()) , "Custom encoded:'%.*s', expected:'//**'.", LLC_VIEW_ARGS(encoded));
 	decoded.clear();
 	cnst ::llc::err_t customDecode = ::llc::base64Decode(BASE64_REVERSED_SYMBOLS, '*', ::llc::vcst_t{encoded.begin(), encoded.size()}, decoded);
 	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_CUSTOM_DECODE_RESULT, ::llc::failed(customDecode) , "Custom decode result:%i.", customDecode);
@@ -198,7 +198,7 @@ sttc ::llc::err_t testBase64Alphabets(::llc::ATestError & errors) {
 	encoded.clear();
 	cnst ::llc::err_t staticEncode = ::llc::base64Encode(BASE64_REVERSED_MAP, {zero}, encoded);
 	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_STATIC_ENCODE_RESULT, ::llc::failed(staticEncode) , "Static-map encode result:%i.", staticEncode);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_STATIC_SYMBOL_MAP, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), ::llc::vcst_t{"//**"}.as<u0_c>()) , "Static-map encoded:'%.*s', expected:'//**'.", (int)encoded.size(), encoded.begin());
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_STATIC_SYMBOL_MAP, bytesMismatch(::llc::view<cnst ::llc::sc_t>{encoded.begin(), encoded.size()}.as<u0_c>(), ::llc::vcst_t{"//**"}.as<u0_c>()) , "Static-map encoded:'%.*s', expected:'//**'.", LLC_VIEW_ARGS(encoded));
 	decoded.clear();
 	cnst ::llc::err_t staticDecode = ::llc::base64Decode(BASE64_REVERSED_MAP, ::llc::vcst_t{encoded.begin(), encoded.size()}, decoded);
 	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_STATIC_DECODE_RESULT, ::llc::failed(staticDecode) , "Static-map decode result:%i.", staticDecode);
@@ -242,14 +242,14 @@ sttc ::llc::err_t testBase64DecodeRejected(::llc::ATestError & errors, ::llc::vc
 	cnst ::llc::u2_t capacityBefore = output.Size;
 	::llc::err_t decodeResult = 0;
 	cnst bool threw = ::llc::testThrows([&]() { decodeResult = ::llc::base64Decode(input, output); });
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_REJECT_THROW, threw , "Invalid decode threw. case:%.*s, input:%u." , (int)name.size(), name.begin(), input.size());
-	LLC_TEST_CHECKF(errors, rejection, false == ::llc::failed(decodeResult) , "Invalid decode returned success. case:%.*s, input:%u, result:%i." , (int)name.size(), name.begin(), input.size(), decodeResult);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_ADDRESS, output.begin() != outputBefore.begin() , "Rejected decode address. case:%.*s, actual:%p, expected:%p." , (int)name.size(), name.begin(), output.begin(), outputBefore.begin());
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_COUNT, output.size() != outputBefore.size() , "Rejected decode count. case:%.*s, actual:%u, expected:%u." , (int)name.size(), name.begin(), output.size(), outputBefore.size());
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CAPACITY, output.Size != capacityBefore , "Rejected decode capacity. case:%.*s, actual:%u, expected:%u." , (int)name.size(), name.begin(), output.Size, capacityBefore);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_REJECT_THROW, threw , "Invalid decode threw. case:%.*s, input:%u." , LLC_VIEW_ARGS(name), input.size());
+	LLC_TEST_CHECKF(errors, rejection, false == ::llc::failed(decodeResult) , "Invalid decode returned success. case:%.*s, input:%u, result:%i." , LLC_VIEW_ARGS(name), input.size(), decodeResult);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_ADDRESS, output.begin() != outputBefore.begin() , "Rejected decode address. case:%.*s, actual:%p, expected:%p." , LLC_VIEW_ARGS(name), output.begin(), outputBefore.begin());
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_COUNT, output.size() != outputBefore.size() , "Rejected decode count. case:%.*s, actual:%u, expected:%u." , LLC_VIEW_ARGS(name), output.size(), outputBefore.size());
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CAPACITY, output.Size != capacityBefore , "Rejected decode capacity. case:%.*s, actual:%u, expected:%u." , LLC_VIEW_ARGS(name), output.Size, capacityBefore);
 	if(output.begin() == outputBefore.begin()) {
-		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CONTENT, bytesMismatch(output, {expected}) , "Rejected decode content. case:%.*s, actual:%u bytes." , (int)name.size(), name.begin(), output.size());
-		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_TERMINATOR , output.size() > capacityBefore || output.begin()[output.size()] , "Rejected decode terminator. case:%.*s, address:%p, count:%u, capacity:%u." , (int)name.size(), name.begin(), output.begin(), output.size(), capacityBefore);
+		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CONTENT, bytesMismatch(output, {expected}) , "Rejected decode content. case:%.*s, actual:%u bytes." , LLC_VIEW_ARGS(name), output.size());
+		LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_TERMINATOR , output.size() > capacityBefore || output.begin()[output.size()] , "Rejected decode terminator. case:%.*s, address:%p, count:%u, capacity:%u." , LLC_VIEW_ARGS(name), output.begin(), output.size(), capacityBefore);
 	}
 	rtrn 0;
 }
@@ -283,7 +283,7 @@ sttc ::llc::err_t testBase64InvalidInput(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testBase64AlphabetRejected(::llc::ATestError & errors, ::llc::vcst_t alphabet, char pad, ::llc::vcst_t name) {
 	cnst ::llc::SBase64SymbolMap symbolMap = ::llc::base64SymbolMap(alphabet, pad);
-	LLC_TEST_REQUIREF(errors, BASE64_TEST_RESULT_INVALID_ALPHABET, false == ::llc::failed(symbolMap.Error), "Invalid alphabet map returned success. case:%.*s, result:%i.", (int)name.size(), name.begin(), symbolMap.Error);
+	LLC_TEST_REQUIREF(errors, BASE64_TEST_RESULT_INVALID_ALPHABET, false == ::llc::failed(symbolMap.Error), "Invalid alphabet map returned success. case:%.*s, result:%i.", LLC_VIEW_ARGS(name), symbolMap.Error);
 
 	cnst ::llc::u0_t binary[] = {'M'};
 	::llc::string encoded = "pre";
@@ -291,12 +291,12 @@ sttc ::llc::err_t testBase64AlphabetRejected(::llc::ATestError & errors, ::llc::
 	cnst ::llc::u2_t encodedCount = encoded.size(), encodedCapacity = encoded.Size;
 	::llc::err_t encodeResult = 0;
 	cnst bool encodeThrew = ::llc::testThrows([&]() { encodeResult = ::llc::base64Encode(symbolMap, ::llc::vcu0_t{binary}, encoded); });
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_REJECT_THROW, encodeThrew, "Invalid alphabet encode threw. case:%.*s.", (int)name.size(), name.begin());
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_INVALID_ALPHABET, false == ::llc::failed(encodeResult), "Invalid alphabet encode returned success. case:%.*s, result:%i.", (int)name.size(), name.begin(), encodeResult);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_ADDRESS, encoded.begin() != encodedAddress, "Rejected alphabet encode changed address. case:%.*s.", (int)name.size(), name.begin());
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_COUNT, encoded.size() != encodedCount, "Rejected alphabet encode count. case:%.*s, actual:%u, expected:%u.", (int)name.size(), name.begin(), encoded.size(), encodedCount);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CAPACITY, encoded.Size != encodedCapacity, "Rejected alphabet encode capacity. case:%.*s, actual:%u, expected:%u.", (int)name.size(), name.begin(), encoded.Size, encodedCapacity);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CONTENT, encoded != "pre", "Rejected alphabet encode content. case:%.*s, actual:%.*s.", (int)name.size(), name.begin(), (int)encoded.size(), encoded.begin());
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_REJECT_THROW, encodeThrew, "Invalid alphabet encode threw. case:%.*s.", LLC_VIEW_ARGS(name));
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_INVALID_ALPHABET, false == ::llc::failed(encodeResult), "Invalid alphabet encode returned success. case:%.*s, result:%i.", LLC_VIEW_ARGS(name), encodeResult);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_ADDRESS, encoded.begin() != encodedAddress, "Rejected alphabet encode changed address. case:%.*s.", LLC_VIEW_ARGS(name));
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_COUNT, encoded.size() != encodedCount, "Rejected alphabet encode count. case:%.*s, actual:%u, expected:%u.", LLC_VIEW_ARGS(name), encoded.size(), encodedCount);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CAPACITY, encoded.Size != encodedCapacity, "Rejected alphabet encode capacity. case:%.*s, actual:%u, expected:%u.", LLC_VIEW_ARGS(name), encoded.Size, encodedCapacity);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CONTENT, encoded != "pre", "Rejected alphabet encode content. case:%.*s, actual:%.*s.", LLC_VIEW_ARGS(name), LLC_VIEW_ARGS(encoded));
 
 	::llc::au0_t decoded = {0xA5, 0x5A};
 	cnst ::llc::u0_t expected[] = {0xA5, 0x5A};
@@ -304,12 +304,12 @@ sttc ::llc::err_t testBase64AlphabetRejected(::llc::ATestError & errors, ::llc::
 	cnst ::llc::u2_t decodedCount = decoded.size(), decodedCapacity = decoded.Size;
 	::llc::err_t decodeResult = 0;
 	cnst bool decodeThrew = ::llc::testThrows([&]() { decodeResult = ::llc::base64Decode(symbolMap, ::llc::vcst_t{"TQ=="}, decoded); });
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_REJECT_THROW, decodeThrew, "Invalid alphabet decode threw. case:%.*s.", (int)name.size(), name.begin());
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_INVALID_ALPHABET, false == ::llc::failed(decodeResult), "Invalid alphabet decode returned success. case:%.*s, result:%i.", (int)name.size(), name.begin(), decodeResult);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_ADDRESS, decoded.begin() != decodedAddress, "Rejected alphabet decode changed address. case:%.*s.", (int)name.size(), name.begin());
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_COUNT, decoded.size() != decodedCount, "Rejected alphabet decode count. case:%.*s, actual:%u, expected:%u.", (int)name.size(), name.begin(), decoded.size(), decodedCount);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CAPACITY, decoded.Size != decodedCapacity, "Rejected alphabet decode capacity. case:%.*s, actual:%u, expected:%u.", (int)name.size(), name.begin(), decoded.Size, decodedCapacity);
-	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CONTENT, bytesMismatch(decoded, {expected}), "Rejected alphabet decode content. case:%.*s, actual:%u bytes.", (int)name.size(), name.begin(), decoded.size());
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_REJECT_THROW, decodeThrew, "Invalid alphabet decode threw. case:%.*s.", LLC_VIEW_ARGS(name));
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_INVALID_ALPHABET, false == ::llc::failed(decodeResult), "Invalid alphabet decode returned success. case:%.*s, result:%i.", LLC_VIEW_ARGS(name), decodeResult);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_ADDRESS, decoded.begin() != decodedAddress, "Rejected alphabet decode changed address. case:%.*s.", LLC_VIEW_ARGS(name));
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_COUNT, decoded.size() != decodedCount, "Rejected alphabet decode count. case:%.*s, actual:%u, expected:%u.", LLC_VIEW_ARGS(name), decoded.size(), decodedCount);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CAPACITY, decoded.Size != decodedCapacity, "Rejected alphabet decode capacity. case:%.*s, actual:%u, expected:%u.", LLC_VIEW_ARGS(name), decoded.Size, decodedCapacity);
+	LLC_TEST_CHECKF(errors, BASE64_TEST_RESULT_PRESERVE_CONTENT, bytesMismatch(decoded, {expected}), "Rejected alphabet decode content. case:%.*s, actual:%u bytes.", LLC_VIEW_ARGS(name), decoded.size());
 	rtrn 0;
 }
 

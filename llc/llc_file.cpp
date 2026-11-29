@@ -184,7 +184,7 @@ llc::err_t	llc::fileJoin				(vcst_c & fileNameDst)	{
 	if_fail_fe(append_strings(fileNameSrc, fileNameDst, '.', iPart));
 	::FILE				* fpDest					= 0;
 	if_fail_fef(fopen_s(fpDest, fileNameDst, LLC_OPEN_MODE_WRITE), "%.*s", LLC_VIEW_ARGS(fileNameDst));
-	if_true_fef(0 == fpDest, "Failed to create file: %s.", LLC_VIEW_ARGS(fileNameDst));
+	if_true_fef(0 == fpDest, "Failed to create file: %.*s.", LLC_VIEW_ARGS(fileNameDst));
 	apod<u0_t>			fileInMemory				= {};
 	// Load each .split part and write it to the destionation file.
 	while(0 == fileToMemory(fileNameSrc, fileInMemory)) {	// Load first part and write it to the joined file.
@@ -254,9 +254,9 @@ llc::err_t	llc::fileToMemory			(vcst_c & usfileName, au0_t & fileInMemory, u2_t 
 llc::err_t	llc::fileFromMemory			(vcst_c & usfileName, vcu0_c & fileInMemory, bool append)	{
 	string			fileName					= usfileName;
 #ifdef LLC_DEBUG_FILE_CONTENTS
-	llc_file_info_printf("%.*s '%s':\n%.*s\n", append ? "Appending to" : "Writing", LLC_VIEW_ARGS(fileName), (int)fileInMemory.size(), (cnst char*)fileInMemory.begin());
+	llc_file_info_printf("%s '%.*s':\n%.*s\n", append ? "Appending to" : "Writing", LLC_VIEW_ARGS(fileName), (int)fileInMemory.size(), (cnst char*)fileInMemory.begin());
 #else
-	llc_file_info_printf("%.*s '%s'.", append ? "Appending to" : "Writing", LLC_VIEW_ARGS(fileName));
+	llc_file_info_printf("%s '%.*s'.", append ? "Appending to" : "Writing", LLC_VIEW_ARGS(fileName));
 #endif // LLC_DEBUG_FILE_CONTENTS
 
 	llc::err_t	result				= 0;
@@ -265,19 +265,19 @@ llc::err_t	llc::fileFromMemory			(vcst_c & usfileName, vcu0_c & fileInMemory, bo
 	FIX_SOC_PATH(fileName);
 	File 				fp	 				= ::getSoCFileSystem().open(fileName.begin(), append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
 	if_true_fef(!fp, "Failed to open '%.*s'.", LLC_VIEW_ARGS(fileName));
-	if_true_fef(!fp.write(fileInMemory.begin(), fileInMemory.size()), "Failed to write to '%s'.", LLC_VIEW_ARGS(fileName));
+	if_true_fef(!fp.write(fileInMemory.begin(), fileInMemory.size()), "Failed to write to '%.*s'.", LLC_VIEW_ARGS(fileName));
 #	endif // LLC_ESP32 || LLC_ESP8266
 #else // !LLC_ARDUINO
 	::FILE				* fp				= 0;
 	const int32_t				fileErr				= llc::fopen_s(fp, fileName, append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
-	if_true_vwf((fileErr > 0) ? -fileErr : fileErr, 0 != fileErr || 0 == fp, "Failed to create '%s' for %s.", LLC_VIEW_ARGS(fileName), append ? "appending" : "writing");
+	if_true_vwf((fileErr > 0) ? -fileErr : fileErr, 0 != fileErr || 0 == fp, "Failed to create '%.*s' for %s.", LLC_VIEW_ARGS(fileName), append ? "appending" : "writing");
 	if(fileInMemory.size() != fwrite(fileInMemory.begin(), 1, fileInMemory.size(), fp)) {
 		error_printf("Failed to write '%.*s'. Disk full? File size: %" LLC_FMT_U2 ".", LLC_VIEW_ARGS(fileName), fileInMemory.size());
 		result				= -1;
 	}
 	fclose(fp);
 #endif // LLC_ARDUINO
-	llc_file_info_printf("'%s' written successfully.", LLC_VIEW_ARGS(fileName));
+	llc_file_info_printf("'%.*s' written successfully.", LLC_VIEW_ARGS(fileName));
 	return result;
 }
 

@@ -143,10 +143,10 @@ tplt<tpnm T, ::llc::u2_t N>
 sttc ::llc::err_t testNumericStrValue(::llc::ATestError & errors, T value, ::llc::vcst_t expected) {
 	auto				storage	= ::llc::str(value);
 	auto				text	= ::llc::str(storage);
-	always_printf("STR numeric conversion: source width:%u bits; expected:'%.*s'; actual:'%.*s' (%u bytes); text:%s.", (::llc::u2_t)bcof(T), LLC_VIEW_ARGS(expected), (int)text.size(), text.begin(), text.size(), stringMismatch(text, expected) ? "FAIL" : "PASS");
+	always_printf("STR numeric conversion: source width:%u bits; expected:'%.*s'; actual:'%.*s' (%u bytes); text:%s.", (::llc::u2_t)bcof(T), LLC_VIEW_ARGS(expected), LLC_VIEW_ARGS(text), text.size(), stringMismatch(text, expected) ? "FAIL" : "PASS");
 	::llc::testTraceBytes("Numeric source representation", ::llc::view<cnst T>{&value, 1}.tplt as<u0_c>());
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_RESULT_TYPE, false == (::std::is_same_v<decltype(storage), ::llc::sstring<N>>) , "result type mismatch. capacity:%u, expected:%u." , ::llc::size(storage.Storage), N );
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_TEXT, stringMismatch(text, expected) , "actual:'%.*s'/%u, expected:'%.*s'/%u." , (int)text.size(), text.begin(), text.size(), (int)expected.size(), expected.begin(), expected.size());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_TEXT, stringMismatch(text, expected) , "actual:'%.*s'/%u, expected:'%.*s'/%u." , LLC_VIEW_ARGS(text), text.size(), LLC_VIEW_ARGS(expected), expected.size());
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_RANGE, text.begin() != storage.begin() , "numeric text begin:%p, expected:%p.", text.begin(), storage.begin());
 	LLC_TEST_REQUIREF(errors, STR_TEST_RESULT_NUMERIC_CAPACITY, text.size() >= ::llc::size(storage.Storage) , "numeric text size:%u, capacity:%u.", text.size(), ::llc::size(storage.Storage));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_TERMINATION, storage.Storage[text.size()] , "numeric terminator:%i, expected:0.", storage.Storage[text.size()]);
@@ -277,8 +277,8 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	for(::llc::u2_t iCase = 0; iCase < ::llc::size(cases); ++iCase) {
 		::llc::string actual = {};
 		cnst ::llc::err_t result = ::llc::camelCase(cases[iCase].Input, actual);
-		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE_RESULT, ::llc::failed(result) , "Case:%u, result:%i, input:'%.*s'." , iCase, result, (int)cases[iCase].Input.size(), cases[iCase].Input.begin());
-		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE, stringMismatch(actual, cases[iCase].Expected) , "Case:%u, input:'%.*s', actual:'%.*s', expected:'%.*s'." , iCase , (int)cases[iCase].Input.size(), cases[iCase].Input.begin() , (int)actual.size(), actual.begin() , (int)cases[iCase].Expected.size(), cases[iCase].Expected.begin() );
+		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE_RESULT, ::llc::failed(result) , "Case:%u, result:%i, input:'%.*s'." , iCase, result, LLC_VIEW_ARGS(cases[iCase].Input));
+		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE, stringMismatch(actual, cases[iCase].Expected) , "Case:%u, input:'%.*s', actual:'%.*s', expected:'%.*s'." , iCase , LLC_VIEW_ARGS(cases[iCase].Input) , LLC_VIEW_ARGS(actual) , LLC_VIEW_ARGS(cases[iCase].Expected) );
 	}
 	rtrn 0;
 }
@@ -291,9 +291,9 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	auto				constArrayText		= ::llc::str(constArray);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_ARRAY_TYPE, false == (::std::is_same_v<decltype(mutableArrayText), ::llc::vcst_t>) , "Mutable array result type mismatch. size:%u." , mutableArrayText.size() );
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_ARRAY_TYPE, false == (::std::is_same_v<decltype(constArrayText), ::llc::vcst_t>) , "Const array result type mismatch. size:%u." , constArrayText.size() );
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_ARRAY_RANGE, stringMismatch(mutableArrayText, "alpha") , "Mutable array text:'%.*s', expected:'alpha'.", (int)mutableArrayText.size(), mutableArrayText.begin());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_ARRAY_RANGE, stringMismatch(mutableArrayText, "alpha") , "Mutable array text:'%.*s', expected:'alpha'.", LLC_VIEW_ARGS(mutableArrayText));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_ARRAY_BEGIN, mutableArrayText.begin() != mutableArray , "Mutable array begin:%p, expected:%p.", mutableArrayText.begin(), mutableArray);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_ARRAY_RANGE, stringMismatch(constArrayText, "beta") , "Const array text:'%.*s', expected:'beta'.", (int)constArrayText.size(), constArrayText.begin());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_ARRAY_RANGE, stringMismatch(constArrayText, "beta") , "Const array text:'%.*s', expected:'beta'.", LLC_VIEW_ARGS(constArrayText));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_ARRAY_BEGIN, constArrayText.begin() != constArray , "Const array begin:%p, expected:%p.", constArrayText.begin(), constArray);
 
 	::llc::sc_t		countedStorage[]		= {'c', 'o', 0, 'u', 'n', 't'};
@@ -330,9 +330,9 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	auto				constStaticView		= ::llc::str(constStaticText);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_STATIC_TYPE, false == (::std::is_same_v<decltype(mutableStaticView), ::llc::vstr_t>) , "Mutable sttc result type mismatch. size:%u." , mutableStaticView.size() );
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_TYPE, false == (::std::is_same_v<decltype(constStaticView), ::llc::vcst_t>) , "Const sttc result type mismatch. size:%u." , constStaticView.size() );
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STATIC_RANGE, stringMismatch(mutableStaticView, "static") , "Mutable sttc text:'%.*s'.", (int)mutableStaticView.size(), mutableStaticView.begin());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STATIC_RANGE, stringMismatch(mutableStaticView, "static") , "Mutable sttc text:'%.*s'.", LLC_VIEW_ARGS(mutableStaticView));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_STATIC_BEGIN, mutableStaticView.begin() != staticText.begin() , "Mutable sttc begin:%p, expected:%p.", mutableStaticView.begin(), staticText.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_TEXT, stringMismatch(constStaticView, "static") , "Const sttc text:'%.*s'.", (int)constStaticView.size(), constStaticView.begin());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_TEXT, stringMismatch(constStaticView, "static") , "Const sttc text:'%.*s'.", LLC_VIEW_ARGS(constStaticView));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_BEGIN, constStaticView.begin() != staticText.begin() , "Const sttc begin:%p, expected:%p.", constStaticView.begin(), staticText.begin());
 
 	::llc::asc_t	dynamicText		= {'p', 'o', 'd'};
@@ -341,9 +341,9 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	auto				constDynamicView	= ::llc::str(::llc::vcst_t{constDynamicText.begin(), constDynamicText.size()});
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_POD_TYPE, false == (::std::is_same_v<decltype(mutableDynamicView), ::llc::vcst_t>) , "Mutable POD result type mismatch. size:%u." , mutableDynamicView.size() );
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_POD_TYPE, false == (::std::is_same_v<decltype(constDynamicView), ::llc::vcst_t>) , "Const POD result type mismatch. size:%u." , constDynamicView.size() );
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_POD_RANGE, stringMismatch(mutableDynamicView, "pod") , "Mutable POD text:'%.*s'.", (int)mutableDynamicView.size(), mutableDynamicView.begin());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_POD_RANGE, stringMismatch(mutableDynamicView, "pod") , "Mutable POD text:'%.*s'.", LLC_VIEW_ARGS(mutableDynamicView));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_POD_BEGIN, mutableDynamicView.begin() != dynamicText.begin() , "Mutable POD begin:%p, expected:%p.", mutableDynamicView.begin(), dynamicText.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_POD_TEXT, stringMismatch(constDynamicView, "pod") , "Const POD text:'%.*s'.", (int)constDynamicView.size(), constDynamicView.begin());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_POD_TEXT, stringMismatch(constDynamicView, "pod") , "Const POD text:'%.*s'.", LLC_VIEW_ARGS(constDynamicView));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_POD_BEGIN, constDynamicView.begin() != dynamicText.begin() , "Const POD begin:%p, expected:%p.", constDynamicView.begin(), dynamicText.begin());
 
 	cnst ::llc::asc_t	emptyDynamic;
@@ -359,8 +359,8 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 
 	auto trueText	= ::llc::str(true);
 	auto falseText	= ::llc::str(false);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_BOOL_TEXT, stringMismatch(trueText, "true") , "True text:'%.*s'.", (int)trueText.size(), trueText.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_FALSE_TEXT, stringMismatch(falseText, "false") , "False text:'%.*s'.", (int)falseText.size(), falseText.begin());
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_BOOL_TEXT, stringMismatch(trueText, "true") , "True text:'%.*s'.", LLC_VIEW_ARGS(trueText));
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_FALSE_TEXT, stringMismatch(falseText, "false") , "False text:'%.*s'.", LLC_VIEW_ARGS(falseText));
 	if_fail_fe(testNumericStr(errors));
 	if_fail_fe(testCharacterCase(errors));
 	if_fail_fe(testStringFunctions(errors));
