@@ -22,6 +22,8 @@ GDEFINE_ENUM_VALUED(EXPRESSION_TEST_RESULT, REUSE					, 12, "Reused format token
 GDEFINE_ENUM_VALUED(EXPRESSION_TEST_RESULT, ROLLBACK					, 13, "Failed formatting changed the caller output.");
 GDEFINE_ENUM_VALUED(EXPRESSION_TEST_RESULT, DATE					, 14, "Date field formatting or cached formatting differs.");
 
+usns llc;
+
 sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::keyval<::llc::vcst_t> bindings[] = {{"hh", "03"}, {"mm", "04"}, {"empty", ""}};
 	::llc::string examples;
@@ -99,7 +101,7 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	LLC_TEST_CHECK(errors, EXPRESSION_TEST_RESULT_DATE, fresh != cached);
 	always_printf("Date formatting, %u values: parse+format=%" LLC_FMT_U3 " us, reused tokens=%" LLC_FMT_U3 " us.", iterations, parseAndFormat, timer.LastTimeMicroseconds);
 	if_fail_fe(::llc::append_strings(examples, "\nTiming for ", ::llc::str(iterations), " dates (microseconds):\nParse + format: ", ::llc::str(parseAndFormat), "\nReused tokens:  ", ::llc::str(timer.LastTimeMicroseconds), "\n"));
-	if_fail_fe(::llc::fileFromMemory(outputFolder, "formatting_examples.txt", examples.cc().cu8()));
+	if_fail_fe(::llc::fileFromMemory(outputFolder, "formatting_examples.txt", examples.as<u0_c>()));
 	rtrn 0;
 }
 
@@ -108,17 +110,17 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	cnst ::llc::vcst_t			validExpression			= "application.test_udp";
 	::llc::SExpressionReader	validReader				= {};
 	cnst ::llc::err_t			validResult				= ::llc::expressionReaderParse(validReader, validExpression);
-	always_printf("EXPRESSION input:'%.*s'; expected parse success; result:%i, tokens:%u.", LLC_VIEW_ARGS(validExpression), validResult, validReader.Token.size());
+	always_printf("EXPRESSION input:'%.*s'; expected parse success; result:%i, tokens:%u.", LLC_VIEW_ARGS(validExpression), validResult, validReader.Reader.Token.size());
 	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_RESULT, ::llc::failed(validResult) , "Result:%i." , validResult );
-	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_TOKEN_COUNT, 0 == validReader.Token.size() , "Expression:%.*s." , LLC_VIEW_ARGS(validExpression) );
-	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_VIEW_COUNT, validReader.View.size() != validReader.Token.size() , "Views:%u, tokens:%u." , validReader.View.size(), validReader.Token.size() );
-	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_COUNT, validReader.Tree.size() != validReader.Token.size() , "Tree nodes:%u, tokens:%u." , validReader.Tree.size(), validReader.Token.size() );
-	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_ROOT_VIEW, validReader.View[0] != validExpression , "Root:%.*s, expected:%.*s." , LLC_VIEW_ARGS(validReader.View[0]), LLC_VIEW_ARGS(validExpression) );
-	for(::llc::u2_t iNode = 0; iNode < validReader.Tree.size(); ++iNode) {
-		always_printf("Token:%u type:%s parent:%i span:%u..%u text:'%.*s'.", iNode, ::llc::get_value_namep(validReader.Token[iNode].Type), validReader.Token[iNode].ParentIndex, validReader.Token[iNode].Span.Begin, validReader.Token[iNode].Span.End, LLC_VIEW_ARGS(validReader.View[iNode]));
-		LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, 0 == validReader.Tree[iNode].get_ref() , "Null node:%u." , iNode );
-		if(validReader.Tree[iNode])
-			LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, validReader.Tree[iNode]->Token != &validReader.Token[iNode] , "Node:%u, token:%p, expected:%p." , iNode, validReader.Tree[iNode]->Token, &validReader.Token[iNode] );
+	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_TOKEN_COUNT, 0 == validReader.Reader.Token.size() , "Expression:%.*s." , LLC_VIEW_ARGS(validExpression) );
+	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_VIEW_COUNT, validReader.Reader.View.size() != validReader.Reader.Token.size() , "Views:%u, tokens:%u." , validReader.Reader.View.size(), validReader.Reader.Token.size() );
+	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_COUNT, validReader.Reader.Tree.size() != validReader.Reader.Token.size() , "Tree nodes:%u, tokens:%u." , validReader.Reader.Tree.size(), validReader.Reader.Token.size() );
+	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_ROOT_VIEW, validReader.Reader.View[0] != validExpression , "Root:%.*s, expected:%.*s." , LLC_VIEW_ARGS(validReader.Reader.View[0]), LLC_VIEW_ARGS(validExpression) );
+	for(::llc::u2_t iNode = 0; iNode < validReader.Reader.Tree.size(); ++iNode) {
+		always_printf("Token:%u type:%s parent:%i span:%u..%u text:'%.*s'.", iNode, ::llc::get_value_namep(validReader.Reader.Token[iNode].Type), validReader.Reader.Token[iNode].ParentIndex, validReader.Reader.Token[iNode].Span.Begin, validReader.Reader.Token[iNode].Span.End, LLC_VIEW_ARGS(validReader.Reader.View[iNode]));
+		LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, 0 == validReader.Reader[iNode].get_ref() , "Null node:%u." , iNode );
+		if(validReader.Reader[iNode])
+			LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, validReader.Reader[iNode]->Token != &validReader.Reader.Token[iNode] , "Node:%u, token:%p, expected:%p." , iNode, validReader.Reader[iNode]->Token, &validReader.Reader.Token[iNode] );
 	}
 
 	::llc::SExpressionReader	invalidReader			= {};

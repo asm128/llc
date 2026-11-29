@@ -17,9 +17,9 @@ namespace llc
 		u3_t					LastValue				;
 		vcst_t					Output					;
 		vcst_t					Expression				;
-		bool					LastValueCarry			;
+		b8_t					LastValueCarry			;
 
-		err_t					SetBoolCarry			(bool evalResult, vcst_t & output)	{
+		err_t					SetBoolCarry			(b8_t evalResult, vcst_t & output)	{
 			IndexJSONResult			= -5;
 			LastValueCarry			= true	;
 			LastValue				= evalResult ? 1 : 0;
@@ -32,14 +32,17 @@ namespace llc
 		aobj<SEvaluationStepResult>	Results;
 	};
 
-			err_t		jsonExpressionResolve		(const SExpressionReader & reader, const SJSONReader & inputJSON, u2_t indexNodeJSON, SJSONExpressionSolver & results, vcst_t & output);
-			err_t		jsonExpressionResolve		(const SExpressionReader & reader, const SJSONReader & inputJSON, u2_t indexNodeJSON, vcst_t & output);
-	stin	err_t		jsonExpressionResolve		(const SExpressionReader & reader, const SJSONReader & inputJSON, u2_t indexNodeJSON)	{ vcst_t dead; return jsonExpressionResolve(reader, inputJSON, indexNodeJSON, dead); }
+			err_t		jsonExpressionResolve		(cnst SExpressionReader & reader, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, SJSONExpressionSolver & results, vcst_t & output, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC);
+			err_t		jsonExpressionResolve		(cnst SExpressionReader & reader, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, vcst_t & output, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC);
+	stin	err_t		jsonExpressionResolve		(cnst SExpressionReader & reader, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC)	{ vcst_t dead; return jsonExpressionResolve(reader, inputJSON, indexNodeJSON, dead, options); }
 
-			err_t		jsonExpressionResolve		(vcst_t expression, const SJSONReader & inputJSON, u2_t indexNodeJSON, vcst_t & output);
-	stin	err_t		jsonExpressionResolve		(vcst_t expression, const SJSONReader & inputJSON, u2_t indexNodeJSON) { vcst_t dead; return jsonExpressionResolve(expression, inputJSON, indexNodeJSON, dead); }
-
-			err_t		jsonStringFormat			(vcst_t format, const SJSONReader & inputJSON, u2_t indexNodeJSON, asc_t & output);
+			err_t		jsonExpressionResolve		(vcst_c & expressionText, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, vcst_t & output, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC);
+	stin	err_t		jsonExpressionResolve		(vcst_c & expressionText, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC) { vcst_t dead; return jsonExpressionResolve(expressionText, inputJSON, indexNodeJSON, dead, options); }
+	stin	err_t		jsonStringFormat			(vcst_c & formatText, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, asc_t & output, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC)					{
+		rtrn expressionStringFormat(formatText, [&options, inputJSON, indexNodeJSON](vcst_c & expression, vcst_t & resolved) {
+			rtrn jsonExpressionResolve(expression, inputJSON, indexNodeJSON, resolved, options);
+		}, output);
+	}
 } // namespace
 
 #endif // LLC_JSON_EXPRESSION_9238749283744

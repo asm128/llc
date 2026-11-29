@@ -4,58 +4,67 @@
 #include "llc_slice.h"
 #include "llc_parse.h"
 #include "llc_functional.h"
+#include "llc_bit.h"
 
 #ifndef LLC_EXPRESSION_H_23627
 #define LLC_EXPRESSION_H_23627
 
 namespace llc
 {
-	GDEFINE_ENUM_TYPE (EXPRESSION_READER_TYPE, int8_t);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_ANY		,  0);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_KEY		,  1);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_INDEX	,  2);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_BOOL	,  3);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_AND		,  4);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_OR		,  5);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_EQUALS	,  6);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, KEY			,  7);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, LITERAL		,  8);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, UNARY_NOT	,  9);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, CODEPOINT	, 10);
-	GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, UNKNOWN		, -1);
+    GDEFINE_ENUM_TYPE (EXPRESSION_READER_TYPE, int8_t);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_ANY		,  0);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_KEY		,  1);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_INDEX	,  2);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_BOOL	,  3);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_AND		,  4);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_OR		,  5);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_EQUALS	,  6);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, KEY			,  7);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, LITERAL		,  8);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, UNARY_NOT	,  9);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, CODEPOINT	, 10);
+    GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, UNKNOWN		, -1);
+
+    GDEFINE_FLAG_TYPE(EXPRESSION_PARSE_OPTION, u1_t);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, NONE							, 0x0000U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, BUILD_TREE					    , 0x0001U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, BUILD_VIEWS					    , 0x0002U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, FINAL_INPUT					    , 0x0004U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_LINE_COMMENTS			    , 0x0008U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_TRAILING_COMMAS			, 0x0010U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_LEADING_PLUS			    , 0x0020U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_LEADING_DECIMAL_POINT	    , 0x0040U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_TRAILING_DECIMAL_POINT	, 0x0080U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_LEADING_ZEROES			, 0x0100U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_TRAILING_CONTENT		    , 0x0200U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, ALLOW_UNESCAPED_CONTROLS		, 0x0400U);
+    GDEFINE_FLAG_VALUE(EXPRESSION_PARSE_OPTION, CONTAINER_ROOT_ONLY			    , 0x0800U);
+    tydf bit_field<EXPRESSION_PARSE_OPTION> SExpressionParseOptions;
+    stxp SExpressionParseOptions EXPRESSION_PARSE_STRICT        = {EXPRESSION_PARSE_OPTION_BUILD_TREE | EXPRESSION_PARSE_OPTION_BUILD_VIEWS | EXPRESSION_PARSE_OPTION_FINAL_INPUT};
+    stxp SExpressionParseOptions EXPRESSION_PARSE_LEGACY_ROOT   = {EXPRESSION_PARSE_OPTION(EXPRESSION_PARSE_STRICT) | EXPRESSION_PARSE_OPTION_CONTAINER_ROOT_ONLY};
+    stxp SExpressionParseOptions EXPRESSION_PARSE_LLC           = {EXPRESSION_PARSE_OPTION(EXPRESSION_PARSE_STRICT)
+        | EXPRESSION_PARSE_OPTION_ALLOW_LINE_COMMENTS | EXPRESSION_PARSE_OPTION_ALLOW_TRAILING_COMMAS | EXPRESSION_PARSE_OPTION_ALLOW_LEADING_PLUS
+        | EXPRESSION_PARSE_OPTION_ALLOW_LEADING_DECIMAL_POINT | EXPRESSION_PARSE_OPTION_ALLOW_TRAILING_DECIMAL_POINT | EXPRESSION_PARSE_OPTION_ALLOW_LEADING_ZEROES
+        | EXPRESSION_PARSE_OPTION_ALLOW_TRAILING_CONTENT | EXPRESSION_PARSE_OPTION_ALLOW_UNESCAPED_CONTROLS};
 
 #pragma pack(push, 1)
-	tydf SToken<EXPRESSION_READER_TYPE> SExpressionToken;
-	struct SExpressionTokenData {
-		bool					ClosingCondition				= false;
-	};
-
-	struct SExpressionReaderState : public SReaderState<EXPRESSION_READER_TYPE> {
-		sc_t					ClosingQuotes					= '0';
-	};
+    struct SExpressionReaderState {
+        sc_t					ClosingQuotes					= '0';
+        bool					ClosingCondition				= false;
+    };
 #pragma pack(pop)
 
-	struct SExpressionNode {
-		SExpressionToken		* Token							= 0;
-		SExpressionNode			* Parent						= 0;
-		apobj<SExpressionNode>	Children						= {};
-		int32_t					ObjectIndex						= -1;
-	};
+    struct SExpressionReader : STokenizerBase <EXPRESSION_READER_TYPE> {
+        SExpressionReaderState		State;
+        pobj<SExpressionReader>		SubExpressionCache;
+    };
 
-	struct SExpressionReader : public SReader<EXPRESSION_READER_TYPE> {
-		apod<SExpressionTokenData>	Data;
-		aobj<vcst_t>			View;
-		apobj<SExpressionNode>	Tree;
-		SExpressionReaderState	StateRead;
-		pobj<SExpressionReader>	SubExpressionCache;
-	};
+    err_t					expressionReaderParse			(SExpressionReader & reader, cnst vcst_t & expression, cnst SExpressionParseOptions & options);
+    err_t					expressionReaderParseStep		(SExpressionReader & reader, cnst vcst_t & expression, cnst SExpressionParseOptions & options);
 
-	err_t					expressionReaderParse			(SExpressionReader & reader, vcst_t expression);
-	err_t					expressionReaderParseStep		(SExpressionReader & reader, vcst_t expression);
-
-	// Token spans refer to format. Resolved views must survive the callback until the formatter copies them.
-	err_t					expressionStringFormat		(vcst_t format, view<cnst SStripLiteralType> tokens, cnst FError<vcst_c &, vcst_t &> & resolve, asc_t & output);
-	err_t					expressionStringFormat		(vcst_t format, cnst FError<vcst_c &, vcst_t &> & resolve, asc_t & output);
+    // Token spans refer to format. Resolved views must survive the callback until the formatter copies them.
+    err_t					expressionStringFormat		(vcst_t format, view<cnst SStripLiteralType> tokens, cnst FError<vcst_c &, vcst_t &> & resolve, asc_t & output);
+    err_t					expressionStringFormat		(vcst_t format, cnst FError<vcst_c &, vcst_t &> & resolve, asc_t & output);
 } // namespace
 
 #endif // LLC_EXPRESSION_H_23627

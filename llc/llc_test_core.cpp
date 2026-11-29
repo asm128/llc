@@ -113,7 +113,7 @@ sttc ::llc::err_t testReportWrite(::llc::vcst_t folder, ::llc::vcst_t filename, 
 	if_fail_fe(::llc::pathNameCompose(folder, filename, path));
 	rtrn ::llc::fileFromMemory(path, contents);
 }
-sttc ::llc::err_t testSummaryJSON(cnst STestSuiteReport & report, ::llc::string & output) {
+sttc ::llc::err_t testSummaryJSON(cnst STestSuiteReport & report, ::llc::asc_t & output) {
 	::llc::string name, folder;
 	if_fail_fe(testJSONString(report.Name, name));
 	if_fail_fe(testJSONString(report.Folder, folder));
@@ -122,11 +122,11 @@ sttc ::llc::err_t testSummaryJSON(cnst STestSuiteReport & report, ::llc::string 
 		, ",\"folder\":", folder
 		, ",\"status\":", ::llc::str(report.Status)
 		, ",\"report_status\":", ::llc::str(report.ReportStatus)
-		, ",\"duration_us\":", ::llc::str(report.Microseconds)
-		, ",\"checks\":", ::llc::str(report.Checks)
-		, ",\"passed\":", ::llc::str(report.Checks - report.Failures)
-		, ",\"failed\":", ::llc::str(report.Failures)
-		, ",\"result_groups\":", ::llc::str(report.Groups));
+		, ",\"duration_us\":", report.Microseconds
+		, ",\"checks\":", report.Checks
+		, ",\"passed\":", report.Checks - report.Failures
+		, ",\"failed\":", report.Failures
+		, ",\"result_groups\":", report.Groups);
 }
 ::llc::err_t testSuiteReportWrite(::llc::vcst_t folder, cnst STestSuiteReport & report, cnst ATestError & results) {
 	::llc::string json;
