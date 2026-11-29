@@ -8,8 +8,18 @@ LLC_USING_TYPEINT();
 
 #define xml_info_printf(...) // info_printf
 
-sttc bool xmlTextEquals(::llc::vcst_t left, ::llc::vcst_t right) {
-	rtrn left.size() == right.size() && (0 == left.size() || 0 == memcmp(left.begin(), right.begin(), left.size()));
+llc::err_t llc::xmlFileRead(SXMLFile & file, vcst_c & filename) {
+	xml_info_printf("Loading xml file: %.*s.", LLC_VIEW_ARGS(filename));
+	if_fail_fef(fileToMemory(filename, file.Bytes), "Failed to load XML file:'%.*s'.", LLC_VIEW_ARGS(filename));
+	rtrn xmlParse(file.Reader, file.Bytes);
+}
+
+llc::err_t llc::xmlNodeText(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_t & output) {
+	if_true_fef(iNode >= reader.Token.size(), "Invalid XML parent index:%u.", iNode);
+	for(u2_t iToken = iNode + 1; iToken < reader.Token.size(); ++iToken)
+		if(reader.Token[iToken].ParentIndex == (s2_t)iNode && reader.Token[iToken].Type == XML_TOKEN_TAG_TEXT)
+			rtrn tokenView(xmlDoc, reader.Token[iToken], output) < 0 ? -1 : (err_t)iToken;
+	rtrn -1;
 }
 
 sttc bool xmlStartsWith(::llc::vcst_t xmlDoc, ::llc::u2_t offset, ::llc::vcst_t text) {
@@ -20,19 +30,19 @@ sttc ::llc::err_t xmlTokenAdd(::llc::SXMLReader & reader, ::llc::XML_TOKEN type,
 	rtrn reader.Token.push_back({parent, type, false, {offset, offset + count}});
 }
 
-sttc ::llc::err_t xmlOpeningName(cnst ::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc, ::llc::u2_t iNode, ::llc::vcst_t & output) {
+sttc ::llc::err_t xmlOpeningName(cnst ::llc::SXMLReader & reader, ::llc::vcst_c & xmlDoc, ::llc::u2_t iNode, ::llc::vcst_t & output) {
 	for(::llc::u2_t iToken = iNode + 1; iToken < reader.Token.size(); ++iToken) {
 		cnst ::llc::SXMLToken & token	= reader.Token[iToken];
 		if(token.ParentIndex == (::llc::s2_t)iNode && (token.Type == ::llc::XML_TOKEN_TAG_OPEN || token.Type == ::llc::XML_TOKEN_TAG_OPENCLOSE)) {
 			for(::llc::u2_t iName = iToken + 1; iName < reader.Token.size(); ++iName)
 				if(reader.Token[iName].ParentIndex == (::llc::s2_t)iToken && reader.Token[iName].Type == ::llc::XML_TOKEN_TAG_NAME)
-					rtrn ::llc::xmlTokenView(xmlDoc, reader.Token[iName], output) < 0 ? -1 : (::llc::err_t)iName;
+					rtrn ::llc::tokenView(xmlDoc, reader.Token[iName], output) < 0 ? -1 : (::llc::err_t)iName;
 		}
 	}
 	rtrn -1;
 }
 
-sttc ::llc::err_t xmlSpecialParse(::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc, ::llc::u2_t iParent, ::llc::u2_t & offset) {
+sttc ::llc::err_t xmlSpecialParse(::llc::SXMLReader & reader, ::llc::vcst_c & xmlDoc, ::llc::u2_t iParent, ::llc::u2_t & offset) {
 	cnst ::llc::u2_t iBegin		= offset;
 	::llc::XML_TOKEN type			= ::llc::XML_TOKEN_DOCTYPE;
 	::llc::vcst_t terminator		= ">";
@@ -61,13 +71,16 @@ sttc ::llc::err_t xmlOpenElement(::llc::SXMLReader & reader, ::llc::XML_TOKEN ty
 	rtrn ::llc::readerOpenLevel(reader.State, reader.Token, false, type, offset);
 }
 
-sttc ::llc::err_t xmlCloseElement(::llc::SXMLReader & reader, ::llc::s2_t iStopCharacter = -1) {
+sttc llc::err_t xmlCloseElement(::llc::SXMLReader & reader, ::llc::s2_t iStopCharacter = -1) {
 	if_null_fef(reader.State.CurrentElement, "%s", "No XML element is open.");
 	cnst ::llc::u2_t stop = iStopCharacter < 0 ? reader.State.IndexCurrentChar : (::llc::u2_t)iStopCharacter;
 	rtrn ::llc::readerCloseType(reader.State, reader.Token, reader.State.CurrentElement->Type, stop);
 }
-
-sttc ::llc::err_t xmlClosingNameValidate(cnst ::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc, ::llc::u2_t iClose) {
+llc::err_t	llc::xmlNodeName			(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_t & output) {
+	if_true_fef(iNode >= reader.size() || reader[iNode].Type != XML_TOKEN_TAG_NODE, "Invalid XML node index:%u. Type: %s.", iNode, get_value_namep(reader[iNode].Type));
+	rtrn ::xmlOpeningName(reader, xmlDoc, iNode, output);
+}
+sttc llc::err_t xmlClosingNameValidate(cnst ::llc::SXMLReader & reader, ::llc::vcst_c & xmlDoc, ::llc::u2_t iClose) {
 	if_true_fef(iClose >= reader.Token.size() || reader.Token[iClose].Type != ::llc::XML_TOKEN_TAG_CLOSE, "Invalid XML closing token:%u.", iClose);
 	::llc::vcst_t openingName;
 	if_fail_fef(::xmlOpeningName(reader, xmlDoc, reader.Token[iClose].ParentIndex, openingName), "Open XML node has no name at token:%i.", reader.Token[iClose].ParentIndex);
@@ -76,8 +89,8 @@ sttc ::llc::err_t xmlClosingNameValidate(cnst ::llc::SXMLReader & reader, ::llc:
 		if(token.ParentIndex != (::llc::s2_t)iClose || token.Type != ::llc::XML_TOKEN_TAG_NAME)
 			continue;
 		::llc::vcst_t closingName;
-		if_fail_fe(::llc::xmlTokenView(xmlDoc, token, closingName));
-		if_true_fef(false == ::xmlTextEquals(openingName, closingName), "Mismatched XML closing tag:'%.*s'; expected:'%.*s'.", (int)closingName.size(), closingName.begin(), (int)openingName.size(), openingName.begin());
+		if_fail_fe(::llc::tokenView(xmlDoc, token, closingName));
+		if_true_fef(openingName != closingName, "Mismatched XML closing tag:'%.*s'; expected:'%.*s'.", (int)closingName.size(), closingName.begin(), (int)openingName.size(), openingName.begin());
 		rtrn 0;
 	}
 	rtrn -1;
@@ -96,7 +109,7 @@ sttc ::llc::err_t xmlParseStringCharacter(::llc::SXMLReader & reader) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t xmlParseTagCharacter(::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc) {
+sttc ::llc::err_t xmlParseTagCharacter(::llc::SXMLReader & reader, ::llc::vcst_c & xmlDoc) {
 	::llc::SXMLReaderState & state = reader.State;
 	cnst ::llc::XML_TOKEN type = state.CurrentElement->Type;
 	if(::llc::is_space(state.CharCurrent))
@@ -151,7 +164,7 @@ sttc ::llc::err_t xmlParseTagCharacter(::llc::SXMLReader & reader, ::llc::vcst_t
 	}
 }
 
-sttc ::llc::err_t xmlParseNameCharacter(::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc) {
+sttc ::llc::err_t xmlParseNameCharacter(::llc::SXMLReader & reader, ::llc::vcst_c & xmlDoc) {
 	::llc::SXMLReaderState & state = reader.State;
 	cnst ::llc::XML_TOKEN type = state.CurrentElement->Type;
 	if(::llc::is_space(state.CharCurrent)) {
@@ -203,7 +216,7 @@ sttc ::llc::err_t xmlParseNameCharacter(::llc::SXMLReader & reader, ::llc::vcst_
 	}
 }
 
-sttc ::llc::err_t xmlParseDocumentCharacter(::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc) {
+sttc ::llc::err_t xmlParseDocumentCharacter(::llc::SXMLReader & reader, ::llc::vcst_c & xmlDoc) {
 	::llc::SXMLReaderState & state = reader.State;
 	if(state.CharCurrent != '<') {
 		if(state.CurrentElement->Type == ::llc::XML_TOKEN_DOCUMENT || state.CurrentElement->Type == ::llc::XML_TOKEN_TAG_NODE)
@@ -226,37 +239,27 @@ sttc ::llc::err_t xmlParseDocumentCharacter(::llc::SXMLReader & reader, ::llc::v
 	rtrn ::xmlOpenElement(reader, ::llc::XML_TOKEN_TAG_NAME, state.IndexCurrentChar + 1);
 }
 
-llc::err_t llc::xmlTokenView(::llc::vcst_t xmlDoc, cnst ::llc::SXMLToken & token, ::llc::vcst_t & output) {
-	if_true_fef(token.Span.Begin > token.Span.End || token.Span.End > xmlDoc.size(), "XML token span outside document. begin:%u, end:%u, size:%u.", token.Span.Begin, token.Span.End, xmlDoc.size());
-	rtrn xmlDoc.slice(output, token.Span.Begin, token.Span.End - token.Span.Begin);
-}
-
-llc::err_t llc::xmlNodeName(cnst ::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc, ::llc::u2_t iNode, ::llc::vcst_t & output) {
-	if_true_fef(iNode >= reader.Token.size() || reader.Token[iNode].Type != ::llc::XML_TOKEN_TAG_NODE, "Invalid XML node index:%u.", iNode);
-	rtrn ::xmlOpeningName(reader, xmlDoc, iNode, output);
-}
-
-llc::err_t llc::xmlNodeAttribute(cnst ::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc, ::llc::u2_t iNode, ::llc::vcst_t name, ::llc::vcst_t & output) {
-	if_true_fef(iNode >= reader.Token.size() || reader.Token[iNode].Type != ::llc::XML_TOKEN_TAG_NODE, "Invalid XML node index:%u.", iNode);
-	for(::llc::u2_t iToken = iNode + 1; iToken < reader.Token.size(); ++iToken) {
-		cnst ::llc::SXMLToken & owner	= reader.Token[iToken];
-		if(owner.ParentIndex != (::llc::s2_t)iNode || (owner.Type != ::llc::XML_TOKEN_TAG_OPEN && owner.Type != ::llc::XML_TOKEN_TAG_OPENCLOSE))
+llc::err_t llc::xmlNodeAttribute(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_c & name, vcst_t & output) {
+	if_true_fef(iNode >= reader.Token.size() || reader.Token[iNode].Type != XML_TOKEN_TAG_NODE, "Invalid XML node index:%u.", iNode);
+	for(u2_t iToken = iNode + 1; iToken < reader.Token.size(); ++iToken) {
+		cnst SXMLToken & owner	= reader.Token[iToken];
+		if(owner.ParentIndex != (s2_t)iNode || (owner.Type != XML_TOKEN_TAG_OPEN && owner.Type != XML_TOKEN_TAG_OPENCLOSE))
 			continue;
-		for(::llc::u2_t iAttribute = iToken + 1; iAttribute < reader.Token.size(); ++iAttribute) {
-			cnst ::llc::SXMLToken & attribute = reader.Token[iAttribute];
-			if(attribute.ParentIndex != (::llc::s2_t)iToken || attribute.Type != ::llc::XML_TOKEN_ATTR)
+		for(u2_t iAttribute = iToken + 1; iAttribute < reader.Token.size(); ++iAttribute) {
+			cnst SXMLToken & attribute = reader.Token[iAttribute];
+			if(attribute.ParentIndex != (s2_t)iToken || attribute.Type != XML_TOKEN_ATTR)
 				continue;
-			::llc::vcst_t attributeName;
-			::llc::vcst_t attributeValue;
-			::llc::err_t iValue			= -1;
-			for(::llc::u2_t iPart = iAttribute + 1; iPart < reader.Token.size(); ++iPart) {
-				cnst ::llc::SXMLToken & part = reader.Token[iPart];
-				if(part.ParentIndex != (::llc::s2_t)iAttribute)
+			vcst_t attributeName;
+			vcst_t attributeValue;
+			err_t iValue			= -1;
+			for(u2_t iPart = iAttribute + 1; iPart < reader.Token.size(); ++iPart) {
+				cnst SXMLToken & part = reader.Token[iPart];
+				if(part.ParentIndex != (s2_t)iAttribute)
 					continue;
-				if(part.Type == ::llc::XML_TOKEN_ATTR_NAME ) if_fail_fe(::llc::xmlTokenView(xmlDoc, part, attributeName));
-				if(part.Type == ::llc::XML_TOKEN_ATTR_VALUE) { if_fail_fe(::llc::xmlTokenView(xmlDoc, part, attributeValue)); iValue = iPart; }
+				if(part.Type == XML_TOKEN_ATTR_NAME ) if_fail_fe(tokenView(xmlDoc, part, attributeName));
+				if(part.Type == XML_TOKEN_ATTR_VALUE) { if_fail_fe(tokenView(xmlDoc, part, attributeValue)); iValue = iPart; }
 			}
-			if(::xmlTextEquals(attributeName, name)) {
+			if(attributeName == name) {
 				output					= attributeValue;
 				rtrn iValue;
 			}
@@ -265,54 +268,40 @@ llc::err_t llc::xmlNodeAttribute(cnst ::llc::SXMLReader & reader, ::llc::vcst_t 
 	rtrn -1;
 }
 
-llc::err_t llc::xmlNodeChild(cnst ::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc, ::llc::u2_t iNode, ::llc::vcst_t name) {
+llc::err_t llc::xmlNodeChild(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_c & name) {
 	if_true_fef(iNode >= reader.Token.size(), "Invalid XML parent index:%u.", iNode);
-	for(::llc::u2_t iToken = iNode + 1; iToken < reader.Token.size(); ++iToken) {
-		cnst ::llc::SXMLToken & token	= reader.Token[iToken];
-		if(token.ParentIndex != (::llc::s2_t)iNode || token.Type != ::llc::XML_TOKEN_TAG_NODE)
+	for(u2_t iToken = iNode + 1; iToken < reader.Token.size(); ++iToken) {
+		cnst SXMLToken & token	= reader.Token[iToken];
+		if(token.ParentIndex != (s2_t)iNode || token.Type != XML_TOKEN_TAG_NODE)
 			continue;
-		::llc::vcst_t nodeName;
-		if(0 <= ::llc::xmlNodeName(reader, xmlDoc, iToken, nodeName) && ::xmlTextEquals(nodeName, name))
+		vcst_t nodeName;
+		if(0 <= xmlNodeName(reader, xmlDoc, iToken, nodeName) && nodeName == name)
 			rtrn iToken;
 	}
 	rtrn -1;
 }
 
-llc::err_t llc::xmlNodeText(cnst ::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc, ::llc::u2_t iNode, ::llc::vcst_t & output) {
-	if_true_fef(iNode >= reader.Token.size(), "Invalid XML parent index:%u.", iNode);
-	for(::llc::u2_t iToken = iNode + 1; iToken < reader.Token.size(); ++iToken)
-		if(reader.Token[iToken].ParentIndex == (::llc::s2_t)iNode && reader.Token[iToken].Type == ::llc::XML_TOKEN_TAG_TEXT)
-			rtrn ::llc::xmlTokenView(xmlDoc, reader.Token[iToken], output) < 0 ? -1 : (::llc::err_t)iToken;
-	rtrn -1;
-}
-
-llc::err_t llc::xmlFileRead(::llc::SXMLFile & file, ::llc::vcst_t filename) {
-	xml_info_printf("Loading xml file: %.*s.", (int)filename.size(), filename.begin());
-	if_fail_fef(::llc::fileToMemory(filename, file.Bytes), "Failed to load XML file:'%.*s'.", (int)filename.size(), filename.begin());
-	rtrn ::llc::xmlParse(file.Reader, file.Bytes);
-}
-
-llc::err_t llc::xmlParseStep(::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc) {
-	::llc::SXMLReaderState & state = reader.State;
+llc::err_t llc::xmlParseStep(SXMLReader & reader, vcst_c & xmlDoc) {
+	SXMLReaderState & state = reader.State;
 	if_true_fef(state.Flags.DoneReading, "%s", "XML reader already completed the document.");
 	if(0 == reader.Token.size())
-		if_fail_fe(::xmlOpenElement(reader, ::llc::XML_TOKEN_DOCUMENT));
-	rtrn ::llc::readerParseStep<::llc::XML_TOKEN>(reader, xmlDoc, [&reader](::llc::SReader<::llc::XML_TOKEN> & tokenReader, ::llc::vcst_t text) {
-		::llc::SXMLReaderState & stateReader = tokenReader.State;
+		if_fail_fe(::xmlOpenElement(reader, XML_TOKEN_DOCUMENT));
+	rtrn readerParseStep<XML_TOKEN>(reader, xmlDoc, [&reader](SReader<XML_TOKEN> & tokenReader, vcst_t text) {
+		SXMLReaderState & stateReader = tokenReader.State;
 		switch(stateReader.CurrentElement->Type) {
-		case ::llc::XML_TOKEN_ATTR_VALUE:
+		case XML_TOKEN_ATTR_VALUE:
 			if_fail_fe(::xmlParseStringCharacter(reader));
 			break;
-		case ::llc::XML_TOKEN_TAG_OPEN:
-		case ::llc::XML_TOKEN_TAG_CLOSE:
-		case ::llc::XML_TOKEN_TAG_OPENCLOSE:
-		case ::llc::XML_TOKEN_PI:
-		case ::llc::XML_TOKEN_ATTR:
+		case XML_TOKEN_TAG_OPEN:
+		case XML_TOKEN_TAG_CLOSE:
+		case XML_TOKEN_TAG_OPENCLOSE:
+		case XML_TOKEN_PI:
+		case XML_TOKEN_ATTR:
 			if_fail_fe(::xmlParseTagCharacter(reader, text));
 			break;
-		case ::llc::XML_TOKEN_TAG_NAME:
-		case ::llc::XML_TOKEN_PI_NAME:
-		case ::llc::XML_TOKEN_ATTR_NAME:
+		case XML_TOKEN_TAG_NAME:
+		case XML_TOKEN_PI_NAME:
+		case XML_TOKEN_ATTR_NAME:
 			if_fail_fe(::xmlParseNameCharacter(reader, text));
 			break;
 		default:
@@ -320,23 +309,23 @@ llc::err_t llc::xmlParseStep(::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc) {
 			break;
 		}
 		if(stateReader.IndexCurrentChar + 1 == text.size()) {
-			if(stateReader.CurrentElement && stateReader.CurrentElement->Type == ::llc::XML_TOKEN_TAG_TEXT)
+			if(stateReader.CurrentElement && stateReader.CurrentElement->Type == XML_TOKEN_TAG_TEXT)
 				if_fail_fe(::xmlCloseElement(reader, stateReader.IndexCurrentChar + 1));
-			if(stateReader.CurrentElement && stateReader.CurrentElement->Type == ::llc::XML_TOKEN_DOCUMENT)
+			if(stateReader.CurrentElement && stateReader.CurrentElement->Type == XML_TOKEN_DOCUMENT)
 				if_fail_fe(::xmlCloseElement(reader, stateReader.IndexCurrentChar + 1));
 		}
 		rtn0;
 	});
 }
 
-llc::err_t llc::xmlParse(::llc::SXMLReader & reader, ::llc::vcst_t xmlDoc) {
+llc::err_t llc::xmlParse(SXMLReader & reader, vcst_c & xmlDoc) {
 	if_fail_fe(reader.Reset());
 	if(0 == xmlDoc.size()) {
-		if_fail_fe(::xmlOpenElement(reader, ::llc::XML_TOKEN_DOCUMENT, 0));
+		if_fail_fe(::xmlOpenElement(reader, XML_TOKEN_DOCUMENT, 0));
 		if_fail_fe(::xmlCloseElement(reader, 0));
 	}
 	for(reader.State.IndexCurrentChar = 0; reader.State.IndexCurrentChar < xmlDoc.size(); ++reader.State.IndexCurrentChar)
-		if_fail_fe(::llc::xmlParseStep(reader, xmlDoc));
+		if_fail_fe(xmlParseStep(reader, xmlDoc));
 	if_true_fef(reader.State.NestLevel, "Invalid XML nesting level:%i.", reader.State.NestLevel);
 	if_true_fef(false == reader.State.Flags.DoneReading, "%s", "XML document did not reach a closed state.");
 	reader.State.IndexCurrentChar = xmlDoc.size();

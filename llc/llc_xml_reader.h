@@ -30,20 +30,20 @@ namespace llc
 
 	tydf SReader<XML_TOKEN> SXMLReader;
 
-	err_t			xmlParse			(SXMLReader & reader, vcst_t xmlDoc);
-	err_t			xmlParseStep		(SXMLReader & reader, vcst_t xmlDoc);
-	err_t			xmlTokenView		(vcst_t xmlDoc, cnst SXMLToken & token, vcst_t & output);
-	err_t			xmlNodeName			(cnst SXMLReader & reader, vcst_t xmlDoc, u2_t iNode, vcst_t & output);
-	err_t			xmlNodeAttribute	(cnst SXMLReader & reader, vcst_t xmlDoc, u2_t iNode, vcst_t name, vcst_t & output);
-	err_t			xmlNodeChild		(cnst SXMLReader & reader, vcst_t xmlDoc, u2_t iNode, vcst_t name);
-	err_t			xmlNodeText			(cnst SXMLReader & reader, vcst_t xmlDoc, u2_t iNode, vcst_t & output);
+
+	err_t			xmlParse			(SXMLReader & reader, vcst_c & xmlDoc);
+	err_t			xmlParseStep		(SXMLReader & reader, vcst_c & xmlDoc);
+	err_t			xmlNodeAttribute	(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_c & name, vcst_t & output);
+	err_t			xmlNodeChild		(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_c & name);
+	err_t			xmlNodeText			(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_t & output);
+	err_t			xmlNodeName			(cnst SXMLReader & reader, vcst_c & xmlDoc, u2_t iNode, vcst_t & output);
 
 	stct SXMLFile {
 		string				Bytes;
 		SXMLReader			Reader;
 	};
 
-	err_t			xmlFileRead			(SXMLFile & file, vcst_t filename);
+	err_t			xmlFileRead			(SXMLFile & file, vcst_c & filename);
 }
 
 #endif // LLC_XML_READER_H_23627
