@@ -13,18 +13,18 @@ GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, COUNTED_INPUT	, 6, "xmlParse() depen
 GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, RESET_REUSE		, 7, "The XML reader did not clear and reuse its token storage.");
 GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, STEP_PARSE		, 8, "xmlParseStep() did not reproduce xmlParse().");
 
-tydf ::llc::err_t (*TXMLParse)(::llc::SXMLReader &, ::llc::vcst_t);
-tydf ::llc::err_t (*TXMLTokenView)(::llc::vcst_t, cnst ::llc::SXMLToken &, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeView)(cnst ::llc::SXMLReader &, ::llc::vcst_t, ::llc::u2_t, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeAttribute)(cnst ::llc::SXMLReader &, ::llc::vcst_t, ::llc::u2_t, ::llc::vcst_t, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeChild)(cnst ::llc::SXMLReader &, ::llc::vcst_t, ::llc::u2_t, ::llc::vcst_t);
-tydf ::llc::err_t (*TXMLFileRead)(::llc::SXMLFile &, ::llc::vcst_t);
+tydf ::llc::err_t (*TXMLParse)(::llc::SXMLReader &, ::llc::vcst_c &);
+tydf ::llc::err_t (*TXMLTokenView)(::llc::vcst_c &, cnst ::llc::SXMLToken &, ::llc::vcst_t &);
+tydf ::llc::err_t (*TXMLNodeView)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_t &);
+tydf ::llc::err_t (*TXMLNodeAttribute)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &, ::llc::vcst_t &);
+tydf ::llc::err_t (*TXMLNodeChild)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &);
+tydf ::llc::err_t (*TXMLFileRead)(::llc::SXMLFile &, ::llc::vcst_c &);
 
 static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "XML string views must expose const characters.");
 static_assert(requires {
 	static_cast<TXMLParse>(&::llc::xmlParse);
 	static_cast<TXMLParse>(&::llc::xmlParseStep);
-	static_cast<TXMLTokenView>(&::llc::xmlTokenView);
+	static_cast<TXMLTokenView>(&::llc::tokenView<::llc::XML_TOKEN>);
 	static_cast<TXMLNodeView>(&::llc::xmlNodeName);
 	static_cast<TXMLNodeAttribute>(&::llc::xmlNodeAttribute);
 	static_cast<TXMLNodeChild>(&::llc::xmlNodeChild);
