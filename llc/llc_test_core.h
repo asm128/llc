@@ -6,6 +6,11 @@
 #ifndef LLC_TEST_CORE_H
 #define LLC_TEST_CORE_H
 
+LLC_USING_TYPEINT();
+LLC_USING_APOD();
+LLC_USING_STRING();
+LLC_USING_VIEW();
+
 namespace llc
 {
 
