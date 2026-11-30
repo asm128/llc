@@ -891,6 +891,12 @@
     <ClInclude Include="llc_index.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="llc_index_catalog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_index_path.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="llc_reader.h">
       <Filter>script</Filter>
     </ClInclude>
@@ -1182,6 +1188,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="llc_index.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_index_catalog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_index_path.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="llc_reader.cpp">

@@ -189,6 +189,12 @@
     <ClCompile Include="llc_test_grid_serialize.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="llc_test_index_catalog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_test_index_path.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="llc_test_core_suites.h">
@@ -197,5 +203,11 @@
     <ClInclude Include="llc_test_base64_font_data.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="llc_test_index_catalog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="fixtures\ads.json" />
   </ItemGroup>
 </Project>
