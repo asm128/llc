@@ -160,10 +160,10 @@ llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, uint64_
 }
 
 llc::err_t			llc::utf8FromCodePoint			(::llc::u2_t codePoint, ::llc::string & output) {
-	sc_t				utf8[4]							= {};
-	cnst err_t			count							= utf8FromCodePoint(codePoint, utf8);
-	if_fail_fe(count);
-	if_fail_fe(output.append({utf8, (u2_t)count}));
+	sc_t				utf8Storage[4]					= {};
+	vstr_t				utf8							= utf8Storage;
+	if_fail_fe(utf8FromCodePoint(codePoint, utf8));
+	if_fail_fe(output.append(utf8));
 	return 0;
 }
 

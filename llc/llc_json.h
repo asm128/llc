@@ -211,9 +211,9 @@ namespace llc
                 case 'u': {
                     u2_t codePoint = {}, sequenceLength = {};
                     if_fail_e(jsonToCodePoint({encoded.begin() + iEncoded + 1, encoded.size() - iEncoded - 1}, codePoint, sequenceLength));
-                    cnst err_t utf8Length                = utf8FromCodePoint(codePoint, {&decoded[iDecoded], decoded.size() - iDecoded});
-                    if_fail_e(utf8Length);
-                    iDecoded                            += utf8Length;
+                    vstr_t utf8                         = {&decoded[iDecoded], decoded.size() - iDecoded};
+                    if_fail_e(utf8FromCodePoint(codePoint, utf8));
+                    iDecoded                            += utf8.size();
                     iEncoded                            += sequenceLength;
                     continue;
                 }

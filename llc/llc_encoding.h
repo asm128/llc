@@ -1,4 +1,5 @@
 #include "llc_array.h"
+#include "llc_bit.h"
 #include "llc_string.h"
 #include "llc_stdstring.h"
 
@@ -59,7 +60,7 @@ namespace llc
 	}
 
 	// Description at http://en.wikipedia.org/wiki/UTF-8
-	stxp	err_t		utf8FromCodePoint	(u2_t codePoint, vstr_t output) {
+	stxp	err_t		utf8FromCodePoint	(u2_t codePoint, vstr_t & output) {
 		u2_t			count							= 0;
 		if(codePoint <= 0x7F)
 			count									= 1;
@@ -70,30 +71,33 @@ namespace llc
 		else if(codePoint <= 0x10FFFF)
 			count									= 4;
 		if(0 == count)
-			rtrn 0;
+			rtrn (output = {output.begin(), count}).size();
 		if(output.size() < count)
 			rtrn -1;
+		cnst bit_field<u2_t, 6, 6, 6, 14>	codePointBits		= codePoint;
+		bit_field<u0_t, 6, 2>			continuation		= {};
+		continuation.Set<1>(2);
 		switch(count) {
 		case 1:
 			output[0]								= (sc_t)codePoint;
 			break;
 		case 2:
-			output[0]								= (sc_t)(0xC0 | (0x1F & (codePoint >> 6)));
-			output[1]								= (sc_t)(0x80 | (0x3F & codePoint));
+			output[0]								= (sc_t)bit_field<u0_t, 5, 3>{}.Set<0>((u0_t)codePointBits.Get<1>()).Set<1>(6).Value;
+			output[1]								= (sc_t)continuation.Set<0>((u0_t)codePointBits.Get<0>()).Value;
 			break;
 		case 3:
-			output[0]								= (sc_t)(0xE0 | (0x0F & (codePoint >> 12)));
-			output[1]								= (sc_t)(0x80 | (0x3F & (codePoint >> 6)));
-			output[2]								= (sc_t)(0x80 | (0x3F & codePoint));
+			output[0]								= (sc_t)bit_field<u0_t, 4, 4>{}.Set<0>((u0_t)codePointBits.Get<2>()).Set<1>(14).Value;
+			output[1]								= (sc_t)continuation.Set<0>((u0_t)codePointBits.Get<1>()).Value;
+			output[2]								= (sc_t)continuation.Set<0>((u0_t)codePointBits.Get<0>()).Value;
 			break;
 		default:
-			output[0]								= (sc_t)(0xF0 | (0x07 & (codePoint >> 18)));
-			output[1]								= (sc_t)(0x80 | (0x3F & (codePoint >> 12)));
-			output[2]								= (sc_t)(0x80 | (0x3F & (codePoint >> 6)));
-			output[3]								= (sc_t)(0x80 | (0x3F & codePoint));
+			output[0]								= (sc_t)bit_field<u0_t, 3, 5>{}.Set<0>((u0_t)codePointBits.Get<3>()).Set<1>(30).Value;
+			output[1]								= (sc_t)continuation.Set<0>((u0_t)codePointBits.Get<2>()).Value;
+			output[2]								= (sc_t)continuation.Set<0>((u0_t)codePointBits.Get<1>()).Value;
+			output[3]								= (sc_t)continuation.Set<0>((u0_t)codePointBits.Get<0>()).Value;
 			break;
 		}
-		rtrn count;
+		rtrn (output = {output.begin(), count}).size();
 	}
 	err_t			utf8FromCodePoint	(u2_t codePoint, string & output);
 	err_t			digest				(vcu0_c & input, au2_t & digest);
