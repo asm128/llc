@@ -30,15 +30,15 @@ GDEFINE_ENUM_VALUED(VOXEL_TEST_RESULT, FACE_LEFT_MAXIMUM		, 24, "SVoxel<>::Limit
 ::llc::err_t test_voxel(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	::llc::SVoxelMap<::llc::u0_t> map = {};
 	cnst ::llc::n3u0_t position = {1, 2, 3};
-	cnst ::llc::err_t firstChunk = map.SetValue(position, 7);
-	LLC_TEST_REQUIREF(errors, VOXEL_TEST_RESULT_SET_CHUNK, firstChunk != 0, "Chunk:%i, expected:0.", firstChunk);
+	::llc::err_t firstChunk;
+	LLC_TEST_REQUIREF(errors, VOXEL_TEST_RESULT_SET_CHUNK, (firstChunk = map.SetValue(position, 7)) != 0, "Chunk:%i, expected:0.", firstChunk);
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_SET_CHUNK, map.Chunks.size() != 1, "Chunk count:%u, expected:1.", map.Chunks.size());
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_SET_CHUNK, map.ChunkPositions.size() != 1, "Chunk-position count:%u, expected:1.", map.ChunkPositions.size());
 	cnst ::llc::n2u0_t firstChunkPosition = {0, 0};
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_CHUNK_POSITION, map.ChunkPositions[0] != firstChunkPosition, "Chunk position:%u,%u, expected:0,0.", map.ChunkPositions[0].x, map.ChunkPositions[0].y);
 	::llc::u0_t value = {};
-	cnst ::llc::err_t getResult = map.GetValue(position, value);
-	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_SET_VALUE, ::llc::failed(getResult), "Get result:%i.", getResult);
+	::llc::err_t getResult;
+	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_SET_VALUE, ::llc::failed((getResult = map.GetValue(position, value))), "Get result:%i.", getResult);
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_SET_VALUE, value != 7, "Value:%u, expected:7.", value);
 	LLC_TEST_REQUIREF(errors, VOXEL_TEST_RESULT_SET_VOXEL_COUNT, map.Voxels.size() != 1, "Voxel count:%u, expected:1.", map.Voxels.size());
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_SET_VOXEL_POSITION, map.Voxels[0].Position != position, "Position:%u,%u,%u, expected:%u,%u,%u.", map.Voxels[0].Position.x, map.Voxels[0].Position.y, map.Voxels[0].Position.z, position.x, position.y, position.z);
@@ -58,19 +58,19 @@ GDEFINE_ENUM_VALUED(VOXEL_TEST_RESULT, FACE_LEFT_MAXIMUM		, 24, "SVoxel<>::Limit
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_DELETE_VALUE, value, "Cell value:%u, expected:0.", value);
 
 	cnst ::llc::n3u0_t nextXChunk = {17, 2, 3};
-	cnst ::llc::err_t xChunk = map.SetValue(nextXChunk, 3);
-	LLC_TEST_REQUIREF(errors, VOXEL_TEST_RESULT_SET_CHUNK, xChunk != 1, "X chunk:%i, expected:1.", xChunk);
+	::llc::err_t xChunk;
+	LLC_TEST_REQUIREF(errors, VOXEL_TEST_RESULT_SET_CHUNK, (xChunk = map.SetValue(nextXChunk, 3)) != 1, "X chunk:%i, expected:1.", xChunk);
 	cnst ::llc::n2u0_t xChunkPosition = {1, 0};
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_CHUNK_POSITION, map.ChunkPositions[xChunk] != xChunkPosition, "Chunk position:%u,%u, expected:1,0.", map.ChunkPositions[xChunk].x, map.ChunkPositions[xChunk].y);
 	cnst ::llc::n3u0_t nextZChunk = {1, 2, 17};
-	cnst ::llc::err_t zChunk = map.SetValue(nextZChunk, 4);
-	LLC_TEST_REQUIREF(errors, VOXEL_TEST_RESULT_SET_CHUNK, zChunk != 2, "Z chunk:%i, expected:2.", zChunk);
+	::llc::err_t zChunk;
+	LLC_TEST_REQUIREF(errors, VOXEL_TEST_RESULT_SET_CHUNK, (zChunk = map.SetValue(nextZChunk, 4)) != 2, "Z chunk:%i, expected:2.", zChunk);
 	cnst ::llc::n2u0_t zChunkPosition = {0, 1};
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_CHUNK_POSITION, map.ChunkPositions[zChunk] != zChunkPosition, "Chunk position:%u,%u, expected:0,1.", map.ChunkPositions[zChunk].x, map.ChunkPositions[zChunk].y);
 
 	value = 0xA5U;
-	cnst ::llc::err_t missingResult = map.GetValue({250, 1, 250}, value);
-	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_MISSING_RESULT, 0 <= missingResult, "Result:%i.", missingResult);
+	::llc::err_t missingResult;
+	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_MISSING_RESULT, 0 <= (missingResult = map.GetValue({250, 1, 250}, value)), "Result:%i.", missingResult);
 	LLC_TEST_CHECKF(errors, VOXEL_TEST_RESULT_MISSING_OUTPUT, value != 0xA5U, "Value:%u, expected:165.", value);
 
 	cnst ::llc::SVoxel<::llc::u0_t> minimum = {{0, 0, 0}, 1};

@@ -75,8 +75,8 @@ sttc ::llc::err_t testASCIITargetDefaults(::llc::ATestError& errors) {
 
 sttc ::llc::err_t testASCIITargetClear(::llc::ATestError& errors, ::llc::SASCIITarget& target) {
 	cnst ::llc::n2u2_t metrics = {64, 33};
-	::llc::err_t result = target.resize(metrics);
-	LLC_TEST_REQUIREF(errors, ASCII_TARGET_TEST_RESULT_RESIZE_RESULT, ::llc::failed(result), "Result:%i, expected success.", result);
+	::llc::err_t result;
+	LLC_TEST_REQUIREF(errors, ASCII_TARGET_TEST_RESULT_RESIZE_RESULT, ::llc::failed((result = target.resize(metrics))), "Result:%i, expected success.", result);
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_RESIZE_VALID, false == target.valid());
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_RESIZE_CHARACTER_METRICS_X, target.Characters.metrics().x != metrics.x, "Width:%u, expected:%u.", target.Characters.metrics().x, metrics.x);
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_RESIZE_CHARACTER_METRICS_Y, target.Characters.metrics().y != metrics.y, "Height:%u, expected:%u.", target.Characters.metrics().y, metrics.y);
@@ -87,8 +87,8 @@ sttc ::llc::err_t testASCIITargetClear(::llc::ATestError& errors, ::llc::SASCIIT
 
 	cnst ::llc::u0_t character = 0xDB;
 	cnst ::llc::u1_t color = ::llc::u1_t(::llc::ASCII_COLOR_BLUE | (::llc::ASCII_COLOR_LIGHTGREY << 4));
-	result = ::llc::asciiTargetClear(target, character, color);
-	LLC_TEST_REQUIREF(errors, ASCII_TARGET_TEST_RESULT_CUSTOM_CLEAR_RESULT, ::llc::failed(result), "Result:%i, expected success.", result);
+
+	LLC_TEST_REQUIREF(errors, ASCII_TARGET_TEST_RESULT_CUSTOM_CLEAR_RESULT, ::llc::failed((result = ::llc::asciiTargetClear(target, character, color))), "Result:%i, expected success.", result);
 	for(::llc::u2_t y = 0; y < metrics.y; ++y)
 	for(::llc::u2_t x = 0; x < metrics.x; ++x) {
 		cnst ::llc::u2_t index = y * metrics.x + x;
@@ -98,8 +98,8 @@ sttc ::llc::err_t testASCIITargetClear(::llc::ATestError& errors, ::llc::SASCIIT
 		LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_CUSTOM_COLOR_LINEAR, target.Colors.begin()[index] != color, "Index:%u, color:%u, expected:%u.", index, (::llc::u2_t)target.Colors.begin()[index], (::llc::u2_t)color);
 	}
 
-	result = ::llc::asciiTargetClear(target);
-	LLC_TEST_REQUIREF(errors, ASCII_TARGET_TEST_RESULT_DEFAULT_CLEAR_RESULT, ::llc::failed(result), "Result:%i, expected success.", result);
+
+	LLC_TEST_REQUIREF(errors, ASCII_TARGET_TEST_RESULT_DEFAULT_CLEAR_RESULT, ::llc::failed((result = ::llc::asciiTargetClear(target))), "Result:%i, expected success.", result);
 	for(::llc::u2_t y = 0; y < metrics.y; ++y)
 	for(::llc::u2_t x = 0; x < metrics.x; ++x) {
 		LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_DEFAULT_CHARACTER_GRID, target.Characters[y][x] != ' ', "Cell:{%u, %u}, character:%u, expected:%u.", x, y, (::llc::u2_t)target.Characters[y][x], (::llc::u2_t)' ');
@@ -137,8 +137,8 @@ sttc ::llc::err_t testASCIITargetMismatch(::llc::ATestError& errors) {
 	if_fail_fe(target.Characters.resize(characterMetrics, ::llc::u0_t('A')));
 	if_fail_fe(target.Colors.resize(colorMetrics, ::llc::u1_t(0x1234)));
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_MISMATCH_DETECTED, target.valid());
-	cnst ::llc::err_t result = ::llc::asciiTargetClear(target, 'Z', 0x4321);
-	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_MISMATCH_CLEAR_RESULT, false == ::llc::failed(result), "Result:%i, expected failure.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_MISMATCH_CLEAR_RESULT, false == ::llc::failed((result = ::llc::asciiTargetClear(target, 'Z', 0x4321))), "Result:%i, expected failure.", result);
 	for(::llc::u2_t iCell = 0; iCell < target.Characters.size(); ++iCell)
 		LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_MISMATCH_CHARACTER_PRESERVED, target.Characters.begin()[iCell] != 'A', "Index:%u, character:%u, expected:%u.", iCell, (::llc::u2_t)target.Characters.begin()[iCell], (::llc::u2_t)'A');
 	for(::llc::u2_t iCell = 0; iCell < target.Colors.size(); ++iCell)
@@ -151,8 +151,8 @@ sttc ::llc::err_t testASCIITargetResizeGuards(::llc::ATestError& errors, ::llc::
 	cnst ::llc::u0_t* oldCharacters = target.Characters.begin();
 	cnst ::llc::u1_t* oldColors = target.Colors.begin();
 	cnst ::llc::n2u2_t overflowMetrics = {0xFFFFFFFFU, 2};
-	::llc::err_t result = target.resize(overflowMetrics);
-	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_RESIZE_RESULT, false == ::llc::failed(result), "Result:%i, expected failure.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_RESIZE_RESULT, false == ::llc::failed((result = target.resize(overflowMetrics))), "Result:%i, expected failure.", result);
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_VALID, false == target.valid());
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_METRICS_X_PRESERVED, target.metrics().x != oldMetrics.x, "Width:%u, expected:%u.", target.metrics().x, oldMetrics.x);
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_METRICS_Y_PRESERVED, target.metrics().y != oldMetrics.y, "Height:%u, expected:%u.", target.metrics().y, oldMetrics.y);
@@ -164,8 +164,8 @@ sttc ::llc::err_t testASCIITargetResizeGuards(::llc::ATestError& errors, ::llc::
 	}
 
 	cnst ::llc::n2u2_t zeroMetrics = {0, 7};
-	result = target.resize(zeroMetrics);
-	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_ZERO_RESIZE_RESULT, ::llc::failed(result), "Result:%i, expected success.", result);
+
+	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_ZERO_RESIZE_RESULT, ::llc::failed((result = target.resize(zeroMetrics))), "Result:%i, expected success.", result);
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_ZERO_VALID, false == target.valid());
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_ZERO_CHARACTER_METRICS_X, target.Characters.metrics().x != zeroMetrics.x, "Width:%u, expected:%u.", target.Characters.metrics().x, zeroMetrics.x);
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_ZERO_CHARACTER_METRICS_Y, target.Characters.metrics().y != zeroMetrics.y, "Height:%u, expected:%u.", target.Characters.metrics().y, zeroMetrics.y);

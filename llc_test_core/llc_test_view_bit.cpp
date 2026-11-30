@@ -203,8 +203,8 @@ sttc ::llc::err_t testReverseBits(::llc::ATestError & errors) {
 	T original[2]	= {data[0], data[1]};
 	::llc::u2_c bitCount = ELEMENT_BITS + 3;
 	::llc::view_bit<T> bits{data, bitCount};
-	cnst ::llc::err_t result = ::llc::reverse_bits(bits);
-	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_RESULT, result , "%u-bit reverse_bits() returned:%i for %u bits." , ELEMENT_BITS, result, bitCount );
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_RESULT, (result = ::llc::reverse_bits(bits)) , "%u-bit reverse_bits() returned:%i for %u bits." , ELEMENT_BITS, result, bitCount );
 	for(::llc::u2_t iBit = 0; iBit < bitCount; ++iBit) {
 		::llc::u2_c sourceBit = bitCount - 1 - iBit;
 		cnst bool expected = 0 != (original[sourceBit / ELEMENT_BITS] & (T(1) << (sourceBit % ELEMENT_BITS)));
@@ -218,9 +218,11 @@ sttc ::llc::err_t testReverseBits(::llc::ATestError & errors) {
 	T unchanged = T(0xA5U);
 	cnst T expectedUnchanged = unchanged;
 	::llc::view_bit<T> empty{&unchanged, 0};
-	cnst ::llc::err_t emptyResult = ::llc::reverse_bits(empty);
+	::llc::err_t emptyResult;
+	if_fail_e(emptyResult = ::llc::reverse_bits(empty));
 	::llc::view_bit<T> single{&unchanged, 1};
-	cnst ::llc::err_t singleResult = ::llc::reverse_bits(single);
+	::llc::err_t singleResult;
+	if_fail_e(singleResult = ::llc::reverse_bits(single));
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_RESULT, emptyResult , "%u-bit empty reverse result:%i, expected:0.", ELEMENT_BITS, emptyResult);
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_RESULT, singleResult , "%u-bit single-bit reverse result:%i, expected:0.", ELEMENT_BITS, singleResult);
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_OUTSIDE, unchanged != expectedUnchanged , "%u-bit empty or single-bit reverse modified its backing value. value:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 "." , ELEMENT_BITS, ::llc::u3_t(unchanged), ::llc::u3_t(expectedUnchanged) );

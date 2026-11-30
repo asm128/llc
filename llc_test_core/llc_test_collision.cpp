@@ -123,30 +123,30 @@ sttc ::llc::err_t testCollisionLines(::llc::ATestError& errors) {
 	cnst ::llc::line2f3_t diagonal = {{0, 0}, {4, 4}};
 	cnst ::llc::line2f3_t opposite = {{0, 4}, {4, 0}};
 	::llc::n2f3_t intersection = {91, 92};
-	::llc::err_t result = ::llc::line_line_intersect(diagonal, opposite, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_CROSS_RESULT, result != 1, "Result:%i, expected:1.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_CROSS_RESULT, (result = ::llc::line_line_intersect(diagonal, opposite, intersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_CROSS_POINT, intersection, ::llc::n2f3_t{2, 2}, "intersection"));
 	intersection = {91, 92};
-	result = ::llc::line_line_intersect(::llc::line2f3_t{{4, 4}, {0, 0}}, ::llc::line2f3_t{{4, 0}, {0, 4}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_REVERSED_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_REVERSED_RESULT, (result = ::llc::line_line_intersect(::llc::line2f3_t{{4, 4}, {0, 0}}, ::llc::line2f3_t{{4, 0}, {0, 4}}, intersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_REVERSED_POINT, intersection, ::llc::n2f3_t{2, 2}, "intersection"));
 	cnst ::llc::n2f3_t sentinel = {91, 92};
 	intersection = sentinel;
-	result = ::llc::line_line_intersect(diagonal, ::llc::line2f3_t{{0, 1}, {4, 5}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_PARALLEL_RESULT, result != 0, "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_PARALLEL_RESULT, (result = ::llc::line_line_intersect(diagonal, ::llc::line2f3_t{{0, 1}, {4, 5}}, intersection)) != 0, "Result:%i, expected:0.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_PARALLEL_PRESERVED, intersection, sentinel, "intersection"));
 	intersection = sentinel;
-	result = ::llc::line_line_intersect(diagonal, ::llc::line2f3_t{{1, 1}, {3, 3}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_COINCIDENT_RESULT, result != 0, "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_COINCIDENT_RESULT, (result = ::llc::line_line_intersect(diagonal, ::llc::line2f3_t{{1, 1}, {3, 3}}, intersection)) != 0, "Result:%i, expected:0.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_COINCIDENT_PRESERVED, intersection, sentinel, "intersection"));
 	::llc::n2s2_t integerIntersection = {91, 92};
-	result = ::llc::line_line_intersect(::llc::line2s2_t{{0, 0}, {4, 4}}, ::llc::line2s2_t{{0, 4}, {4, 0}}, integerIntersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_INTEGER_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_INTEGER_RESULT, (result = ::llc::line_line_intersect(::llc::line2s2_t{{0, 0}, {4, 4}}, ::llc::line2s2_t{{0, 4}, {4, 0}}, integerIntersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_INTEGER_POINT, integerIntersection, ::llc::n2s2_t{2, 2}, "intersection"));
 	cnst ::llc::n2s2_t integerSentinel = {91, 92};
 	integerIntersection = integerSentinel;
-	result = ::llc::line_line_intersect(::llc::line2s2_t{{0, 0}, {2, 1}}, ::llc::line2s2_t{{1, -1}, {1, 2}}, integerIntersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_FRACTION_RESULT, false == ::llc::failed(result), "Result:%i, expected failure.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_FRACTION_RESULT, false == ::llc::failed((result = ::llc::line_line_intersect(::llc::line2s2_t{{0, 0}, {2, 1}}, ::llc::line2s2_t{{1, -1}, {1, 2}}, integerIntersection))), "Result:%i, expected failure.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_FRACTION_PRESERVED, integerIntersection, integerSentinel, "intersection"));
 	rtrn 0;
 }
@@ -162,29 +162,29 @@ sttc ::llc::err_t testCollisionSegments(::llc::ATestError& errors) {
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_POINT_DEGENERATE_HIT, 1 != ::llc::point_in_segment(pointSegment, pointSegment.A), "%s", "Zero-length segment rejected its point.");
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_POINT_DEGENERATE_MISS, 0 != ::llc::point_in_segment(pointSegment, ::llc::n2f3_t{3, 4}), "%s", "Zero-length segment accepted another point.");
 	::llc::n2f3_t intersection = {91, 92};
-	::llc::err_t result = ::llc::line_segment_intersect(::llc::line2f3_t{{-10, 2}, {10, 2}}, ::llc::line2f3_t{{3, 0}, {3, 4}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_SEGMENT_RESULT, result != 1, "Result:%i, expected:1.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_SEGMENT_RESULT, (result = ::llc::line_segment_intersect(::llc::line2f3_t{{-10, 2}, {10, 2}}, ::llc::line2f3_t{{3, 0}, {3, 4}}, intersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_SEGMENT_POINT, intersection, ::llc::n2f3_t{3, 2}, "intersection"));
 	cnst ::llc::n2f3_t sentinel = {91, 92};
 	intersection = sentinel;
-	result = ::llc::line_segment_intersect(::llc::line2f3_t{{-10, 2}, {10, 2}}, ::llc::line2f3_t{{3, 4}, {3, 6}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_SEGMENT_MISS_RESULT, result != 0, "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_LINE_SEGMENT_MISS_RESULT, (result = ::llc::line_segment_intersect(::llc::line2f3_t{{-10, 2}, {10, 2}}, ::llc::line2f3_t{{3, 4}, {3, 6}}, intersection)) != 0, "Result:%i, expected:0.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_LINE_SEGMENT_MISS_PRESERVED, intersection, sentinel, "intersection"));
 	intersection = sentinel;
-	result = ::llc::segment_segment_intersect(segment, ::llc::line2f3_t{{0, 4}, {4, 0}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_CROSS_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_CROSS_RESULT, (result = ::llc::segment_segment_intersect(segment, ::llc::line2f3_t{{0, 4}, {4, 0}}, intersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_SEGMENT_CROSS_POINT, intersection, ::llc::n2f3_t{2, 2}, "intersection"));
 	intersection = sentinel;
-	result = ::llc::segment_segment_intersect(::llc::line2f3_t{{0, 0}, {2, 0}}, ::llc::line2f3_t{{2, 0}, {2, 3}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_ENDPOINT_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_ENDPOINT_RESULT, (result = ::llc::segment_segment_intersect(::llc::line2f3_t{{0, 0}, {2, 0}}, ::llc::line2f3_t{{2, 0}, {2, 3}}, intersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_SEGMENT_ENDPOINT_POINT, intersection, ::llc::n2f3_t{2, 0}, "intersection"));
 	intersection = sentinel;
-	result = ::llc::segment_segment_intersect(::llc::line2f3_t{{0, 0}, {1, 0}}, ::llc::line2f3_t{{2, -1}, {2, 1}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_MISS_RESULT, result != 0, "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_MISS_RESULT, (result = ::llc::segment_segment_intersect(::llc::line2f3_t{{0, 0}, {1, 0}}, ::llc::line2f3_t{{2, -1}, {2, 1}}, intersection)) != 0, "Result:%i, expected:0.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_SEGMENT_MISS_PRESERVED, intersection, sentinel, "intersection"));
 	intersection = sentinel;
-	result = ::llc::segment_segment_intersect(::llc::line2f3_t{{0, 0}, {4, 0}}, ::llc::line2f3_t{{2, 0}, {6, 0}}, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_COINCIDENT_RESULT, result != 0, "Result:%i, expected:0 because no unique point exists.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_SEGMENT_COINCIDENT_RESULT, (result = ::llc::segment_segment_intersect(::llc::line2f3_t{{0, 0}, {4, 0}}, ::llc::line2f3_t{{2, 0}, {6, 0}}, intersection)) != 0, "Result:%i, expected:0 because no unique point exists.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_SEGMENT_COINCIDENT_PRESERVED, intersection, sentinel, "intersection"));
 	rtrn 0;
 }
@@ -193,53 +193,53 @@ sttc ::llc::err_t testCollisionRaySphere(::llc::ATestError& errors) {
 	cnst ::llc::spheref3_t sphere = {1, {0, 0, 0}};
 	::llc::f2_t parameter = 91;
 	::llc::n3f3_t intersection = {91, 92, 93};
-	::llc::err_t result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{1, 0, 0}, sphere, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_TOWARD_RESULT, result != 1, "Result:%i, expected:1.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_TOWARD_RESULT, (result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{1, 0, 0}, sphere, parameter, intersection)) != 1, "Result:%i, expected:1.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_TOWARD_PARAMETER, collisionDiffers(parameter, 2), "Parameter:%f, expected:2.", (::llc::f3_t)parameter);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_TOWARD_POINT, intersection, ::llc::n3f3_t{-1, 0, 0}, "intersection"));
 	parameter = 91;
 	intersection = {91, 92, 93};
-	result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{2, 0, 0}, sphere, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_NON_UNIT_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_NON_UNIT_RESULT, (result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{2, 0, 0}, sphere, parameter, intersection)) != 1, "Result:%i, expected:1.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_NON_UNIT_PARAMETER, collisionDiffers(parameter, 1), "Parameter:%f, expected:1.", (::llc::f3_t)parameter);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_NON_UNIT_POINT, intersection, ::llc::n3f3_t{-1, 0, 0}, "intersection"));
 	cnst ::llc::f2_t parameterSentinel = 91;
 	cnst ::llc::n3f3_t pointSentinel = {91, 92, 93};
 	parameter = parameterSentinel;
 	intersection = pointSentinel;
-	result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{-1, 0, 0}, sphere, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_AWAY_RESULT, result != 0, "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_AWAY_RESULT, (result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{-1, 0, 0}, sphere, parameter, intersection)) != 0, "Result:%i, expected:0.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_AWAY_PRESERVED, parameter != parameterSentinel, "Parameter:%f, expected preserved:%f.", (::llc::f3_t)parameter, (::llc::f3_t)parameterSentinel);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_AWAY_PRESERVED, intersection, pointSentinel, "intersection"));
 	parameter = parameterSentinel;
 	intersection = pointSentinel;
-	result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 1, 0}, ::llc::n3f3_t{1, 0, 0}, sphere, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_TANGENT_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_TANGENT_RESULT, (result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 1, 0}, ::llc::n3f3_t{1, 0, 0}, sphere, parameter, intersection)) != 1, "Result:%i, expected:1.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_TANGENT_PARAMETER, collisionDiffers(parameter, 3), "Parameter:%f, expected:3.", (::llc::f3_t)parameter);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_TANGENT_POINT, intersection, ::llc::n3f3_t{0, 1, 0}, "intersection"));
 	cnst ::llc::n3f3_t inside = {0.25, 0, 0};
 	parameter = parameterSentinel;
 	intersection = pointSentinel;
-	result = ::llc::intersectRaySphere(inside, ::llc::n3f3_t{1, 0, 0}, sphere, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_INSIDE_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_INSIDE_RESULT, (result = ::llc::intersectRaySphere(inside, ::llc::n3f3_t{1, 0, 0}, sphere, parameter, intersection)) != 1, "Result:%i, expected:1.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_INSIDE_PARAMETER, collisionDiffers(parameter, 0), "Parameter:%f, expected:0.", (::llc::f3_t)parameter);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_INSIDE_POINT, intersection, inside, "intersection"));
 	parameter = parameterSentinel;
 	intersection = pointSentinel;
-	result = ::llc::intersectRaySphere(inside, ::llc::n3f3_t{}, sphere, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_STATIONARY_INSIDE_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_STATIONARY_INSIDE_RESULT, (result = ::llc::intersectRaySphere(inside, ::llc::n3f3_t{}, sphere, parameter, intersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_STATIONARY_INSIDE_POINT, intersection, inside, "intersection"));
 	parameter = parameterSentinel;
 	intersection = pointSentinel;
-	result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{}, sphere, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_STATIONARY_OUTSIDE_RESULT, result != 0, "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_STATIONARY_OUTSIDE_RESULT, (result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{}, sphere, parameter, intersection)) != 0, "Result:%i, expected:0.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_STATIONARY_PRESERVED, parameter != parameterSentinel, "Parameter:%f, expected preserved:%f.", (::llc::f3_t)parameter, (::llc::f3_t)parameterSentinel);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_STATIONARY_PRESERVED, intersection, pointSentinel, "intersection"));
 	parameter = parameterSentinel;
 	intersection = pointSentinel;
 	cnst ::llc::spheref3_t negativeRadius = {-1, {0, 0, 0}};
-	result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{1, 0, 0}, negativeRadius, parameter, intersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_NEGATIVE_RADIUS_RESULT, false == ::llc::failed(result), "Result:%i, expected failure.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_NEGATIVE_RADIUS_RESULT, false == ::llc::failed((result = ::llc::intersectRaySphere(::llc::n3f3_t{-3, 0, 0}, ::llc::n3f3_t{1, 0, 0}, negativeRadius, parameter, intersection))), "Result:%i, expected failure.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_RAY_NEGATIVE_RADIUS_PRESERVED, parameter != parameterSentinel, "Parameter:%f, expected preserved:%f.", (::llc::f3_t)parameter, (::llc::f3_t)parameterSentinel);
 	if_fail_fe(collisionCheckPoint3(errors, COLLISION_TEST_RESULT_RAY_NEGATIVE_RADIUS_PRESERVED, intersection, pointSentinel, "intersection"));
 	rtrn 0;
@@ -247,35 +247,35 @@ sttc ::llc::err_t testCollisionRaySphere(::llc::ATestError& errors) {
 
 sttc ::llc::err_t testCollisionAABB(::llc::ATestError& errors) {
 	::llc::line2f3_t left = {}, top = {}, right = {}, bottom = {};
-	::llc::err_t result = ::llc::buildAABBSegments(::llc::n2f3_t{5, 7}, 2.0, left, top, right, bottom);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_CENTER_RESULT, ::llc::failed(result), "Result:%i, expected:0.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_CENTER_RESULT, ::llc::failed((result = ::llc::buildAABBSegments(::llc::n2f3_t{5, 7}, 2.0, left, top, right, bottom))), "Result:%i, expected:0.", result);
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_CENTER_LEFT, left, ::llc::line2f3_t{{3, 5}, {3, 9}}, "left"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_CENTER_TOP, top, ::llc::line2f3_t{{3, 9}, {7, 9}}, "top"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_CENTER_RIGHT, right, ::llc::line2f3_t{{7, 9}, {7, 5}}, "right"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_CENTER_BOTTOM, bottom, ::llc::line2f3_t{{7, 5}, {3, 5}}, "bottom"));
-	result = ::llc::buildAABBSegments(::llc::rect2f3_t{{3, 5}, {4, 4}}, left, top, right, bottom);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_RECT_RESULT, ::llc::failed(result), "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_RECT_RESULT, ::llc::failed((result = ::llc::buildAABBSegments(::llc::rect2f3_t{{3, 5}, {4, 4}}, left, top, right, bottom))), "Result:%i, expected:0.", result);
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_RECT_LEFT, left, ::llc::line2f3_t{{3, 5}, {3, 9}}, "left"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_RECT_TOP, top, ::llc::line2f3_t{{3, 9}, {7, 9}}, "top"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_RECT_RIGHT, right, ::llc::line2f3_t{{7, 9}, {7, 5}}, "right"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_RECT_BOTTOM, bottom, ::llc::line2f3_t{{7, 5}, {3, 5}}, "bottom"));
 	cnst ::llc::line2f3_t sentinel = {{91, 92}, {93, 94}};
 	left = top = right = bottom = sentinel;
-	result = ::llc::buildAABBSegments(::llc::n2f3_t{5, 7}, -2.0, left, top, right, bottom);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_HALF_RESULT, false == ::llc::failed(result), "Result:%i, expected failure.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_HALF_RESULT, false == ::llc::failed((result = ::llc::buildAABBSegments(::llc::n2f3_t{5, 7}, -2.0, left, top, right, bottom))), "Result:%i, expected failure.", result);
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_HALF_PRESERVED, left, sentinel, "left"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_HALF_PRESERVED, top, sentinel, "top"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_HALF_PRESERVED, right, sentinel, "right"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_HALF_PRESERVED, bottom, sentinel, "bottom"));
 	left = top = right = bottom = sentinel;
-	result = ::llc::buildAABBSegments(::llc::rect2f3_t{{3, 5}, {-4, 4}}, left, top, right, bottom);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_SIZE_RESULT, false == ::llc::failed(result), "Result:%i, expected failure.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_SIZE_RESULT, false == ::llc::failed((result = ::llc::buildAABBSegments(::llc::rect2f3_t{{3, 5}, {-4, 4}}, left, top, right, bottom))), "Result:%i, expected failure.", result);
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_SIZE_PRESERVED, left, sentinel, "left"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_SIZE_PRESERVED, top, sentinel, "top"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_SIZE_PRESERVED, right, sentinel, "right"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_NEGATIVE_SIZE_PRESERVED, bottom, sentinel, "bottom"));
-	result = ::llc::buildAABBSegments(::llc::n2f3_t{5, 7}, 0.0, left, top, right, bottom);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_ZERO_RESULT, ::llc::failed(result), "Result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_AABB_ZERO_RESULT, ::llc::failed((result = ::llc::buildAABBSegments(::llc::n2f3_t{5, 7}, 0.0, left, top, right, bottom))), "Result:%i, expected:0.", result);
 	cnst ::llc::line2f3_t collapsed = {{5, 7}, {5, 7}};
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_ZERO_EDGE, left, collapsed, "left"));
 	if_fail_fe(collisionCheckLine(errors, COLLISION_TEST_RESULT_AABB_ZERO_EDGE, top, collapsed, "top"));
@@ -286,13 +286,13 @@ sttc ::llc::err_t testCollisionAABB(::llc::ATestError& errors) {
 
 sttc ::llc::err_t testCollisionConsumerTypes(::llc::ATestError& errors) {
 	::llc::n2f2_t lineIntersection = {};
-	::llc::err_t result = ::llc::line_line_intersect(::llc::line2f2_t{{0, 0}, {4, 4}}, ::llc::line2f2_t{{0, 4}, {4, 0}}, lineIntersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_CONSUMER_LINE_F2_RESULT, result != 1, "Result:%i, expected:1.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_CONSUMER_LINE_F2_RESULT, (result = ::llc::line_line_intersect(::llc::line2f2_t{{0, 0}, {4, 4}}, ::llc::line2f2_t{{0, 4}, {4, 0}}, lineIntersection)) != 1, "Result:%i, expected:1.", result);
 	if_fail_fe(collisionCheckPoint2(errors, COLLISION_TEST_RESULT_CONSUMER_LINE_F2_POINT, lineIntersection, ::llc::n2f2_t{2, 2}, "intersection"));
 	::llc::f2_t parameter = {};
 	::llc::n3f2_t sphereIntersection = {};
-	result = ::llc::intersectRaySphere(::llc::n3f2_t{-3, 0, 0}, ::llc::n3f2_t{1, 0, 0}, ::llc::spheref2_t{1, {0, 0, 0}}, parameter, sphereIntersection);
-	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_CONSUMER_RAY_F2_RESULT, result != 1, "Result:%i, expected:1.", result);
+
+	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_CONSUMER_RAY_F2_RESULT, (result = ::llc::intersectRaySphere(::llc::n3f2_t{-3, 0, 0}, ::llc::n3f2_t{1, 0, 0}, ::llc::spheref2_t{1, {0, 0, 0}}, parameter, sphereIntersection)) != 1, "Result:%i, expected:1.", result);
 	LLC_TEST_CHECKF(errors, COLLISION_TEST_RESULT_CONSUMER_RAY_F2_PARAMETER, collisionDiffers(parameter, 2), "Parameter:%f, expected:2.", (::llc::f3_t)parameter);
 	rtrn collisionCheckPoint3(errors, COLLISION_TEST_RESULT_CONSUMER_RAY_F2_POINT, sphereIntersection, ::llc::n3f2_t{-1, 0, 0}, "intersection");
 }
