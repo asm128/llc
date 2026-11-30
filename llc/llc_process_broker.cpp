@@ -281,8 +281,6 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	if(0 > ::closeDescriptor(job.IOHandles.ChildStd_ERR_Read	)) result = -1;
 	if(0 > ::closeDescriptor(job.IOHandles.ChildStd_ERR_Write	)) result = -1;
 #endif
-	if(0 > ::llc::closeProcessIO(job.Process))
-		result									= -1;
 	if(0 > ::llc::closeProcess(job.Process))
 		result									= -1;
 	return result;
