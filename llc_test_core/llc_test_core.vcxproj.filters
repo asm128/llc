@@ -87,6 +87,9 @@
     <ClCompile Include="llc_test_gui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="llc_test_control_table.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="llc_test_input.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
