@@ -101,6 +101,8 @@ nmsp llc
 		ndix	sc_t&			oper[]			(u2_t index)				{ if_true_tef(index >= N, LLC_FMT_GE_U2, index, N); rtrn Storage[index]; }
 		ndix	b8_t			oper==			(vcst_c & other)	csnx	{ rtrn other == Storage; }
 		ndix	b8_t			oper!=			(vcst_c & other)	csnx	{ rtrn other != Storage; }
+		tplt<u2_t NOther> ndix b8_t oper==		(sc_c (&other)[NOther])	csnx	{ rtrn vcst_t{Storage} == other; }
+		tplt<u2_t NOther> ndix b8_t oper!=		(sc_c (&other)[NOther])	csnx	{ rtrn vcst_t{Storage} != other; }
 		ndix	static_string&	oper=			(astsc_c<N>& other) {
 			Count		= vcst_t{other.Storage}.size();
 			astsc_t<N>::oper=(other);
