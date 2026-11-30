@@ -101,8 +101,9 @@ sttc ::llc::err_t processBrokerTestWrite(int descriptor, ::llc::vcu0_t bytes) {
 	::llc::sc_t modulePath[MAX_PATH] = {};
 	cnst DWORD modulePathLength = GetModuleFileNameA(0, modulePath, ::llc::size(modulePath));
 	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_EXECUTE, 0 == modulePathLength || ::llc::size(modulePath) == modulePathLength, "Executable path length:%u.", modulePathLength);
-	job.CommandLineApp = ::llc::vcst_t{modulePath, modulePathLength};
-	if_fail_fe(::llc::append_strings(job.CommandLine, '"', ::llc::vcst_t{modulePath, modulePathLength}, "\" --process-echo"));
+	cnst ::llc::vcst_t modulePathView = {modulePath, modulePathLength};
+	job.CommandLineApp = modulePathView;
+	if_fail_fe(::llc::append_strings(job.CommandLine, '"', modulePathView, "\" --process-echo"));
 #else
 	job.CommandLineApp = "/proc/self/exe";
 	job.CommandLine = "llc_test_core --process-echo";
@@ -129,7 +130,7 @@ sttc ::llc::err_t processBrokerTestWrite(int descriptor, ::llc::vcu0_t bytes) {
 	::llc::SProcessBrokerJob emptyJob;
 	emptyJob.CommandLineApp = job.CommandLineApp;
 #ifdef LLC_WINDOWS
-	if_fail_fe(::llc::append_strings(emptyJob.CommandLine, '"', ::llc::vcst_t{modulePath, modulePathLength}, "\" --process-child"));
+	if_fail_fe(::llc::append_strings(emptyJob.CommandLine, '"', modulePathView, "\" --process-child"));
 #else
 	emptyJob.CommandLine = "llc_test_core --process-child";
 #endif

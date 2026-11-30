@@ -21,7 +21,7 @@ GDEFINE_ENUM_VALUED(DEFLATE_TEST_RESULT, CORRUPT_REJECTED	, 6, "arrayInflate() a
 		source[iByte] = (::llc::u0_t)((iByte * 73U) ^ (iByte >> 3));
 
 	cnst ::llc::u2_t lengths[] = {0, 1, ::llc::size(source)};
-	if_fail_fe(::llc::fileFromMemory(outputFolder, "source.bin", ::llc::vcu0_t{source}));
+	if_fail_fe(::llc::fileFromMemory(outputFolder, "source.bin", source, false));
 	always_printf("%s", "DEFLATE fixtures: source.bin; each case saves its compressed and restored bytes. Expected restoration: first input-length bytes of source.bin.");
 	cnst ::llc::u2_t chunks [] = {1, 7, ::llc::DEFLATE_DEFAULT_CHUNK_SIZE};
 	for(::llc::u2_t length : lengths)
@@ -39,9 +39,9 @@ GDEFINE_ENUM_VALUED(DEFLATE_TEST_RESULT, CORRUPT_REJECTED	, 6, "arrayInflate() a
 			::llc::testTraceBytes("Restored", restored);
 			char name[96] = {};
 			if_fail_fe(::llc::sprintf_s(name, "input_%u_chunk_%u.deflate", length, chunkSize));
-			if_fail_fe(::llc::fileFromMemory(outputFolder, ::llc::vcst_t{name}, compressed));
+			if_fail_fe(::llc::fileFromMemory(outputFolder, name, compressed, false));
 			if_fail_fe(::llc::sprintf_s(name, "input_%u_chunk_%u.restored.bin", length, chunkSize));
-			if_fail_fe(::llc::fileFromMemory(outputFolder, ::llc::vcst_t{name}, restored));
+			if_fail_fe(::llc::fileFromMemory(outputFolder, name, restored, false));
 			LLC_TEST_CHECKF(errors, DEFLATE_TEST_RESULT_INFLATE_RESULT, ::llc::failed(inflation), "Input:%u, chunk:%u, result:%i.", length, chunkSize, inflation);
 			if(::llc::failed(inflation))
 				continue;
@@ -52,7 +52,8 @@ GDEFINE_ENUM_VALUED(DEFLATE_TEST_RESULT, CORRUPT_REJECTED	, 6, "arrayInflate() a
 
 #if !defined(LLC_ESP32) && !defined(LLC_ARDUINO)
 	::llc::au0_t output = {}, compressed = {};
-	cnst ::llc::err_t emptyResult = ::llc::arrayInflate(::llc::vcu0_t{}, output, 7);
+	cnst ::llc::vcu0_t emptyInput;
+	cnst ::llc::err_t emptyResult = ::llc::arrayInflate(emptyInput, output, 7);
 	always_printf("Inflate empty stream: result:%i; expected negative (rejection).", emptyResult);
 	LLC_TEST_CHECK(errors, DEFLATE_TEST_RESULT_EMPTY_REJECTED, false == ::llc::failed(emptyResult));
 	cnst ::llc::err_t compression = ::llc::arrayDeflate({source, ::llc::size(source)}, compressed, 7);

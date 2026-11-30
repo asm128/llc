@@ -105,7 +105,7 @@ sttc ::llc::err_t testJSONStructure(::llc::ATestError & errors, cnst ::llc::SJSO
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_STORAGE_VIEW_COUNT, reader.Reader.Token.size() != reader.Reader.View.size() , "Tokens:%u, views:%u." , reader.Reader.Token.size(), reader.Reader.View.size() );
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_STORAGE_TREE_COUNT, reader.Reader.Token.size() != reader.Reader.Tree.size() , "Tokens:%u, tree nodes:%u." , reader.Reader.Token.size(), reader.Reader.Tree.size() );
 	for(::llc::u2_t iToken = 0; iToken < reader.Reader.Token.size(); ++iToken) {
-		cnst ::llc::SJSONToken & token = reader.Reader.Token[iToken];
+		cnst ::llc::SJSONToken & token = reader.Reader[iToken];
 		cnst ::llc::vcst_t & tokenView = reader.Reader.View[iToken];
 		always_printf("JSON token:%u type:%s parent:%i span:%u..%u text:'%.*s'.", iToken, ::llc::get_value_namep(token.Type), token.ParentIndex, token.Span.Begin, token.Span.End, LLC_VIEW_ARGS(tokenView));
 		cnst ::llc::pobj<::llc::SJSONNode> & node = reader[iToken];
@@ -115,7 +115,7 @@ sttc ::llc::err_t testJSONStructure(::llc::ATestError & errors, cnst ::llc::SJSO
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TOKEN_VIEW_SIZE, tokenView.size() != token.Span.End - token.Span.Begin , "Token:%u view size:%u, span size:%u." , iToken, tokenView.size(), token.Span.End - token.Span.Begin );
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TOKEN_VIEW_BEGIN, tokenView.begin() != (token.Span.Begin < input.size() ? &input[token.Span.Begin] : input.end()) , "Token:%u view begin:%p, expected:%p." , iToken, tokenView.begin(), token.Span.Begin < input.size() ? &input[token.Span.Begin] : input.end() );
 		LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_TREE_NODE_PRESENT, 0 == node.get_ref() , "Token:%u node:%p, expected non-null." , iToken, node.get_ref() );
-		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_TOKEN, node->Token != &reader.Reader.Token[iToken] , "Node:%u token:%p, expected:%p." , iToken, node->Token, &reader.Reader.Token[iToken] );
+		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_TOKEN, node->Token != &reader.Reader[iToken] , "Node:%u token:%p, expected:%p." , iToken, node->Token, &reader.Reader[iToken] );
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_INDEX, node->ObjectIndex != (::llc::tid_t)iToken , "Node:%u object index:%i." , iToken, node->ObjectIndex );
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_TREE_NODE_PARENT, node->Parent != (hasParent ? reader[token.ParentIndex].operator->() : 0) , "Node:%u parent:%p, expected:%p." , iToken, node->Parent, hasParent ? reader[token.ParentIndex].operator->() : 0 );
 	}

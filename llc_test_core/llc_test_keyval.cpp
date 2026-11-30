@@ -62,8 +62,9 @@ sttc ::llc::err_t testKeyValViewConstness(::llc::ATestError & errors) {
 	::llc::u1_t mutableData[] = {4, 5, 6};
 	tydf ::llc::keyval<cnst ::llc::view<cnst ::llc::u1_t>, cnst ::llc::view<::llc::u1_t>> TMutableViewKeyVal;
 	cnst TMutableViewKeyVal mutableValue[] = {{{keyData}, {mutableData}}};
+	cnst ::llc::view<cnst TMutableViewKeyVal> mutableValues = mutableValue;
 	::llc::view<::llc::u1_t> mutableOutput = {};
-	cnst ::llc::err_t mutableFound = ::llc::find(::llc::view<cnst ::llc::u1_t>{keyData}, ::llc::view<cnst TMutableViewKeyVal>{mutableValue}, mutableOutput);
+	cnst ::llc::err_t mutableFound = ::llc::find(keyData, mutableValues, mutableOutput);
 	if(0 <= mutableFound && 1 < mutableOutput.size())
 		mutableOutput[1] = 0x55;
 	LLC_TEST_CHECKF(errors, KEYVAL_TEST_RESULT_SHALLOW_CONST_VIEW, mutableFound , "Shallow-const lookup index:%i, expected:0.", mutableFound );
@@ -74,8 +75,9 @@ sttc ::llc::err_t testKeyValViewConstness(::llc::ATestError & errors) {
 	cnst ::llc::u1_t constData[] = {7, 8, 9};
 	tydf ::llc::keyval<cnst ::llc::view<cnst ::llc::u1_t>, ::llc::view<cnst ::llc::u1_t>> TConstViewKeyVal;
 	cnst TConstViewKeyVal constValue[] = {{{keyData}, {constData}}};
+	cnst ::llc::view<cnst TConstViewKeyVal> constValues = constValue;
 	::llc::view<cnst ::llc::u1_t> constOutput = {};
-	cnst ::llc::err_t constFound = ::llc::find(::llc::view<cnst ::llc::u1_t>{keyData}, ::llc::view<cnst TConstViewKeyVal>{constValue}, constOutput);
+	cnst ::llc::err_t constFound = ::llc::find(keyData, constValues, constOutput);
 	LLC_TEST_CHECKF(errors, KEYVAL_TEST_RESULT_DEEP_CONST_VIEW, constFound , "Deep-const lookup index:%i, expected:0.", constFound );
 	LLC_TEST_CHECKF(errors, KEYVAL_TEST_RESULT_DEEP_CONST_VIEW, constOutput.begin() != constData , "Deep-const output:%p, expected:%p.", constOutput.begin(), constData );
 	LLC_TEST_CHECKF(errors, KEYVAL_TEST_RESULT_DEEP_CONST_VIEW, constOutput.size() != ::llc::size(constData) , "Deep-const count:%u, expected:%u.", constOutput.size(), ::llc::u2_t(::llc::size(constData)) );
@@ -94,7 +96,8 @@ sttc ::llc::err_t testKeyValBoundaries(::llc::ATestError & errors) {
 	::llc::keyval<::llc::u2_t, ::llc::u3_t> values[513] = {};
 	for(::llc::u2_t iValue = 0; iValue < ::llc::size(values); ++iValue)
 		values[iValue] = {iValue, (::llc::u3_t)iValue * iValue};
-	cnst ::llc::err_t found = ::llc::find(::llc::u2_t{512}, ::llc::view<cnst ::llc::keyval<::llc::u2_t, ::llc::u3_t>>{values}, output);
+	cnst ::llc::view<cnst ::llc::keyval<::llc::u2_t, ::llc::u3_t>> valueView = values;
+	cnst ::llc::err_t found = ::llc::find(::llc::u2_t{512}, valueView, output);
 	LLC_TEST_CHECKF(errors, KEYVAL_TEST_RESULT_LARGE_VIEW, found != 512 , "Large lookup index:%i, expected:512.", found );
 	LLC_TEST_CHECKF(errors, KEYVAL_TEST_RESULT_LARGE_VIEW, output != 512ULL * 512 , "Large lookup output:%" LLC_FMT_U3 ", expected:262144.", output );
 	rtrn 0;

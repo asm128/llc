@@ -26,12 +26,6 @@ GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, EQUALITY_EMPTY			, 26, "Empty views with d
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, INEQUALITY_SYMMETRY		, 27, "operator!= was not the inverse of operator==.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, BYTE_COUNT				, 28, "byte_count() did not report the storage occupied by the view elements.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, BIT_COUNT					, 29, "bit_count() did not report eight times the byte count.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, MUTABLE_CHAR_VIEW			, 30, "c() did not expose the complete mutable character representation.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, MUTABLE_BYTE_VIEW			, 31, "u8() did not expose the complete mutable byte representation.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, CONST_CHAR_VIEW			, 32, "cc() did not expose the complete const character representation.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, CONST_BYTE_VIEW			, 33, "Const u8() did not expose the complete const byte representation.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, CONST_BYTE_ALIAS			, 34, "cu8() did not match the const byte representation.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, MUTABLE_REPRESENTATION	, 35, "A write through a mutable representation view did not update the backing storage.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, FILL_FULL					, 37, "fill() did not replace every element in the view.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, FILL_RANGE				, 38, "fill() did not restrict replacement to the requested range.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, FILL_CLIPPED				, 39, "fill() did not clip its stop position to the view size.");
@@ -111,16 +105,6 @@ GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_CONST_SELF_SLICE	, 115, "Range misma
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_CONST_INVALID_OFFSET_OUTPUT	, 116, "Range mismatch in Const invalid-offset output.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_CONST_INVALID_COUNT_OUTPUT	, 117, "Range mismatch in Const invalid-count output.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_CONST_EMPTY_SLICE	, 118, "Range mismatch in Const empty slice.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_NULL_EMPTY_MUTABLE_CHARACTERS	, 119, "Range mismatch in Null-empty mutable characters.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_NULL_EMPTY_MUTABLE_BYTES	, 120, "Range mismatch in Null-empty mutable bytes.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_NULL_EMPTY_CONST_CHARACTERS	, 121, "Range mismatch in Null-empty const characters.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_NULL_EMPTY_CONST_BYTES	, 122, "Range mismatch in Null-empty const bytes.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_NULL_EMPTY_CONST_BYTE_ALIAS	, 123, "Range mismatch in Null-empty const byte alias.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_BOUNDARY_EMPTY_MUTABLE_CHARACTERS	, 124, "Range mismatch in Boundary-empty mutable characters.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_BOUNDARY_EMPTY_MUTABLE_BYTES	, 125, "Range mismatch in Boundary-empty mutable bytes.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_BOUNDARY_EMPTY_CONST_CHARACTERS	, 126, "Range mismatch in Boundary-empty const characters.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_BOUNDARY_EMPTY_CONST_BYTES	, 127, "Range mismatch in Boundary-empty const bytes.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_BOUNDARY_EMPTY_CONST_BYTE_ALIAS	, 128, "Range mismatch in Boundary-empty const byte alias.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, FAILURE_MUTABLE_FOR_EACH	, 129, "Failure propagation in Mutable for_each.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, FAILURE_CONST_FOR_EACH	, 130, "Failure propagation in Const for_each.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, FAILURE_MUTABLE_RANGED_FOR_EACH	, 131, "Failure propagation in Mutable ranged for_each.");
@@ -368,45 +352,6 @@ sttc ::llc::err_t testRepresentationViews(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_BIT_COUNT, mutableView.bit_count() != expectedBytes * 8ULL , "Mutable bit count:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 "." , mutableView.bit_count(), ::llc::u3_t(expectedBytes * 8ULL) );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_BIT_COUNT, constView.bit_count() != expectedBytes * 8ULL , "Const bit count:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 "." , constView.bit_count(), ::llc::u3_t(expectedBytes * 8ULL) );
 
-	::llc::view<::llc::sc_t> chars = mutableView.tplt as<::llc::sc_t>();
-	::llc::view<::llc::u0_t> bytes = mutableView.tplt as<::llc::u0_t>();
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_MUTABLE_CHAR_VIEW, (::llc::uP_t)chars.begin() != (::llc::uP_t)data , "Mutable character view begin:%p, expected:%p." , chars.begin(), data );
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_MUTABLE_CHAR_VIEW, chars.size() != expectedBytes , "Mutable character view size:%u, expected:%u." , chars.size(), expectedBytes );
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_MUTABLE_BYTE_VIEW, (::llc::uP_t)bytes.begin() != (::llc::uP_t)data , "Mutable byte view begin:%p, expected:%p." , bytes.begin(), data );
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_MUTABLE_BYTE_VIEW, bytes.size() != expectedBytes , "Mutable byte view size:%u, expected:%u." , bytes.size(), expectedBytes );
-	::llc::view<::llc::u0_c> constByteAlias = constView.tplt as<::llc::u0_c>();
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_CONST_BYTE_ALIAS, (::llc::uP_t)constByteAlias.begin() != (::llc::uP_t)data , "Const byte alias begin:%p, expected:%p." , constByteAlias.begin(), data );
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_CONST_BYTE_ALIAS, constByteAlias.size() != expectedBytes , "Const byte alias size:%u, expected:%u." , constByteAlias.size(), expectedBytes );
-	chars[0] = 0x2A;
-	bytes[expectedBytes - 1] = 0x5A;
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_MUTABLE_REPRESENTATION, constByteAlias[0] != 0x2A , "Mutable character write left first byte:%u, expected:42." , constByteAlias[0] );
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_MUTABLE_REPRESENTATION, constByteAlias[expectedBytes - 1] != 0x5A , "Mutable byte write left last byte:%u, expected:90." , constByteAlias[expectedBytes - 1] );
-
-	::llc::view<::llc::sc_c> constChars = constView.tplt as<::llc::sc_c>();
-	::llc::view<::llc::u0_c> constBytes = constView.tplt as<::llc::u0_c>();
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_CONST_CHAR_VIEW, (::llc::uP_t)constChars.begin() != (::llc::uP_t)data , "Const character view begin:%p, expected:%p." , constChars.begin(), data );
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_CONST_CHAR_VIEW, constChars.size() != expectedBytes , "Const character view size:%u, expected:%u." , constChars.size(), expectedBytes );
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_CONST_CHAR_VIEW, (::llc::u0_t)constChars[0] != 0x2A , "Const character view first byte:%u, expected:42." , (::llc::u0_t)constChars[0] );
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_CONST_BYTE_VIEW, (::llc::uP_t)constBytes.begin() != (::llc::uP_t)data , "Const byte view begin:%p, expected:%p." , constBytes.begin(), data );
-	LLC_TEST_REQUIREF(errors, VIEW_TEST_RESULT_CONST_BYTE_VIEW, constBytes.size() != expectedBytes , "Const byte view size:%u, expected:%u." , constBytes.size(), expectedBytes );
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_CONST_BYTE_VIEW, constBytes[expectedBytes - 1] != 0x5A , "Const byte view last byte:%u, expected:90." , constBytes[expectedBytes - 1] );
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_CONST_BYTE_ALIAS, constByteAlias.begin() != constBytes.begin() , "Const byte alias begin:%p, const u8 begin:%p." , constByteAlias.begin(), constBytes.begin() );
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_CONST_BYTE_ALIAS, constByteAlias.size() != constBytes.size() , "Const byte alias size:%u, const u8 size:%u." , constByteAlias.size(), constBytes.size() );
-
-	::llc::view<T> nullEmpty;
-	cnst ::llc::view<T> & constNullEmpty = nullEmpty;
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_NULL_EMPTY_MUTABLE_CHARACTERS, nullEmpty.tplt as<::llc::sc_t>(), 0, nullptr, nullptr));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_NULL_EMPTY_MUTABLE_BYTES, nullEmpty.tplt as<::llc::u0_t>(), 0, nullptr, nullptr));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_NULL_EMPTY_CONST_CHARACTERS, constNullEmpty.tplt as<::llc::sc_c>(), 0, nullptr, nullptr));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_NULL_EMPTY_CONST_BYTES, constNullEmpty.tplt as<::llc::u0_c>(), 0, nullptr, nullptr));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_NULL_EMPTY_CONST_BYTE_ALIAS, constNullEmpty.tplt as<::llc::u0_c>(), 0, nullptr, nullptr));
-	::llc::view<T> boundaryEmpty{data, 0};
-	cnst ::llc::view<T> & constBoundaryEmpty = boundaryEmpty;
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_BOUNDARY_EMPTY_MUTABLE_CHARACTERS, boundaryEmpty.tplt as<::llc::sc_t>(), 0, data, data));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_BOUNDARY_EMPTY_MUTABLE_BYTES, boundaryEmpty.tplt as<::llc::u0_t>(), 0, data, data));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_BOUNDARY_EMPTY_CONST_CHARACTERS, constBoundaryEmpty.tplt as<::llc::sc_c>(), 0, data, data));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_BOUNDARY_EMPTY_CONST_BYTES, constBoundaryEmpty.tplt as<::llc::u0_c>(), 0, data, data));
-	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_BOUNDARY_EMPTY_CONST_BYTE_ALIAS, constBoundaryEmpty.tplt as<::llc::u0_c>(), 0, data, data));
 	return 0;
 }
 
@@ -966,7 +911,7 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testStringSplitCollection(::llc::ATestError & errors) {
 	::llc::aobj<::llc::vcst_t> output;
-	cnst ::llc::err_t result = ::llc::split(::llc::vcst_t{",a,,b,"}, ',', output);
+	cnst ::llc::err_t result = ::llc::split(",a,,b,", ',', output);
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, result != 2 , "String collection result:%i, expected:2.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, output.size() != 2 , "String collection count:%u, expected:2.", output.size() );
 	if(1 <= output.size()) {

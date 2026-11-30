@@ -18,38 +18,40 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 	cnst ::llc::u1_t values[] = {0x1234, 0x5678};
 	cnst ::llc::view<cnst ::llc::u1_t> typedView{values};
 	cnst ::llc::u2_t pod = 0x12345678;
-	auto check = [&errors](cnst auto & input, ::llc::vcu0_t expected, ::llc::vcst_t label) -> ::llc::err_t {
+	auto check = [&errors](cnst auto & input, cnst auto & expected, ::llc::vcst_t label) -> ::llc::err_t {
 		::llc::TEventQueue<::llc::RESULT> queue;
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventEnqueueChild(queue, ::llc::RESULT_Connected, ::llc::RESULT_Read, input)) || queue.size() != 1, "%.*s event count:%u.", LLC_VIEW_ARGS(label), queue.size());
 		::llc::SEventView<::llc::RESULT> child;
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_EXTRACT, ::llc::failed(queue[0]->ExtractChild(child)), "%.*s child extraction failed.", LLC_VIEW_ARGS(label));
-		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, queue[0]->Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data.size() != expected.size() || (expected.size() && memcmp(child.Data.begin(), expected.begin(), expected.size())), "%.*s child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.size());
+		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, queue[0]->Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data.size() != expected.byte_count() || (expected.byte_count() && memcmp(child.Data.begin(), expected.begin(), expected.byte_count())), "%.*s child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.byte_count());
 		rtrn 0;
 	};
-	auto checkWrapped = [&errors](cnst auto & input, ::llc::vcu0_t expected, ::llc::vcst_t label) -> ::llc::err_t {
+	auto checkWrapped = [&errors](cnst auto & input, cnst auto & expected, ::llc::vcst_t label) -> ::llc::err_t {
 		::llc::SEvent<::llc::RESULT> parent{::llc::RESULT_Connected};
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventWrapChild(parent, ::llc::RESULT_Read, input)), "%.*s wrap failed.", LLC_VIEW_ARGS(label));
 		::llc::SEventView<::llc::RESULT> child;
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_EXTRACT, ::llc::failed(parent.ExtractChild(child)), "%.*s wrapped child extraction failed.", LLC_VIEW_ARGS(label));
-		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, parent.Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data.size() != expected.size() || (expected.size() && memcmp(child.Data.begin(), expected.begin(), expected.size())), "%.*s wrapped child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.size());
+		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, parent.Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data.size() != expected.byte_count() || (expected.byte_count() && memcmp(child.Data.begin(), expected.begin(), expected.byte_count())), "%.*s wrapped child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.byte_count());
 		rtrn 0;
 	};
-	if_fail_fe(check(text, text.tplt as<u0_c>(), "vcst_t"));
-	if_fail_fe(check(mutableView, text.tplt as<u0_c>(), "vstr_t"));
-	if_fail_fe(check("asd", text.tplt as<u0_c>(), "string literal"));
-	if_fail_fe(check(countedText, countedText.tplt as<u0_c>(), "counted vcst_t"));
-	if_fail_fe(check(countedZero, countedZero.tplt as<u0_c>(), "embedded zero vcst_t"));
-	if_fail_fe(check(::llc::vcst_t{}, ::llc::vcu0_t{}, "empty vcst_t"));
-	if_fail_fe(check(typedView, typedView.tplt as<u0_c>(), "view<const u1_t>"));
-	if_fail_fe(check(pod, {(cnst ::llc::u0_t*)&pod, szof(pod)}, "POD u2_t"));
-	if_fail_fe(checkWrapped(text, text.tplt as<u0_c>(), "wrapped vcst_t"));
-	if_fail_fe(checkWrapped(mutableView, text.tplt as<u0_c>(), "wrapped vstr_t"));
-	if_fail_fe(checkWrapped("asd", text.tplt as<u0_c>(), "wrapped literal"));
-	if_fail_fe(checkWrapped(countedZero, countedZero.tplt as<u0_c>(), "wrapped embedded zero"));
+	cnst ::llc::view<cnst ::llc::u2_t> podView = {&pod, 1};
+	if_fail_fe(check(text, text, "vcst_t"));
+	if_fail_fe(check(mutableView, text, "vstr_t"));
+	if_fail_fe(check("asd", text, "string literal"));
+	if_fail_fe(check(countedText, countedText, "counted vcst_t"));
+	if_fail_fe(check(countedZero, countedZero, "embedded zero vcst_t"));
+	cnst ::llc::vcst_t emptyText;
+	if_fail_fe(check(emptyText, emptyText, "empty vcst_t"));
+	if_fail_fe(check(typedView, typedView, "view<const u1_t>"));
+	if_fail_fe(check(pod, podView, "POD u2_t"));
+	if_fail_fe(checkWrapped(text, text, "wrapped vcst_t"));
+	if_fail_fe(checkWrapped(mutableView, text, "wrapped vstr_t"));
+	if_fail_fe(checkWrapped("asd", text, "wrapped literal"));
+	if_fail_fe(checkWrapped(countedZero, countedZero, "wrapped embedded zero"));
 
 	::llc::sc_t source[] = "asd";
 	::llc::TEventQueue<::llc::RESULT> queue;
-	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventEnqueueChild(queue, ::llc::RESULT_Connected, ::llc::RESULT_Read, ::llc::vstr_t{source})) || queue.size() != 1, "Mutable source event count:%u.", queue.size());
+	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventEnqueueChild(queue, ::llc::RESULT_Connected, ::llc::RESULT_Read, source)) || queue.size() != 1, "Mutable source event count:%u.", queue.size());
 	source[0] = 'x';
 	::llc::SEventView<::llc::RESULT> copied;
 	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_EXTRACT, ::llc::failed(queue[0]->ExtractChild(copied)), "Copied child extraction failed.");
@@ -57,7 +59,7 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 
 	::llc::au0_t saved;
 	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ROUNDTRIP, ::llc::failed(queue[0]->Save(saved)), "Parent event save failed.");
-	::llc::vcu0_t serialized = saved.tplt as<u0_c>();
+	::llc::vcu0_t serialized = saved;
 	::llc::SEvent<::llc::RESULT> loaded;
 	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ROUNDTRIP, ::llc::failed(loaded.Load(serialized)), "Parent event load failed.");
 	::llc::SEventView<::llc::RESULT> restored;

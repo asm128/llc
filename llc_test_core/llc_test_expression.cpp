@@ -33,7 +33,8 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	::llc::u2_t calls = 0;
 	cnst ::llc::FError<::llc::vcst_c &, ::llc::vcst_t &> resolve = [&](::llc::vcst_c & key, ::llc::vcst_t & value) {
 		++calls;
-		rtrn ::llc::find(key, ::llc::view<cnst ::llc::keyval<::llc::vcst_t>>{bindings}, value);
+		cnst ::llc::view<cnst ::llc::keyval<::llc::vcst_t>> bindingView = bindings;
+		rtrn ::llc::find(key, bindingView, value);
 	};
 	cnst ::llc::keyval<::llc::vcst_t> cases[] = {
 		{"", ""}, {"literal", "literal"}, {"{hh}{mm}", "0304"}, {"\\{hh}:{mm}", "\\{hh}:04"}, {"{empty}{hh}", "03"}
@@ -101,7 +102,9 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	LLC_TEST_CHECK(errors, EXPRESSION_TEST_RESULT_DATE, fresh != cached);
 	always_printf("Date formatting, %u values: parse+format=%" LLC_FMT_U3 " us, reused tokens=%" LLC_FMT_U3 " us.", iterations, parseAndFormat, timer.LastTimeMicroseconds);
 	if_fail_fe(::llc::append_strings(examples, "\nTiming for ", ::llc::str(iterations), " dates (microseconds):\nParse + format: ", ::llc::str(parseAndFormat), "\nReused tokens:  ", ::llc::str(timer.LastTimeMicroseconds), "\n"));
-	if_fail_fe(::llc::fileFromMemory(outputFolder, "formatting_examples.txt", examples.as<u0_c>()));
+	::llc::string examplesPath;
+	if_fail_fe(::llc::pathNameCompose(outputFolder, "formatting_examples.txt", examplesPath));
+	if_fail_fe(::llc::fileFromMemory(examplesPath, examples));
 	rtrn 0;
 }
 
@@ -117,10 +120,10 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_COUNT, validReader.Reader.Tree.size() != validReader.Reader.Token.size() , "Tree nodes:%u, tokens:%u." , validReader.Reader.Tree.size(), validReader.Reader.Token.size() );
 	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_ROOT_VIEW, validReader.Reader.View[0] != validExpression , "Root:%.*s, expected:%.*s." , LLC_VIEW_ARGS(validReader.Reader.View[0]), LLC_VIEW_ARGS(validExpression) );
 	for(::llc::u2_t iNode = 0; iNode < validReader.Reader.Tree.size(); ++iNode) {
-		always_printf("Token:%u type:%s parent:%i span:%u..%u text:'%.*s'.", iNode, ::llc::get_value_namep(validReader.Reader.Token[iNode].Type), validReader.Reader.Token[iNode].ParentIndex, validReader.Reader.Token[iNode].Span.Begin, validReader.Reader.Token[iNode].Span.End, LLC_VIEW_ARGS(validReader.Reader.View[iNode]));
+		always_printf("Token:%u type:%s parent:%i span:%u..%u text:'%.*s'.", iNode, ::llc::get_value_namep(validReader.Reader[iNode].Type), validReader.Reader[iNode].ParentIndex, validReader.Reader[iNode].Span.Begin, validReader.Reader[iNode].Span.End, LLC_VIEW_ARGS(validReader.Reader.View[iNode]));
 		LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, 0 == validReader[iNode].get_ref() , "Null node:%u." , iNode );
 		if(validReader[iNode])
-			LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, validReader[iNode]->Token != &validReader.Reader.Token[iNode] , "Node:%u, token:%p, expected:%p." , iNode, validReader[iNode]->Token, &validReader.Reader.Token[iNode] );
+			LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_VALID_TREE_NODE, validReader[iNode]->Token != &validReader.Reader[iNode] , "Node:%u, token:%p, expected:%p." , iNode, validReader[iNode]->Token, &validReader.Reader[iNode] );
 	}
 
 	::llc::SExpressionReader	invalidReader			= {};

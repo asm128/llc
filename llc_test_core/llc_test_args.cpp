@@ -116,7 +116,8 @@ sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCom
 	if(args.Environment.size()) {
 		LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.Environment[0] != "C=D" , "Reused environment entry 0:'%.*s', expected:'C=D'." , LLC_VIEW_ARGS(args.Environment[0]));
 	}
-	cnst ::llc::err_t cleared = ::llc::argsParse(args, ::llc::view<::llc::vcst_t>{});
+	cnst ::llc::view<::llc::vcst_t> emptyArguments;
+	cnst ::llc::err_t cleared = ::llc::argsParse(args, emptyArguments);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, cleared , "Empty reused parse result:%i, expected:0.", cleared);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.ProgramName.size() , "Empty reused program name length:%u, expected:0.", args.ProgramName.size());
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.Options.size() , "Empty reused option count:%u, expected:0.", args.Options.size());

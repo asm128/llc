@@ -53,9 +53,10 @@ stxp SPNGTestPair PNG_TEST_PAIRS[] =
 
 sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 	::llc::SPNGData pngData = {};
-	LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SOURCE, 0 <= ::llc::pngFileLoad(pngData, ::llc::vcu0_t{}), "%s", "Empty source was accepted.");
+	cnst ::llc::vcu0_t emptySource;
+	LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SOURCE, 0 <= ::llc::pngFileLoad(pngData, emptySource), "%s", "Empty source was accepted.");
 	cnst ::llc::u0_t signature[] = {0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
-	LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SOURCE, 0 <= ::llc::pngFileLoad(pngData, ::llc::vcu0_t{signature}), "%s", "Signature-only source was accepted.");
+	LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SOURCE, 0 <= ::llc::pngFileLoad(pngData, signature), "%s", "Signature-only source was accepted.");
 	for(::llc::u2_t iFile = 0; iFile < ::llc::size(PNG_INVALID_SIGNATURES); ++iFile) {
 		::llc::string path = {};
 		if_fail_fe(::llc::pathNameCompose(PNG_SUITE_DIRECTORY, PNG_INVALID_SIGNATURES[iFile], path));
@@ -69,12 +70,13 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 	::llc::string imageFolder;
 	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_namev(PNG_TEST_RESULT_INTERLACED_TEXEL), imageFolder));
 	if_fail_fe(::llc::pathCreate(imageFolder));
-	for(::llc::vcst_t notice : {::llc::vcst_t{"PngSuite.LICENSE"}, ::llc::vcst_t{"PngSuite.README"}}) {
+	cnst ::llc::vcst_t notices[] = {"PngSuite.LICENSE", "PngSuite.README"};
+	for(::llc::vcst_t notice : notices) {
 		::llc::string sourcePath;
 		if_fail_fe(::llc::pathNameCompose(PNG_SUITE_DIRECTORY, notice, sourcePath));
 		::llc::au0_t contents;
 		if_fail_fe(::llc::fileToMemory(sourcePath, contents));
-		if_fail_fe(::llc::fileFromMemory(imageFolder, notice, contents));
+		if_fail_fe(::llc::fileFromMemory(imageFolder, notice, contents, false));
 	}
 	always_printf("PNG fixtures: PngSuite, (c) Willem van Schaik, 1996, 2011. Original license and README accompany %.*s outputs. Filenames identify source fixtures; saved PNGs are LLC-decoded pixels re-encoded by LLC, not byte-identical originals. Expected: interlaced/non-interlaced/memory decodes have identical pixels.", LLC_VIEW_ARGS(::llc::get_value_namev(PNG_TEST_RESULT_INTERLACED_TEXEL)));
 	::llc::SPNGData pngData = {};
@@ -109,7 +111,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 
 		::llc::au0_t source = {};
 		if_fail_fef(::llc::fileToMemory(interlacedPathView, source), "Failed to read:'%.*s'.", LLC_VIEW_ARGS(interlacedPathView));
-		cnst ::llc::err_t sourceResult = ::llc::pngFileLoad(pngData, source.as<u0_c>(), sourceImage);
+		cnst ::llc::err_t sourceResult = ::llc::pngFileLoad(pngData, source, sourceImage);
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_LOAD, ::llc::failed(sourceResult) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), sourceResult );
 		if(::llc::failed(sourceResult))
 			continue;
@@ -122,10 +124,10 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 
 		::llc::au0_t imageBytes;
 		if_fail_fe(::llc::pngFileWrite(interlacedImage.View, imageBytes));
-		if_fail_fe(::llc::fileFromMemory(imageFolder, pair.Interlaced, imageBytes));
+		if_fail_fe(::llc::fileFromMemory(imageFolder, pair.Interlaced, imageBytes, false));
 		imageBytes.clear();
 		if_fail_fe(::llc::pngFileWrite(nonInterlacedImage.View, imageBytes));
-		if_fail_fe(::llc::fileFromMemory(imageFolder, pair.NonInterlaced, imageBytes));
+		if_fail_fe(::llc::fileFromMemory(imageFolder, pair.NonInterlaced, imageBytes, false));
 		cnst ::llc::u2_t failuresBefore = testErrorCount(errors);
 		for(::llc::u2_t y = 0; y < interlacedImage.metrics().y; ++y) {
 			for(::llc::u2_t x = 0; x < interlacedImage.metrics().x; ++x) {

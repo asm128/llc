@@ -168,9 +168,11 @@ sttc ::llc::err_t testLinearMapSerialization(::llc::ATestError & errors, cnst TL
 sttc ::llc::err_t testLinearMapInvalidSerialization(::llc::ATestError & errors) {
 	cnst ::llc::u2_t keys[] = {1, 2};
 	cnst ::llc::u3_t oneValue[] = {10};
+	cnst ::llc::view<cnst ::llc::u2_t> keyView = keys;
+	cnst ::llc::view<cnst ::llc::u3_t> oneValueView = oneValue;
 	::llc::au0_t mismatched = {};
-	if_fail_fe(::llc::saveView(mismatched, ::llc::view<cnst ::llc::u2_t>{keys}));
-	if_fail_fe(::llc::saveView(mismatched, ::llc::view<cnst ::llc::u3_t>{oneValue}));
+	if_fail_fe(::llc::saveView(mismatched, keyView));
+	if_fail_fe(::llc::saveView(mismatched, oneValueView));
 	::llc::vcu0_t mismatchInput = mismatched;
 	cnst ::llc::vcu0_t originalMismatchInput = mismatchInput;
 	TLinearMap mismatchOutput = {};
@@ -183,9 +185,11 @@ sttc ::llc::err_t testLinearMapInvalidSerialization(::llc::ATestError & errors) 
 
 	cnst ::llc::u2_t duplicateKeys[] = {7, 7};
 	cnst ::llc::u3_t duplicateValues[] = {70, 71};
+	cnst ::llc::view<cnst ::llc::u2_t> duplicateKeyView = duplicateKeys;
+	cnst ::llc::view<cnst ::llc::u3_t> duplicateValueView = duplicateValues;
 	::llc::au0_t duplicate = {};
-	if_fail_fe(::llc::saveView(duplicate, ::llc::view<cnst ::llc::u2_t>{duplicateKeys}));
-	if_fail_fe(::llc::saveView(duplicate, ::llc::view<cnst ::llc::u3_t>{duplicateValues}));
+	if_fail_fe(::llc::saveView(duplicate, duplicateKeyView));
+	if_fail_fe(::llc::saveView(duplicate, duplicateValueView));
 	::llc::vcu0_t duplicateInput = duplicate;
 	TLinearMap duplicateOutput = {};
 	if_fail_fe(prepareMapSentinel(duplicateOutput));
@@ -212,10 +216,11 @@ sttc ::llc::err_t prepareObjectMapSentinel(TObjectLinearMap & map) {
 }
 
 sttc ::llc::err_t checkObjectMapSentinel(::llc::ATestError & errors, cnst TObjectLinearMap & map, ::llc::u2_c byteCount) {
+	cnst ::llc::vcst_t expectedName = "sentinel";
 	LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_TRUNCATED_OUTPUT, map.Names.size() != 1, "Byte:%u, name count:%u, expected:1.", byteCount, map.Names.size());
 	LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_TRUNCATED_OUTPUT, map.Elements.size() != 1, "Byte:%u, element count:%u, expected:1.", byteCount, map.Elements.size());
 	if(map.Names.size())
-		LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_TRUNCATED_OUTPUT, map.Names[0] != ::llc::vcst_t{"sentinel"}, "Byte:%u, name:%.*s, expected:sentinel.", byteCount, LLC_VIEW_ARGS(map.Names[0]));
+		LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_TRUNCATED_OUTPUT, map.Names[0] != expectedName, "Byte:%u, name:%.*s, expected:sentinel.", byteCount, LLC_VIEW_ARGS(map.Names[0]));
 	if(map.Elements.size()) {
 		LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_TRUNCATED_OUTPUT, 0 == map.Elements[0], "Byte:%u, sentinel element became null.", byteCount);
 		if(map.Elements[0])

@@ -74,11 +74,13 @@ sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_READ_ARRAY_VALUE, 0 != memcmp(arrayOutput, arraySource, szof(arraySource)) , "%u-bit array read changed the representation." , bcof(T) );
 
 	cnst ::llc::u2_t scalarWriteEnd = scalarWriter.CursorPosition;
-	cnst ::llc::err_t emptyWriteResult = scalarWriter.write_pod(::llc::view<cnst T>{});
+	cnst ::llc::view<cnst T> emptyInput;
+	cnst ::llc::err_t emptyWriteResult = scalarWriter.write_pod(emptyInput);
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_RESULT, emptyWriteResult , "%u-bit empty write result:%i, expected:0." , bcof(T), emptyWriteResult );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_CURSOR, scalarWriter.CursorPosition != scalarWriteEnd , "%u-bit empty write cursor:%u, expected:%u." , bcof(T), scalarWriter.CursorPosition, scalarWriteEnd );
 	cnst ::llc::u2_t scalarReadEnd = scalarReader.CursorPosition;
-	cnst ::llc::err_t emptyReadResult = scalarReader.read_pod(::llc::view<T>{});
+	::llc::view<T> emptyOutput;
+	cnst ::llc::err_t emptyReadResult = scalarReader.read_pod(emptyOutput);
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_RESULT, emptyReadResult , "%u-bit empty read result:%i, expected:0." , bcof(T), emptyReadResult );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_CURSOR, scalarReader.CursorPosition != scalarReadEnd , "%u-bit empty read cursor:%u, expected:%u." , bcof(T), scalarReader.CursorPosition, scalarReadEnd );
 

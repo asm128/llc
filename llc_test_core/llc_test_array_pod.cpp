@@ -267,7 +267,7 @@ sttc ::llc::err_t testPodAppend(::llc::ATestError & errors) {
 	T secondChain[] = {T(3), T(4), T(5)};
 	::llc::view<cnst T> chains[] = {{firstChain}, {}, {secondChain}};
 	::llc::apod<T> chained = {T(9)};
-	result = chained.append(::llc::view<cnst ::llc::view<cnst T>>{chains});
+	result = chained.append(chains);
 	T expectedChains[] = {T(9), T(1), T(2), T(3), T(4), T(5)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_CHAINS, result != 5 , "Chained append written:%i, expected:5.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_CHAINS, chained, {expectedChains}));
@@ -276,8 +276,9 @@ sttc ::llc::err_t testPodAppend(::llc::ATestError & errors) {
 		T joinLeft[] = {T(1), T(2)};
 		T joinRight[] = {T(3)};
 		cnst ::llc::view<cnst T> joinFields[] = {{joinLeft}, {joinRight}};
+		cnst ::llc::view<cnst ::llc::view<cnst T>> joinView = joinFields;
 		::llc::apod<T> joined;
-		result = ::llc::join(joined, T(0), ::llc::view<cnst ::llc::view<cnst T>>{joinFields});
+		result = ::llc::join(joined, T(0), joinView);
 		T expectedJoin[] = {T(1), T(2), T(0), T(3)};
 		LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_GENERIC_MULTIPLE, result != 4 , "Generic join written:%i, expected:4.", result );
 		if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_GENERIC_MULTIPLE, joined, {expectedJoin}));
@@ -285,18 +286,20 @@ sttc ::llc::err_t testPodAppend(::llc::ATestError & errors) {
 }
 
 sttc ::llc::err_t testPodStringAppend(::llc::ATestError & errors) {
+	cnst ::llc::vcst_t expectedAppendArray = "seedab", expectedAppendView = "seedabxyz", expectedAppendElement = "seedabxyz!";
+	cnst ::llc::vcst_t expectedJoinEmpty = "seed:", expectedJoinSingle = "seed:one", expectedJoinMultiple = "seed:one|two|";
 	::llc::asc_t text = {'s', 'e', 'e', 'd'};
 	::llc::err_t result = ::llc::append_string(text, "ab");
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ARRAY, result != 2 , "Array string append written:%i, expected:2.", result );
-	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ARRAY, text, ::llc::vcst_t{"seedab"}));
+	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ARRAY, text, expectedAppendArray));
 
-	result = ::llc::append_string(text, ::llc::vcst_t{"xyz"});
+	result = ::llc::append_string(text, "xyz");
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_VIEW, result != 3 , "View string append written:%i, expected:3.", result );
-	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_VIEW, text, ::llc::vcst_t{"seedabxyz"}));
+	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_VIEW, text, expectedAppendView));
 
 	result = ::llc::append_string(text, '!');
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ELEMENT, result != 1 , "Element string append written:%i, expected:1.", result );
-	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ELEMENT, text, ::llc::vcst_t{"seedabxyz!"}));
+	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ELEMENT, text, expectedAppendElement));
 
 	::llc::function<::llc::err_t(::llc::asc_t&)> formatter = [](::llc::asc_t & output) {
 		if_fail_fe(::llc::append_string(output, "ok"));
@@ -305,17 +308,17 @@ sttc ::llc::err_t testPodStringAppend(::llc::ATestError & errors) {
 	::llc::string joined = "seed:";
 	result = ::llc::join(joined, '|', {});
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_EMPTY, result , "Empty join written:%i, expected:0.", result );
-	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_EMPTY, joined, ::llc::vcst_t{"seed:"}));
+	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_EMPTY, joined, expectedJoinEmpty));
 
 	cnst ::llc::vcst_t single[] = {"one",};
 	result = ::llc::join(joined, '|', single);
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_SINGLE, result != 3 , "Single join written:%i, expected:3.", result );
-	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_SINGLE, joined, ::llc::vcst_t{"seed:one"}));
+	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_SINGLE, joined, expectedJoinSingle));
 
 	cnst ::llc::vcst_t multiple[] = {"", "two", ""};
-	result = ::llc::join(joined, '|', ::llc::view<cnst ::llc::vcst_t>{multiple});
+	result = ::llc::join(joined, '|', multiple);
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_MULTIPLE, result != 5 , "Multiple join written:%i, expected:5.", result );
-	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_MULTIPLE, joined, ::llc::vcst_t{"seed:one|two|"}));
+	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_MULTIPLE, joined, expectedJoinMultiple));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(text) , "String append terminator:%i, expected:0.", text.begin()[text.size()] );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(joined) , "Joined string terminator:%i, expected:0.", joined.begin()[joined.size()] );
 	rtrn 0;
@@ -388,7 +391,7 @@ sttc ::llc::err_t testPodInsert(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_ARRAY, result != 7 , "Array insertion result:%i, expected:7.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_ARRAY, chains, {expectedArray}));
 	T viewValues[] = {T(7)};
-	result = chains.insert(chains.size() - 1, ::llc::view<cnst T>{viewValues});
+	result = chains.insert(chains.size() - 1, viewValues);
 	T expectedView[] = {T(1), T(2), T(3), T(4), T(5), T(6), T(7), T(8)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_VIEW, result != 8 , "View insertion result:%i, expected:8.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_VIEW, chains, {expectedView}));
@@ -451,11 +454,12 @@ sttc ::llc::err_t testPodRemove(::llc::ATestError & errors) {
 tplT 
 sttc ::llc::err_t testPodFailures(::llc::ATestError & errors) {
 	::llc::apod<T> empty;
+	cnst ::llc::view<cnst T> emptyView;
 	T removed = T(7);
 	::llc::err_t result = podExpectedFailure([&empty]() { rtrn empty.pop_back(); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY, result, empty, ::llc::view<cnst T>{}, {}));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY, result, empty, emptyView, {}));
 	result = podExpectedFailure([&empty, &removed]() { rtrn empty.pop_back(removed); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY_VALUE, result, empty, ::llc::view<cnst T>{}, {}));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY_VALUE, result, empty, emptyView, {}));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY_VALUE, removed != T(7) , "Empty pop-back output:%" LLC_FMT_S3 ", expected:7.", (::llc::s3_t)removed );
 
 	T expected[] = {T(1), T(2), T(3)};

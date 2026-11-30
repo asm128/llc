@@ -33,9 +33,9 @@ sttc ::llc::err_t testBlockContainerType(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, firstBlock , "First block index:%i, expected:0." , firstBlock );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, secondBlock , "Second block index:%i, expected:0." , secondBlock );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, 1 != thirdBlock , "Third block index:%i, expected:1." , thirdBlock );
-	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, first != ::llc::view<cnst T>{firstData} , "First stored sequence differs. size:%u, expected:%u." , first.size(), ::llc::u2_t(::llc::size(firstData)) );
-	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, second != ::llc::view<cnst T>{secondData} , "Second stored sequence differs. size:%u, expected:%u." , second.size(), ::llc::u2_t(::llc::size(secondData)) );
-	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, third != ::llc::view<cnst T>{thirdData} , "Third stored sequence differs. size:%u, expected:%u." , third.size(), ::llc::u2_t(::llc::size(thirdData)) );
+	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, first != firstData , "First stored sequence differs. size:%u, expected:%u." , first.size(), ::llc::u2_t(::llc::size(firstData)) );
+	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, second != secondData , "Second stored sequence differs. size:%u, expected:%u." , second.size(), ::llc::u2_t(::llc::size(secondData)) );
+	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, third != thirdData , "Third stored sequence differs. size:%u, expected:%u." , third.size(), ::llc::u2_t(::llc::size(thirdData)) );
 
 	::llc::view<T> reserved = {};
 	cnst ::llc::err_t reservedBlock = blocks.reserve(1, reserved);
@@ -44,7 +44,7 @@ sttc ::llc::err_t testBlockContainerType(::llc::ATestError & errors) {
 	reserved[0] = T(6);
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, reservedBlock , "reserve() returned block:%i, expected:0." , reservedBlock );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, T(6) != reserved[0] , "Reserved value:%" LLC_FMT_S3 ", expected:6." , (::llc::s3_t)reserved[0] );
-	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, first != ::llc::view<cnst T>{firstData} , "a later reservation invalidated the first stored view. size:%u." , first.size() );
+	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, first != firstData , "a later reservation invalidated the first stored view. size:%u." , first.size() );
 
 	cnst T oversized[] = {T(7), T(8), T(9), T(10), T(11)};
 	::llc::view<cnst T> rejected = first;
@@ -77,7 +77,7 @@ sttc ::llc::err_t testBlockContainerType(::llc::ATestError & errors) {
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_SERIALIZATION, ::llc::failed(loaded.Load(input)) , "%s", "Load() failed." );
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_SERIALIZATION, ::llc::failed(loaded.Save(restored)) , "%s", "Save() after Load() failed." );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_SERIALIZATION, input.size() , "Round-trip left %u input bytes; expected:0." , input.size() );
-	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_SERIALIZATION, ::llc::vcu0_t{serialized} != ::llc::vcu0_t{restored} , "Round-trip serialized size:%u, restored size:%u; byte content differs." , serialized.size(), restored.size() );
+	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_SERIALIZATION, serialized != restored , "Round-trip serialized size:%u, restored size:%u; byte content differs." , serialized.size(), restored.size() );
 	rtrn 0;
 }
 

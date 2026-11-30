@@ -211,24 +211,18 @@ sttc ::llc::err_t testViewCount(::llc::ATestError & errors, ::llc::u2_c elementC
 	::llc::view<cnst T> readView;
 	cnst ::llc::err_t readResult = ::llc::viewRead(readView, exactInput);
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_READ_RESULT, readResult != (::llc::err_t)expectedSize , "%u-bit viewRead() result mismatch for %u elements. result:%i, expected:%u." , bcof(T), elementCount, readResult, expectedSize );
-	cnst ::llc::vcu0_t expectedReadBytes = elementCount
-		? ::llc::vcu0_t{&serialized[::llc::size(PRECEDING_FIELD) + headerWidth], expected.byte_count()}
-		: ::llc::vcu0_t{}
-		;
+	cnst ::llc::u0_t * expectedReadBegin = elementCount ? &serialized[::llc::size(PRECEDING_FIELD) + headerWidth] : 0;
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_READ_POSITION, readView.size() != elementCount , "%u-bit viewRead() count mismatch. count:%u, expected:%u." , bcof(T), readView.size(), elementCount );
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_READ_POSITION, readView.tplt as<u0_c>().begin() != expectedReadBytes.begin() , "%u-bit viewRead() alias position mismatch for %u elements. begin:%p, expected:%p." , bcof(T), elementCount, readView.begin(), expectedReadBytes.begin() );
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_READ_POSITION, (::llc::uP_t)readView.begin() != (::llc::uP_t)expectedReadBegin , "%u-bit viewRead() alias position mismatch for %u elements. begin:%p, expected:%p." , bcof(T), elementCount, readView.begin(), expectedReadBegin );
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_READ_VALUE, readView != expected , "%u-bit viewRead() value mismatch for %u elements." , bcof(T), elementCount );
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_SAVE_VIEW_SIZE, 0 > serialized.append(FOLLOWING_FIELD) , "%u-bit view test could not append its following field for %u elements." , bcof(T), elementCount );
 
 	::llc::vcu0_t viewInput{&serialized[::llc::size(PRECEDING_FIELD)], serialized.size() - ::llc::size(PRECEDING_FIELD)};
 	::llc::view<cnst T> loadedView;
 	cnst ::llc::err_t viewLoadResult = ::llc::loadView(viewInput, loadedView);
-	cnst ::llc::vcu0_t expectedLoadBytes = elementCount
-		? ::llc::vcu0_t{&serialized[::llc::size(PRECEDING_FIELD) + headerWidth], expected.byte_count()}
-		: ::llc::vcu0_t{}
-		;
+	cnst ::llc::u0_t * expectedLoadBegin = elementCount ? &serialized[::llc::size(PRECEDING_FIELD) + headerWidth] : 0;
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_LOAD_RESULT, viewLoadResult , "%u-bit non-owning loadView() failed for %u elements. result:%i." , bcof(T), elementCount, viewLoadResult );
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_LOAD_POSITION, loadedView.tplt as<u0_c>().begin() != expectedLoadBytes.begin() , "%u-bit non-owning loadView() alias position mismatch for %u elements. begin:%p, expected:%p." , bcof(T), elementCount, loadedView.begin(), expectedLoadBytes.begin() );
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_LOAD_POSITION, (::llc::uP_t)loadedView.begin() != (::llc::uP_t)expectedLoadBegin , "%u-bit non-owning loadView() alias position mismatch for %u elements. begin:%p, expected:%p." , bcof(T), elementCount, loadedView.begin(), expectedLoadBegin );
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_LOAD_POSITION, loadedView.size() != elementCount , "%u-bit non-owning loadView() count mismatch. count:%u, expected:%u." , bcof(T), loadedView.size(), elementCount );
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_LOAD_POSITION, !isFollowingField(viewInput) , "%u-bit non-owning loadView() cursor mismatch for %u elements. remaining:%u, expected:%u." , bcof(T), elementCount, viewInput.size(), ::llc::u2_t(::llc::size(FOLLOWING_FIELD)) );
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_VIEW_LOAD_VALUE, loadedView != expected , "%u-bit non-owning loadView() value mismatch for %u elements." , bcof(T), elementCount );
@@ -331,15 +325,15 @@ sttc ::llc::err_t testLegacyView(::llc::ATestError & errors) {
 	cnst ::llc::u2_t elementCount = ::llc::size(source);
 	::llc::au0_t serialized = {};
 	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_RESULT, ::llc::savePOD(serialized, elementCount) != szof(elementCount), "%u-bit legacy test could not serialize its element count.", bcof(T));
-	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_RESULT, 0 > serialized.append(::llc::view<cnst T>{source}.tplt as<u0_c>()), "%u-bit legacy test could not serialize its elements.", bcof(T));
+	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_RESULT, ::llc::savePOD(serialized, source) != szof(source), "%u-bit legacy test could not serialize its elements.", bcof(T));
 	cnst ::llc::u2_t expectedSize = szof(elementCount) + szof(source);
 	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_RESULT, serialized.size() != expectedSize, "%u-bit legacy serialized size:%u, expected:%u.", bcof(T), serialized.size(), expectedSize);
 
 	::llc::view<T> mutableView = {};
-	cnst ::llc::err_t mutableResult = ::llc::viewPascal(mutableView, (::llc::vu0_t)serialized);
+	cnst ::llc::err_t mutableResult = ::llc::viewPascal(mutableView, serialized);
 	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_RESULT, mutableResult != expectedSize, "%u-bit mutable result:%i, expected:%u.", bcof(T), mutableResult, expectedSize);
 	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_ALIAS, mutableView.size() != elementCount, "%u-bit mutable count:%u, expected:%u.", bcof(T), mutableView.size(), elementCount);
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_ALIAS, mutableView.tplt as<u0_c>().begin() != &serialized[szof(elementCount)], "%u-bit mutable begin:%p, expected:%p.", bcof(T), mutableView.begin(), &serialized[szof(elementCount)]);
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_ALIAS, mutableView.begin() != reinterpret_cast<T*>(&serialized[szof(elementCount)]), "%u-bit mutable begin:%p, expected:%p.", bcof(T), mutableView.begin(), &serialized[szof(elementCount)]);
 	for(::llc::u2_t iElement = 0; iElement < elementCount; ++iElement)
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_VALUE, mutableView[iElement] != source[iElement], "%u-bit mutable element:%u, value:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", bcof(T), iElement, ::llc::u3_t(mutableView[iElement]), ::llc::u3_t(source[iElement]));
 	mutableView[2] = T(0x5AU);
@@ -348,14 +342,14 @@ sttc ::llc::err_t testLegacyView(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MUTABLE_WRITE, mutableView[2] != storedValue, "%u-bit mutable write:%" LLC_FMT_U3 ", source:%" LLC_FMT_U3 ".", bcof(T), ::llc::u3_t(mutableView[2]), ::llc::u3_t(storedValue));
 
 	::llc::view<cnst T> constView = {};
-	cnst ::llc::err_t constResult = ::llc::viewPascal(constView, (::llc::vcu0_t)serialized);
+	cnst ::llc::err_t constResult = ::llc::viewPascal(constView, serialized);
 	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_RESULT, constResult != expectedSize, "%u-bit const result:%i, expected:%u.", bcof(T), constResult, expectedSize);
 	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constView.size() != elementCount, "%u-bit const count:%u, expected:%u.", bcof(T), constView.size(), elementCount);
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constView.tplt as<u0_c>().begin() != &serialized[szof(elementCount)], "%u-bit const begin:%p, expected:%p.", bcof(T), constView.begin(), &serialized[szof(elementCount)]);
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constView.begin() != reinterpret_cast<cnst T*>(&serialized[szof(elementCount)]), "%u-bit const begin:%p, expected:%p.", bcof(T), constView.begin(), &serialized[szof(elementCount)]);
 	for(::llc::u2_t iElement = 0; iElement < elementCount; ++iElement)
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_VALUE, constView[iElement] != mutableView[iElement], "%u-bit const element:%u, value:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", bcof(T), iElement, ::llc::u3_t(constView[iElement]), ::llc::u3_t(mutableView[iElement]));
 	::llc::view<cnst T> constFromMutableView = {};
-	cnst ::llc::err_t constFromMutableResult = ::llc::viewPascal(constFromMutableView, (::llc::vu0_t)serialized);
+	cnst ::llc::err_t constFromMutableResult = ::llc::viewPascal(constFromMutableView, serialized);
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_RESULT, constFromMutableResult != expectedSize, "%u-bit const-from-mutable result:%i, expected:%u.", bcof(T), constFromMutableResult, expectedSize);
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constFromMutableView.begin() != constView.begin(), "%u-bit const-from-mutable begin:%p, expected:%p.", bcof(T), constFromMutableView.begin(), constView.begin());
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constFromMutableView.size() != constView.size(), "%u-bit const-from-mutable count:%u, expected:%u.", bcof(T), constFromMutableView.size(), constView.size());
@@ -364,23 +358,25 @@ sttc ::llc::err_t testLegacyView(::llc::ATestError & errors) {
 	cnst T sentinel = mutableSentinel;
 	for(::llc::u2_t byteCount = 0; byteCount < expectedSize; ++byteCount) {
 		::llc::view<T> preservedMutable = {&mutableSentinel, 1};
-		cnst ::llc::err_t truncatedMutableResult = ::llc::viewPascal(preservedMutable, ::llc::vu0_t{serialized.begin(), byteCount});
+		::llc::vu0_t truncatedMutable = {serialized.begin(), byteCount};
+		cnst ::llc::err_t truncatedMutableResult = ::llc::viewPascal(preservedMutable, truncatedMutable);
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_MUTABLE_RESULT, 0 <= truncatedMutableResult, "%u-bit mutable legacy read accepted %u/%u bytes. result:%i.", bcof(T), byteCount, expectedSize, truncatedMutableResult);
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_MUTABLE_OUTPUT, preservedMutable.begin() != &mutableSentinel, "%u-bit mutable legacy read changed output begin at byte:%u. begin:%p, expected:%p.", bcof(T), byteCount, preservedMutable.begin(), &mutableSentinel);
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_MUTABLE_OUTPUT, preservedMutable.size() != 1, "%u-bit mutable legacy read changed output count at byte:%u. count:%u.", bcof(T), byteCount, preservedMutable.size());
 
 		::llc::view<cnst T> preservedConst = {&sentinel, 1};
-		cnst ::llc::err_t truncatedConstResult = ::llc::viewPascal(preservedConst, ::llc::vcu0_t{serialized.begin(), byteCount});
+		cnst ::llc::vcu0_t truncatedConst = {serialized.begin(), byteCount};
+		cnst ::llc::err_t truncatedConstResult = ::llc::viewPascal(preservedConst, truncatedConst);
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_RESULT, 0 <= truncatedConstResult, "%u-bit const legacy read accepted %u/%u bytes. result:%i.", bcof(T), byteCount, expectedSize, truncatedConstResult);
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_OUTPUT, preservedConst.begin() != &sentinel, "%u-bit const legacy read changed output begin at byte:%u. begin:%p, expected:%p.", bcof(T), byteCount, preservedConst.begin(), &sentinel);
 		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_OUTPUT, preservedConst.size() != 1, "%u-bit const legacy read changed output count at byte:%u. count:%u.", bcof(T), byteCount, preservedConst.size());
 	}
 
-	::llc::u0_t malformed[szof(::llc::u2_t)] = {};
+	::llc::au0_t malformed;
 	cnst ::llc::u2_t impossibleCount = (::llc::u2_t)-1;
-	memcpy(malformed, &impossibleCount, szof(impossibleCount));
+	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MALFORMED_COUNT_RESULT, ::llc::savePOD(malformed, impossibleCount) != szof(impossibleCount), "%u-bit malformed legacy count could not be serialized.", bcof(T));
 	::llc::view<cnst T> preserved = {&sentinel, 1};
-	cnst ::llc::err_t malformedResult = ::llc::viewPascal(preserved, ::llc::vcu0_t{malformed});
+	cnst ::llc::err_t malformedResult = ::llc::viewPascal(preserved, malformed);
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MALFORMED_COUNT_RESULT, 0 <= malformedResult, "%u-bit legacy read accepted count:%u without a payload. result:%i.", bcof(T), impossibleCount, malformedResult);
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MALFORMED_COUNT_OUTPUT, preserved.begin() != &sentinel, "%u-bit malformed legacy read changed output begin to:%p, expected:%p.", bcof(T), preserved.begin(), &sentinel);
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_MALFORMED_COUNT_OUTPUT, preserved.size() != 1, "%u-bit malformed legacy read changed output count to:%u.", bcof(T), preserved.size());
@@ -419,7 +415,8 @@ sttc ::llc::err_t testLoadDispatch(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LOAD_VARIADIC_STOP, shortResult >= 0 || first != FIRST || second != 77 || untouched != 88 || input.size() != 0, "Short result:%i, values:%u/%u/%u, remaining:%u.", shortResult, first, second, untouched, input.size());
 	::llc::au0_t viewBytes = {};
 	::llc::u1_t values[] = {FIRST, SECOND};
-	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LOAD_VIEW_DISPATCH, ::llc::failed(::llc::saveView(viewBytes, ::llc::view<cnst ::llc::u1_t>{values})), "%s", "Could not serialize view.");
+	cnst ::llc::view<cnst ::llc::u1_t> valueView = values;
+	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LOAD_VIEW_DISPATCH, ::llc::failed(::llc::saveView(viewBytes, valueView)), "%s", "Could not serialize view.");
 	input = {viewBytes.begin(), viewBytes.size()};
 	::llc::view<cnst ::llc::u1_t> loaded = {};
 	cnst ::llc::err_t viewResult = ::llc::load(input, loaded);

@@ -611,7 +611,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 		if_fail_fe(::llc::pngFileWrite(target.View, bytes));
 		char name[64] = {};
 		if_fail_fe(::llc::sprintf_s(name, "state_%u.png", iState));
-		if_fail_fe(::llc::fileFromMemory(folder, ::llc::vcst_t{name}, bytes));
+		if_fail_fe(::llc::fileFromMemory(folder, name, bytes, false));
 	}
 	gui.Controls.States[parent].Flag = {};
 	cnst ::llc::bgra untouched = {1, 2, 3, 4};
@@ -1012,7 +1012,7 @@ sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t o
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW, 0 > ::llc::guiDraw(gui, target.View), "Visual mode:%u.", iMode);
 		::llc::au0_t bytes;
 		if_fail_fe(::llc::pngFileWrite(target.View, bytes));
-		if_fail_fe(::llc::fileFromMemory(folder, files[iMode], bytes));
+		if_fail_fe(::llc::fileFromMemory(folder, files[iMode], bytes, false));
 	}
 	rtrn 0;
 }

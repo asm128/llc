@@ -184,11 +184,12 @@ sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_APPEND, result != 3 , "Array append result:%i, expected index:3." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_ARRAY_APPEND, values, {expectedArray}));
 	SArrayObjTestValue viewTail[] = {SArrayObjTestValue{6}, SArrayObjTestValue{7}};
-	result = values.append(::llc::view<cnst SArrayObjTestValue>{viewTail});
+	result = values.append(viewTail);
 	cnst ::llc::u2_t expectedView[] = {1, 2, 3, 4, 5, 6, 7};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_APPEND, result != 5 , "View append result:%i, expected index:5." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_VIEW_APPEND, values, {expectedView}));
-	result = values.append(::llc::view<cnst SArrayObjTestValue>{});
+	cnst ::llc::view<cnst SArrayObjTestValue> emptyValues;
+	result = values.append(emptyValues);
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_APPEND, result != 7 , "Empty append result:%i, expected index:7." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_EMPTY_APPEND, values, {expectedView}));
 
@@ -197,7 +198,7 @@ sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	SArrayObjTestValue one{1};
 	cnst ::llc::err_t insertFront = inserted.insert(0, one);
 	SArrayObjTestValue middle[] = {SArrayObjTestValue{3}, SArrayObjTestValue{4}};
-	cnst ::llc::err_t insertMiddle = inserted.insert(2, ::llc::view<cnst SArrayObjTestValue>{middle});
+	cnst ::llc::err_t insertMiddle = inserted.insert(2, middle);
 	SArrayObjTestValue six{6};
 	cnst ::llc::err_t insertEnd = inserted.insert(inserted.size(), six);
 	cnst ::llc::u2_t expectedInsert[] = {1, 2, 3, 4, 5, 6};
