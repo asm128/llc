@@ -58,6 +58,7 @@ sttc ::llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues) {
 		, LLC_TEST_SUITE(grid_image)
 		, LLC_TEST_SUITE(grid_operations)
 		, LLC_TEST_SUITE(gui)
+		, LLC_TEST_SUITE(control_table)
 		, LLC_TEST_SUITE(input)
 		, LLC_TEST_SUITE(str)
 		, LLC_TEST_SUITE(system_key)

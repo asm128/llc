@@ -39,6 +39,7 @@ llc::err_t test_grid_serialize	(::llc::ATestError & errors, vcst_t outputFolder)
 llc::err_t test_grid_image		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_grid_operations	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_gui				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+llc::err_t test_control_table	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_input			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_index			(::llc::ATestError & errors, vcst_t outputFolder);
 llc::err_t test_index_catalog	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
