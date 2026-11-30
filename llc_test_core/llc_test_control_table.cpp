@@ -32,125 +32,142 @@ GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, CHILDREN_DEFAULT   , 11, "A creat
 	cnst ::llc::cid_t first = ::llc::controlCreate(controls, defaultColors);
 	LLC_TEST_REQUIREF(errors, CONTROL_TABLE_TEST_RESULT_CREATE_INDEX, first != 0, "First index:%i expected:0.", first);
 
-	cnst ::llc::SControlPlacement placementDefault = {};
-	cnst ::llc::SControlArea areaDefault = {};
-	cnst ::llc::SControlConstraints constraintDefault = {};
-	cnst ::llc::SControlText textDefault = {};
-	cnst ::llc::SControlImage imageDefault = {};
-	cnst ::llc::SControlState & state = controls.States[first];
-	cnst ::llc::SControlPlacement & placement = controls.Placement[first];
-	cnst ::llc::SControlArea & area = controls.Area[first];
-	cnst ::llc::SControlConstraints & constraints = controls.Constraints[first];
-	cnst ::llc::SControlDraw & draw = controls.Draw[first];
-	cnst ::llc::SControlText & text = controls.Text[first];
-	cnst ::llc::SControlImage & image = controls.Images[first];
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, state.Parent != ::llc::CID_INVALID, "State.Parent:%i, expected:%i.", state.Parent, ::llc::CID_INVALID);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, state.Flag != 0, "State.Flag:%u, expected:0.", (::llc::u2_t)state.Flag);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, state.Mask != ::llc::GUI_CONTROL_FLAG_All, "State.Mask:%u, expected:%u.", (::llc::u2_t)state.Mask, (::llc::u2_t)::llc::GUI_CONTROL_FLAG_All);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_STATE_DEFAULT, controls.TextState[first].size(), "TextState[%i] count:%u, expected:0.", first, controls.TextState[first].size());
+	struct SControlDefaults {
+		::llc::SControlState					State		= {};
+		::llc::apod<::llc::STextState>		TextState	= {};
+		::llc::SControlPlacement			Placement	= {};
+		::llc::SControlArea					Area		= {};
+		::llc::SControlConstraints			Constraints	= {};
+		::llc::SControlDraw					Draw		= {};
+		::llc::SControlText					Text		= {};
+		::llc::SControlImage					Image		= {};
+		::llc::acid							Children	= {};
+	} defaults = {};
+	defaults.Draw.Palettes = defaultColors;
 
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, placement.Area != placementDefault.Area
+	struct SControlInstance {
+		cnst ::llc::SControlState					& State;
+		cnst ::llc::apod<::llc::STextState>		& TextState;
+		cnst ::llc::SControlPlacement				& Placement;
+		cnst ::llc::SControlArea					& Area;
+		cnst ::llc::SControlConstraints				& Constraints;
+		cnst ::llc::SControlDraw					& Draw;
+		cnst ::llc::SControlText					& Text;
+		cnst ::llc::SControlImage					& Image;
+		cnst ::llc::acid							& Children;
+	};
+	cnst SControlInstance instance =
+		{ controls.States[first], controls.TextState[first], controls.Placement[first], controls.Area[first], controls.Constraints[first]
+		, controls.Draw[first], controls.Text[first], controls.Images[first], controls.Children[first]
+		};
+
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, instance.State.Parent != defaults.State.Parent, "State.Parent:%i, expected:%i.", instance.State.Parent, defaults.State.Parent);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, instance.State.Flag != defaults.State.Flag, "State.Flag:%u, expected:%u.", (::llc::u2_t)instance.State.Flag, (::llc::u2_t)defaults.State.Flag);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, instance.State.Mask != defaults.State.Mask, "State.Mask:%u, expected:%u.", (::llc::u2_t)instance.State.Mask, (::llc::u2_t)defaults.State.Mask);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_STATE_DEFAULT, instance.TextState.size() != defaults.TextState.size(), "TextState[%i] count:%u, expected:%u.", first, instance.TextState.size(), defaults.TextState.size());
+
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.Area != defaults.Placement.Area
 		, "Placement.Area offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, placement.Area.Offset.x, placement.Area.Offset.y, placement.Area.Size.x, placement.Area.Size.y
-		, placementDefault.Area.Offset.x, placementDefault.Area.Offset.y, placementDefault.Area.Size.x, placementDefault.Area.Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, placement.Margin != placementDefault.Margin
+		, instance.Placement.Area.Offset.x, instance.Placement.Area.Offset.y, instance.Placement.Area.Size.x, instance.Placement.Area.Size.y
+		, defaults.Placement.Area.Offset.x, defaults.Placement.Area.Offset.y, defaults.Placement.Area.Size.x, defaults.Placement.Area.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.Margin != defaults.Placement.Margin
 		, "Placement.Margin:{%i,%i,%i,%i}, expected:{%i,%i,%i,%i}."
-		, placement.Margin.Left, placement.Margin.Top, placement.Margin.Right, placement.Margin.Bottom
-		, placementDefault.Margin.Left, placementDefault.Margin.Top, placementDefault.Margin.Right, placementDefault.Margin.Bottom);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, placement.Border != placementDefault.Border
+		, instance.Placement.Margin.Left, instance.Placement.Margin.Top, instance.Placement.Margin.Right, instance.Placement.Margin.Bottom
+		, defaults.Placement.Margin.Left, defaults.Placement.Margin.Top, defaults.Placement.Margin.Right, defaults.Placement.Margin.Bottom);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.Border != defaults.Placement.Border
 		, "Placement.Border:{%i,%i,%i,%i}, expected:{%i,%i,%i,%i}."
-		, placement.Border.Left, placement.Border.Top, placement.Border.Right, placement.Border.Bottom
-		, placementDefault.Border.Left, placementDefault.Border.Top, placementDefault.Border.Right, placementDefault.Border.Bottom);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, placement.Align != placementDefault.Align, "Placement.Align:%i, expected:%i.", (int)placement.Align, (int)placementDefault.Align);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, placement.RelativeBorderSize != placementDefault.RelativeBorderSize, "Placement.RelativeBorderSize:%u, expected:%u.", (::llc::u2_t)placement.RelativeBorderSize, (::llc::u2_t)placementDefault.RelativeBorderSize);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, placement.RelativeMarginSize != placementDefault.RelativeMarginSize, "Placement.RelativeMarginSize:%u, expected:%u.", (::llc::u2_t)placement.RelativeMarginSize, (::llc::u2_t)placementDefault.RelativeMarginSize);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, placement.RelativeMetrics != placementDefault.RelativeMetrics, "Placement.RelativeMetrics:%u, expected:%u.", (::llc::u2_t)placement.RelativeMetrics, (::llc::u2_t)placementDefault.RelativeMetrics);
+		, instance.Placement.Border.Left, instance.Placement.Border.Top, instance.Placement.Border.Right, instance.Placement.Border.Bottom
+		, defaults.Placement.Border.Left, defaults.Placement.Border.Top, defaults.Placement.Border.Right, defaults.Placement.Border.Bottom);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.Align != defaults.Placement.Align, "Placement.Align:%i, expected:%i.", (int)instance.Placement.Align, (int)defaults.Placement.Align);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.RelativeBorderSize != defaults.Placement.RelativeBorderSize, "Placement.RelativeBorderSize:%u, expected:%u.", (::llc::u2_t)instance.Placement.RelativeBorderSize, (::llc::u2_t)defaults.Placement.RelativeBorderSize);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.RelativeMarginSize != defaults.Placement.RelativeMarginSize, "Placement.RelativeMarginSize:%u, expected:%u.", (::llc::u2_t)instance.Placement.RelativeMarginSize, (::llc::u2_t)defaults.Placement.RelativeMarginSize);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.RelativeMetrics != defaults.Placement.RelativeMetrics, "Placement.RelativeMetrics:%u, expected:%u.", (::llc::u2_t)instance.Placement.RelativeMetrics, (::llc::u2_t)defaults.Placement.RelativeMetrics);
 
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Total.Local != areaDefault.Total.Local
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Total.Local != defaults.Area.Total.Local
 		, "Area.Total.Local offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Total.Local.Offset.x, area.Total.Local.Offset.y, area.Total.Local.Size.x, area.Total.Local.Size.y
-		, areaDefault.Total.Local.Offset.x, areaDefault.Total.Local.Offset.y, areaDefault.Total.Local.Size.x, areaDefault.Total.Local.Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Total.Global != areaDefault.Total.Global
+		, instance.Area.Total.Local.Offset.x, instance.Area.Total.Local.Offset.y, instance.Area.Total.Local.Size.x, instance.Area.Total.Local.Size.y
+		, defaults.Area.Total.Local.Offset.x, defaults.Area.Total.Local.Offset.y, defaults.Area.Total.Local.Size.x, defaults.Area.Total.Local.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Total.Global != defaults.Area.Total.Global
 		, "Area.Total.Global offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Total.Global.Offset.x, area.Total.Global.Offset.y, area.Total.Global.Size.x, area.Total.Global.Size.y
-		, areaDefault.Total.Global.Offset.x, areaDefault.Total.Global.Offset.y, areaDefault.Total.Global.Size.x, areaDefault.Total.Global.Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Client.Local != areaDefault.Client.Local
+		, instance.Area.Total.Global.Offset.x, instance.Area.Total.Global.Offset.y, instance.Area.Total.Global.Size.x, instance.Area.Total.Global.Size.y
+		, defaults.Area.Total.Global.Offset.x, defaults.Area.Total.Global.Offset.y, defaults.Area.Total.Global.Size.x, defaults.Area.Total.Global.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Client.Local != defaults.Area.Client.Local
 		, "Area.Client.Local offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Client.Local.Offset.x, area.Client.Local.Offset.y, area.Client.Local.Size.x, area.Client.Local.Size.y
-		, areaDefault.Client.Local.Offset.x, areaDefault.Client.Local.Offset.y, areaDefault.Client.Local.Size.x, areaDefault.Client.Local.Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Client.Global != areaDefault.Client.Global
+		, instance.Area.Client.Local.Offset.x, instance.Area.Client.Local.Offset.y, instance.Area.Client.Local.Size.x, instance.Area.Client.Local.Size.y
+		, defaults.Area.Client.Local.Offset.x, defaults.Area.Client.Local.Offset.y, defaults.Area.Client.Local.Size.x, defaults.Area.Client.Local.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Client.Global != defaults.Area.Client.Global
 		, "Area.Client.Global offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Client.Global.Offset.x, area.Client.Global.Offset.y, area.Client.Global.Size.x, area.Client.Global.Size.y
-		, areaDefault.Client.Global.Offset.x, areaDefault.Client.Global.Offset.y, areaDefault.Client.Global.Size.x, areaDefault.Client.Global.Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Text != areaDefault.Text
+		, instance.Area.Client.Global.Offset.x, instance.Area.Client.Global.Offset.y, instance.Area.Client.Global.Size.x, instance.Area.Client.Global.Size.y
+		, defaults.Area.Client.Global.Offset.x, defaults.Area.Client.Global.Offset.y, defaults.Area.Client.Global.Size.x, defaults.Area.Client.Global.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Text != defaults.Area.Text
 		, "Area.Text offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Text.Offset.x, area.Text.Offset.y, area.Text.Size.x, area.Text.Size.y
-		, areaDefault.Text.Offset.x, areaDefault.Text.Offset.y, areaDefault.Text.Size.x, areaDefault.Text.Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Rectangles[0] != areaDefault.Rectangles[0]
+		, instance.Area.Text.Offset.x, instance.Area.Text.Offset.y, instance.Area.Text.Size.x, instance.Area.Text.Size.y
+		, defaults.Area.Text.Offset.x, defaults.Area.Text.Offset.y, defaults.Area.Text.Size.x, defaults.Area.Text.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Rectangles[0] != defaults.Area.Rectangles[0]
 		, "Area.Rectangles[0] offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Rectangles[0].Offset.x, area.Rectangles[0].Offset.y, area.Rectangles[0].Size.x, area.Rectangles[0].Size.y
-		, areaDefault.Rectangles[0].Offset.x, areaDefault.Rectangles[0].Offset.y, areaDefault.Rectangles[0].Size.x, areaDefault.Rectangles[0].Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Rectangles[1] != areaDefault.Rectangles[1]
+		, instance.Area.Rectangles[0].Offset.x, instance.Area.Rectangles[0].Offset.y, instance.Area.Rectangles[0].Size.x, instance.Area.Rectangles[0].Size.y
+		, defaults.Area.Rectangles[0].Offset.x, defaults.Area.Rectangles[0].Offset.y, defaults.Area.Rectangles[0].Size.x, defaults.Area.Rectangles[0].Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Rectangles[1] != defaults.Area.Rectangles[1]
 		, "Area.Rectangles[1] offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Rectangles[1].Offset.x, area.Rectangles[1].Offset.y, area.Rectangles[1].Size.x, area.Rectangles[1].Size.y
-		, areaDefault.Rectangles[1].Offset.x, areaDefault.Rectangles[1].Offset.y, areaDefault.Rectangles[1].Size.x, areaDefault.Rectangles[1].Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Rectangles[2] != areaDefault.Rectangles[2]
+		, instance.Area.Rectangles[1].Offset.x, instance.Area.Rectangles[1].Offset.y, instance.Area.Rectangles[1].Size.x, instance.Area.Rectangles[1].Size.y
+		, defaults.Area.Rectangles[1].Offset.x, defaults.Area.Rectangles[1].Offset.y, defaults.Area.Rectangles[1].Size.x, defaults.Area.Rectangles[1].Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Rectangles[2] != defaults.Area.Rectangles[2]
 		, "Area.Rectangles[2] offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Rectangles[2].Offset.x, area.Rectangles[2].Offset.y, area.Rectangles[2].Size.x, area.Rectangles[2].Size.y
-		, areaDefault.Rectangles[2].Offset.x, areaDefault.Rectangles[2].Offset.y, areaDefault.Rectangles[2].Size.x, areaDefault.Rectangles[2].Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Rectangles[3] != areaDefault.Rectangles[3]
+		, instance.Area.Rectangles[2].Offset.x, instance.Area.Rectangles[2].Offset.y, instance.Area.Rectangles[2].Size.x, instance.Area.Rectangles[2].Size.y
+		, defaults.Area.Rectangles[2].Offset.x, defaults.Area.Rectangles[2].Offset.y, defaults.Area.Rectangles[2].Size.x, defaults.Area.Rectangles[2].Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Rectangles[3] != defaults.Area.Rectangles[3]
 		, "Area.Rectangles[3] offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Rectangles[3].Offset.x, area.Rectangles[3].Offset.y, area.Rectangles[3].Size.x, area.Rectangles[3].Size.y
-		, areaDefault.Rectangles[3].Offset.x, areaDefault.Rectangles[3].Offset.y, areaDefault.Rectangles[3].Size.x, areaDefault.Rectangles[3].Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Rectangles[4] != areaDefault.Rectangles[4]
+		, instance.Area.Rectangles[3].Offset.x, instance.Area.Rectangles[3].Offset.y, instance.Area.Rectangles[3].Size.x, instance.Area.Rectangles[3].Size.y
+		, defaults.Area.Rectangles[3].Offset.x, defaults.Area.Rectangles[3].Offset.y, defaults.Area.Rectangles[3].Size.x, defaults.Area.Rectangles[3].Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Rectangles[4] != defaults.Area.Rectangles[4]
 		, "Area.Rectangles[4] offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
-		, area.Rectangles[4].Offset.x, area.Rectangles[4].Offset.y, area.Rectangles[4].Size.x, area.Rectangles[4].Size.y
-		, areaDefault.Rectangles[4].Offset.x, areaDefault.Rectangles[4].Offset.y, areaDefault.Rectangles[4].Size.x, areaDefault.Rectangles[4].Size.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[0] != areaDefault.Triangles[0], "Area.Triangles[0]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[0].A.x, area.Triangles[0].A.y, area.Triangles[0].B.x, area.Triangles[0].B.y, area.Triangles[0].C.x, area.Triangles[0].C.y, areaDefault.Triangles[0].A.x, areaDefault.Triangles[0].A.y, areaDefault.Triangles[0].B.x, areaDefault.Triangles[0].B.y, areaDefault.Triangles[0].C.x, areaDefault.Triangles[0].C.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[1] != areaDefault.Triangles[1], "Area.Triangles[1]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[1].A.x, area.Triangles[1].A.y, area.Triangles[1].B.x, area.Triangles[1].B.y, area.Triangles[1].C.x, area.Triangles[1].C.y, areaDefault.Triangles[1].A.x, areaDefault.Triangles[1].A.y, areaDefault.Triangles[1].B.x, areaDefault.Triangles[1].B.y, areaDefault.Triangles[1].C.x, areaDefault.Triangles[1].C.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[2] != areaDefault.Triangles[2], "Area.Triangles[2]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[2].A.x, area.Triangles[2].A.y, area.Triangles[2].B.x, area.Triangles[2].B.y, area.Triangles[2].C.x, area.Triangles[2].C.y, areaDefault.Triangles[2].A.x, areaDefault.Triangles[2].A.y, areaDefault.Triangles[2].B.x, areaDefault.Triangles[2].B.y, areaDefault.Triangles[2].C.x, areaDefault.Triangles[2].C.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[3] != areaDefault.Triangles[3], "Area.Triangles[3]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[3].A.x, area.Triangles[3].A.y, area.Triangles[3].B.x, area.Triangles[3].B.y, area.Triangles[3].C.x, area.Triangles[3].C.y, areaDefault.Triangles[3].A.x, areaDefault.Triangles[3].A.y, areaDefault.Triangles[3].B.x, areaDefault.Triangles[3].B.y, areaDefault.Triangles[3].C.x, areaDefault.Triangles[3].C.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[4] != areaDefault.Triangles[4], "Area.Triangles[4]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[4].A.x, area.Triangles[4].A.y, area.Triangles[4].B.x, area.Triangles[4].B.y, area.Triangles[4].C.x, area.Triangles[4].C.y, areaDefault.Triangles[4].A.x, areaDefault.Triangles[4].A.y, areaDefault.Triangles[4].B.x, areaDefault.Triangles[4].B.y, areaDefault.Triangles[4].C.x, areaDefault.Triangles[4].C.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[5] != areaDefault.Triangles[5], "Area.Triangles[5]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[5].A.x, area.Triangles[5].A.y, area.Triangles[5].B.x, area.Triangles[5].B.y, area.Triangles[5].C.x, area.Triangles[5].C.y, areaDefault.Triangles[5].A.x, areaDefault.Triangles[5].A.y, areaDefault.Triangles[5].B.x, areaDefault.Triangles[5].B.y, areaDefault.Triangles[5].C.x, areaDefault.Triangles[5].C.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[6] != areaDefault.Triangles[6], "Area.Triangles[6]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[6].A.x, area.Triangles[6].A.y, area.Triangles[6].B.x, area.Triangles[6].B.y, area.Triangles[6].C.x, area.Triangles[6].C.y, areaDefault.Triangles[6].A.x, areaDefault.Triangles[6].A.y, areaDefault.Triangles[6].B.x, areaDefault.Triangles[6].B.y, areaDefault.Triangles[6].C.x, areaDefault.Triangles[6].C.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, area.Triangles[7] != areaDefault.Triangles[7], "Area.Triangles[7]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", area.Triangles[7].A.x, area.Triangles[7].A.y, area.Triangles[7].B.x, area.Triangles[7].B.y, area.Triangles[7].C.x, area.Triangles[7].C.y, areaDefault.Triangles[7].A.x, areaDefault.Triangles[7].A.y, areaDefault.Triangles[7].B.x, areaDefault.Triangles[7].B.y, areaDefault.Triangles[7].C.x, areaDefault.Triangles[7].C.y);
+		, instance.Area.Rectangles[4].Offset.x, instance.Area.Rectangles[4].Offset.y, instance.Area.Rectangles[4].Size.x, instance.Area.Rectangles[4].Size.y
+		, defaults.Area.Rectangles[4].Offset.x, defaults.Area.Rectangles[4].Offset.y, defaults.Area.Rectangles[4].Size.x, defaults.Area.Rectangles[4].Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[0] != defaults.Area.Triangles[0], "Area.Triangles[0]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[0].A.x, instance.Area.Triangles[0].A.y, instance.Area.Triangles[0].B.x, instance.Area.Triangles[0].B.y, instance.Area.Triangles[0].C.x, instance.Area.Triangles[0].C.y, defaults.Area.Triangles[0].A.x, defaults.Area.Triangles[0].A.y, defaults.Area.Triangles[0].B.x, defaults.Area.Triangles[0].B.y, defaults.Area.Triangles[0].C.x, defaults.Area.Triangles[0].C.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[1] != defaults.Area.Triangles[1], "Area.Triangles[1]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[1].A.x, instance.Area.Triangles[1].A.y, instance.Area.Triangles[1].B.x, instance.Area.Triangles[1].B.y, instance.Area.Triangles[1].C.x, instance.Area.Triangles[1].C.y, defaults.Area.Triangles[1].A.x, defaults.Area.Triangles[1].A.y, defaults.Area.Triangles[1].B.x, defaults.Area.Triangles[1].B.y, defaults.Area.Triangles[1].C.x, defaults.Area.Triangles[1].C.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[2] != defaults.Area.Triangles[2], "Area.Triangles[2]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[2].A.x, instance.Area.Triangles[2].A.y, instance.Area.Triangles[2].B.x, instance.Area.Triangles[2].B.y, instance.Area.Triangles[2].C.x, instance.Area.Triangles[2].C.y, defaults.Area.Triangles[2].A.x, defaults.Area.Triangles[2].A.y, defaults.Area.Triangles[2].B.x, defaults.Area.Triangles[2].B.y, defaults.Area.Triangles[2].C.x, defaults.Area.Triangles[2].C.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[3] != defaults.Area.Triangles[3], "Area.Triangles[3]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[3].A.x, instance.Area.Triangles[3].A.y, instance.Area.Triangles[3].B.x, instance.Area.Triangles[3].B.y, instance.Area.Triangles[3].C.x, instance.Area.Triangles[3].C.y, defaults.Area.Triangles[3].A.x, defaults.Area.Triangles[3].A.y, defaults.Area.Triangles[3].B.x, defaults.Area.Triangles[3].B.y, defaults.Area.Triangles[3].C.x, defaults.Area.Triangles[3].C.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[4] != defaults.Area.Triangles[4], "Area.Triangles[4]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[4].A.x, instance.Area.Triangles[4].A.y, instance.Area.Triangles[4].B.x, instance.Area.Triangles[4].B.y, instance.Area.Triangles[4].C.x, instance.Area.Triangles[4].C.y, defaults.Area.Triangles[4].A.x, defaults.Area.Triangles[4].A.y, defaults.Area.Triangles[4].B.x, defaults.Area.Triangles[4].B.y, defaults.Area.Triangles[4].C.x, defaults.Area.Triangles[4].C.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[5] != defaults.Area.Triangles[5], "Area.Triangles[5]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[5].A.x, instance.Area.Triangles[5].A.y, instance.Area.Triangles[5].B.x, instance.Area.Triangles[5].B.y, instance.Area.Triangles[5].C.x, instance.Area.Triangles[5].C.y, defaults.Area.Triangles[5].A.x, defaults.Area.Triangles[5].A.y, defaults.Area.Triangles[5].B.x, defaults.Area.Triangles[5].B.y, defaults.Area.Triangles[5].C.x, defaults.Area.Triangles[5].C.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[6] != defaults.Area.Triangles[6], "Area.Triangles[6]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[6].A.x, instance.Area.Triangles[6].A.y, instance.Area.Triangles[6].B.x, instance.Area.Triangles[6].B.y, instance.Area.Triangles[6].C.x, instance.Area.Triangles[6].C.y, defaults.Area.Triangles[6].A.x, defaults.Area.Triangles[6].A.y, defaults.Area.Triangles[6].B.x, defaults.Area.Triangles[6].B.y, defaults.Area.Triangles[6].C.x, defaults.Area.Triangles[6].C.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Triangles[7] != defaults.Area.Triangles[7], "Area.Triangles[7]:{{%i,%i},{%i,%i},{%i,%i}}, expected:{{%i,%i},{%i,%i},{%i,%i}}.", instance.Area.Triangles[7].A.x, instance.Area.Triangles[7].A.y, instance.Area.Triangles[7].B.x, instance.Area.Triangles[7].B.y, instance.Area.Triangles[7].C.x, instance.Area.Triangles[7].C.y, defaults.Area.Triangles[7].A.x, defaults.Area.Triangles[7].A.y, defaults.Area.Triangles[7].B.x, defaults.Area.Triangles[7].B.y, defaults.Area.Triangles[7].C.x, defaults.Area.Triangles[7].C.y);
 
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, constraints.AttachSizeToControl != constraintDefault.AttachSizeToControl, "Constraints.AttachSizeToControl:{%i,%i}, expected:{%i,%i}.", constraints.AttachSizeToControl.x, constraints.AttachSizeToControl.y, constraintDefault.AttachSizeToControl.x, constraintDefault.AttachSizeToControl.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, constraints.AttachSizeToText != constraintDefault.AttachSizeToText, "Constraints.AttachSizeToText:{%u,%u}, expected:{%u,%u}.", (::llc::u2_t)constraints.AttachSizeToText.x, (::llc::u2_t)constraints.AttachSizeToText.y, (::llc::u2_t)constraintDefault.AttachSizeToText.x, (::llc::u2_t)constraintDefault.AttachSizeToText.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, constraints.DockToControl != constraintDefault.DockToControl, "Constraints.DockToControl:{%i,%i,%i,%i}, expected:{%i,%i,%i,%i}.", constraints.DockToControl.Left, constraints.DockToControl.Top, constraints.DockToControl.Right, constraints.DockToControl.Bottom, constraintDefault.DockToControl.Left, constraintDefault.DockToControl.Top, constraintDefault.DockToControl.Right, constraintDefault.DockToControl.Bottom);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, constraints.SizeMinMax != constraintDefault.SizeMinMax, "Constraints.SizeMinMax min:{%i,%i} max:{%i,%i}, expected min:{%i,%i} max:{%i,%i}.", constraints.SizeMinMax.Min.x, constraints.SizeMinMax.Min.y, constraints.SizeMinMax.Max.x, constraints.SizeMinMax.Max.y, constraintDefault.SizeMinMax.Min.x, constraintDefault.SizeMinMax.Min.y, constraintDefault.SizeMinMax.Max.x, constraintDefault.SizeMinMax.Max.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, instance.Constraints.AttachSizeToControl != defaults.Constraints.AttachSizeToControl, "Constraints.AttachSizeToControl:{%i,%i}, expected:{%i,%i}.", instance.Constraints.AttachSizeToControl.x, instance.Constraints.AttachSizeToControl.y, defaults.Constraints.AttachSizeToControl.x, defaults.Constraints.AttachSizeToControl.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, instance.Constraints.AttachSizeToText != defaults.Constraints.AttachSizeToText, "Constraints.AttachSizeToText:{%u,%u}, expected:{%u,%u}.", (::llc::u2_t)instance.Constraints.AttachSizeToText.x, (::llc::u2_t)instance.Constraints.AttachSizeToText.y, (::llc::u2_t)defaults.Constraints.AttachSizeToText.x, (::llc::u2_t)defaults.Constraints.AttachSizeToText.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, instance.Constraints.DockToControl != defaults.Constraints.DockToControl, "Constraints.DockToControl:{%i,%i,%i,%i}, expected:{%i,%i,%i,%i}.", instance.Constraints.DockToControl.Left, instance.Constraints.DockToControl.Top, instance.Constraints.DockToControl.Right, instance.Constraints.DockToControl.Bottom, defaults.Constraints.DockToControl.Left, defaults.Constraints.DockToControl.Top, defaults.Constraints.DockToControl.Right, defaults.Constraints.DockToControl.Bottom);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, instance.Constraints.SizeMinMax != defaults.Constraints.SizeMinMax, "Constraints.SizeMinMax min:{%i,%i} max:{%i,%i}, expected min:{%i,%i} max:{%i,%i}.", instance.Constraints.SizeMinMax.Min.x, instance.Constraints.SizeMinMax.Min.y, instance.Constraints.SizeMinMax.Max.x, instance.Constraints.SizeMinMax.Max.y, defaults.Constraints.SizeMinMax.Min.x, defaults.Constraints.SizeMinMax.Min.y, defaults.Constraints.SizeMinMax.Max.x, defaults.Constraints.SizeMinMax.Max.y);
 
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.ColorMode, "Draw.ColorMode:%u, expected:0.", (::llc::u2_t)draw.ColorMode);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.FrameOut, "Draw.FrameOut:%u, expected:0.", (::llc::u2_t)draw.FrameOut);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.NoBorder, "Draw.NoBorder:%u, expected:0.", (::llc::u2_t)draw.NoBorder);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.NoClient, "Draw.NoClient:%u, expected:0.", (::llc::u2_t)draw.NoClient);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.UseNewPalettes, "Draw.UseNewPalettes:%u, expected:0.", (::llc::u2_t)draw.UseNewPalettes);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.ColorTheme, "Draw.ColorTheme:%i, expected:0.", draw.ColorTheme);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[0] != defaultColors[0], "Draw.Palettes[0]:%i, expected:%i.", draw.Palettes[0], defaultColors[0]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[1] != defaultColors[1], "Draw.Palettes[1]:%i, expected:%i.", draw.Palettes[1], defaultColors[1]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[2] != defaultColors[2], "Draw.Palettes[2]:%i, expected:%i.", draw.Palettes[2], defaultColors[2]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[3] != defaultColors[3], "Draw.Palettes[3]:%i, expected:%i.", draw.Palettes[3], defaultColors[3]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[4] != defaultColors[4], "Draw.Palettes[4]:%i, expected:%i.", draw.Palettes[4], defaultColors[4]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[5] != defaultColors[5], "Draw.Palettes[5]:%i, expected:%i.", draw.Palettes[5], defaultColors[5]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[6] != defaultColors[6], "Draw.Palettes[6]:%i, expected:%i.", draw.Palettes[6], defaultColors[6]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[7] != defaultColors[7], "Draw.Palettes[7]:%i, expected:%i.", draw.Palettes[7], defaultColors[7]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[8] != defaultColors[8], "Draw.Palettes[8]:%i, expected:%i.", draw.Palettes[8], defaultColors[8]);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, draw.Palettes[9] != defaultColors[9], "Draw.Palettes[9]:%i, expected:%i.", draw.Palettes[9], defaultColors[9]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.ColorMode != defaults.Draw.ColorMode, "Draw.ColorMode:%u, expected:%u.", (::llc::u2_t)instance.Draw.ColorMode, (::llc::u2_t)defaults.Draw.ColorMode);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.FrameOut != defaults.Draw.FrameOut, "Draw.FrameOut:%u, expected:%u.", (::llc::u2_t)instance.Draw.FrameOut, (::llc::u2_t)defaults.Draw.FrameOut);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.NoBorder != defaults.Draw.NoBorder, "Draw.NoBorder:%u, expected:%u.", (::llc::u2_t)instance.Draw.NoBorder, (::llc::u2_t)defaults.Draw.NoBorder);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.NoClient != defaults.Draw.NoClient, "Draw.NoClient:%u, expected:%u.", (::llc::u2_t)instance.Draw.NoClient, (::llc::u2_t)defaults.Draw.NoClient);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.UseNewPalettes != defaults.Draw.UseNewPalettes, "Draw.UseNewPalettes:%u, expected:%u.", (::llc::u2_t)instance.Draw.UseNewPalettes, (::llc::u2_t)defaults.Draw.UseNewPalettes);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.ColorTheme != defaults.Draw.ColorTheme, "Draw.ColorTheme:%i, expected:%i.", instance.Draw.ColorTheme, defaults.Draw.ColorTheme);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[0] != defaults.Draw.Palettes[0], "Draw.Palettes[0]:%i, expected:%i.", instance.Draw.Palettes[0], defaults.Draw.Palettes[0]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[1] != defaults.Draw.Palettes[1], "Draw.Palettes[1]:%i, expected:%i.", instance.Draw.Palettes[1], defaults.Draw.Palettes[1]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[2] != defaults.Draw.Palettes[2], "Draw.Palettes[2]:%i, expected:%i.", instance.Draw.Palettes[2], defaults.Draw.Palettes[2]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[3] != defaults.Draw.Palettes[3], "Draw.Palettes[3]:%i, expected:%i.", instance.Draw.Palettes[3], defaults.Draw.Palettes[3]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[4] != defaults.Draw.Palettes[4], "Draw.Palettes[4]:%i, expected:%i.", instance.Draw.Palettes[4], defaults.Draw.Palettes[4]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[5] != defaults.Draw.Palettes[5], "Draw.Palettes[5]:%i, expected:%i.", instance.Draw.Palettes[5], defaults.Draw.Palettes[5]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[6] != defaults.Draw.Palettes[6], "Draw.Palettes[6]:%i, expected:%i.", instance.Draw.Palettes[6], defaults.Draw.Palettes[6]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[7] != defaults.Draw.Palettes[7], "Draw.Palettes[7]:%i, expected:%i.", instance.Draw.Palettes[7], defaults.Draw.Palettes[7]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[8] != defaults.Draw.Palettes[8], "Draw.Palettes[8]:%i, expected:%i.", instance.Draw.Palettes[8], defaults.Draw.Palettes[8]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.Palettes[9] != defaults.Draw.Palettes[9], "Draw.Palettes[9]:%i, expected:%i.", instance.Draw.Palettes[9], defaults.Draw.Palettes[9]);
 
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, text.Text.size(), "Text.Text length:%u, expected:0.", text.Text.size());
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, text.Align != textDefault.Align, "Text.Align:%i, expected:%i.", (int)text.Align, (int)textDefault.Align);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, text.FontSelected != textDefault.FontSelected, "Text.FontSelected:%i, expected:%i.", text.FontSelected, textDefault.FontSelected);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, instance.Text.Text.size() != defaults.Text.Text.size(), "Text.Text length:%u, expected:%u.", instance.Text.Text.size(), defaults.Text.Text.size());
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, instance.Text.Align != defaults.Text.Align, "Text.Align:%i, expected:%i.", (int)instance.Text.Align, (int)defaults.Text.Align);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, instance.Text.FontSelected != defaults.Text.FontSelected, "Text.FontSelected:%i, expected:%i.", instance.Text.FontSelected, defaults.Text.FontSelected);
 
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.Temp.metrics() != imageDefault.Temp.metrics(), "Images.Temp metrics:{%u,%u}, expected:{%u,%u}.", image.Temp.metrics().x, image.Temp.metrics().y, imageDefault.Temp.metrics().x, imageDefault.Temp.metrics().y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.Temp.size() != imageDefault.Temp.size(), "Images.Temp cell count:%u, expected:%u.", image.Temp.size(), imageDefault.Temp.size());
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.Image.metrics() != imageDefault.Image.metrics(), "Images.Image metrics:{%u,%u}, expected:{%u,%u}.", image.Image.metrics().x, image.Image.metrics().y, imageDefault.Image.metrics().x, imageDefault.Image.metrics().y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.Image.size() != imageDefault.Image.size(), "Images.Image cell count:%u, expected:%u.", image.Image.size(), imageDefault.Image.size());
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.ImageOffset != imageDefault.ImageOffset, "Images.ImageOffset:{%i,%i}, expected:{%i,%i}.", image.ImageOffset.x, image.ImageOffset.y, imageDefault.ImageOffset.x, imageDefault.ImageOffset.y);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.ImageAlign != imageDefault.ImageAlign, "Images.ImageAlign:%u, expected:%u.", (::llc::u2_t)image.ImageAlign, (::llc::u2_t)imageDefault.ImageAlign);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.ImageInvertX != imageDefault.ImageInvertX, "Images.ImageInvertX:%u, expected:%u.", (::llc::u2_t)image.ImageInvertX, (::llc::u2_t)imageDefault.ImageInvertX);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.ImageInvertY != imageDefault.ImageInvertY, "Images.ImageInvertY:%u, expected:%u.", (::llc::u2_t)image.ImageInvertY, (::llc::u2_t)imageDefault.ImageInvertY);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, image.Rotation != imageDefault.Rotation, "Images.Rotation:%u, expected:%u.", (::llc::u2_t)image.Rotation, (::llc::u2_t)imageDefault.Rotation);
-	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CHILDREN_DEFAULT, controls.Children[first].size(), "Children[%i] count:%u, expected:0.", first, controls.Children[first].size());
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Temp.metrics() != defaults.Image.Temp.metrics(), "Images.Temp metrics:{%u,%u}, expected:{%u,%u}.", instance.Image.Temp.metrics().x, instance.Image.Temp.metrics().y, defaults.Image.Temp.metrics().x, defaults.Image.Temp.metrics().y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Temp.size() != defaults.Image.Temp.size(), "Images.Temp cell count:%u, expected:%u.", instance.Image.Temp.size(), defaults.Image.Temp.size());
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Image.metrics() != defaults.Image.Image.metrics(), "Images.Image metrics:{%u,%u}, expected:{%u,%u}.", instance.Image.Image.metrics().x, instance.Image.Image.metrics().y, defaults.Image.Image.metrics().x, defaults.Image.Image.metrics().y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Image.size() != defaults.Image.Image.size(), "Images.Image cell count:%u, expected:%u.", instance.Image.Image.size(), defaults.Image.Image.size());
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.ImageOffset != defaults.Image.ImageOffset, "Images.ImageOffset:{%i,%i}, expected:{%i,%i}.", instance.Image.ImageOffset.x, instance.Image.ImageOffset.y, defaults.Image.ImageOffset.x, defaults.Image.ImageOffset.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.ImageAlign != defaults.Image.ImageAlign, "Images.ImageAlign:%u, expected:%u.", (::llc::u2_t)instance.Image.ImageAlign, (::llc::u2_t)defaults.Image.ImageAlign);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.ImageInvertX != defaults.Image.ImageInvertX, "Images.ImageInvertX:%u, expected:%u.", (::llc::u2_t)instance.Image.ImageInvertX, (::llc::u2_t)defaults.Image.ImageInvertX);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.ImageInvertY != defaults.Image.ImageInvertY, "Images.ImageInvertY:%u, expected:%u.", (::llc::u2_t)instance.Image.ImageInvertY, (::llc::u2_t)defaults.Image.ImageInvertY);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Rotation != defaults.Image.Rotation, "Images.Rotation:%u, expected:%u.", (::llc::u2_t)instance.Image.Rotation, (::llc::u2_t)defaults.Image.Rotation);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CHILDREN_DEFAULT, instance.Children.size() != defaults.Children.size(), "Children[%i] count:%u, expected:%u.", first, instance.Children.size(), defaults.Children.size());
 
 	cnst ::llc::cid_t second = ::llc::controlCreate(controls, defaultColors);
 	cnst ::llc::cid_t third = ::llc::controlCreate(controls, defaultColors);
