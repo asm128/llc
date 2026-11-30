@@ -32,7 +32,7 @@ GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, CHILDREN_DEFAULT   , 11, "A creat
 	cnst ::llc::cid_t first = ::llc::controlCreate(controls, defaultColors);
 	LLC_TEST_REQUIREF(errors, CONTROL_TABLE_TEST_RESULT_CREATE_INDEX, first != 0, "First index:%i expected:0.", first);
 
-	struct SControlDefaults {
+	struct SControlInstance {
 		::llc::SControlState					State		= {};
 		::llc::apod<::llc::STextState>		TextState	= {};
 		::llc::SControlPlacement			Placement	= {};
@@ -45,17 +45,6 @@ GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, CHILDREN_DEFAULT   , 11, "A creat
 	} defaults = {};
 	defaults.Draw.Palettes = defaultColors;
 
-	struct SControlInstance {
-		cnst ::llc::SControlState					& State;
-		cnst ::llc::apod<::llc::STextState>		& TextState;
-		cnst ::llc::SControlPlacement				& Placement;
-		cnst ::llc::SControlArea					& Area;
-		cnst ::llc::SControlConstraints				& Constraints;
-		cnst ::llc::SControlDraw					& Draw;
-		cnst ::llc::SControlText					& Text;
-		cnst ::llc::SControlImage					& Image;
-		cnst ::llc::acid							& Children;
-	};
 	cnst SControlInstance instance =
 		{ controls.States[first], controls.TextState[first], controls.Placement[first], controls.Area[first], controls.Constraints[first]
 		, controls.Draw[first], controls.Text[first], controls.Images[first], controls.Children[first]
