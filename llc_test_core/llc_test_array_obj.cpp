@@ -81,18 +81,18 @@ sttc ::llc::err_t testArrayObjEmplace(::llc::ATestError & errors) {
 	{
 		::llc::aobj<SArrayObjTestValue> values = {};
 		if_fail_fe(values.reserve(16));
-		cnst ::llc::err_t firstIndex	= values.emplace_back(::llc::u2_t{0}, ::llc::u3_t{0});
-		cnst ::llc::err_t secondIndex	= values.emplace_back(::llc::u2_t{1}, ::llc::u3_t{10});
-		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, firstIndex , "First index:%i, expected:0." , firstIndex );
-		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, secondIndex != 1 , "Second index:%i, expected:1." , secondIndex );
+		::llc::err_t firstIndex;
+		::llc::err_t secondIndex;
+		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, (firstIndex = values.emplace_back(::llc::u2_t{0}, ::llc::u3_t{0})) , "First index:%i, expected:0." , firstIndex );
+		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, (secondIndex = values.emplace_back(::llc::u2_t{1}, ::llc::u3_t{10})) != 1 , "Second index:%i, expected:1." , secondIndex );
 		LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, values.size() != 2 , "Count:%u, expected:2." , values.size() );
 		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_DIRECT, SArrayObjTestValue::ConstructorCount - constructorsBefore != 2 , "Direct constructions:%u, expected:2." , SArrayObjTestValue::ConstructorCount - constructorsBefore );
 		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_DIRECT, SArrayObjTestValue::CopyCount != copiesBefore , "Copies:%u, expected:0." , SArrayObjTestValue::CopyCount - copiesBefore );
 		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_DIRECT, SArrayObjTestValue::LiveCount - liveBefore != 2 , "Live objects added:%u, expected:2." , SArrayObjTestValue::LiveCount - liveBefore );
 
 		for(::llc::u2_t iValue = 2; iValue < 64; ++iValue) {
-			cnst ::llc::err_t index = values.emplace_back(iValue, (::llc::u3_t)iValue * 10);
-			LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, index != (::llc::err_t)iValue , "Value:%u returned index:%i, expected:%u." , iValue, index, iValue );
+			::llc::err_t index;
+			LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, (index = values.emplace_back(iValue, (::llc::u3_t)iValue * 10)) != (::llc::err_t)iValue , "Value:%u returned index:%i, expected:%u." , iValue, index, iValue );
 			LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, values.size() != iValue + 1 , "Value:%u left count:%u, expected:%u." , iValue, values.size(), iValue + 1 );
 		}
 		for(::llc::u2_t iValue = 0; iValue < values.size(); ++iValue) {
@@ -142,28 +142,29 @@ sttc ::llc::err_t testArrayObjReserveResize(::llc::ATestError & errors) {
 	SArrayObjTestValue source[] = {SArrayObjTestValue{1}, SArrayObjTestValue{2}};
 	::llc::aobj<SArrayObjTestValue> values{source};
 	cnst ::llc::u2_t expectedInitial[] = {1, 2};
-	cnst ::llc::err_t capacity = values.reserve(32);
-	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, capacity < 32 , "Reserve capacity:%i, expected at least:32." , capacity );
+	::llc::err_t capacity;
+	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, (capacity = values.reserve(32)) < 32 , "Reserve capacity:%i, expected at least:32." , capacity );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, values, {expectedInitial}));
 	cnst ::llc::view<SArrayObjTestValue> reservedStorage = values;
-	cnst ::llc::err_t stableCapacity = values.reserve(16);
-	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, stableCapacity != capacity , "Stable reserve capacity:%i, expected:%i." , stableCapacity, capacity );
+	::llc::err_t stableCapacity;
+	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, (stableCapacity = values.reserve(16)) != capacity , "Stable reserve capacity:%i, expected:%i." , stableCapacity, capacity );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, values.begin() != reservedStorage.begin() , "Stable reserve moved storage. begin:%p, expected:%p." , values.begin(), reservedStorage.begin() );
 
 	SArrayObjTestValue fill{9};
-	::llc::err_t result = values.resize(4, fill);
+	::llc::err_t result;
+	if_fail_e(result = values.resize(4, fill));
 	cnst ::llc::u2_t expectedFill[] = {1, 2, 9, 9};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, result != 4 , "Filled resize result:%i, expected:4." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_FILLED_RESIZE, values, {expectedFill}));
-	result = values.resize(6, ::llc::u2_t{7}, ::llc::u3_t{70});
+	if_fail_e(result = values.resize(6, ::llc::u2_t{7}, ::llc::u3_t{70}));
 	cnst ::llc::u2_t expectedVariadic[] = {1, 2, 9, 9, 7, 7};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, result != 6 , "Variadic resize result:%i, expected:6." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_VARIADIC_RESIZE, values, {expectedVariadic}));
-	result = values.resize(3);
+	if_fail_e(result = values.resize(3));
 	cnst ::llc::u2_t expectedShrink[] = {1, 2, 9};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, result != 3 , "Shrink result:%i, expected:3." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_SHRINK_RESIZE, values, {expectedShrink}));
-	result = values.resize(5);
+	if_fail_e(result = values.resize(5));
 	cnst ::llc::u2_t expectedDefault[] = {1, 2, 9, 0, 0};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, result != 5 , "Default resize result:%i, expected:5." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_DEFAULT_RESIZE, values, {expectedDefault}));
@@ -173,33 +174,38 @@ sttc ::llc::err_t testArrayObjReserveResize(::llc::ATestError & errors) {
 sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	::llc::aobj<SArrayObjTestValue> values = {SArrayObjTestValue{1}, SArrayObjTestValue{2}};
 	SArrayObjTestValue third{3};
-	::llc::err_t result = values.push_back(third);
+	::llc::err_t result;
+	if_fail_e(result = values.push_back(third));
 	cnst ::llc::u2_t expectedPush[] = {1, 2, 3};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_PUSH_BACK, result != 2 , "Push result:%i, expected index:2." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_PUSH_BACK, values, {expectedPush}));
 
 	SArrayObjTestValue arrayTail[] = {SArrayObjTestValue{4}, SArrayObjTestValue{5}};
-	result = values.append(arrayTail);
+	if_fail_e(result = values.append(arrayTail));
 	cnst ::llc::u2_t expectedArray[] = {1, 2, 3, 4, 5};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_APPEND, result != 3 , "Array append result:%i, expected index:3." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_ARRAY_APPEND, values, {expectedArray}));
 	SArrayObjTestValue viewTail[] = {SArrayObjTestValue{6}, SArrayObjTestValue{7}};
-	result = values.append(::llc::view<cnst SArrayObjTestValue>{viewTail});
+	if_fail_e(result = values.append(viewTail));
 	cnst ::llc::u2_t expectedView[] = {1, 2, 3, 4, 5, 6, 7};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_APPEND, result != 5 , "View append result:%i, expected index:5." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_VIEW_APPEND, values, {expectedView}));
-	result = values.append(::llc::view<cnst SArrayObjTestValue>{});
-	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_APPEND, result != 7 , "Empty append result:%i, expected index:7." , result );
+	cnst ::llc::view<cnst SArrayObjTestValue> emptyValues;
+
+	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_APPEND, (result = values.append(emptyValues)) != 7 , "Empty append result:%i, expected index:7." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_EMPTY_APPEND, values, {expectedView}));
 
 	::llc::aobj<SArrayObjTestValue> inserted = {SArrayObjTestValue{2}, SArrayObjTestValue{5}};
 	if_fail_fe(inserted.reserve(32));
 	SArrayObjTestValue one{1};
-	cnst ::llc::err_t insertFront = inserted.insert(0, one);
+	::llc::err_t insertFront;
+	if_fail_e(insertFront = inserted.insert(0, one));
 	SArrayObjTestValue middle[] = {SArrayObjTestValue{3}, SArrayObjTestValue{4}};
-	cnst ::llc::err_t insertMiddle = inserted.insert(2, ::llc::view<cnst SArrayObjTestValue>{middle});
+	::llc::err_t insertMiddle;
+	if_fail_e(insertMiddle = inserted.insert(2, middle));
 	SArrayObjTestValue six{6};
-	cnst ::llc::err_t insertEnd = inserted.insert(inserted.size(), six);
+	::llc::err_t insertEnd;
+	if_fail_e(insertEnd = inserted.insert(inserted.size(), six));
 	cnst ::llc::u2_t expectedInsert[] = {1, 2, 3, 4, 5, 6};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, insertFront != 3 , "Front insertion result:%i, expected:3." , insertFront );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, insertMiddle != 5 , "Middle insertion result:%i, expected:5." , insertMiddle );
@@ -207,15 +213,15 @@ sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_INSERT, inserted, {expectedInsert}));
 
 	::llc::aobj<SArrayObjTestValue> reallocated = {SArrayObjTestValue{1}, SArrayObjTestValue{3}};
-	cnst ::llc::err_t reallocatedCapacity = reallocated.reserve(reallocated.size());
-	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, reallocatedCapacity < 2 , "Reallocation setup capacity:%i, expected at least:2." , reallocatedCapacity );
+	::llc::err_t reallocatedCapacity;
+	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, (reallocatedCapacity = reallocated.reserve(reallocated.size())) < 2 , "Reallocation setup capacity:%i, expected at least:2." , reallocatedCapacity );
 	SArrayObjTestValue padding{8};
-	cnst ::llc::err_t fillResult = reallocated.resize(reallocatedCapacity, padding);
-	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, fillResult != reallocatedCapacity , "Reallocation setup resize result:%i, expected:%i." , fillResult, reallocatedCapacity );
+	::llc::err_t fillResult;
+	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, (fillResult = reallocated.resize(reallocatedCapacity, padding)) != reallocatedCapacity , "Reallocation setup resize result:%i, expected:%i." , fillResult, reallocatedCapacity );
 	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, reallocated.size() != (::llc::u2_t)reallocatedCapacity , "Reallocation setup count:%u, expected:%i." , reallocated.size(), reallocatedCapacity );
 	SArrayObjTestValue two{2};
-	result = reallocated.insert(1, two);
-	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, result != reallocatedCapacity + 1 , "Reallocating insertion result:%i, expected:%i." , result, reallocatedCapacity + 1 );
+
+	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, (result = reallocated.insert(1, two)) != reallocatedCapacity + 1 , "Reallocating insertion result:%i, expected:%i." , result, reallocatedCapacity + 1 );
 	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, reallocated.size() != (::llc::u2_t)reallocatedCapacity + 1 , "Reallocating insertion count:%u, expected:%u." , reallocated.size(), (::llc::u2_t)reallocatedCapacity + 1 );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, reallocated[0].Index != 1 , "Reallocating insertion first index:%u, expected:1." , reallocated[0].Index );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, reallocated[1].Index != 2 , "Reallocating insertion second index:%u, expected:2." , reallocated[1].Index );
@@ -226,40 +232,40 @@ sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 sttc ::llc::err_t testArrayObjRemoveClear(::llc::ATestError & errors) {
 	::llc::aobj<SArrayObjTestValue> values = {SArrayObjTestValue{1}, SArrayObjTestValue{2}, SArrayObjTestValue{3}, SArrayObjTestValue{4}, SArrayObjTestValue{5}};
 	SArrayObjTestValue removed = {};
-	::llc::err_t result = values.pop_back(removed);
-	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, result != 4 , "Value pop result:%i, expected:4." , result );
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, (result = values.pop_back(removed)) != 4 , "Value pop result:%i, expected:4." , result );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, removed.Index != 5 , "Value pop removed index:%u, expected:5." , removed.Index );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, removed.Value != 50 , "Value pop removed value:%" LLC_FMT_U3 ", expected:50." , removed.Value );
-	result = values.pop_back();
+	if_fail_e(result = values.pop_back());
 	cnst ::llc::u2_t expectedPop[] = {1, 2, 3};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, result != 3 , "Pop result:%i, expected:3." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, values, {expectedPop}));
-	result = values.remove(1);
+	if_fail_e(result = values.remove(1));
 	cnst ::llc::u2_t expectedRemove[] = {1, 3};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_REMOVE, result != 2 , "Ordered removal result:%i, expected:2." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_REMOVE, values, {expectedRemove}));
 
 	::llc::aobj<SArrayObjTestValue> unordered = {SArrayObjTestValue{1}, SArrayObjTestValue{2}, SArrayObjTestValue{3}, SArrayObjTestValue{4}};
-	result = unordered.remove_unordered(1);
+	if_fail_e(result = unordered.remove_unordered(1));
 	cnst ::llc::u2_t expectedUnordered[] = {1, 4, 3};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_REMOVE_UNORDERED, result != 3 , "Unordered removal result:%i, expected:3." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_REMOVE_UNORDERED, unordered, {expectedUnordered}));
 
 	::llc::aobj<SArrayObjTestValue> erased = {SArrayObjTestValue{1}, SArrayObjTestValue{2}, SArrayObjTestValue{3}};
-	result = erased.erase(&erased[1]);
+	if_fail_e(result = erased.erase(&erased[1]));
 	cnst ::llc::u2_t expectedErase[] = {1, 3};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_ERASE, result != 2 , "Erase result:%i, expected:2." , result );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_ERASE, erased, {expectedErase}));
 
 	::llc::aobj<SArrayObjTestValue> cleared = {SArrayObjTestValue{1}, SArrayObjTestValue{2}, SArrayObjTestValue{3}};
 	cnst ::llc::view<SArrayObjTestValue> allocatedStorage = cleared;
-	result = cleared.clear();
-	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR, result , "Clear result:%i, expected:0." , result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR, (result = cleared.clear()) , "Clear result:%i, expected:0." , result );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR, cleared.size() , "Clear count:%u, expected:0." , cleared.size() );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR, cleared.begin() != allocatedStorage.begin() , "Clear moved storage. begin:%p, expected:%p." , cleared.begin(), allocatedStorage.begin() );
 	if_fail_fe(cleared.emplace_back(::llc::u2_t{9}));
-	result = cleared.clear_pointer();
-	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR_POINTER, result , "Clear-pointer result:%i, expected:0." , result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR_POINTER, (result = cleared.clear_pointer()) , "Clear-pointer result:%i, expected:0." , result );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR_POINTER, cleared.size() , "Clear-pointer count:%u, expected:0." , cleared.size() );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR_POINTER, cleared.begin() , "Clear-pointer begin:%p, expected:null." , cleared.begin() );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_CLEAR_POINTER, cleared.end() , "Clear-pointer end:%p, expected:null." , cleared.end() );

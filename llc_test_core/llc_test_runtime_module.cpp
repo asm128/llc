@@ -66,7 +66,6 @@
 //	LLC_TEST_CHECKF(errors, RUNTIME_MODULE_TEST_RESULT_TITLE_QUERY_LENGTH, ::llc::size(expectedTitle) != titleLength, "Length:%u, expected:%u.", titleLength, ::llc::size(expectedTitle));
 //	::llc::sc_t title[::llc::size(expectedTitle)] = {};
 //	LLC_TEST_CHECK(errors, RUNTIME_MODULE_TEST_RESULT_TITLE_COPY_RESULT, ::llc::failed(module.Title(title, &titleLength)));
-//	LLC_TEST_CHECK(errors, RUNTIME_MODULE_TEST_RESULT_TITLE_COPY_CONTENT, 0 != ::memcmp(title, expectedTitle, ::llc::size(expectedTitle)));
 //
 //	::llc::SRuntimeValues runtimeValues = {};
 //	LLC_TEST_CHECK(errors, RUNTIME_MODULE_TEST_RESULT_CREATE_RESULT, ::llc::failed(module.Create(&module.Application, &runtimeValues)));

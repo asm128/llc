@@ -81,7 +81,7 @@ GDEFINE_ENUM_VALUED(VOX_TEST_RESULT, PACK_VALUE				, 75, "SVOXData::Load() store
 
 sttc ::llc::err_t testVOXAppendText(::llc::au0_t & output, ::llc::vcst_t text) {
 	if_fail_fe(::llc::savePOD(output, text.size()));
-	if_fail_fe(output.append(text.as<u0_c>()));
+	if_fail_fe(output.append((cnst ::llc::u0_t*)text.begin(), text.size()));
 	rtrn 0;
 }
 
@@ -169,7 +169,7 @@ sttc ::llc::err_t testVOXDocumentBuild(::llc::au0_t & output) {
 	if_fail_fe(::llc::savePOD(content, groupId));
 	if_fail_fe(::llc::savePOD(content, emptyDict));
 	if_fail_fe(::llc::savePOD(content, childCount));
-	if_fail_fe(content.append(::llc::view<cnst ::llc::s2_t>{childIds}.as<u0_c>()));
+	if_fail_fe(::llc::savePOD(content, childIds));
 	if_fail_fe(testVOXAppendChunk(children, "nGRP", content));
 
 	content.clear();
@@ -211,12 +211,12 @@ sttc ::llc::err_t testVOXDocumentBuild(::llc::au0_t & output) {
 	LLC_TEST_REQUIREF(errors, VOX_TEST_RESULT_DEFAULT_PALETTE_COUNT, defaultPalette.size() != 256, "Count:%u, expected:256.", defaultPalette.size());
 	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_DEFAULT_PALETTE_VALUE, defaultPalette[1] != ::llc::VOX_PALETTE_DEFAULT[1], "Value:0x%08X, expected:0x%08X.", (::llc::u2_t)defaultPalette[1], (::llc::u2_t)::llc::VOX_PALETTE_DEFAULT[1]);
 	::llc::au0_t file = {};
-	cnst ::llc::err_t buildResult = testVOXDocumentBuild(file);
-	LLC_TEST_REQUIREF(errors, VOX_TEST_RESULT_DOCUMENT_BUILD, ::llc::failed(buildResult), "Result:%i.", buildResult);
+	::llc::err_t buildResult;
+	LLC_TEST_REQUIREF(errors, VOX_TEST_RESULT_DOCUMENT_BUILD, ::llc::failed((buildResult = testVOXDocumentBuild(file))), "Result:%i.", buildResult);
 	::llc::vcu0_t input = file;
 	::llc::SVOXData data = {};
-	cnst ::llc::err_t loadResult = data.Load(input);
-	LLC_TEST_REQUIREF(errors, VOX_TEST_RESULT_LOAD_RESULT, ::llc::failed(loadResult), "Result:%i.", loadResult);
+	::llc::err_t loadResult;
+	LLC_TEST_REQUIREF(errors, VOX_TEST_RESULT_LOAD_RESULT, ::llc::failed((loadResult = data.Load(input))), "Result:%i.", loadResult);
 	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_INPUT_CONSUMED, input.size(), "Remaining bytes:%u.", input.size());
 	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_HEADER_MAGIC, data.Header.MagicNumber != "VOX ", "Magic:%.*s.", LLC_VIEW_ARGS(data.Header.MagicNumber));
 	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_HEADER_VERSION, data.Header.Version != 150, "Version:%u, expected:150.", data.Header.Version);
@@ -304,8 +304,8 @@ sttc ::llc::err_t testVOXDocumentBuild(::llc::au0_t & output) {
 		::llc::vcu0_t truncated = {file.begin(), iByte};
 		::llc::SVOXData truncatedData = {};
 		truncatedData.Header.Version = 9;
-		cnst ::llc::err_t truncatedResult = truncatedData.Load(truncated);
-		LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_TRUNCATION_RESULT, 0 <= truncatedResult, "Prefix:%u, result:%i.", iByte, truncatedResult);
+		::llc::err_t truncatedResult;
+		LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_TRUNCATION_RESULT, 0 <= (truncatedResult = truncatedData.Load(truncated)), "Prefix:%u, result:%i.", iByte, truncatedResult);
 		LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_TRUNCATION_ADDRESS, truncated.begin() != file.begin(), "Prefix:%u changed the input address.", iByte);
 		LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_TRUNCATION_SIZE, truncated.size() != iByte, "Prefix:%u left size:%u.", iByte, truncated.size());
 		LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_TRUNCATION_OUTPUT, truncatedData.Header.Version != 9, "Prefix:%u changed version:%u.", iByte, truncatedData.Header.Version);
@@ -314,8 +314,8 @@ sttc ::llc::err_t testVOXDocumentBuild(::llc::au0_t & output) {
 	::llc::au0_t invalidMagic = file;
 	invalidMagic[0] = 'B';
 	::llc::vcu0_t invalidInput = invalidMagic;
-	cnst ::llc::err_t invalidResult = data.Load(invalidInput);
-	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_INVALID_MAGIC, 0 <= invalidResult, "Result:%i.", invalidResult);
+	::llc::err_t invalidResult;
+	LLC_TEST_CHECKF(errors, VOX_TEST_RESULT_INVALID_MAGIC, 0 <= (invalidResult = data.Load(invalidInput)), "Result:%i.", invalidResult);
 
 	file.fill(0);
 	cnst ::llc::vcst_t ownedMaterialValue = data.ChunksMaterial[0].Attributes[0].Val;

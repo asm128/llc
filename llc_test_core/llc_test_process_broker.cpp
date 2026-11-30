@@ -30,7 +30,8 @@ sttc DWORD WINAPI processBrokerChildTimeout(void * completed) {
 		CloseHandle(completed);
 		rtrn -1;
 	}
-	cnst ::llc::err_t result = []() -> ::llc::err_t {
+	::llc::err_t result;
+	if_fail_e(result = []() -> ::llc::err_t {
 		::llc::u0_t buffer[4096] = {};
 		DWORD transferred = 0;
 		for(::llc::u2_t i = 0; i < 16; ++i) {
@@ -46,7 +47,7 @@ sttc DWORD WINAPI processBrokerChildTimeout(void * completed) {
 			if(FALSE == WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), buffer, transferred, &written, 0) || written != transferred)
 				rtrn -1;
 		}
-	}();
+	}());
 	cnst BOOL signaled = SetEvent(completed);
 	cnst DWORD waited = WaitForSingleObject(watchdog, INFINITE);
 	cnst BOOL closedThread = CloseHandle(watchdog);
@@ -101,8 +102,9 @@ sttc ::llc::err_t processBrokerTestWrite(int descriptor, ::llc::vcu0_t bytes) {
 	::llc::sc_t modulePath[MAX_PATH] = {};
 	cnst DWORD modulePathLength = GetModuleFileNameA(0, modulePath, ::llc::size(modulePath));
 	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_EXECUTE, 0 == modulePathLength || ::llc::size(modulePath) == modulePathLength, "Executable path length:%u.", modulePathLength);
-	job.CommandLineApp = ::llc::vcst_t{modulePath, modulePathLength};
-	if_fail_fe(::llc::append_strings(job.CommandLine, '"', ::llc::vcst_t{modulePath, modulePathLength}, "\" --process-echo"));
+	cnst ::llc::vcst_t modulePathView = {modulePath, modulePathLength};
+	job.CommandLineApp = modulePathView;
+	if_fail_fe(::llc::append_strings(job.CommandLine, '"', modulePathView, "\" --process-echo"));
 #else
 	job.CommandLineApp = "/proc/self/exe";
 	job.CommandLine = "llc_test_core --process-echo";
@@ -114,11 +116,12 @@ sttc ::llc::err_t processBrokerTestWrite(int descriptor, ::llc::vcu0_t bytes) {
 	for(::llc::u2_t i = 0; i < input.size(); ++i)
 		input[i] = (::llc::u0_t)i;
 	if_fail_fe(job.Request.append(input));
-	cnst ::llc::err_t result = ::llc::processBrokerRun(job);
-	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_EXECUTE, ::llc::failed(result), "Result:%i.", result);
+	::llc::err_t result;
+	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_EXECUTE, ::llc::failed((result = ::llc::processBrokerRun(job))), "Result:%i.", result);
 	LLC_TEST_CHECKF(errors, PROCESS_BROKER_TEST_RESULT_COMPLETION, 1 != job.Done || 1 != job.ErrorDone || job.ErrorResult, "Done:%i, error done:%i, error result:%i.", (int)job.Done, (int)job.ErrorDone, job.ErrorResult);
 	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_STDOUT_BYTES, job.Response.size() != input.size(), "Output:%u, expected:%u.", job.Response.size(), input.size());
-	LLC_TEST_CHECK(errors, PROCESS_BROKER_TEST_RESULT_STDOUT_BYTES, memcmp(job.Response.begin(), input.begin(), input.size()));
+	cnst ::llc::vcu0_t responseView = job.Response, inputView = input;
+	LLC_TEST_CHECK(errors, PROCESS_BROKER_TEST_RESULT_STDOUT_BYTES, responseView != inputView);
 	stxp ::llc::u2_t expectedErrorSize = 16 * 4096;
 	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_STDERR_BYTES, job.ErrorOutput.size() != expectedErrorSize, "Error output:%u, expected:%u.", job.ErrorOutput.size(), expectedErrorSize);
 	bool errorChanged = false;
@@ -129,24 +132,26 @@ sttc ::llc::err_t processBrokerTestWrite(int descriptor, ::llc::vcu0_t bytes) {
 	::llc::SProcessBrokerJob emptyJob;
 	emptyJob.CommandLineApp = job.CommandLineApp;
 #ifdef LLC_WINDOWS
-	if_fail_fe(::llc::append_strings(emptyJob.CommandLine, '"', ::llc::vcst_t{modulePath, modulePathLength}, "\" --process-child"));
+	if_fail_fe(::llc::append_strings(emptyJob.CommandLine, '"', modulePathView, "\" --process-child"));
 #else
 	emptyJob.CommandLine = "llc_test_core --process-child";
 #endif
 	if_fail_fe(emptyJob.Request.push_back(0));
 	if_fail_fe(emptyJob.Request.push_back(0));
-	cnst ::llc::err_t emptyResult = ::llc::processBrokerRun(emptyJob);
-	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_EMPTY_INPUT, ::llc::failed(emptyResult), "Result:%i.", emptyResult);
+	::llc::err_t emptyResult;
+	LLC_TEST_REQUIREF(errors, PROCESS_BROKER_TEST_RESULT_EMPTY_INPUT, ::llc::failed((emptyResult = ::llc::processBrokerRun(emptyJob))), "Result:%i.", emptyResult);
 	stxp ::llc::sc_t marker[] = "llc process child";
-	LLC_TEST_CHECKF(errors, PROCESS_BROKER_TEST_RESULT_EMPTY_INPUT, emptyJob.Response.size() || emptyJob.ErrorOutput.size() != ::llc::size(marker) - 1 || memcmp(emptyJob.ErrorOutput.begin(), marker, ::llc::size(marker) - 1), "Output:%u, error:%u, expected error:%u.", emptyJob.Response.size(), emptyJob.ErrorOutput.size(), ::llc::size(marker) - 1);
+	cnst ::llc::vcu0_t errorView = emptyJob.ErrorOutput;
+	cnst ::llc::vcu0_t markerView = {(::llc::u0_c*)marker, ::llc::size(marker) - 1};
+	LLC_TEST_CHECKF(errors, PROCESS_BROKER_TEST_RESULT_EMPTY_INPUT, emptyJob.Response.size() || errorView != markerView, "Output:%u, error:%u, expected error:%u.", emptyJob.Response.size(), emptyJob.ErrorOutput.size(), markerView.size());
 	LLC_TEST_CHECKF(errors, PROCESS_BROKER_TEST_RESULT_COMPLETION, 1 != emptyJob.Done || 1 != emptyJob.ErrorDone || emptyJob.ErrorResult, "Done:%i, error done:%i, error result:%i.", (int)emptyJob.Done, (int)emptyJob.ErrorDone, emptyJob.ErrorResult);
 
 	::llc::SProcessBrokerJob invalidJob;
 	invalidJob.CommandLineApp = job.CommandLineApp;
 	invalidJob.CommandLine = job.CommandLine;
 	if_fail_fe(invalidJob.Request.push_back(0));
-	cnst ::llc::err_t invalidResult = ::llc::processBrokerRun(invalidJob);
-	LLC_TEST_CHECKF(errors, PROCESS_BROKER_TEST_RESULT_REQUEST, ::llc::succeeded(invalidResult) || 1 != invalidJob.Done, "Result:%i, done:%i.", invalidResult, (int)invalidJob.Done);
+	::llc::err_t invalidResult;
+	LLC_TEST_CHECKF(errors, PROCESS_BROKER_TEST_RESULT_REQUEST, ::llc::succeeded((invalidResult = ::llc::processBrokerRun(invalidJob))) || 1 != invalidJob.Done, "Result:%i, done:%i.", invalidResult, (int)invalidJob.Done);
 #endif
 	rtrn 0;
 }

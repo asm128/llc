@@ -40,8 +40,8 @@ sttc ::llc::err_t testIndexNormalizeAndAppend(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_SPANISH_ACCENT, spanishNormalized.size() < 2 || spanishNormalized[1] != "cafe");
 	stxp ::llc::vcst_c inputWords[] = {"ALPHA", "the", "Beta"};
 	::llc::aobj<::llc::string> normalized = {};
-	cnst ::llc::err_t normalizeResult = ::llc::getWordList(normalized, inputWords);
-	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_NORMALIZE_RESULT, ::llc::failed(normalizeResult), "Result:%i.", normalizeResult);
+	::llc::err_t normalizeResult;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_NORMALIZE_RESULT, ::llc::failed((normalizeResult = ::llc::getWordList(normalized, inputWords))), "Result:%i.", normalizeResult);
 	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_NORMALIZE_COUNT, normalized.size() != ::llc::size(inputWords), "Count:%u.", normalized.size());
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_NORMALIZE_VALUE, normalized[0] != "alpha");
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_NORMALIZE_VALUE, normalized[1].size());
@@ -49,8 +49,8 @@ sttc ::llc::err_t testIndexNormalizeAndAppend(::llc::ATestError & errors) {
 
 	if_fail_fe(normalized.push_back("alpha"));
 	::llc::aobj<::llc::SWordIndices> wordSet = {};
-	cnst ::llc::err_t appendResult = ::llc::wordDictAppend(wordSet, 7, normalized);
-	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_APPEND_RESULT, ::llc::failed(appendResult), "Result:%i.", appendResult);
+	::llc::err_t appendResult;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_APPEND_RESULT, ::llc::failed((appendResult = ::llc::wordDictAppend(wordSet, 7, normalized))), "Result:%i.", appendResult);
 	cnst ::llc::SWordIndices * alpha = ::indexWord(wordSet, "alpha");
 	cnst ::llc::SWordIndices * beta = ::indexWord(wordSet, "beta");
 	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_APPEND_WORD, !alpha || !beta, "Words:%u.", wordSet.size());
@@ -64,8 +64,8 @@ sttc ::llc::err_t testIndexBuildAndResolve(::llc::ATestError & errors) {
 	::llc::aobj<::llc::vcst_t> itemViews = {};
 	::llc::aobj<::llc::string> itemWords = {};
 	if_fail_fe(::llc::split(items[0], ' ', itemViews));
-	cnst ::llc::err_t listResult = ::llc::getWordList(itemWords, itemViews);
-	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_LIST_RESULT, ::llc::failed(listResult), "Result:%i.", listResult);
+	::llc::err_t listResult;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_LIST_RESULT, ::llc::failed((listResult = ::llc::getWordList(itemWords, itemViews))), "Result:%i.", listResult);
 	b8_t foundAlpha = false;
 	b8_t foundOrchard = false;
 	for(::llc::u2_t iWord = 0; iWord < itemWords.size(); ++iWord) {
@@ -85,8 +85,8 @@ sttc ::llc::err_t testIndexBuildAndResolve(::llc::ATestError & errors) {
 			itemIndex = (iItem + 2) % ::llc::size(items);
 			rtrn ::llc::split(items[iItem], ' ', rawWords);
 		};
-	cnst ::llc::err_t buildResult = ::llc::getWordDict(wordData, wordSet, ::llc::size(items), project);
-	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_BUILD_RESULT, ::llc::failed(buildResult), "Result:%i.", buildResult);
+	::llc::err_t buildResult;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_BUILD_RESULT, ::llc::failed((buildResult = ::llc::getWordDict(wordData, wordSet, ::llc::size(items), project))), "Result:%i.", buildResult);
 	LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_PROJECT_COUNT, projectedCount != ::llc::size(items), "Projected:%u, expected:%u.", projectedCount, ::llc::size(items));
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_PROJECT_CACHE, rawCacheWasDirty);
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_APPEND_WORD, false == ::indexWordHas(wordSet, "alpha", 2));
@@ -97,23 +97,23 @@ sttc ::llc::err_t testIndexBuildAndResolve(::llc::ATestError & errors) {
 	projectedCount = 0;
 	rawCacheWasDirty = false;
 	::llc::aobj<::llc::SWordIndices> rebuiltWordSet = {};
-	cnst ::llc::err_t rebuildResult = ::llc::getWordDict(wordData, rebuiltWordSet, ::llc::size(items), project);
-	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_REBUILD_RESULT, ::llc::failed(rebuildResult), "Result:%i.", rebuildResult);
+	::llc::err_t rebuildResult;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_REBUILD_RESULT, ::llc::failed((rebuildResult = ::llc::getWordDict(wordData, rebuiltWordSet, ::llc::size(items), project))), "Result:%i.", rebuildResult);
 	LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_PROJECT_COUNT, projectedCount != ::llc::size(items), "Projected:%u, expected:%u.", projectedCount, ::llc::size(items));
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_PROJECT_CACHE, rawCacheWasDirty);
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_REBUILD_STORAGE, itemViewStorage != wordData.ItemViews.begin() || itemWordStorage != wordData.ItemWords.begin() || firstWordStorage != wordData.ItemWords[0].begin());
 
 	::llc::au2_t resolved = {};
-	cnst ::llc::err_t sharedResult = ::llc::wordDictResolve(wordSet, "COMMON", ::llc::size(items), resolved);
-	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_RESULT, sharedResult != 3 || resolved.size() != 3, "Result:%i, count:%u.", sharedResult, resolved.size());
+	::llc::err_t sharedResult;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_RESULT, (sharedResult = ::llc::wordDictResolve(wordSet, "COMMON", ::llc::size(items), resolved)) != 3 || resolved.size() != 3, "Result:%i, count:%u.", sharedResult, resolved.size());
 	for(::llc::u2_t iItem = 0; iItem < resolved.size(); ++iItem)
 		LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_ITEM, resolved[iItem] != iItem, "Position:%u, item:%u.", iItem, resolved[iItem]);
-	cnst ::llc::err_t resolveResult = ::llc::wordDictResolve(wordSet, "PHA MAX", ::llc::size(items), resolved);
-	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_RESULT, resolveResult != 3 || resolved.size() != 3, "Result:%i, count:%u.", resolveResult, resolved.size());
+	::llc::err_t resolveResult;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_RESULT, (resolveResult = ::llc::wordDictResolve(wordSet, "PHA MAX", ::llc::size(items), resolved)) != 3 || resolved.size() != 3, "Result:%i, count:%u.", resolveResult, resolved.size());
 	for(::llc::u2_t iItem = 0; iItem < resolved.size(); ++iItem)
 		LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_ITEM, resolved[iItem] != iItem, "Position:%u, item:%u.", iItem, resolved[iItem]);
-	cnst ::llc::err_t emptyResult = ::llc::wordDictResolve(wordSet, "", ::llc::size(items), resolved);
-	LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_RESULT, emptyResult || resolved.size(), "Result:%i, count:%u.", emptyResult, resolved.size());
+	::llc::err_t emptyResult;
+	LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_RESOLVE_RESULT, (emptyResult = ::llc::wordDictResolve(wordSet, "", ::llc::size(items), resolved)) || resolved.size(), "Result:%i, count:%u.", emptyResult, resolved.size());
 
 	rtrn 0;
 }
