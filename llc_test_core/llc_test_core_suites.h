@@ -42,6 +42,8 @@ llc::err_t test_gui				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outp
 llc::err_t test_control_table	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_input			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_index			(::llc::ATestError & errors, vcst_t outputFolder);
+llc::err_t test_index_catalog	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+llc::err_t test_index_path		(::llc::ATestError & errors, vcst_t outputFolder);
 llc::err_t test_json_expression	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_json			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_keyval			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);

@@ -71,6 +71,8 @@ sttc ::llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues) {
 		, LLC_TEST_SUITE(array_pod)
 		, LLC_TEST_SUITE(base64)
 		, LLC_TEST_SUITE(index)
+		, LLC_TEST_SUITE(index_catalog)
+		, LLC_TEST_SUITE(index_path)
         , LLC_TEST_SUITE(json_expression)
 		, LLC_TEST_SUITE(json)
 		, LLC_TEST_SUITE(keyval)
