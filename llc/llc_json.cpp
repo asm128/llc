@@ -260,6 +260,21 @@ llc::err_t			llc::jsonCompareArray		(cnst SJSONNode & node, view<cnst vcst_t> vi
     rtrn 1;
 }
 
+sttc	llc::err_t	parseSign					(llc::vcst_t strNumber, b8_t & isNegative, b8_t & isFloat)	{
+	u2_t					index						= 0;
+	if(index < strNumber.size() && strNumber[index] == '+')
+		++index;
+	if((isNegative = index < strNumber.size() && strNumber[index] == '-')) {
+		++index;
+	}
+	if(index < strNumber.size() && strNumber[index] == '+')
+		++index;
+	if((isFloat = index < strNumber.size() && strNumber[index] == '.')) {
+		++index;
+	}
+	rtrn (llc::err_t)index;
+}
+
 tplTstin    llc::err_t	jsonObjectGetInteger	(cnst ::llc::SJSONReader & reader, u2_t iNode, T & value)	{
     vcst_t          number          = reader.Reader.View[iNode];
     b8_t            isNegative      = false, isFloat = false;
@@ -462,21 +477,6 @@ sttc	llc::err_t	lengthJsonNumber			(u2_t indexCurrentChar, llc::vcst_t jsonAsStr
     }
     rtrn indexCurrentChar - offset;
 }
-sttc	llc::err_t	parseSign					(llc::vcst_t strNumber, b8_t & isNegative, b8_t & isFloat)	{
-    u2_t					index						= 0;
-    if(index < strNumber.size() && strNumber[index] == '+')
-        ++index;
-    if((isNegative = index < strNumber.size() && strNumber[index] == '-')) {
-        ++index;
-    }
-    if(index < strNumber.size() && strNumber[index] == '+')
-        ++index;
-    if((isFloat = index < strNumber.size() && strNumber[index] == '.')) {
-        ++index;
-    }
-    rtrn (llc::err_t)index;
-}
-
 sttc	llc::err_t	parseJsonNumber				(llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & tokens, llc::vcst_t jsonAsString)	{
     u2_c					offset						= stateReader.IndexCurrentChar;
     sc_t					charCurrent					= jsonAsString[offset];
