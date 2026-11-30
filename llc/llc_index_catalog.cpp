@@ -1,0 +1,144 @@
+#include "llc_index_catalog.h"
+#include "llc_json_expression.h"
+#include "llc_string_compose.h"
+
+LLC_USING_TYPEINT();
+
+sttc llc::err_t		itemWordViews				(::llc::aobj<::llc::vcst_t> & upper, cnst ::llc::SItemViews & item) {
+	if_fail_fe(::llc::split(item.Text	, ' ', upper));
+	if_fail_fe(::llc::split(item.Title	, ' ', upper));
+	if_fail_fe(::llc::split(item.URL	, ' ', upper));
+	if_fail_fe(::llc::split(item.Text	, ' ', upper));
+	for(u2_t iAddr = 0; iAddr < item.Addresses	.size(); ++iAddr) if_fail_fe(::llc::split(item.Addresses[iAddr], ' ', upper));
+	for(u2_t iAddr = 0; iAddr < item.Phones		.size(); ++iAddr) if_fail_fe(::llc::split(item.Phones	[iAddr], ' ', upper));
+	for(u2_t iAddr = 0; iAddr < item.WPs		.size(); ++iAddr) if_fail_fe(::llc::split(item.WPs		[iAddr], ' ', upper));
+	rtrn 0;
+}
+llc::err_t			llc::getWordList				(aobj<string> & itemWords, cnst SItemViews & item, view<vcst_c> exceptions) {
+	aobj<vcst_t>			upper								= {};
+	if_fail_fe(::itemWordViews(upper, item));
+	rtrn getWordList(itemWords, upper, exceptions);
+}
+
+llc::err_t			llc::getWordDict	(SWordDictData & wordData, aobj<SWordIndices> & wordSet, cnst SItemViews & item, u2_t iItem, view<vcst_c> exceptions) {
+	rtrn getWordDict(wordData, wordSet, 1
+		, [&item, iItem](u2_t, u2_t & itemIndex, aobj<vcst_t> & itemViews) {
+			itemIndex = iItem;
+			rtrn ::itemWordViews(itemViews, item);
+		}
+		, exceptions);
+}
+
+llc::err_t			llc::getWordDict	(SWordDictData & wordData, aobj<SWordIndices> & wordSet, view<cnst SItemViews> items, view<vcst_c> exceptions) {
+	rtrn getWordDict(wordData, wordSet, items.size()
+		, [items](u2_t iItem, u2_t & itemIndex, aobj<vcst_t> & itemViews) {
+			itemIndex = iItem;
+			rtrn ::itemWordViews(itemViews, items[iItem]);
+		}
+		, exceptions);
+}
+
+llc::err_t			llc::getItemViews		(SJSONReader & content, cnst AD_SHOP_CATEGORY category, vcst_t /*lang*/, aobj<SItemViews> & indicesToDisplay) {
+	for(s2_t iItem = 0, countItems = jsonArraySize(content, 0); iItem < countItems; ++iItem) {
+		SItemViews		views					= {(u2_t)iItem};
+		cnst err_t		jsonIndexCurrentItem	= jsonArrayValueGet(content, 0, iItem);
+		vcst_t			viewWikiCategory		= "";
+		cnst err_t		jsonIndexArrayCategory	= jsonExpressionResolve("category", content, jsonIndexCurrentItem, viewWikiCategory);
+		b8_t			isCategory				= false;
+		for(u2_t iCat = 0, countCat = (u2_t)jsonArraySize(*content[jsonIndexArrayCategory]); iCat < countCat; ++iCat) {
+			cnst err_t		jsonIndexNodeCategory	= jsonArrayValueGet(*content[jsonIndexArrayCategory], iCat);
+			u0_t			jsonCategory				= {};
+			if_fail_fe(jsonObjectGetInteger(content, jsonIndexNodeCategory, jsonCategory));
+			if(category == jsonCategory) {
+				isCategory	= true;
+				break;
+			}
+		}
+		if(false == isCategory)
+			continue;
+
+		// ---- Root arrays.
+		err_t		jsonIndexArrayPhone		;
+		err_t		jsonIndexArrayWP		;
+		err_t		jsonIndexArrayAddr		;
+		err_t		jsonIndexArrayBarrios	;
+		if_fail_fe(jsonIndexArrayPhone		= jsonExpressionResolve("phone"		, content, jsonIndexCurrentItem, views.MapURL));
+		if_fail_fe(jsonIndexArrayWP			= jsonExpressionResolve("whatsapp"	, content, jsonIndexCurrentItem, views.MapURL));
+		if_fail_fe(jsonIndexArrayAddr		= jsonExpressionResolve("address"	, content, jsonIndexCurrentItem, views.MapURL));
+		if_fail_fe(jsonIndexArrayBarrios	= jsonExpressionResolve("barrio"	, content, jsonIndexCurrentItem, views.MapURL));
+		
+		for(s2_t iAddr		= 0, countAddr		= jsonArraySize(*content[jsonIndexArrayAddr		]); iAddr		< countAddr		; ++iAddr		)	views.Addresses	.push_back(content.Reader.View[jsonArrayValueGet(*content[jsonIndexArrayAddr	 ], iAddr	)]);
+		for(s2_t iPhones	= 0, countPhones	= jsonArraySize(*content[jsonIndexArrayPhone	]); iPhones		< countPhones	; ++iPhones		)	views.Phones	.push_back(content.Reader.View[jsonArrayValueGet(*content[jsonIndexArrayPhone	 ], iPhones	)]);
+		for(s2_t iWPs		= 0, countWPs		= jsonArraySize(*content[jsonIndexArrayWP		]); iWPs		< countWPs		; ++iWPs		)	views.WPs		.push_back(content.Reader.View[jsonArrayValueGet(*content[jsonIndexArrayWP		 ], iWPs		)]);
+		for(s2_t iBarrios	= 0, countBarrios	= jsonArraySize(*content[jsonIndexArrayBarrios	]); iBarrios	< countBarrios	; ++iBarrios	) {
+			u2_t			barrio					= {};
+			if_fail_fe(jsonObjectGetInteger(content, jsonArrayValueGet(*content[jsonIndexArrayBarrios], iBarrios), barrio));
+			if_fail_fe(views.Barrio.push_back(barrio));
+		}
+
+		if_fail_fe(indicesToDisplay.push_back(views));
+	}
+	return 0;
+}
+
+llc::err_t			llc::outputSearchScript		(string & output, view<cnst SItemViews> indicesToDisplay, view<vcst_c> exceptions) {
+	aobj<SWordIndices>	wordSet;
+
+	if_fail_fe(getWordDict(wordSet, indicesToDisplay, exceptions));
+
+	if_fail_fe(append_strings(output, "\nvar names=["));
+	for(u2_t iWord = 0, countWords = wordSet.size(); iWord < countWords; ++iWord) {
+		cnst SWordIndices	& element				= wordSet[iWord];
+		info_printf("Word: %.*s.", LLC_VIEW_ARGS(element.Text));
+		if(0 <= find('\'', {element.Text})) {
+			if(0 <= find('"', {element.Text}))
+				continue;
+			if_fail_fe(append_strings(output, '"', element.Text, '"'));
+		}
+		else {
+			if_fail_fe(append_strings(output, '\'', element.Text, '\''));
+		}
+		if(iWord < (wordSet.size() - 1))
+			if_fail_fe(output.push_back(','));
+	}
+	if_fail_fe(append_strings(output, "];"
+		, "\nvar indices=["));
+	//sc_t		tempIntStr[256]				= {};
+	for(u2_t iWord = 0; iWord < wordSet.size(); ++iWord) {
+		cnst SWordIndices		& element = wordSet[iWord];
+		if_fail_fe(output.push_back('['));
+		for(u2_t iArticle = 0; iArticle < element.Indices.size(); ++iArticle) {
+			if_fail_fe(append_strings(output, str(element.Indices[iArticle])));
+			if(iArticle < (element.Indices.size() - 1))
+				if_fail_fe(output.push_back(','));
+		}
+		if_fail_fe(output.push_back(']'));
+		if(iWord < (wordSet.size() - 1))
+			if_fail_fe(output.push_back(','));
+	}
+	if_fail_fe(append_strings(output, "];"
+		, "\nvar idList=["));
+	for(u2_t iArticle = 0; iArticle < indicesToDisplay.size(); ++iArticle) {
+		if_fail_fe(append_strings(output, str(iArticle)));
+		if(iArticle < (indicesToDisplay.size() - 1))
+			if_fail_fe(output.push_back(','));
+	}
+	if_fail_fe(append_strings(output, "];"
+		, "\nvar barrioIdMap=["));
+	for(u2_t iArticle = 0; iArticle < indicesToDisplay.size(); ++iArticle) {
+		cnst SItemViews		& ad			= indicesToDisplay[iArticle];
+		if_fail_fe(output.push_back('['));
+		for(u2_t iBarrio = 0; iBarrio < ad.Barrio.size(); ++iBarrio) {
+			if_fail_fe(append_strings(output, str(ad.Barrio[iBarrio])));
+			if(iBarrio < (ad.Barrio.size() - 1))
+				if_fail_fe(output.push_back(','));
+		}
+		if_fail_fe(output.push_back(']'));
+		if(iArticle < (indicesToDisplay.size() - 1))
+			if_fail_fe(output.push_back(','));
+	}
+	if_fail_fe(append_strings(output, "];"));
+	return 0;
+}
+
+
