@@ -14,6 +14,17 @@ GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, DRAW_DEFAULT       ,  8, "A creat
 GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, TEXT_DEFAULT       ,  9, "A created control must initialize text defaults.");
 GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, IMAGE_DEFAULT      , 10, "A created control must initialize empty image state.");
 GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, CHILDREN_DEFAULT   , 11, "A created control must initialize an empty child list.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_INDEX        , 12, "Control creation must reuse an unused slot before growing the table.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_COUNT        , 13, "Reusing a control slot must preserve every indexed table count.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_STATE        , 14, "A reused control slot must reset stale state and parent identity.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_TEXT_STATE   , 15, "A reused control slot must discard stale per-character state.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_PLACEMENT    , 16, "A reused control slot must reset stale placement.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_AREA         , 17, "A reused control slot must reset stale calculated areas.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_CONSTRAINT   , 18, "A reused control slot must reset stale constraints.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_DRAW         , 19, "A reused control slot must reset stale drawing state and apply the supplied palettes.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_TEXT         , 20, "A reused control slot must reset stale text.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_IMAGE        , 21, "A reused control slot must reset stale image state.");
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_CHILDREN     , 22, "A reused control slot must discard stale children.");
 
 ::llc::err_t test_control_table(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	::llc::SControlTable controls = {};
@@ -172,5 +183,65 @@ GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, CHILDREN_DEFAULT   , 11, "A creat
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PARALLEL_COUNT, controls.Text.size() != count, "Text count:%u, expected:%u.", controls.Text.size(), count);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PARALLEL_COUNT, controls.Images.size() != count, "Images count:%u, expected:%u.", controls.Images.size(), count);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PARALLEL_COUNT, controls.Children.size() != count, "Children count:%u, expected:%u.", controls.Children.size(), count);
+
+	controls.States[third].Parent = second;
+	controls.States[third].Flag = ::llc::GUI_CONTROL_FLAG_Selected;
+	controls.States[third].Mask = ::llc::GUI_CONTROL_FLAG_Selected;
+	if_fail_fe(controls.TextState[third].push_back(::llc::STextState{first}));
+	controls.Placement[third].Area = {{7, 9}, {31, 27}};
+	controls.Area[third].Total.Local = {{11, 13}, {37, 41}};
+	controls.Constraints[third].AttachSizeToControl = {first, second};
+	controls.Draw[third].FrameOut = true;
+	controls.Draw[third].ColorTheme = 37;
+	controls.Text[third].Text = "STALE";
+	controls.Images[third].ImageOffset = {17, 19};
+	controls.Images[third].ImageInvertX = true;
+	if_fail_fe(controls.Children[third].push_back(first));
+	controls.SetUnused(third, true);
+
+	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> reuseColors = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
+	cnst ::llc::cid_t reusedIndex = ::llc::controlCreate(controls, reuseColors);
+	LLC_TEST_REQUIREF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_INDEX, reusedIndex != third, "Reused index:%i, expected:%i.", reusedIndex, third);
+
+	SControlInstance reuseDefaults = {};
+	reuseDefaults.Draw.Palettes = reuseColors;
+	cnst SControlInstance reused =
+		{ controls.States[reusedIndex], controls.TextState[reusedIndex], controls.Placement[reusedIndex], controls.Area[reusedIndex], controls.Constraints[reusedIndex]
+		, controls.Draw[reusedIndex], controls.Text[reusedIndex], controls.Images[reusedIndex], controls.Children[reusedIndex]
+		};
+
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.States.size() != count, "States count:%u, expected:%u.", controls.States.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.TextState.size() != count, "TextState count:%u, expected:%u.", controls.TextState.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Placement.size() != count, "Placement count:%u, expected:%u.", controls.Placement.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Area.size() != count, "Area count:%u, expected:%u.", controls.Area.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Constraints.size() != count, "Constraints count:%u, expected:%u.", controls.Constraints.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Draw.size() != count, "Draw count:%u, expected:%u.", controls.Draw.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Text.size() != count, "Text count:%u, expected:%u.", controls.Text.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Images.size() != count, "Images count:%u, expected:%u.", controls.Images.size(), count);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Children.size() != count, "Children count:%u, expected:%u.", controls.Children.size(), count);
+
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_STATE, reused.State.Parent != reuseDefaults.State.Parent, "Reused State.Parent:%i, expected:%i.", reused.State.Parent, reuseDefaults.State.Parent);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_STATE, reused.State.Flag != reuseDefaults.State.Flag, "Reused State.Flag:%u, expected:%u.", (::llc::u2_t)reused.State.Flag, (::llc::u2_t)reuseDefaults.State.Flag);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_STATE, reused.State.Mask != reuseDefaults.State.Mask, "Reused State.Mask:%u, expected:%u.", (::llc::u2_t)reused.State.Mask, (::llc::u2_t)reuseDefaults.State.Mask);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_TEXT_STATE, reused.TextState.size() != reuseDefaults.TextState.size(), "Reused TextState[%i] count:%u, expected:%u.", reusedIndex, reused.TextState.size(), reuseDefaults.TextState.size());
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_PLACEMENT, reused.Placement.Area != reuseDefaults.Placement.Area
+		, "Reused Placement.Area offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
+		, reused.Placement.Area.Offset.x, reused.Placement.Area.Offset.y, reused.Placement.Area.Size.x, reused.Placement.Area.Size.y
+		, reuseDefaults.Placement.Area.Offset.x, reuseDefaults.Placement.Area.Offset.y, reuseDefaults.Placement.Area.Size.x, reuseDefaults.Placement.Area.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_AREA, reused.Area.Total.Local != reuseDefaults.Area.Total.Local
+		, "Reused Area.Total.Local offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
+		, reused.Area.Total.Local.Offset.x, reused.Area.Total.Local.Offset.y, reused.Area.Total.Local.Size.x, reused.Area.Total.Local.Size.y
+		, reuseDefaults.Area.Total.Local.Offset.x, reuseDefaults.Area.Total.Local.Offset.y, reuseDefaults.Area.Total.Local.Size.x, reuseDefaults.Area.Total.Local.Size.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_CONSTRAINT, reused.Constraints.AttachSizeToControl != reuseDefaults.Constraints.AttachSizeToControl
+		, "Reused Constraints.AttachSizeToControl:{%i,%i}, expected:{%i,%i}."
+		, reused.Constraints.AttachSizeToControl.x, reused.Constraints.AttachSizeToControl.y, reuseDefaults.Constraints.AttachSizeToControl.x, reuseDefaults.Constraints.AttachSizeToControl.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_DRAW, reused.Draw.FrameOut != reuseDefaults.Draw.FrameOut, "Reused Draw.FrameOut:%u, expected:%u.", (::llc::u2_t)reused.Draw.FrameOut, (::llc::u2_t)reuseDefaults.Draw.FrameOut);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_DRAW, reused.Draw.ColorTheme != reuseDefaults.Draw.ColorTheme, "Reused Draw.ColorTheme:%i, expected:%i.", reused.Draw.ColorTheme, reuseDefaults.Draw.ColorTheme);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_DRAW, reused.Draw.Palettes[0] != reuseDefaults.Draw.Palettes[0], "Reused Draw.Palettes[0]:%i, expected:%i.", reused.Draw.Palettes[0], reuseDefaults.Draw.Palettes[0]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_DRAW, reused.Draw.Palettes[9] != reuseDefaults.Draw.Palettes[9], "Reused Draw.Palettes[9]:%i, expected:%i.", reused.Draw.Palettes[9], reuseDefaults.Draw.Palettes[9]);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_TEXT, reused.Text.Text.size() != reuseDefaults.Text.Text.size(), "Reused Text.Text length:%u, expected:%u.", reused.Text.Text.size(), reuseDefaults.Text.Text.size());
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_IMAGE, reused.Image.ImageOffset != reuseDefaults.Image.ImageOffset, "Reused Images.ImageOffset:{%i,%i}, expected:{%i,%i}.", reused.Image.ImageOffset.x, reused.Image.ImageOffset.y, reuseDefaults.Image.ImageOffset.x, reuseDefaults.Image.ImageOffset.y);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_IMAGE, reused.Image.ImageInvertX != reuseDefaults.Image.ImageInvertX, "Reused Images.ImageInvertX:%u, expected:%u.", (::llc::u2_t)reused.Image.ImageInvertX, (::llc::u2_t)reuseDefaults.Image.ImageInvertX);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_CHILDREN, reused.Children.size() != reuseDefaults.Children.size(), "Reused Children[%i] count:%u, expected:%u.", reusedIndex, reused.Children.size(), reuseDefaults.Children.size());
 	rtrn 0;
 }
