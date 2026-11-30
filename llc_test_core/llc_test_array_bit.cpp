@@ -37,8 +37,8 @@ sttc ::llc::err_t testArrayBitResize(::llc::ATestError & errors) {
 	for(::llc::u2_t iCount = 0; iCount < ::llc::size(BIT_COUNTS); ++iCount) {
 		cnst ::llc::u2_t bitCount = BIT_COUNTS[iCount];
 		cnst ::llc::u2_t elementCount = round_up(bitCount, ELEMENT_BITS);
-		cnst ::llc::err_t resizeResult = bits.resize(bitCount);
-		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_RESULT, ::llc::failed(resizeResult), "%u-bit backing type, resize bit count:%u, result:%i.", ELEMENT_BITS, bitCount, resizeResult);
+		::llc::err_t resizeResult;
+		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_RESULT, ::llc::failed((resizeResult = bits.resize(bitCount))), "%u-bit backing type, resize bit count:%u, result:%i.", ELEMENT_BITS, bitCount, resizeResult);
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_SIZE, bits.size() != bitCount, "%u-bit backing type, logical size:%u, expected:%u.", ELEMENT_BITS, bits.size(), bitCount);
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_STORAGE, bits.Data.size() != elementCount, "%u-bit backing type, bit count:%u, storage count:%u, expected:%u.", ELEMENT_BITS, bitCount, bits.Data.size(), elementCount);
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_BEGIN, bits.View.begin().Begin != (bitCount ? bits.Data.begin() : 0), "%u-bit backing type, bit count:%u, view begin:%p, expected:%p.", ELEMENT_BITS, bitCount, bits.View.begin().Begin, bitCount ? bits.Data.begin() : 0);

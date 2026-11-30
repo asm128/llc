@@ -189,8 +189,8 @@ sttc ::llc::err_t testCOMQuery(::llc::ATestError& errors) {
 	SCOMTestUnknown source, rawReplaced;
 	::llc::pcom<IUnknown> sourceOwner = &source;
 	IUnknown* rawOutput = &rawReplaced;
-	::llc::err_t result = sourceOwner.as(&rawOutput);
-	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_RESULT, ::llc::failed(result), "Query result:0x%X.", (::llc::u2_t)result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_RESULT, ::llc::failed((result = sourceOwner.as(&rawOutput))), "Query result:0x%X.", (::llc::u2_t)result);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_IDENTITY, rawOutput != &source, "Query pointer:%p, expected:%p.", rawOutput, &source);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_ACQUIRE, source.References != 3, "Source references:%lu, expected:3.", source.References);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_RELEASE, rawReplaced.References != 0, "Replaced references:%lu, expected:0.", rawReplaced.References);
@@ -198,8 +198,8 @@ sttc ::llc::err_t testCOMQuery(::llc::ATestError& errors) {
 
 	SCOMTestUnknown pointerReplaced;
 	::llc::pcom<IUnknown> pointerOutput = &pointerReplaced;
-	result = sourceOwner.as(pointerOutput);
-	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_PTR_RESULT, ::llc::failed(result), "Query result:0x%X.", (::llc::u2_t)result);
+
+	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_PTR_RESULT, ::llc::failed((result = sourceOwner.as(pointerOutput))), "Query result:0x%X.", (::llc::u2_t)result);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_PTR_IDENTITY, pointerOutput.get() != &source, "Query pointer:%p, expected:%p.", pointerOutput.get(), &source);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_PTR_ACQUIRE, source.References != 3, "Source references:%lu, expected:3.", source.References);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_PTR_RELEASE, pointerReplaced.References != 1, "Replaced references:%lu, expected:1.", pointerReplaced.References);
@@ -211,15 +211,15 @@ sttc ::llc::err_t testCOMQuery(::llc::ATestError& errors) {
 	SCOMTestUnknown nullPreserved;
 	::llc::pcom<IUnknown> nullSource;
 	::llc::pcom<IUnknown> nullOutput = &nullPreserved;
-	result = nullSource.as(nullOutput);
-	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_NULL_RESULT, result != 0, "Query result:0x%X, expected:0.", (::llc::u2_t)result);
+
+	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_NULL_RESULT, (result = nullSource.as(nullOutput)) != 0, "Query result:0x%X, expected:0.", (::llc::u2_t)result);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_NULL_EMPTY, nullOutput.get(), "Destination pointer:%p, expected:null.", nullOutput.get());
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_NULL_RELEASE, nullPreserved.References != 1, "Replaced references:%lu, expected:1.", nullPreserved.References);
 
 	SCOMTestMissing missing;
 	::llc::pcom<ICOMTestMissing> missingOutput = &missing;
-	result = sourceOwner.as(missingOutput);
-	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_MISSING_RESULT, false == ::llc::failed(result), "Query result:0x%X, expected failure.", (::llc::u2_t)result);
+
+	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_MISSING_RESULT, false == ::llc::failed((result = sourceOwner.as(missingOutput))), "Query result:0x%X, expected failure.", (::llc::u2_t)result);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_MISSING_EMPTY, missingOutput.get(), "Destination pointer:%p, expected:null.", missingOutput.get());
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_MISSING_COUNT, missing.References != 1, "Missing-interface references:%lu, expected:1.", missing.References);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_SOURCE_AFTER_MISSING, source.References != 2, "Source references:%lu, expected:2.", source.References);
@@ -233,8 +233,8 @@ sttc ::llc::err_t testCOMArray(::llc::ATestError& errors) {
 	SCOMTestUnknown element;
 	::llc::pcom<IUnknown> owner = &element;
 	::llc::acom<IUnknown> array;
-	::llc::err_t result = array.push_back(owner);
-	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_APPEND_RESULT, ::llc::failed(result), "Append result:%i.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_APPEND_RESULT, ::llc::failed((result = array.push_back(owner))), "Append result:%i.", result);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_SIZE, array.size() != 1, "Array size:%u, expected:1.", array.size());
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_IDENTITY, array[0].get() != &element, "Array pointer:%p, expected:%p.", array[0].get(), &element);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_COUNT, element.References != 3, "Element references:%lu, expected:3.", element.References);

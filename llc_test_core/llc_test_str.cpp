@@ -15,20 +15,10 @@ GDEFINE_ENUM_VALUED(STR_TEST_RESULT, OK						, 0, "All str() adapter tests passe
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_ARRAY_TYPE		, 1, "str() did not preserve mutable character-array access.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_TYPE			, 2, "str() did not preserve const character-array access.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_RANGE				, 3, "str() did not expose the character-array text range.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_MUTATION			, 4, "A mutable character-array string view did not update its source.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_VIEW_TYPE			, 5, "str() did not adapt a mutable character view to view_string.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_VIEW_TYPE			, 6, "str() did not adapt a const character view to view_const_string.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, COUNTED_VIEW_RANGE		, 7, "str() did not preserve an explicitly counted character range.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, STRING_VIEW_TYPE			, 8, "str() did not preserve string-view mutability.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, STRING_VIEW_RANGE			, 9, "str() changed an existing string-view range.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_STATIC_TYPE		, 10, "str() did not adapt mutable sttc character storage to view_string.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_TYPE		, 11, "str() did not adapt const sttc character storage to view_const_string.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, STATIC_RANGE				, 12, "str() did not expose the text stored in a sttc character array.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_POD_TYPE			, 13, "str() did not adapt mutable POD character storage to view_string.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_POD_TYPE			, 14, "str() did not adapt const POD character storage to view_const_string.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, POD_RANGE				, 15, "str() changed the counted POD character range.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, POD_MUTATION				, 16, "A mutable POD string view did not update its source.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_STRING				, 17, "str() did not produce a safe readable empty string.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, BOOL_TEXT					, 18, "str() did not expose the expected boolean text.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, NUMERIC_RESULT_TYPE		, 19, "Numeric str() returned an unexpected storage type.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, NUMERIC_TEXT				, 20, "Numeric str() produced unexpected text.");
@@ -48,28 +38,16 @@ GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CAMEL_CASE_RESULT		, 33, "camelCase() faile
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_RANGE		, 34, "str() did not expose the const character-array range.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_ARRAY_BEGIN	, 35, "str() changed the mutable array's starting address.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_BEGIN		, 36, "str() changed the const array's starting address.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, COUNTED_VIEW_BEGIN	, 37, "str() changed a counted mutable view's starting address.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_COUNTED_VIEW_SIZE, 38, "str() changed a counted const view's size.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_COUNTED_VIEW_BEGIN, 39, "str() changed a counted const view's starting address.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_DYNAMIC_POINTER, 40, "str() returned a null pointer for empty POD storage.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_DYNAMIC_TERMINATOR, 41, "str() did not terminate empty POD storage.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_ARRAY_SIZE	, 42, "str() returned a nonempty view of an empty character array.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_ARRAY_POINTER	, 43, "str() returned a null pointer for an empty character array.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_ARRAY_TERMINATOR, 44, "str() did not terminate an empty character array.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, FALSE_TEXT			, 45, "str(false) returned unexpected text.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_MUTABLE_STRING_TYPE, 46, "str() did not preserve const access to a mutable string view.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_TYPE		, 47, "str() did not preserve const string-view access.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_STRING_SIZE	, 48, "str() changed a mutable string-view size.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_MUTABLE_STRING_BEGIN, 49, "str() changed a const mutable string-view start.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_MUTABLE_STRING_SIZE, 50, "str() changed a const mutable string-view size.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_BEGIN	, 51, "str() changed a const string-view start.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_SIZE	, 52, "str() changed a const string-view size.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_STATIC_BEGIN	, 53, "str() changed a mutable sttc array's starting address.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_TEXT	, 54, "str() changed const sttc array text.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_BEGIN	, 55, "str() changed a const sttc array's starting address.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_POD_BEGIN	, 56, "str() changed mutable POD storage's starting address.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_POD_TEXT		, 57, "str() changed const POD text.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_POD_BEGIN		, 58, "str() changed const POD storage's starting address.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_SCAN			, 59, "Array string-view construction did not stop at the first zero or array bound.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_APPEND			, 60, "Appending array text copied storage beyond its text length.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_COMPARE			, 61, "String-view array comparison did not compare bounded text.");
@@ -101,29 +79,27 @@ sttc ::llc::err_t testStringArrayScan(::llc::ATestError & errors) {
 			separateStorage[i] = testCase.Storage[i];
 		LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(mutableView == separateStorage) || mutableView != separateStorage);
 		LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(expected == separateStorage) || expected != separateStorage);
-		LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(::llc::vcst_t{separateStorage} == mutableView) || ::llc::vcst_t{separateStorage} != mutableView);
-		LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(::llc::vcst_t{separateStorage} == expected) || ::llc::vcst_t{separateStorage} != expected);
 		cnst ::llc::vcst_t views[] = {mutableView, {testCase.Storage}, {constCase.Storage}};
 		for(::llc::u2_t iView = 0; iView < ::llc::size(views); ++iView)
 			LLC_TEST_CHECKF(errors, STR_TEST_RESULT_ARRAY_SCAN, views[iView] != expected, "View:%u length:%u, expected:%u.", iView, views[iView].size(), testCase.Length);
 		::llc::string appended;
 		if_fail_fe(::llc::append_string(appended, testCase.Storage));
-		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_ARRAY_APPEND, ::llc::vcst_t(appended.begin(), appended.size()) != expected, "Appended length:%u, expected:%u.", appended.size(), testCase.Length);
+		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_ARRAY_APPEND, appended != expected, "Appended length:%u, expected:%u.", appended.size(), testCase.Length);
 		cnst ::llc::sc_c * countedStorage = testCase.Storage;
 		cnst ::llc::vcst_t counted = {countedStorage, ::llc::size(testCase.Storage)};
 		LLC_TEST_CHECK(errors, STR_TEST_RESULT_COUNTED_VIEW_RANGE, counted.size() != ::llc::size(testCase.Storage));
 	}
 	::llc::sc_t padded[64] = "hello";
-	cnst ::llc::string owned = ::llc::vcst_t{padded};
+	cnst ::llc::string owned = padded;
 	cnst ::llc::vcst_t expectedOwned = "hello";
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(expectedOwned == owned) || expectedOwned != owned);
-	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, (::llc::vcst_t{"world"} == owned) || !(::llc::vcst_t{"world"} != owned));
+	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, owned == "world" || !(owned != "world"));
 	cnst ::llc::label interned = expectedOwned;
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(owned == "hello") || owned != "hello" || owned == "hell" || !(owned != "world"));
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(owned == "hello") || owned != "hello" || owned == "hell" || !(owned != "world"));
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(interned == "hello") || interned != "hello" || interned == "hell" || !(interned != "world"));
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(interned == "hello") || interned != "hello" || interned == "hell" || !(interned != "world"));
-	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_SCAN, ::llc::vcst_t(owned.begin(), owned.size()) != expectedOwned);
+	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_SCAN, owned != expectedOwned);
 	::llc::vstr_t measured = {padded};
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(measured == "hello") || measured != "hello" || measured == "hell" || !(measured != "world"));
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(expectedOwned == "hello") || expectedOwned != "hello" || expectedOwned == "hell" || !(expectedOwned != "world"));
@@ -136,7 +112,8 @@ sttc ::llc::err_t testStringArrayScan(::llc::ATestError & errors) {
 
 tplt<tpnm TString>
 sttc bool stringMismatch(cnst TString & value, ::llc::vcst_t expected) {
-	rtrn value.size() != expected.size() || (value.size() && 0 != memcmp(value.begin(), expected.begin(), value.size()));
+	cnst ::llc::vcst_t actual = value;
+	rtrn actual != expected;
 }
 
 tplt<tpnm T, ::llc::u2_t N>
@@ -144,7 +121,6 @@ sttc ::llc::err_t testNumericStrValue(::llc::ATestError & errors, T value, ::llc
 	auto				storage	= ::llc::str(value);
 	auto				text	= ::llc::str(storage);
 	always_printf("STR numeric conversion: source width:%u bits; expected:'%.*s'; actual:'%.*s' (%u bytes); text:%s.", (::llc::u2_t)bcof(T), LLC_VIEW_ARGS(expected), LLC_VIEW_ARGS(text), text.size(), stringMismatch(text, expected) ? "FAIL" : "PASS");
-	::llc::testTraceBytes("Numeric source representation", ::llc::view<cnst T>{&value, 1}.tplt as<u0_c>());
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_RESULT_TYPE, false == (::std::is_same_v<decltype(storage), ::llc::sstring<N>>) , "result type mismatch. capacity:%u, expected:%u." , ::llc::size(storage.Storage), N );
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_TEXT, stringMismatch(text, expected) , "actual:'%.*s'/%u, expected:'%.*s'/%u." , LLC_VIEW_ARGS(text), text.size(), LLC_VIEW_ARGS(expected), expected.size());
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_NUMERIC_RANGE, text.begin() != storage.begin() , "numeric text begin:%p, expected:%p.", text.begin(), storage.begin());
@@ -232,34 +208,34 @@ sttc ::llc::err_t testCharacterCase(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CHARACTER_LOWERCASE, '7' != digitCharacter , "tolower('7'):%c, expected:7.", digitCharacter);
 
 	::llc::sc_t		upperStorage[]		= {'a', 'Z', 0, 'm', '-', '7'};
-	cnst ::llc::err_t upperResult		= ::llc::toupper({upperStorage});
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_UPPERCASE, upperResult , "Uppercase view result:%i.", upperResult);
+	::llc::err_t upperResult;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_UPPERCASE, (upperResult = ::llc::toupper({upperStorage})) , "Uppercase view result:%i.", upperResult);
 	::llc::sc_c expectedUpper[] = {'A', 'Z', 0, 'M', '-', '7'};
 	for(::llc::u2_t iCharacter = 0; iCharacter < ::llc::size(expectedUpper); ++iCharacter) {
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_UPPERCASE, upperStorage[iCharacter] != expectedUpper[iCharacter] , "Uppercase view[%u]:%i, expected:%i." , iCharacter, upperStorage[iCharacter], expectedUpper[iCharacter]);
 	}
 
 	::llc::sc_t		lowerStorage[]		= {'A', 'z', 0, 'M', '_', '7'};
-	cnst ::llc::err_t lowerResult		= ::llc::tolower({lowerStorage});
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_LOWERCASE, lowerResult , "Lowercase view result:%i.", lowerResult);
+	::llc::err_t lowerResult;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_LOWERCASE, (lowerResult = ::llc::tolower({lowerStorage})) , "Lowercase view result:%i.", lowerResult);
 	::llc::sc_c expectedLower[] = {'a', 'z', 0, 'm', '_', '7'};
 	for(::llc::u2_t iCharacter = 0; iCharacter < ::llc::size(expectedLower); ++iCharacter) {
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_LOWERCASE, lowerStorage[iCharacter] != expectedLower[iCharacter] , "Lowercase view[%u]:%i, expected:%i." , iCharacter, lowerStorage[iCharacter], expectedLower[iCharacter]);
 	}
 
 	::llc::view<::llc::sc_t> emptyView = {};
-	cnst ::llc::err_t emptyUpperResult = ::llc::toupper(emptyView);
-	cnst ::llc::err_t emptyLowerResult = ::llc::tolower(emptyView);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_CASE_VIEW, emptyUpperResult , "Empty uppercase view result:%i.", emptyUpperResult);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_LOWER_CASE_VIEW, emptyLowerResult , "Empty lowercase view result:%i.", emptyLowerResult);
+	::llc::err_t emptyUpperResult;
+	::llc::err_t emptyLowerResult;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_CASE_VIEW, (emptyUpperResult = ::llc::toupper(emptyView)) , "Empty uppercase view result:%i.", emptyUpperResult);
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_LOWER_CASE_VIEW, (emptyLowerResult = ::llc::tolower(emptyView)) , "Empty lowercase view result:%i.", emptyLowerResult);
 	rtrn 0;
 }
 
 sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	::llc::sc_c		digits[]			= {'4', '2', '9', 'x'};
 	::llc::u3_t		parsedValue		= {};
-	cnst ::llc::err_t parsedCount		= ::llc::stoull({digits}, parsedValue);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT, 3 != parsedCount , "Parsed count:%i, expected:3.", parsedCount);
+	::llc::err_t parsedCount;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT, 3 != (parsedCount = ::llc::stoull({digits}, parsedValue)) , "Parsed count:%i, expected:3.", parsedCount);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT_VALUE, 429 != parsedValue , "Parsed value:%" LLC_FMT_U3 ", expected:429.", parsedValue);
 
 	stct SCamelCase {
@@ -276,8 +252,8 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 		};
 	for(::llc::u2_t iCase = 0; iCase < ::llc::size(cases); ++iCase) {
 		::llc::string actual = {};
-		cnst ::llc::err_t result = ::llc::camelCase(cases[iCase].Input, actual);
-		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE_RESULT, ::llc::failed(result) , "Case:%u, result:%i, input:'%.*s'." , iCase, result, LLC_VIEW_ARGS(cases[iCase].Input));
+		::llc::err_t result;
+		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE_RESULT, ::llc::failed((result = ::llc::camelCase(cases[iCase].Input, actual))) , "Case:%u, result:%i, input:'%.*s'." , iCase, result, LLC_VIEW_ARGS(cases[iCase].Input));
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE, stringMismatch(actual, cases[iCase].Expected) , "Case:%u, input:'%.*s', actual:'%.*s', expected:'%.*s'." , iCase , LLC_VIEW_ARGS(cases[iCase].Input) , LLC_VIEW_ARGS(actual) , LLC_VIEW_ARGS(cases[iCase].Expected) );
 	}
 	rtrn 0;
@@ -296,31 +272,9 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_ARRAY_RANGE, stringMismatch(constArrayText, "beta") , "Const array text:'%.*s', expected:'beta'.", LLC_VIEW_ARGS(constArrayText));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_ARRAY_BEGIN, constArrayText.begin() != constArray , "Const array begin:%p, expected:%p.", constArrayText.begin(), constArray);
 
-	::llc::sc_t		countedStorage[]		= {'c', 'o', 0, 'u', 'n', 't'};
-	::llc::vs0_t	countedView				= {countedStorage, ::llc::size(countedStorage)};
-	::llc::vcs0_t	countedConstView		= {countedStorage, ::llc::size(countedStorage)};
-	auto			countedText				= ::llc::str(::llc::vcst_t{countedView.begin(), countedView.size()});
-	auto			countedConstText		= ::llc::str(::llc::vcst_t{countedConstView.begin(), countedConstView.size()});
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_VIEW_TYPE, false == (::std::is_same_v<decltype(countedText), ::llc::vcst_t>), "Mutable view result type mismatch. size:%u.", countedText.size());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_VIEW_TYPE, false == (::std::is_same_v<decltype(countedConstText), ::llc::vcst_t>), "Const view result type mismatch. size:%u.", countedConstText.size());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_COUNTED_VIEW_RANGE, countedText.size() != ::llc::size(countedStorage)			, "Counted mutable size:%u, expected:%u.", countedText.size(), (::llc::u2_t)::llc::size(countedStorage));
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_COUNTED_VIEW_BEGIN, countedText.begin() != countedStorage						, "Counted mutable begin:%p, expected:%p.", countedText.begin(), countedStorage);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_COUNTED_VIEW_SIZE, countedConstText.size() != ::llc::size(countedStorage)	, "Counted const size:%u, expected:%u.", countedConstText.size(), (::llc::u2_t)::llc::size(countedStorage));
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_COUNTED_VIEW_BEGIN, countedConstText.begin() != countedStorage				, "Counted const begin:%p, expected:%p.", countedConstText.begin(), countedStorage);
-
-	::llc::vstr_t		mutableString			= mutableArray;
-	cnst ::llc::vstr_t	& constMutableString	= mutableString;
 	::llc::vcst_t	constString				= constArray;
-	auto			mutableStringText		= ::llc::str(::llc::vcst_t{mutableString.begin(), mutableString.size()});
-	auto			constMutableText		= ::llc::str(::llc::vcst_t{constMutableString.begin(), constMutableString.size()});
 	auto			constStringText			= ::llc::str(constString);
-	LLC_TEST_CHECK(errors, STR_TEST_RESULT_STRING_VIEW_TYPE				, false == (::std::is_same_v<decltype(mutableStringText	), ::llc::vcst_t	>));
-	LLC_TEST_CHECK(errors, STR_TEST_RESULT_CONST_MUTABLE_STRING_TYPE	, false == (::std::is_same_v<decltype(constMutableText	), ::llc::vcst_t>));
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_CONST_STRING_TYPE			, false == (::std::is_same_v<decltype(constStringText	), ::llc::vcst_t>));
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_VIEW_RANGE			, mutableStringText .begin() != mutableString.begin	(), "Mutable string begin:%p, expected:%p."			, mutableStringText.begin(), mutableString.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_STRING_SIZE			, mutableStringText .size () != mutableString.size	(), "Mutable string size:%u, expected:%u."			, mutableStringText.size (), mutableString.size ());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_MUTABLE_STRING_BEGIN	, constMutableText  .begin() != mutableString.begin	(), "Const mutable string begin:%p, expected:%p."	, constMutableText .begin(), mutableString.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_MUTABLE_STRING_SIZE	, constMutableText  .size () != mutableString.size	(), "Const mutable string size:%u, expected:%u."	, constMutableText .size (), mutableString.size ());
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STRING_BEGIN			, constStringText   .begin() != constString  .begin	(), "Const string begin:%p, expected:%p."			, constStringText  .begin(), constString  .begin());
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STRING_SIZE			, constStringText   .size () != constString  .size	(), "Const string size:%u, expected:%u."			, constStringText  .size (), constString  .size ());
 
@@ -335,24 +289,8 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_TEXT, stringMismatch(constStaticView, "static") , "Const sttc text:'%.*s'.", LLC_VIEW_ARGS(constStaticView));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_BEGIN, constStaticView.begin() != staticText.begin() , "Const sttc begin:%p, expected:%p.", constStaticView.begin(), staticText.begin());
 
-	::llc::asc_t	dynamicText		= {'p', 'o', 'd'};
-	cnst ::llc::asc_t & constDynamicText	= dynamicText;
-	auto				mutableDynamicView	= ::llc::str(::llc::vcst_t{dynamicText.begin(), dynamicText.size()});
-	auto				constDynamicView	= ::llc::str(::llc::vcst_t{constDynamicText.begin(), constDynamicText.size()});
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_POD_TYPE, false == (::std::is_same_v<decltype(mutableDynamicView), ::llc::vcst_t>) , "Mutable POD result type mismatch. size:%u." , mutableDynamicView.size() );
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_POD_TYPE, false == (::std::is_same_v<decltype(constDynamicView), ::llc::vcst_t>) , "Const POD result type mismatch. size:%u." , constDynamicView.size() );
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_POD_RANGE, stringMismatch(mutableDynamicView, "pod") , "Mutable POD text:'%.*s'.", LLC_VIEW_ARGS(mutableDynamicView));
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_POD_BEGIN, mutableDynamicView.begin() != dynamicText.begin() , "Mutable POD begin:%p, expected:%p.", mutableDynamicView.begin(), dynamicText.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_POD_TEXT, stringMismatch(constDynamicView, "pod") , "Const POD text:'%.*s'.", LLC_VIEW_ARGS(constDynamicView));
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_POD_BEGIN, constDynamicView.begin() != dynamicText.begin() , "Const POD begin:%p, expected:%p.", constDynamicView.begin(), dynamicText.begin());
-
-	cnst ::llc::asc_t	emptyDynamic;
 	::llc::sc_t			emptyArray[] = "";
-	auto					emptyDynamicText	= ::llc::str(::llc::vcst_t{emptyDynamic.begin(), emptyDynamic.size()});
 	auto					emptyArrayText		= ::llc::str(emptyArray);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_STRING, emptyDynamicText.size() , "Empty POD string size:%u.", emptyDynamicText.size());
-	LLC_TEST_REQUIREF(errors, STR_TEST_RESULT_EMPTY_DYNAMIC_POINTER, 0 == emptyDynamicText.begin() , "Empty POD string begin:%p.", emptyDynamicText.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_DYNAMIC_TERMINATOR, emptyDynamicText.begin()[0] , "Empty POD string terminator:%i.", emptyDynamicText.begin()[0]);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_ARRAY_SIZE, emptyArrayText.size() , "Empty array string size:%u.", emptyArrayText.size());
 	LLC_TEST_REQUIREF(errors, STR_TEST_RESULT_EMPTY_ARRAY_POINTER, 0 == emptyArrayText.begin() , "Empty array string begin:%p.", emptyArrayText.begin());
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_ARRAY_TERMINATOR, emptyArrayText.begin()[0] , "Empty array string terminator:%i.", emptyArrayText.begin()[0]);

@@ -164,8 +164,8 @@ sttc ::llc::err_t testGUIStateEvent(::llc::ATestError & errors, cnst ::llc::TQue
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue.size() <= iEvent || 0 == queue[iEvent].get_ref(), "Event:%u queue size:%u.", iEvent, queue.size());
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue[iEvent]->Type != ::llc::SYSTEM_EVENT_GUI, "Event:%u parent type:%u.", iEvent, (::llc::u2_t)queue[iEvent]->Type);
 	::llc::SEView<::llc::EVENT_GUI_CONTROL> childEvent = {};
-	cnst ::llc::err_t dispatchResult = ::llc::eventExtractAndHandle<::llc::EVENT_GUI_CONTROL>(*queue[iEvent], [&childEvent](cnst ::llc::SEView<::llc::EVENT_GUI_CONTROL> & eventView) { childEvent = eventView; rtrn 0; });
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, ::llc::failed(dispatchResult) || childEvent.Type != ::llc::EVENT_GUI_CONTROL_StateChange, "Event:%u dispatch:%i child:%u.", iEvent, dispatchResult, (::llc::u2_t)childEvent.Type);
+	::llc::err_t dispatchResult;
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, ::llc::failed((dispatchResult = ::llc::eventExtractAndHandle<::llc::EVENT_GUI_CONTROL>(*queue[iEvent], [&childEvent](cnst ::llc::SEView<::llc::EVENT_GUI_CONTROL> & eventView) { childEvent = eventView; rtrn 0; }))) || childEvent.Type != ::llc::EVENT_GUI_CONTROL_StateChange, "Event:%u dispatch:%i child:%u.", iEvent, dispatchResult, (::llc::u2_t)childEvent.Type);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, childEvent.Data.byte_count() != szof(::llc::SChangeControlState), "Event:%u payload:%u.", iEvent, childEvent.Data.byte_count());
 	::llc::vcu0_t payload = childEvent.Data;
 	::llc::SChangeControlState stateChange = {};
@@ -556,8 +556,8 @@ sttc ::llc::err_t testGUILayoutAndInput(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_CHILD_CROSSING, false == gui.Controls.IsPressed(parent) || false == gui.Controls.IsDragging(parent) || gui.Controls.IsHovered(child));
 	input.MousePrevious = input.MouseCurrent;
 	input.MouseCurrent.Position = {95, 75};
-	cnst ::llc::err_t noHover = ::llc::guiProcessInput(gui, input);
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_NO_HOVER, noHover < 0, "No-hover result:%i.", noHover);
+	::llc::err_t noHover;
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_NO_HOVER, (noHover = ::llc::guiProcessInput(gui, input)) < 0, "No-hover result:%i.", noHover);
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_NO_HOVER, noHover != parent, "Result:%i expected:%i.", noHover, parent);
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_OUTSIDE_CAPTURE, false == gui.Controls.IsPressed(parent));
 	input.MousePrevious = input.MouseCurrent;
@@ -611,7 +611,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 		if_fail_fe(::llc::pngFileWrite(target.View, bytes));
 		char name[64] = {};
 		if_fail_fe(::llc::sprintf_s(name, "state_%u.png", iState));
-		if_fail_fe(::llc::fileFromMemory(folder, ::llc::vcst_t{name}, bytes));
+		if_fail_fe(::llc::fileFromMemory(folder, name, bytes, false));
 	}
 	gui.Controls.States[parent].Flag = {};
 	cnst ::llc::bgra untouched = {1, 2, 3, 4};
@@ -826,12 +826,12 @@ sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 		cnst ::llc::u2_t eventIndex = events.size();
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_COMMAND, 1 != ::llc::virtualKeyboardHandleEvent(keyboard, idControl, events), "Command:%u.", iCommand);
 		::llc::u0_t key = {};
-		cnst ::llc::err_t extractResult = ::llc::eventExtractAndHandle<::llc::EVENT_KEYBOARD>(*events[eventIndex], [&key](cnst ::llc::SEView<::llc::EVENT_KEYBOARD> & eventView) {
+		::llc::err_t extractResult;
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_KEYBOARD_COMMAND, ::llc::failed((extractResult = ::llc::eventExtractAndHandle<::llc::EVENT_KEYBOARD>(*events[eventIndex], [&key](cnst ::llc::SEView<::llc::EVENT_KEYBOARD> & eventView) {
 			if(eventView.Type != ::llc::EVENT_KEYBOARD_Down) rtrn -1;
 			::llc::vcu0_t payload = eventView.Data;
 			rtrn ::llc::loadPOD(payload, key);
-		});
-		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_KEYBOARD_COMMAND, ::llc::failed(extractResult) || key != (::llc::u0_t)commands[iCommand], "Command:%u payload:%u.", iCommand, key);
+		}))) || key != (::llc::u0_t)commands[iCommand], "Command:%u payload:%u.", iCommand, key);
 	}
 	cnst ::llc::u2_t eventCount = events.size();
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_KEYBOARD_EVENT, 0 != ::llc::virtualKeyboardHandleEvent(keyboard, keyboard.IdRoot, events) || events.size() != eventCount);
@@ -864,12 +864,12 @@ sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_INPUT, 1 != ::llc::guiProcessControls(gui, processable, [&keyboard, &inputEvents](::llc::cid_t iControl) { rtrn ::llc::virtualKeyboardHandleEvent(keyboard, iControl, inputEvents); }), "%s", "Key action dispatch failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_EVENT, inputEvents.size() != 1, "Event count:%u.", inputEvents.size());
 	::llc::u2_t character = {};
-	cnst ::llc::err_t extractResult = ::llc::eventExtractAndHandle<::llc::EVENT_TEXT>(*inputEvents[0], [&character](cnst ::llc::SEView<::llc::EVENT_TEXT> & eventView) {
+	::llc::err_t extractResult;
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_KEYBOARD_EVENT, ::llc::failed((extractResult = ::llc::eventExtractAndHandle<::llc::EVENT_TEXT>(*inputEvents[0], [&character](cnst ::llc::SEView<::llc::EVENT_TEXT> & eventView) {
 		if(eventView.Type != ::llc::EVENT_TEXT_Char) rtrn -1;
 		::llc::vcu0_t payload = eventView.Data;
 		rtrn ::llc::loadPOD(payload, character);
-	});
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_KEYBOARD_EVENT, ::llc::failed(extractResult) || character != keys[0]);
+	}))) || character != keys[0]);
 	rtrn 0;
 }
 
@@ -1012,7 +1012,7 @@ sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t o
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW, 0 > ::llc::guiDraw(gui, target.View), "Visual mode:%u.", iMode);
 		::llc::au0_t bytes;
 		if_fail_fe(::llc::pngFileWrite(target.View, bytes));
-		if_fail_fe(::llc::fileFromMemory(folder, files[iMode], bytes));
+		if_fail_fe(::llc::fileFromMemory(folder, files[iMode], bytes, false));
 	}
 	rtrn 0;
 }
