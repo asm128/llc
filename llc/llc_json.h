@@ -2,6 +2,8 @@
 #include "llc_enum.h"
 #include "llc_bit.h"
 #include "llc_string.h"
+#include "llc_array_static.h"
+#include "llc_encoding.h"
 
 #ifndef LLC_JSON_H_23627
 #define LLC_JSON_H_23627
@@ -87,6 +89,7 @@ namespace llc
 
     err_t	jsonObjectGetCString(cnst SJSONReader & reader, u2_t iNode, vcst_t	& value);
     err_t	jsonObjectGetString (cnst SJSONReader & reader, u2_t iNode, vcst_t	& value);
+    err_t	jsonObjectGetString (cnst SJSONReader & reader, u2_t iNode, string	& value);
     err_t	jsonObjectGetBoolean(cnst SJSONReader & reader, u2_t iNode, b8_t	& value);
     err_t	jsonObjectGetInteger(cnst SJSONReader & reader, u2_t iNode, u0_t	& value);
     err_t	jsonObjectGetInteger(cnst SJSONReader & reader, u2_t iNode, u1_t	& value);
@@ -157,7 +160,85 @@ namespace llc
 
     err_t			jsonMapToFields			(as2_t & indicesOfFields, view<cnst SJSONFieldBinding> fields, view<cnst keyval<vcst_t>> fieldMaps);
     err_t			jsonFieldsToMap			(as2_t & indicesOfFields, view<cnst SJSONFieldBinding> fields, view<cnst keyval<vcst_t>> fieldMaps);
+    stxp err_t		jsonToCodePoint			(vcst_t input, u2_t & unicode, u2_t & sequenceLength) {
+        sequenceLength                                  = 0;
+        cnst auto decodeHexadecimal = [](vcst_t digits, u2_t & decoded) constexpr -> err_t {
+            if(digits.size() < 4)
+                rtrn -1;
+            decoded                                     = 0;
+            cnst vcst_t symbols                         = "0123456789abcdef";
+            for(u2_t iDigit = 0; iDigit < 4; ++iDigit) {
+                sc_t symbol                             = digits.begin()[iDigit];
+                if(symbol >= 'A' && symbol <= 'F')
+                    symbol                              = (sc_t)(symbol + ('a' - 'A'));
+                cnst err_t value                        = symbols.find(symbol);
+                if(0 > value)
+                    rtrn -1;
+                decoded                                 = (decoded << 4) | (u2_t)value;
+            }
+            rtrn 0;
+        };
+        if_fail_e(decodeHexadecimal(input, unicode));
+        sequenceLength                                  = 4;
+        if(unicode < 0xD800 || unicode > 0xDFFF)
+            rtrn 0;
+        if(unicode > 0xDBFF || input.size() < 10 || input.begin()[4] != '\\' || input.begin()[5] != 'u')
+            rtrn -1;
+        u2_t surrogatePair                              = {};
+        if_fail_e(decodeHexadecimal({input.begin() + 6, 4U}, surrogatePair));
+        if(surrogatePair < 0xDC00 || surrogatePair > 0xDFFF)
+            rtrn -1;
+        unicode                                         = 0x10000 + ((unicode & 0x3FF) << 10) + (surrogatePair & 0x3FF);
+        sequenceLength                                  = 10;
+        rtrn 0;
+    }
     err_t			jsonToCodePoint			(vcst_t input, u2_t & unicode);
+    stxp err_t		jsonStringDecode		(vcst_t encoded, vstr_t decoded) {
+        u2_t iDecoded                                   = 0;
+        for(u2_t iEncoded = 0; iEncoded < encoded.size(); ++iEncoded) {
+            sc_t value                                  = encoded.begin()[iEncoded];
+            if('\\' == value) {
+                if(++iEncoded >= encoded.size())
+                    rtrn -1;
+                value                                   = encoded.begin()[iEncoded];
+                switch(value) {
+                case '"': case '\\': case '/': break;
+                case 'b': value = '\b'; break;
+                case 'f': value = '\f'; break;
+                case 'n': value = '\n'; break;
+                case 'r': value = '\r'; break;
+                case 't': value = '\t'; break;
+                case 'u': {
+                    u2_t codePoint = {}, sequenceLength = {};
+                    if_fail_e(jsonToCodePoint({encoded.begin() + iEncoded + 1, encoded.size() - iEncoded - 1}, codePoint, sequenceLength));
+                    cnst err_t utf8Length                = utf8FromCodePoint(codePoint, {&decoded[iDecoded], decoded.size() - iDecoded});
+                    if_fail_e(utf8Length);
+                    iDecoded                            += utf8Length;
+                    iEncoded                            += sequenceLength;
+                    continue;
+                }
+                default: rtrn -1;
+                }
+            }
+            if(iDecoded >= decoded.size())
+                rtrn -1;
+            decoded[iDecoded++]                          = value;
+        }
+        rtrn iDecoded;
+    }
+    tplN2usinx err_t	jsonStringDecode		(vcst_t encoded, sstring<N> & decoded) {
+        cnst err_t count                                = jsonStringDecode(encoded, {decoded.Storage, N ? N - 1 : 0});
+        if(0 > count) {
+            decoded.Count                               = 0;
+            if constexpr(N)
+                decoded.Storage[0]                      = 0;
+            rtrn count;
+        }
+        decoded.Count                                   = (u2_t)count;
+        decoded.Storage[count]                          = 0;
+        rtrn count;
+    }
+    err_t			jsonStringDecode		(vcst_t encoded, string & decoded);
 } // namespace
 
 #endif // LLC_JSON_H_23627

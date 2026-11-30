@@ -59,6 +59,42 @@ namespace llc
 	}
 
 	// Description at http://en.wikipedia.org/wiki/UTF-8
+	stxp	err_t		utf8FromCodePoint	(u2_t codePoint, vstr_t output) {
+		u2_t			count							= 0;
+		if(codePoint <= 0x7F)
+			count									= 1;
+		else if(codePoint <= 0x7FF)
+			count									= 2;
+		else if(codePoint <= 0xFFFF)
+			count									= 3;
+		else if(codePoint <= 0x10FFFF)
+			count									= 4;
+		if(0 == count)
+			rtrn 0;
+		if(output.size() < count)
+			rtrn -1;
+		switch(count) {
+		case 1:
+			output[0]								= (sc_t)codePoint;
+			break;
+		case 2:
+			output[0]								= (sc_t)(0xC0 | (0x1F & (codePoint >> 6)));
+			output[1]								= (sc_t)(0x80 | (0x3F & codePoint));
+			break;
+		case 3:
+			output[0]								= (sc_t)(0xE0 | (0x0F & (codePoint >> 12)));
+			output[1]								= (sc_t)(0x80 | (0x3F & (codePoint >> 6)));
+			output[2]								= (sc_t)(0x80 | (0x3F & codePoint));
+			break;
+		default:
+			output[0]								= (sc_t)(0xF0 | (0x07 & (codePoint >> 18)));
+			output[1]								= (sc_t)(0x80 | (0x3F & (codePoint >> 12)));
+			output[2]								= (sc_t)(0x80 | (0x3F & (codePoint >> 6)));
+			output[3]								= (sc_t)(0x80 | (0x3F & codePoint));
+			break;
+		}
+		rtrn count;
+	}
 	err_t			utf8FromCodePoint	(u2_t codePoint, string & output);
 	err_t			digest				(vcu0_c & input, au2_t & digest);
 	err_t			digest				(vcu0_c & input, string & digest);

@@ -160,28 +160,10 @@ llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, uint64_
 }
 
 llc::err_t			llc::utf8FromCodePoint			(::llc::u2_t codePoint, ::llc::string & output) {
-	u2_c				offset							= output.size();
-	if (codePoint <= 0x7f) {
-		output.resize(offset + 1);
-		output[offset + 0]	= static_cast<char>(codePoint);
-	} else {
-		if (codePoint <= 0x7FF) {
-			output.resize(offset + 2);
-			output[offset + 1]	= static_cast<char>(0x80 | (0x3f & codePoint));
-			output[offset + 0]	= static_cast<char>(0xC0 | (0x1f & (codePoint >> 6)));
-		} else if (codePoint <= 0xFFFF) {
-			output.resize(offset + 3);
-			output[offset + 2]	= static_cast<char>(0x80 | (0x3f &  codePoint));
-			output[offset + 1]	= static_cast<char>(0x80 | (0x3f & (codePoint >> 6)));
-			output[offset + 0]	= static_cast<char>(0xE0 | (0x0f & (codePoint >> 12)));
-		} else if (codePoint <= 0x10FFFF) {
-			output.resize(offset + 4);
-			output[offset + 3]	= static_cast<char>(0x80 | (0x3f &  codePoint));
-			output[offset + 2]	= static_cast<char>(0x80 | (0x3f & (codePoint >> 6)));
-			output[offset + 1]	= static_cast<char>(0x80 | (0x3f & (codePoint >> 12)));
-			output[offset + 0]	= static_cast<char>(0xF0 | (0x07 & (codePoint >> 18)));
-		}
-	}
+	sc_t				utf8[4]							= {};
+	cnst err_t			count							= utf8FromCodePoint(codePoint, utf8);
+	if_fail_fe(count);
+	if_fail_fe(output.append({utf8, (u2_t)count}));
 	return 0;
 }
 

@@ -236,6 +236,19 @@ llc::err_t			llc::jsonToCodePoint		(llc::vcst_t  input, u2_t & unicode)			{
     unicode														= 0x10000 + ((unicode & 0x3FF) << 10) + (surrogatePair & 0x3FF);
     rtrn 0;
 }
+llc::err_t			llc::jsonStringDecode		(vcst_t encoded, string & decoded) {
+    decoded.clear();
+    if(0 == encoded.size())
+        rtrn 0;
+    if_fail_fe(decoded.resize(encoded.size()));
+    cnst err_t count = jsonStringDecode(encoded, {decoded.begin(), decoded.size()});
+    if(0 > count) {
+        decoded.clear();
+        rtrn count;
+    }
+    if_fail_fe(decoded.resize((u2_t)count));
+    rtrn count;
+}
 llc::err_t			llc::jsonCompareArray		(cnst SJSONNode & node, view<cnst vcst_t> views, cnst SJSONNode & other, view<cnst vcst_t> otherViews) {
     if_true_vif(0, node.Children.size() != other.Children.size(), LLC_FMT_NE_U2, node.Children.size(), other.Children.size())
     if_zero_vi(1, node.Children.size());
@@ -296,6 +309,7 @@ tplTstin    llc::err_t  jsonObjectGetDecimal	(cnst ::llc::SJSONReader & reader, 
 }
 llc::err_t	llc::jsonObjectGetCString	(cnst SJSONReader & reader, u2_t iNode, vcst_t 	& value)	{ value = reader.Reader.View[iNode]; rtrn iNode; }
 llc::err_t	llc::jsonObjectGetString	(cnst SJSONReader & reader, u2_t iNode, vcst_t 	& value)	{ rtrn jsonObjectGetCString(reader, iNode, value); }
+llc::err_t	llc::jsonObjectGetString	(cnst SJSONReader & reader, u2_t iNode, string 	& value)	{ vcst_t encoded = {}; if_fail_fe(jsonObjectGetCString(reader, iNode, encoded)); if_fail_fe(jsonStringDecode(encoded, value)); rtrn iNode; }
 llc::err_t	llc::jsonObjectGetInteger	(cnst SJSONReader & reader, u2_t iNode, u0_t	& value)	{ rtrn ::jsonObjectGetInteger(reader, iNode, value); }
 llc::err_t	llc::jsonObjectGetInteger	(cnst SJSONReader & reader, u2_t iNode, u1_t	& value)	{ rtrn ::jsonObjectGetInteger(reader, iNode, value); }
 llc::err_t	llc::jsonObjectGetInteger	(cnst SJSONReader & reader, u2_t iNode, u2_t	& value)	{ rtrn ::jsonObjectGetInteger(reader, iNode, value); }
@@ -454,7 +468,7 @@ sttc	llc::err_t	jsonParseKeyword			(llc::vcst_t token, llc::JSON_TYPE jsonType, 
 sttc	llc::err_t	lengthJsonNumber			(u2_t indexCurrentChar, llc::vcst_t jsonAsString)	{
     u2_c					offset						= indexCurrentChar;
     sc_t					charCurrent					= jsonAsString[indexCurrentChar];
-    while(indexCurrentChar < jsonAsString.size() && ('.' == charCurrent || llc::in_range(charCurrent, '0', '9'))) {
+    while(indexCurrentChar < jsonAsString.size() && ('.' == charCurrent || llc::in_range(charCurrent, '0', (sc_t)('9' + 1)))) {
         ++indexCurrentChar;
         if(indexCurrentChar >= jsonAsString.size())
             break;

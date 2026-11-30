@@ -46,6 +46,20 @@ GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, SOLVER_OUTPUT            , 38, 
 GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, SOLVER_STATE             , 39, "A failed solver lookup retained partial evaluation steps.");
 GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, FORMAT_FAILURE_RESULT    , 40, "Formatting accepted an unresolved token.");
 GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, FORMAT_FAILURE_OUTPUT    , 41, "Failed formatting changed the caller output.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_SOURCE_PARSE       , 42, "jsonParse() rejected the JSON patch source fixture.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_SPEC_PARSE         , 43, "jsonParse() rejected a JSON patch specification.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_RESULT             , 44, "jsonStringPatch() rejected a valid patch.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_OUTPUT_PARSE       , 45, "jsonParse() rejected jsonStringPatch() output.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_SOURCE_RESOLVE     , 46, "The patched expression did not resolve in the source document.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_OUTPUT_RESOLVE     , 47, "The patched expression did not resolve in the output document.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_VALUE              , 48, "jsonStringPatch() produced the wrong replacement value.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_PREFIX             , 49, "jsonStringPatch() changed bytes before the target token.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_SUFFIX             , 50, "jsonStringPatch() changed bytes after the target token.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_KEY_DECODE         , 51, "A JSON-encoded expression key did not decode to its original expression.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_TREE_COUNT         , 52, "The procedural tree walk did not patch every addressable JSON value node.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_TREE_TYPES         , 53, "The procedural tree walk did not cover every JSON value type.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_CORPUS_KEYS        , 54, "The procedural expression corpus did not pass every expression through JSON key decoding.");
+GDEFINE_ENUM_VALUED(JSON_EXPRESSION_TEST_RESULT, PATCH_CORPUS_VALUES      , 55, "The procedural expression corpus did not patch any directly addressable values.");
 
 GDEFINE_ENUM_TYPE(JSON_EXPRESSION_HISTORICAL_TEST_RESULT, ::llc::u1_t);
 GDEFINE_ENUM_VALUED(JSON_EXPRESSION_HISTORICAL_TEST_RESULT, PARSE        ,   0, "jsonParse() rejected the historical JSON-expression fixture.");
@@ -250,11 +264,22 @@ stxp SJSONExpressionHistoricalCase JSON_EXPRESSION_HISTORICAL_CASES[] = {LLC_JSO
 #undef LLC_JSON_EXPRESSION_HISTORICAL_CASE
 #undef LLC_JSON_EXPRESSION_HISTORICAL_CASES
 
+stxp bool testJSONStringDecodeConstexpr() {
+	::llc::sstring<32> decoded = {};
+	cnst ::llc::err_t count = ::llc::jsonStringDecode("A\\n\\u0062\\uD83D\\uDE00", decoded);
+	rtrn count == 7 && decoded.Count == 7
+		&& decoded.Storage[0] == 'A' && decoded.Storage[1] == '\n' && decoded.Storage[2] == 'b'
+		&& (::llc::u0_t)decoded.Storage[3] == 0xF0 && (::llc::u0_t)decoded.Storage[4] == 0x9F
+		&& (::llc::u0_t)decoded.Storage[5] == 0x98 && (::llc::u0_t)decoded.Storage[6] == 0x80
+		&& decoded.Storage[7] == 0;
+}
+static_assert(testJSONStringDecodeConstexpr());
+
 sttc void testJSONExpressionTrace(const ::llc::SJSONReader & reader, ::llc::u2_t root, ::llc::vcst_t expression, ::llc::vcst_t expected, ::llc::vcst_t actual, ::llc::err_t result, bool expectFailure = false, bool formatting = false) {
 	cnst bool resultMatches = expectFailure ? result < 0 : formatting ? result >= 0 : result != -1;
 	cnst char * type = expectFailure ? "caller output (must remain unchanged)" : formatting ? "formatted text" : result == -1 ? "resolution failed" : result == -5 ? "computed boolean" : "expression text (no JSON node)";
-	if(!expectFailure && !formatting && result >= 0 && (::llc::u2_t)result < reader.Reader.Tree.size() && reader.Reader[result] && reader.Reader[result]->Token)
-		type = ::llc::get_value_namep(reader.Reader[result]->Token->Type);
+	if(!expectFailure && !formatting && result >= 0 && (::llc::u2_t)result < reader.Reader.Tree.size() && reader[result] && reader[result]->Token)
+		type = ::llc::get_value_namep(reader[result]->Token->Type);
 	always_printf("\n--- %s: %s ---\nRoot node: %u\nExpression/template (%u bytes):\n%.*s\nExpected return: %s\nActual return: %i\nActual type/origin: %s\nExpected output (%u bytes):\n%.*s\nActual output (%u bytes):\n%.*s\n--- end case ---\n"
 		, formatting ? "FORMAT" : "RESOLVE", resultMatches && actual == expected ? "PASS" : "FAIL", root
 		, expression.size(), LLC_VIEW_ARGS(expression), expectFailure ? "negative (failure)" : formatting ? "nonnegative (success)" : "anything except -1 (node index or computed-value sentinel)"
@@ -270,6 +295,136 @@ sttc ::llc::err_t testJSONExpressionResolve(::llc::ATestError & errors, const ::
 	LLC_TEST_REQUIREF(errors, resultCase, -1 == indexResult, "Expression:'%.*s', result:%i.", LLC_VIEW_ARGS(expression), indexResult);
 	LLC_TEST_CHECKF(errors, valueCase, output != expected, "Expression:'%.*s', output:'%.*s', expected:'%.*s'.", LLC_VIEW_ARGS(expression), LLC_VIEW_ARGS(output), LLC_VIEW_ARGS(expected));
 	rtrn 0;
+}
+
+sttc ::llc::err_t testJSONStringPatch(::llc::ATestError & errors, ::llc::vcst_t source, ::llc::vcst_t patch, ::llc::vcst_t expression, ::llc::vcst_t expected) {
+	::llc::SJSONReader sourceReader = {}, patchReader = {};
+	cnst ::llc::err_t sourceParse = ::llc::jsonParse(sourceReader, source);
+	LLC_TEST_REQUIREF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_SOURCE_PARSE, ::llc::failed(sourceParse), "Result:%i, source:'%.*s'.", sourceParse, LLC_VIEW_ARGS(source));
+	cnst ::llc::err_t patchParse = ::llc::jsonParse(patchReader, patch);
+	LLC_TEST_REQUIREF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_SPEC_PARSE, ::llc::failed(patchParse), "Result:%i, patch:'%.*s'.", patchParse, LLC_VIEW_ARGS(patch));
+
+	::llc::asc_t output = {};
+	cnst ::llc::err_t patchResult = ::llc::jsonStringPatch(source, sourceReader, 0, patch, patchReader, 0, output);
+	LLC_TEST_REQUIREF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_RESULT, ::llc::failed(patchResult), "Result:%i, patch:'%.*s'.", patchResult, LLC_VIEW_ARGS(patch));
+	cnst ::llc::vcst_t outputText = {output.begin(), output.size()};
+	::llc::SJSONReader outputReader = {};
+	cnst ::llc::err_t outputParse = ::llc::jsonParse(outputReader, outputText);
+	LLC_TEST_REQUIREF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_OUTPUT_PARSE, ::llc::failed(outputParse), "Result:%i, output:'%.*s'.", outputParse, LLC_VIEW_ARGS(outputText));
+
+	cnst ::llc::err_t sourceIndex = ::llc::jsonExpressionResolve(expression, sourceReader, 0);
+	LLC_TEST_REQUIREF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_SOURCE_RESOLVE, ::llc::failed(sourceIndex), "Expression:'%.*s', result:%i.", LLC_VIEW_ARGS(expression), sourceIndex);
+	::llc::vcst_t actual = {};
+	cnst ::llc::err_t outputIndex = ::llc::jsonExpressionResolve(expression, outputReader, 0, actual);
+	LLC_TEST_REQUIREF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_OUTPUT_RESOLVE, ::llc::failed(outputIndex), "Expression:'%.*s', result:%i.", LLC_VIEW_ARGS(expression), outputIndex);
+	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_VALUE, actual != expected, "Expression:'%.*s', actual:'%.*s', expected:'%.*s'.", LLC_VIEW_ARGS(expression), LLC_VIEW_ARGS(actual), LLC_VIEW_ARGS(expected));
+
+	::llc::sliceu2_t sourceSpan = sourceReader.Reader.Token[sourceIndex].Span;
+	::llc::sliceu2_t outputSpan = outputReader.Reader.Token[outputIndex].Span;
+	if(::llc::JSON_TYPE_STRING == sourceReader.Reader.Token[sourceIndex].Type) { --sourceSpan.Begin; ++sourceSpan.End; }
+	if(::llc::JSON_TYPE_STRING == outputReader.Reader.Token[outputIndex].Type) { --outputSpan.Begin; ++outputSpan.End; }
+	::llc::vcst_t sourcePrefix = {}, outputPrefix = {}, sourceSuffix = {}, outputSuffix = {};
+	if_fail_fe(source.slice(sourcePrefix, 0, sourceSpan.Begin));
+	if_fail_fe(outputText.slice(outputPrefix, 0, outputSpan.Begin));
+	if_fail_fe(source.slice(sourceSuffix, sourceSpan.End));
+	if_fail_fe(outputText.slice(outputSuffix, outputSpan.End));
+	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_PREFIX, sourcePrefix != outputPrefix, "Expression:'%.*s'.", LLC_VIEW_ARGS(expression));
+	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_SUFFIX, sourceSuffix != outputSuffix, "Expression:'%.*s'.", LLC_VIEW_ARGS(expression));
+	rtrn 0;
+}
+
+struct SJSONPatchValue {
+	::llc::vcst_t JSON = {};
+	::llc::vcst_t Expected = {};
+};
+
+stxp SJSONPatchValue testJSONPatchValue(::llc::JSON_TYPE sourceType) {
+	switch(sourceType) {
+	case ::llc::JSON_TYPE_NULL   : rtrn {"\"patched\"", "patched"};
+	case ::llc::JSON_TYPE_INTEGER: rtrn {"9.125", "9.125"};
+	case ::llc::JSON_TYPE_DECIMAL: rtrn {"false", "false"};
+	case ::llc::JSON_TYPE_BOOLEAN: rtrn {"null", "null"};
+	case ::llc::JSON_TYPE_STRING : rtrn {"{\"patched\":true}", "{\"patched\":true}"};
+	case ::llc::JSON_TYPE_OBJECT : rtrn {"[null,9.5]", "[null,9.5]"};
+	case ::llc::JSON_TYPE_ARRAY  : rtrn {"91", "91"};
+	default: rtrn {};
+	}
+}
+
+sttc ::llc::err_t testJSONPatchCompose(::llc::vcst_t expression, ::llc::vcst_t replacement, ::llc::string & patch) {
+	::llc::string encodedExpression = {};
+	if_fail_fe(::llc::testJSONString(expression, encodedExpression));
+	patch.clear();
+	rtrn ::llc::append_strings(patch, '{', encodedExpression, ':', replacement, '}');
+}
+
+sttc ::llc::err_t testJSONPatchTree(::llc::ATestError & errors, ::llc::vcst_t source, cnst ::llc::SJSONReader & reader, cnst ::llc::SJSONNode & node, ::llc::vcst_t expression, ::llc::u2_t & patchCount, ::llc::u1_t & typeMask) {
+	if(expression.size()) {
+		cnst SJSONPatchValue replacement = testJSONPatchValue(node.Token->Type);
+		if(replacement.JSON.size()) {
+			::llc::string patch = {};
+			if_fail_fe(testJSONPatchCompose(expression, replacement.JSON, patch));
+			if_fail_fe(testJSONStringPatch(errors, source, patch, expression, replacement.Expected));
+			++patchCount;
+			typeMask |= (::llc::u1_t)(1U << (::llc::u2_t)node.Token->Type);
+		}
+	}
+	if(::llc::JSON_TYPE_OBJECT == node.Token->Type) {
+		if_fail_fe(node.Children.enumerate([&](::llc::u2_t iChild, cnst ::llc::pobj<::llc::SJSONNode> & child) -> ::llc::err_t {
+			if(0 == (iChild & 1U))
+				rtrn 0;
+			cnst ::llc::SJSONNode & keyNode = *node.Children[iChild - 1];
+			cnst ::llc::vcst_t key = reader.Reader.View[keyNode.ObjectIndex];
+			::llc::string childExpression = {};
+			if(expression.size()) {
+				if_fail_fe(::llc::append_strings(childExpression, expression, '.', key));
+			}
+			else {
+				if_fail_fe(::llc::append_strings(childExpression, key));
+			}
+			rtrn testJSONPatchTree(errors, source, reader, *child, childExpression, patchCount, typeMask);
+		}));
+	}
+	else if(::llc::JSON_TYPE_ARRAY == node.Token->Type) {
+		if_fail_fe(node.Children.enumerate([&](::llc::u2_t iChild, cnst ::llc::pobj<::llc::SJSONNode> & child) -> ::llc::err_t {
+			::llc::string childExpression = {};
+			if_fail_fe(::llc::append_strings(childExpression, expression, "['", ::llc::str(iChild), "']"));
+			rtrn testJSONPatchTree(errors, source, reader, *child, childExpression, patchCount, typeMask);
+		}));
+	}
+	rtrn 0;
+}
+
+sttc ::llc::err_t testJSONPatchCorpus(::llc::ATestError & errors, ::llc::vcst_t source, cnst ::llc::SJSONReader & reader, ::llc::u2_t & keyCount, ::llc::u2_t & patchCount) {
+	cnst ::llc::view<cnst SJSONExpressionHistoricalCase> cases = JSON_EXPRESSION_HISTORICAL_CASES;
+	rtrn cases.enumerate([&](::llc::u2_t iCase, cnst SJSONExpressionHistoricalCase & expressionCase) -> ::llc::err_t {
+		::llc::string patch = {};
+		if_fail_fe(testJSONPatchCompose(expressionCase.Expression, "null", patch));
+		::llc::SJSONReader patchReader = {};
+		if_fail_fe(::llc::jsonParse(patchReader, patch));
+		cnst ::llc::SJSONNode * patchRoot = patchReader[0];
+		if_null_fe(patchRoot);
+		::llc::string decodedExpression = {};
+		if_fail_fe(::llc::jsonObjectGetString(patchReader, patchRoot->Children[0]->ObjectIndex, decodedExpression));
+		cnst ::llc::vcst_t decodedView = decodedExpression;
+		LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_KEY_DECODE, decodedView != expressionCase.Expression, "Case:%u, decoded:'%.*s', expression:'%.*s'.", iCase, LLC_VIEW_ARGS(decodedView), LLC_VIEW_ARGS(expressionCase.Expression));
+		++keyCount;
+
+		::llc::vcst_t resolved = {};
+		cnst ::llc::err_t indexNode = ::llc::jsonExpressionResolve(expressionCase.Expression, reader, 0, resolved);
+		if(0 > indexNode || (::llc::u2_t)indexNode >= reader.Reader.Tree.size())
+			rtrn 0;
+		cnst ::llc::vcst_t nodeView = reader.Reader.View[indexNode];
+		if(resolved.begin() != nodeView.begin() || resolved.size() != nodeView.size())
+			rtrn 0;
+		cnst SJSONPatchValue replacement = testJSONPatchValue(reader.Reader.Token[indexNode].Type);
+		if(0 == replacement.JSON.size())
+			rtrn 0;
+		if_fail_fe(testJSONPatchCompose(expressionCase.Expression, replacement.JSON, patch));
+		if_fail_fe(testJSONStringPatch(errors, source, patch, expressionCase.Expression, replacement.Expected));
+		++patchCount;
+		rtrn 0;
+	});
 }
 
 sttc ::llc::err_t testJSONExpressionHistorical(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
@@ -309,10 +464,15 @@ sttc ::llc::err_t testJSONExpressionHistorical(::llc::ATestError & errors, ::llc
 		LLC_TEST_CHECKF(errors, expressionCase.ResultCase, -1 == result, "Case:%u, expression:'%.*s', result:%i.", iCase, LLC_VIEW_ARGS(expressionCase.Expression), result);
 		LLC_TEST_CHECKF(errors, expressionCase.ValueCase, output != expressionCase.Expected, "Case:%u, expression:'%.*s', output:'%.*s', expected:'%.*s'.", iCase, LLC_VIEW_ARGS(expressionCase.Expression), LLC_VIEW_ARGS(output), LLC_VIEW_ARGS(expressionCase.Expected));
 	}
+	::llc::u2_t corpusKeyCount = 0, corpusPatchCount = 0;
+	if_fail_fe(testJSONPatchCorpus(errors, document, reader, corpusKeyCount, corpusPatchCount));
+	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_CORPUS_KEYS, corpusKeyCount != ::llc::size(JSON_EXPRESSION_HISTORICAL_CASES), "Decoded keys:%u, corpus:%u.", corpusKeyCount, ::llc::size(JSON_EXPRESSION_HISTORICAL_CASES));
+	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_CORPUS_VALUES, 0 == corpusPatchCount, "Addressable corpus patches:%u.", corpusPatchCount);
+	always_printf("Procedural patch corpus: %u/%u expressions passed through JSON key decoding; %u directly addressable expressions patched.", corpusKeyCount, ::llc::size(JSON_EXPRESSION_HISTORICAL_CASES), corpusPatchCount);
 
 	cnst SJSONExpressionHistoricalCase & walkthrough = JSON_EXPRESSION_HISTORICAL_CASES[::llc::size(JSON_EXPRESSION_HISTORICAL_CASES) - 1];
 	::llc::SExpressionReader expressionReader = {};
-	if_fail_fe(::llc::expressionReaderParse(expressionReader, walkthrough.Expression));
+	if_fail_fe(::llc::expressionReaderParse(expressionReader, walkthrough.Expression, ::llc::EXPRESSION_PARSE_LLC));
 	::llc::SJSONExpressionSolver solver = {};
 	::llc::vcst_t solved = "unchanged";
 	cnst ::llc::err_t solverResult = ::llc::jsonExpressionResolve(expressionReader, reader, 0, solver, solved);
@@ -340,6 +500,43 @@ sttc ::llc::err_t testJSONExpressionHistorical(::llc::ATestError & errors, ::llc
 }
 
 ::llc::err_t test_json_expression(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+	cnst ::llc::vcst_c patchSource = R"jenjson(
+[
+        { "properties" : [{ "name" : "color", "type" : "string"}, { "name" : "age", "type" : "int"} ]
+        , "selection"  : {"index" : 1 , "active" : true }
+        , "people"     :
+                [{ "name"     : "David"
+                 , "property" :
+                        { "color" : "red", "age" : 25 }
+                },
+                { "name"      : "Charles"
+                 , "property" :
+                        { "color" : "green", "age" : 32 }
+                },
+                { "name"      : "Charles"
+                 , "property" :
+                        { "color" : "blue", "age" : 95 }
+                },
+                ]
+        , "ratio"      : 1.5
+        , "optional"   : null
+		, "leading"    : .5
+		, "trailing"   : 9.
+		, "zeroes"     : 0095 // permissive LLC number and comment syntax
+		, "escaped"    : "line\\n\\u263A"
+        },
+]
+)jenjson";
+	::llc::SJSONReader patchSourceReader = {};
+	cnst ::llc::err_t patchSourceParse = ::llc::jsonParse(patchSourceReader, patchSource);
+	LLC_TEST_REQUIREF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_SOURCE_PARSE, ::llc::failed(patchSourceParse), "Result:%i, source:'%.*s'.", patchSourceParse, LLC_VIEW_ARGS(patchSource));
+	::llc::u2_t treePatchCount = 0;
+	::llc::u1_t treeTypeMask = 0;
+	if_fail_fe(testJSONPatchTree(errors, patchSource, patchSourceReader, *patchSourceReader[0], {}, treePatchCount, treeTypeMask));
+	stxp ::llc::u1_t expectedTypeMask = (1U << ::llc::JSON_TYPE_NULL) | (1U << ::llc::JSON_TYPE_INTEGER) | (1U << ::llc::JSON_TYPE_DECIMAL) | (1U << ::llc::JSON_TYPE_BOOLEAN) | (1U << ::llc::JSON_TYPE_STRING) | (1U << ::llc::JSON_TYPE_OBJECT) | (1U << ::llc::JSON_TYPE_ARRAY);
+	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_TREE_COUNT, 33 != treePatchCount, "Patched nodes:%u, expected:33.", treePatchCount);
+	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_PATCH_TREE_TYPES, expectedTypeMask != treeTypeMask, "Type mask:0x%04X, expected:0x%04X.", treeTypeMask, expectedTypeMask);
+	always_printf("Procedural patch tree: %u nodes patched; source/replacement coverage includes all seven JSON value types.", treePatchCount);
 	if_fail_fe(testJSONExpressionHistorical(errors, outputFolder));
 	cnst ::llc::vcst_t document = "{\"application\":{\"blitter\":{\"database\":{\"name\":\"main\",\"enabled\":true,\"disabled\":false,\"negativeZero\":-0.0,\"path\":{\"database\":\"data\"},\"bind\":[\"id\",\"name\"]}}},\"selector\":\"selectorName\",\"selectorName\":\"name\"}";
 	if_fail_fe(::llc::fileFromMemory(outputFolder, "focused_input.json", document.as<u0_c>()));
@@ -405,7 +602,7 @@ sttc ::llc::err_t testJSONExpressionHistorical(::llc::ATestError & errors, ::llc
 	LLC_TEST_CHECKF(errors, JSON_EXPRESSION_TEST_RESULT_STRING_RANGE_OUTPUT, preserved != "preserved", "Output:'%.*s'.", LLC_VIEW_ARGS(preserved));
 
 	::llc::SExpressionReader expressionReader = {};
-	if_fail_fe(::llc::expressionReaderParse(expressionReader, "application.blitter.missing.name"));
+	if_fail_fe(::llc::expressionReaderParse(expressionReader, "application.blitter.missing.name", ::llc::EXPRESSION_PARSE_LLC));
 	::llc::SJSONExpressionSolver solver = {};
 	::llc::SEvaluationStepResult priorStep = {};
 	priorStep.Output = "prior";

@@ -38,6 +38,7 @@ namespace llc
 
 			err_t		jsonExpressionResolve		(vcst_c & expressionText, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, vcst_t & output, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC);
 	stin	err_t		jsonExpressionResolve		(vcst_c & expressionText, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC) { vcst_t dead; return jsonExpressionResolve(expressionText, inputJSON, indexNodeJSON, dead, options); }
+			err_t		jsonStringPatch			(vcst_c & sourceText, cnst STokenizerBase<JSON_TYPE> & sourceJSON, u2_t indexNodeSource, vcst_c & patchText, cnst STokenizerBase<JSON_TYPE> & patchJSON, u2_t indexNodePatch, asc_t & output, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC);
 	stin	err_t		jsonStringFormat			(vcst_c & formatText, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, asc_t & output, cnst SExpressionParseOptions & options = EXPRESSION_PARSE_LLC)					{
 		rtrn expressionStringFormat(formatText, [&options, inputJSON, indexNodeJSON](vcst_c & expression, vcst_t & resolved) {
 			rtrn jsonExpressionResolve(expression, inputJSON, indexNodeJSON, resolved, options);

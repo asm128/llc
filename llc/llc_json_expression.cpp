@@ -9,6 +9,47 @@ llc::err_t			llc::jsonExpressionResolve				(vcst_c & expression, cnst STokenizer
     return jsonExpressionResolve(reader, inputJSON, indexNodeJSON, output, options);
 }
 
+llc::err_t			llc::jsonStringPatch
+(vcst_c & sourceText, cnst STokenizerBase<JSON_TYPE> & sourceJSON, u2_t indexNodeSource, vcst_c & patchText, cnst STokenizerBase<JSON_TYPE> & patchJSON, u2_t indexNodePatch, asc_t & output, cnst SExpressionParseOptions & options) {
+    if_true_fef(indexNodePatch >= patchJSON.Reader.Tree.size(), "Invalid patch root index: %u. Node count: %u.", indexNodePatch, patchJSON.Reader.Tree.size());
+    cnst SJSONNode * patchRoot = patchJSON[indexNodePatch];
+    if_null_fe(patchRoot);
+    if_true_fef(JSON_TYPE_OBJECT != patchRoot->Token->Type, "Invalid patch root type: %s. Expected OBJECT.", get_value_namep(patchRoot->Token->Type));
+    if_true_fef(2 != patchRoot->Children.size(), "Patch object requires exactly one expression/value pair. Child count: %u.", patchRoot->Children.size());
+    cnst SJSONNode * patchKey = patchRoot->Children[0];
+    cnst SJSONNode * patchValue = patchRoot->Children[1];
+    if_null_fe(patchKey);
+    if_null_fe(patchValue);
+    if_true_fef(JSON_TYPE_STRING != patchKey->Token->Type, "Invalid patch key type: %s. Expected STRING.", get_value_namep(patchKey->Token->Type));
+
+    string expression = {};
+    if_fail_fe(jsonStringDecode(patchJSON.Reader.View[patchKey->ObjectIndex], expression));
+    cnst err_t indexTarget = jsonExpressionResolve(expression, sourceJSON, indexNodeSource, options);
+    if_fail_fe(indexTarget);
+    cnst SJSONNode * target = sourceJSON[indexTarget];
+    if_null_fe(target);
+
+    sliceu2_t targetSpan = target->Token->Span;
+    sliceu2_t valueSpan = patchValue->Token->Span;
+    if(JSON_TYPE_STRING == target->Token->Type) {
+        --targetSpan.Begin;
+        ++targetSpan.End;
+    }
+    if(JSON_TYPE_STRING == patchValue->Token->Type) {
+        --valueSpan.Begin;
+        ++valueSpan.End;
+    }
+    if_true_fef(targetSpan.Begin > targetSpan.End || targetSpan.End > sourceText.size(), "Invalid source patch span: %u..%u. Source size: %u.", targetSpan.Begin, targetSpan.End, sourceText.size());
+    if_true_fef(valueSpan.Begin > valueSpan.End || valueSpan.End > patchText.size(), "Invalid replacement span: %u..%u. Patch size: %u.", valueSpan.Begin, valueSpan.End, patchText.size());
+
+    vcst_t sourcePrefix = {}, replacement = {}, sourceSuffix = {};
+    if_fail_fe(sourceText.slice(sourcePrefix, 0, targetSpan.Begin));
+    if_fail_fe(patchText.slice(replacement, valueSpan));
+    if_fail_fe(sourceText.slice(sourceSuffix, targetSpan.End));
+    if_fail_fe(append_strings(output, sourcePrefix, replacement, sourceSuffix));
+    return indexTarget;
+}
+
 #define llc_jexpr_info_printf info_printf
 
 llc::err_t			llc::jsonExpressionResolve				(cnst SExpressionReader & reader, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, vcst_t & output, cnst SExpressionParseOptions & options){
