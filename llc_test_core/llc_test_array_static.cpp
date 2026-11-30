@@ -68,8 +68,7 @@ GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_BYTE_COUNT		, 75, "byte_coun
 usns llc;
 tplt<tpnm TSource, tpnm TOutput>
 sttc ::llc::err_t staticSliceExpectedFailure(TSource & source, TOutput & output, ::llc::u2_t offset, ::llc::u2_t count = (::llc::u2_t)-1) {
-	cnst ::llc::err_t result = source.slice(output, offset, count);
-	rtrn result;
+	rtrn source.slice(output, offset, count);
 }
 
 tplT 
@@ -138,49 +137,49 @@ tplT
 sttc ::llc::err_t testStaticSlice(::llc::ATestError & errors) {
 	::llc::array_static<T, 5> data = {T(1), T(2), T(3), T(4), T(5)};
 	::llc::view<T> output;
-	::llc::err_t result = data.slice(output, 0);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FULL, result != 5, "full slice result:%i, expected:5.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FULL, (result = data.slice(output, 0)) != 5, "full slice result:%i, expected:5.", result);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FULL_BEGIN, output.begin() != data.begin() , "full slice begin:%p, expected:%p.", output.begin(), data.begin());
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FULL_END, output.end() != data.end() , "full slice end:%p, expected:%p.", output.end(), data.end());
-	result = data.slice(output, 2);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_REMAINDER, result != 3, "remainder slice result:%i, expected:3.", result);
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_REMAINDER, (result = data.slice(output, 2)) != 3, "remainder slice result:%i, expected:3.", result);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_REMAINDER_BEGIN, output.begin() != &data[2] , "remainder slice begin:%p, expected:%p.", output.begin(), &data[2]);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_REMAINDER_END, output.end() != data.end() , "remainder slice end:%p, expected:%p.", output.end(), data.end());
-	result = data.slice(output, 1, 2);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_COUNT, result != 2, "counted slice result:%i, expected:2.", result);
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_COUNT, (result = data.slice(output, 1, 2)) != 2, "counted slice result:%i, expected:2.", result);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_COUNT_BEGIN, output.begin() != &data[1] , "counted slice begin:%p, expected:%p.", output.begin(), &data[1]);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_COUNT_END, output.end() != &data[3] , "counted slice end:%p, expected:%p.", output.end(), &data[3]);
-	result = data.slice(output, 5);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_END, result, "end slice result:%i, expected:0.", result);
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_END, (result = data.slice(output, 5)), "end slice result:%i, expected:0.", result);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_END_SIZE, output.size(), "end slice size:%u, expected:0.", output.size());
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_END_BEGIN, output.begin() != data.end() , "end slice begin:%p, expected:%p.", output.begin(), data.end());
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_END_END, output.end() != data.end() , "end slice end:%p, expected:%p.", output.end(), data.end());
 	::llc::view<T> self = data;
-	result = data.slice(self, 2, 2);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_SELF, result != 2, "self slice result:%i, expected:2.", result);
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_SELF, (result = data.slice(self, 2, 2)) != 2, "self slice result:%i, expected:2.", result);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_SELF_BEGIN, self.begin() != &data[2] , "self slice begin:%p, expected:%p.", self.begin(), &data[2]);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_SELF_END, self.end() != &data[4] , "self slice end:%p, expected:%p.", self.end(), &data[4]);
 
 	cnst ::llc::array_static<T, 5> & constData = data;
 	::llc::view<cnst T> constOutput;
-	result = constData.slice(constOutput, 1, 3);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE, result != 3, "const slice result:%i, expected:3.", result);
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE, (result = constData.slice(constOutput, 1, 3)) != 3, "const slice result:%i, expected:3.", result);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE_BEGIN, constOutput.begin() != &constData[1] , "const slice begin:%p, expected:%p.", constOutput.begin(), &constData[1]);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE_END, constOutput.end() != &constData[4] , "const slice end:%p, expected:%p.", constOutput.end(), &constData[4]);
 
 	T guard[] = {T(8), T(9)};
 	output = {guard, 2};
-	result = staticSliceExpectedFailure(data, output, 6);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_OFFSET, false == ::llc::failed(result) , "slice accepted offset 6 for extent 5. result:%i." , result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_OFFSET, false == ::llc::failed((result = staticSliceExpectedFailure(data, output, 6))) , "slice accepted offset 6 for extent 5. result:%i." , result );
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_STATE, output.begin() != guard , "failed offset slice begin:%p, expected:%p.", output.begin(), guard);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_SIZE, output.size() != 2 , "failed offset slice size:%u, expected:2.", output.size());
-	result = staticSliceExpectedFailure(data, output, 4, 2);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_COUNT, false == ::llc::failed(result) , "slice accepted count 2 after offset 4. result:%i." , result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_COUNT, false == ::llc::failed((result = staticSliceExpectedFailure(data, output, 4, 2))) , "slice accepted count 2 after offset 4. result:%i." , result );
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_STATE, output.begin() != guard , "failed count slice begin:%p, expected:%p.", output.begin(), guard);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_SIZE, output.size() != 2 , "failed count slice size:%u, expected:2.", output.size());
 	constOutput = {guard, 2};
-	result = staticSliceExpectedFailure(constData, constOutput, 6);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_OFFSET, false == ::llc::failed(result) , "const slice accepted offset 6 for extent 5. result:%i." , result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_OFFSET, false == ::llc::failed((result = staticSliceExpectedFailure(constData, constOutput, 6))) , "const slice accepted offset 6 for extent 5. result:%i." , result );
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_STATE, constOutput.begin() != guard , "failed const slice begin:%p, expected:%p.", constOutput.begin(), guard);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_SIZE, constOutput.size() != 2 , "failed const slice size:%u, expected:2.", constOutput.size());
 	rtrn 0;

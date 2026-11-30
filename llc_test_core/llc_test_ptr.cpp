@@ -145,13 +145,13 @@ sttc ::llc::err_t testPointerPOD(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_MOVED_FROM, copy.get_ref() , "POD moved-from reference:%p.", copy.get_ref());
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_MOVE_IDENTITY, moved.get_ref() != pointer.get_ref() , "POD moved reference:%p, source:%p.", moved.get_ref(), pointer.get_ref());
 
-	cnst ::llc::err_t			firstRelease		= pointer.clear();
-	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_RESULT, ::llc::failed(firstRelease), "POD release result:%i.", firstRelease);
+	::llc::err_t firstRelease;
+	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_RESULT, ::llc::failed((firstRelease = pointer.clear())), "POD release result:%i.", firstRelease);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_POD_SHARED_REFERENCE, 0 == moved.get_ref(), "Remaining POD reference:%p.", moved.get_ref());
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_COUNT, moved.get_ref()->References != 1 , "Remaining POD references:%" LLC_FMT_S2 ".", (::llc::s2_t)moved.get_ref()->References);
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_VALUE, moved->Value != 0x12345678U , "Remaining POD value:%" LLC_FMT_U2 ".", moved->Value);
-	cnst ::llc::err_t			finalRelease		= moved.clear();
-	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_FINAL_RESULT, ::llc::failed(finalRelease), "POD final release result:%i.", finalRelease);
+	::llc::err_t finalRelease;
+	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_FINAL_RESULT, ::llc::failed((finalRelease = moved.clear())), "POD final release result:%i.", finalRelease);
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_FINAL_REFERENCE, moved.get_ref(), "POD reference after final release:%p.", moved.get_ref());
 
 	instance = pointer.create(0x89ABCDEFU);

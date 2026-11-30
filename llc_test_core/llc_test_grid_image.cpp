@@ -74,8 +74,8 @@ sttc ::llc::err_t testImage(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_COPY, 8 != copied[0][0], "Copied first cell:%u, expected:8.", copied[0][0]);
 
 	cnst ::llc::n2u2_t newSize = {3, 2};
-	cnst ::llc::err_t resizeResult = image.resize(newSize, 12);
-	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, ::llc::failed(resizeResult), "Resize failed:%i.", resizeResult);
+	::llc::err_t resizeResult;
+	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, ::llc::failed((resizeResult = image.resize(newSize, 12))), "Resize failed:%i.", resizeResult);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, 6 != resizeResult, "Resize result:%i, expected:6.", resizeResult);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, 3 != image.metrics().x, "Resized width:%u, expected:3.", image.metrics().x);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, 2 != image.metrics().y, "Resized height:%u, expected:2.", image.metrics().y);
@@ -84,8 +84,8 @@ sttc ::llc::err_t testImage(::llc::ATestError & errors) {
 		LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, 12 != image.begin()[iCell] , "Cell:%u, value:%u, expected:12.", iCell, image.begin()[iCell]);
 	}
 	cnst ::llc::n2u2_t smallerSize = {2, 1};
-	cnst ::llc::err_t smallerResult = image.resize(smallerSize);
-	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, ::llc::failed(smallerResult), "Resize without fill failed:%i.", smallerResult);
+	::llc::err_t smallerResult;
+	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, ::llc::failed((smallerResult = image.resize(smallerSize))), "Resize without fill failed:%i.", smallerResult);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, 0 != smallerResult, "Resize without fill returned:%i, expected:0.", smallerResult);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, 2 != image.size(), "Reduced image size:%u, expected:2.", image.size());
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_RESIZE, 2 != image.metrics().x, "Reduced image width:%u, expected:2.", image.metrics().x);
@@ -108,8 +108,8 @@ sttc ::llc::err_t testImage(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testMonochromeImage(::llc::ATestError & errors) {
 	::llc::imgmonou3_t image = {};
-	cnst ::llc::err_t resizeResult = image.resize(9, 9);
-	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_MONO_RESIZE_RESULT, ::llc::failed(resizeResult), "Resize result:%i.", resizeResult);
+	::llc::err_t resizeResult;
+	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_MONO_RESIZE_RESULT, ::llc::failed((resizeResult = image.resize(9, 9))), "Resize result:%i.", resizeResult);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_MONO_RESIZE_WIDTH, 9 != image.metrics().x, "Width:%u, expected:9.", image.metrics().x);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_MONO_RESIZE_HEIGHT, 9 != image.metrics().y, "Height:%u, expected:9.", image.metrics().y);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_MONO_RESIZE_BITS, 81 != image.size(), "Bit count:%u, expected:81.", image.size());
@@ -153,8 +153,8 @@ sttc ::llc::err_t testMonochromeImage(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testDefaultFonts(::llc::ATestError & errors) {
 	::llc::SRasterFontManager manager = {};
-	cnst ::llc::err_t defaultsResult = ::llc::rasterFontDefaults(manager);
-	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_FONT_DEFAULT_RESULT, ::llc::failed(defaultsResult), "Default font result:%i.", defaultsResult);
+	::llc::err_t defaultsResult;
+	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_FONT_DEFAULT_RESULT, ::llc::failed((defaultsResult = ::llc::rasterFontDefaults(manager))), "Default font result:%i.", defaultsResult);
 	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_FONT_DEFAULT_COUNT, 13 != manager.Fonts.size(), "Font count:%u, expected:13.", manager.Fonts.size());
 	for(::llc::u2_t iFont = 0; iFont < manager.Fonts.size(); ++iFont) {
 		LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_FONT_DEFAULT_POINTER, 0 == manager.Fonts[iFont], "Null font index:%u.", iFont);
@@ -184,17 +184,19 @@ sttc ::llc::err_t testImageSerialization(::llc::ATestError & errors) {
 	::llc::au0_t serialized = {};
 	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_SAVE_SIZE, 0 > serialized.append(IMAGE_SERIALIZE_PREFIX), "%u-bit image test could not append its preceding field.", bcof(T));
 	cnst ::llc::u2_t imageOffset = serialized.size();
-	cnst ::llc::err_t saveResult = ::llc::saveImage(serialized, source);
-	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_SAVE_RESULT, ::llc::failed(saveResult), "%u-bit saveImage() result:%i.", bcof(T), saveResult);
+	::llc::err_t saveResult;
+	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_SAVE_RESULT, ::llc::failed((saveResult = ::llc::saveImage(serialized, source))), "%u-bit saveImage() result:%i.", bcof(T), saveResult);
 	cnst ::llc::u2_t imageSize = szof(::llc::n2u2_t) + ::llc::packedu32{source.size()}.ValueWidth() + source.byte_count();
 	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_SAVE_SIZE, serialized.size() != imageOffset + imageSize, "%u-bit serialized image size:%u, expected:%u.", bcof(T), serialized.size() - imageOffset, imageSize);
-	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_SAVE_PREFIX, 0 != memcmp(serialized.begin(), IMAGE_SERIALIZE_PREFIX, ::llc::size(IMAGE_SERIALIZE_PREFIX)), "%u-bit saveImage() changed its %u-byte preceding field.", bcof(T), ::llc::u2_t(::llc::size(IMAGE_SERIALIZE_PREFIX)));
+	cnst ::llc::vcu0_t expectedPrefix = IMAGE_SERIALIZE_PREFIX;
+	cnst ::llc::vcu0_t actualPrefix = {serialized.begin(), expectedPrefix.size()};
+	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_SAVE_PREFIX, actualPrefix != expectedPrefix, "%u-bit saveImage() changed its %u-byte preceding field.", bcof(T), expectedPrefix.size());
 	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_SAVE_SIZE, 0 > serialized.append(IMAGE_SERIALIZE_SUFFIX), "%u-bit image test could not append its following field.", bcof(T));
 
 	::llc::vcu0_t input = {&serialized[imageOffset], imageSize + ::llc::size(IMAGE_SERIALIZE_SUFFIX)};
 	::llc::img<T> loaded = {};
-	cnst ::llc::err_t loadResult = ::llc::loadImage(input, loaded);
-	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_RESULT, ::llc::failed(loadResult), "%u-bit loadImage() result:%i.", bcof(T), loadResult);
+	::llc::err_t loadResult;
+	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_RESULT, ::llc::failed((loadResult = ::llc::loadImage(input, loaded))), "%u-bit loadImage() result:%i.", bcof(T), loadResult);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_WIDTH, source.metrics().x != loaded.metrics().x, "%u-bit loaded width:%u, expected:%u.", bcof(T), loaded.metrics().x, source.metrics().x);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_HEIGHT, source.metrics().y != loaded.metrics().y, "%u-bit loaded height:%u, expected:%u.", bcof(T), loaded.metrics().y, source.metrics().y);
 	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_COUNT, source.size() != loaded.size(), "%u-bit loaded texel count:%u, expected:%u.", bcof(T), loaded.size(), source.size());
@@ -204,7 +206,8 @@ sttc ::llc::err_t testImageSerialization(::llc::ATestError & errors) {
 		LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_VALUE, source.begin()[iCell] != loaded.begin()[iCell], "%u-bit texel:%u, loaded:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", bcof(T), iCell, ::llc::u3_t(loaded.begin()[iCell]), ::llc::u3_t(source.begin()[iCell]));
 	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_CURSOR, input.size() != ::llc::size(IMAGE_SERIALIZE_SUFFIX), "%u-bit remaining bytes:%u, expected:%u.", bcof(T), input.size(), ::llc::u2_t(::llc::size(IMAGE_SERIALIZE_SUFFIX)));
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_CURSOR, input.begin() != &serialized[imageOffset + imageSize], "%u-bit remaining field begin:%p, expected:%p.", bcof(T), input.begin(), &serialized[imageOffset + imageSize]);
-	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_CURSOR, 0 != memcmp(input.begin(), IMAGE_SERIALIZE_SUFFIX, ::llc::size(IMAGE_SERIALIZE_SUFFIX)), "%u-bit remaining field contents differ.", bcof(T));
+	cnst ::llc::vcu0_t expectedSuffix = IMAGE_SERIALIZE_SUFFIX;
+	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_LOAD_CURSOR, input != expectedSuffix, "%u-bit remaining field contents differ.", bcof(T));
 
 	cnst ::llc::n2u2_t sentinelMetrics = {1, 1};
 	cnst T sentinelValue = T(0x5AU);
@@ -214,8 +217,8 @@ sttc ::llc::err_t testImageSerialization(::llc::ATestError & errors) {
 		::llc::img<T> preserved = {};
 		LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_TRUNCATED_OUTPUT, 0 > preserved.resize(sentinelMetrics, sentinelValue), "%u-bit truncation sentinel image could not be prepared at byte:%u.", bcof(T), byteCount);
 		cnst ::llc::view<cnst T> originalTexels = preserved.Texels;
-		cnst ::llc::err_t truncatedResult = ::llc::loadImage(truncated, preserved);
-		LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_TRUNCATED_RESULT, 0 <= truncatedResult, "%u-bit loadImage() accepted %u/%u bytes. result:%i.", bcof(T), byteCount, imageSize, truncatedResult);
+		::llc::err_t truncatedResult;
+		LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_TRUNCATED_RESULT, 0 <= (truncatedResult = ::llc::loadImage(truncated, preserved)), "%u-bit loadImage() accepted %u/%u bytes. result:%i.", bcof(T), byteCount, imageSize, truncatedResult);
 		LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_TRUNCATED_CURSOR, truncated.begin() != originalInput.begin(), "%u-bit truncated cursor begin:%p, expected:%p at byte:%u.", bcof(T), truncated.begin(), originalInput.begin(), byteCount);
 		LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_TRUNCATED_CURSOR, truncated.size() != originalInput.size(), "%u-bit truncated cursor size:%u, expected:%u at byte:%u.", bcof(T), truncated.size(), originalInput.size(), byteCount);
 		LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_TRUNCATED_OUTPUT, preserved.Texels.begin() != originalTexels.begin(), "%u-bit rejected load replaced output storage at byte:%u. begin:%p, expected:%p.", bcof(T), byteCount, preserved.Texels.begin(), originalTexels.begin());
@@ -233,8 +236,8 @@ sttc ::llc::err_t testImageSerialization(::llc::ATestError & errors) {
 	::llc::img<T> preserved = {};
 	LLC_TEST_REQUIREF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_METRIC_COUNT_OUTPUT, 0 > preserved.resize(sentinelMetrics, sentinelValue), "%u-bit inconsistent-metrics sentinel image could not be prepared.", bcof(T));
 	cnst ::llc::view<cnst T> originalTexels = preserved.Texels;
-	cnst ::llc::err_t inconsistentResult = ::llc::loadImage(inconsistentInput, preserved);
-	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_METRIC_COUNT_RESULT, 0 <= inconsistentResult, "%u-bit loadImage() accepted metrics:%u x %u for %u texels. result:%i.", bcof(T), inconsistentMetrics.x, inconsistentMetrics.y, source.size(), inconsistentResult);
+	::llc::err_t inconsistentResult;
+	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_METRIC_COUNT_RESULT, 0 <= (inconsistentResult = ::llc::loadImage(inconsistentInput, preserved)), "%u-bit loadImage() accepted metrics:%u x %u for %u texels. result:%i.", bcof(T), inconsistentMetrics.x, inconsistentMetrics.y, source.size(), inconsistentResult);
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_METRIC_COUNT_CURSOR, inconsistentInput.begin() != originalInconsistentInput.begin(), "%u-bit inconsistent-metrics cursor begin:%p, expected:%p.", bcof(T), inconsistentInput.begin(), originalInconsistentInput.begin());
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_METRIC_COUNT_CURSOR, inconsistentInput.size() != originalInconsistentInput.size(), "%u-bit inconsistent-metrics cursor size:%u, expected:%u.", bcof(T), inconsistentInput.size(), originalInconsistentInput.size());
 	LLC_TEST_CHECKF(errors, GRID_IMAGE_TEST_RESULT_IMAGE_METRIC_COUNT_OUTPUT, preserved.Texels.begin() != originalTexels.begin(), "%u-bit inconsistent-metrics load replaced output storage. begin:%p, expected:%p.", bcof(T), preserved.Texels.begin(), originalTexels.begin());

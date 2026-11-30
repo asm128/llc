@@ -89,8 +89,8 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 		cnst ::llc::vcst_t nonInterlacedPathView = {nonInterlacedPath.begin(), nonInterlacedPath.size()};
 
 		::llc::img8bgra interlacedImage = {}, nonInterlacedImage = {}, sourceImage = {};
-		cnst ::llc::err_t interlacedResult = ::llc::pngFileLoad(pngData, interlacedPathView, interlacedImage);
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed(interlacedResult) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), interlacedResult );
+		::llc::err_t interlacedResult;
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed((interlacedResult = ::llc::pngFileLoad(pngData, interlacedPathView, interlacedImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), interlacedResult );
 		if(::llc::failed(interlacedResult))
 			continue;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_WIDTH, 32 != pngData.Header.Size.x , "File:'%.*s', width:%u, expected:32." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.Size.x );
@@ -99,8 +99,8 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_BIT_DEPTH, pair.BitDepth != pngData.Header.BitDepth , "File:'%.*s', bit depth:%i, expected:%i." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.BitDepth, pair.BitDepth );
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_INTERLACE, 1 != pngData.Header.MethodInterlace , "File:'%.*s', interlace:%i, expected:1." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.MethodInterlace );
 
-		cnst ::llc::err_t nonInterlacedResult = ::llc::pngFileLoad(pngData, nonInterlacedPathView, nonInterlacedImage);
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed(nonInterlacedResult) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(nonInterlacedPathView), nonInterlacedResult );
+		::llc::err_t nonInterlacedResult;
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed((nonInterlacedResult = ::llc::pngFileLoad(pngData, nonInterlacedPathView, nonInterlacedImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(nonInterlacedPathView), nonInterlacedResult );
 		if(::llc::failed(nonInterlacedResult))
 			continue;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_WIDTH, 32 != pngData.Header.Size.x , "File:'%.*s', width:%u, expected:32." , LLC_VIEW_ARGS(pair.NonInterlaced), pngData.Header.Size.x );
@@ -111,8 +111,8 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 
 		::llc::au0_t source = {};
 		if_fail_fef(::llc::fileToMemory(interlacedPathView, source), "Failed to read:'%.*s'.", LLC_VIEW_ARGS(interlacedPathView));
-		cnst ::llc::err_t sourceResult = ::llc::pngFileLoad(pngData, source, sourceImage);
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_LOAD, ::llc::failed(sourceResult) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), sourceResult );
+		::llc::err_t sourceResult;
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_LOAD, ::llc::failed((sourceResult = ::llc::pngFileLoad(pngData, source, sourceImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), sourceResult );
 		if(::llc::failed(sourceResult))
 			continue;
 

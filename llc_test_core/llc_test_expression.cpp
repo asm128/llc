@@ -41,8 +41,8 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	};
 	for(cnst auto & item : cases) {
 		::llc::string output;
-		cnst ::llc::err_t result = ::llc::expressionStringFormat(item.Key, resolve, output);
-		LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_FORMAT, ::llc::failed(result) || output != item.Val, "Format:%.*s, output:%.*s.", LLC_VIEW_ARGS(item.Key), LLC_VIEW_ARGS(output));
+		::llc::err_t result;
+		LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_FORMAT, ::llc::failed((result = ::llc::expressionStringFormat(item.Key, resolve, output))) || output != item.Val, "Format:%.*s, output:%.*s.", LLC_VIEW_ARGS(item.Key), LLC_VIEW_ARGS(output));
 		if_fail_fe(::llc::append_strings(examples, "\nTemplate: \"", item.Key, "\"\nExpected: \"", item.Val, "\"\nActual:   \"", output, "\"\nResult: ", ::llc::str(result), "\n"));
 	}
 	LLC_TEST_CHECK(errors, EXPRESSION_TEST_RESULT_FORMAT, calls != 5);
@@ -57,8 +57,8 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	LLC_TEST_CHECK(errors, EXPRESSION_TEST_RESULT_REUSE, output != "prefix:23:04");
 	if_fail_fe(::llc::append_strings(examples, "\nReused tokens after hh = \"", bindings[0].Val, "\"; initial output = \"prefix:\"\nTemplate: \"", format, "\"\nExpected: \"prefix:23:04\"\nActual:   \"", output, "\"\n"));
 	cnst ::llc::sc_t * before = output.begin();
-	cnst ::llc::err_t missingResult = ::llc::expressionStringFormat("{hh}:{missing}", resolve, output);
-	LLC_TEST_CHECK(errors, EXPRESSION_TEST_RESULT_ROLLBACK, 0 <= missingResult);
+	::llc::err_t missingResult;
+	LLC_TEST_CHECK(errors, EXPRESSION_TEST_RESULT_ROLLBACK, 0 <= (missingResult = ::llc::expressionStringFormat("{hh}:{missing}", resolve, output)));
 	LLC_TEST_CHECK(errors, EXPRESSION_TEST_RESULT_ROLLBACK, output.begin() != before || output != "prefix:23:04" || output.begin()[output.size()] != 0);
 	if_fail_fe(::llc::append_strings(examples, "\nTemplate: \"{hh}:{missing}\"\nExpected: negative result; output unchanged\nResult: ", ::llc::str(missingResult), "\nActual:   \"", output, "\"\n"));
 	tokens[0].Span.End = format.size() + 1;
@@ -112,7 +112,8 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	if_fail_fe(::testExpressionFormatting(errors, outputFolder));
 	cnst ::llc::vcst_t			validExpression			= "application.test_udp";
 	::llc::SExpressionReader	validReader				= {};
-	cnst ::llc::err_t			validResult				= ::llc::expressionReaderParse(validReader, validExpression, ::llc::EXPRESSION_PARSE_LLC);
+	::llc::err_t validResult;
+	if_fail_e(validResult = ::llc::expressionReaderParse(validReader, validExpression, ::llc::EXPRESSION_PARSE_LLC));
 	always_printf("EXPRESSION input:'%.*s'; expected parse success; result:%i, tokens:%u.", LLC_VIEW_ARGS(validExpression), validResult, validReader.Reader.Token.size());
 	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_RESULT, ::llc::failed(validResult) , "Result:%i." , validResult );
 	LLC_TEST_REQUIREF(errors, EXPRESSION_TEST_RESULT_VALID_TOKEN_COUNT, 0 == validReader.Reader.Token.size() , "Expression:%.*s." , LLC_VIEW_ARGS(validExpression) );
@@ -127,24 +128,24 @@ sttc ::llc::err_t testExpressionFormatting(::llc::ATestError & errors, ::llc::vc
 	}
 
 	::llc::SExpressionReader	invalidReader			= {};
-	cnst ::llc::err_t			emptyStepResult			= ::llc::expressionReaderParseStep(invalidReader, {}, ::llc::EXPRESSION_PARSE_LLC);
-	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_STEP_RANGE, 0 <= emptyStepResult , "Result:%i." , emptyStepResult );
+	::llc::err_t emptyStepResult;
+	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_STEP_RANGE, 0 <= (emptyStepResult = ::llc::expressionReaderParseStep(invalidReader, {}, ::llc::EXPRESSION_PARSE_LLC)) , "Result:%i." , emptyStepResult );
 
 	cnst ::llc::sc_t			invalidCharacterStorage[]	= {'\"', '\x01', '\"'};
 	cnst ::llc::vcst_t			invalidCharacter			= invalidCharacterStorage;
 	invalidReader										= {};
-	cnst ::llc::err_t			invalidCharacterResult		= ::llc::expressionReaderParse(invalidReader, invalidCharacter, ::llc::EXPRESSION_PARSE_LLC);
-	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_INVALID_CHARACTER, 0 <= invalidCharacterResult , "Result:%i, byte:0x%02X." , invalidCharacterResult, (::llc::u0_t)invalidCharacter[1] );
+	::llc::err_t invalidCharacterResult;
+	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_INVALID_CHARACTER, 0 <= (invalidCharacterResult = ::llc::expressionReaderParse(invalidReader, invalidCharacter, ::llc::EXPRESSION_PARSE_LLC)) , "Result:%i, byte:0x%02X." , invalidCharacterResult, (::llc::u0_t)invalidCharacter[1] );
 
 	cnst ::llc::vcst_t			truncatedCodepoint			= "\"\\u12\"";
 	invalidReader										= {};
-	cnst ::llc::err_t			truncatedCodepointResult	= ::llc::expressionReaderParse(invalidReader, truncatedCodepoint, ::llc::EXPRESSION_PARSE_LLC);
-	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_TRUNCATED_CODEPOINT, 0 <= truncatedCodepointResult , "Result:%i, expression:%.*s." , truncatedCodepointResult, LLC_VIEW_ARGS(truncatedCodepoint) );
+	::llc::err_t truncatedCodepointResult;
+	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_TRUNCATED_CODEPOINT, 0 <= (truncatedCodepointResult = ::llc::expressionReaderParse(invalidReader, truncatedCodepoint, ::llc::EXPRESSION_PARSE_LLC)) , "Result:%i, expression:%.*s." , truncatedCodepointResult, LLC_VIEW_ARGS(truncatedCodepoint) );
 
 	cnst ::llc::vcst_t			unclosedLevel				= "application[";
 	invalidReader										= {};
-	cnst ::llc::err_t			unclosedLevelResult			= ::llc::expressionReaderParse(invalidReader, unclosedLevel, ::llc::EXPRESSION_PARSE_LLC);
+	::llc::err_t			unclosedLevelResult;
+	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_UNCLOSED_LEVEL, 0 <= (unclosedLevelResult = ::llc::expressionReaderParse(invalidReader, unclosedLevel, ::llc::EXPRESSION_PARSE_LLC)) , "Result:%i, expression:%.*s." , unclosedLevelResult, LLC_VIEW_ARGS(unclosedLevel) );
 	always_printf("EXPRESSION rejection cases (expected negative): empty parse-step=%i; quoted byte 01=%i; '%.*s'=%i; '%.*s'=%i.", emptyStepResult, invalidCharacterResult, LLC_VIEW_ARGS(truncatedCodepoint), truncatedCodepointResult, LLC_VIEW_ARGS(unclosedLevel), unclosedLevelResult);
-	LLC_TEST_CHECKF(errors, EXPRESSION_TEST_RESULT_UNCLOSED_LEVEL, 0 <= unclosedLevelResult , "Result:%i, expression:%.*s." , unclosedLevelResult, LLC_VIEW_ARGS(unclosedLevel) );
 	return 0;
 }

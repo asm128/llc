@@ -29,10 +29,10 @@ GDEFINE_ENUM_VALUED(ENUM_TEST_RESULT, WIFI_AUTH_ALIAS	, 17, "WIFI_AUTH_WPA2_ENTE
 	cnst ENUM_ALIAS_SAMPLE sampleValue = (ENUM_ALIAS_SAMPLE)7;
 	::llc::enum_definition<ENUM_ALIAS_SAMPLE> definition = {};
 	definition.Name = "ENUM_ALIAS_SAMPLE";
-	cnst ::llc::err_t primaryIndex = definition.add_value(sampleValue, "PRIMARY", "PRIMARY", "PRIMARY");
-	LLC_TEST_REQUIREF(errors, ENUM_TEST_RESULT_PRIMARY_REGISTER, primaryIndex != 0, "PRIMARY index:%i, expected:0.", primaryIndex);
-	cnst ::llc::err_t aliasIndex = definition.add_value(sampleValue, "ALIAS", "ALIAS", "Alternative name.");
-	LLC_TEST_REQUIREF(errors, ENUM_TEST_RESULT_ALIAS_REGISTER, aliasIndex != 1, "ALIAS index:%i, expected:1.", aliasIndex);
+	::llc::err_t primaryIndex;
+	LLC_TEST_REQUIREF(errors, ENUM_TEST_RESULT_PRIMARY_REGISTER, (primaryIndex = definition.add_value(sampleValue, "PRIMARY", "PRIMARY", "PRIMARY")) != 0, "PRIMARY index:%i, expected:0.", primaryIndex);
+	::llc::err_t aliasIndex;
+	LLC_TEST_REQUIREF(errors, ENUM_TEST_RESULT_ALIAS_REGISTER, (aliasIndex = definition.add_value(sampleValue, "ALIAS", "ALIAS", "Alternative name.")) != 1, "ALIAS index:%i, expected:1.", aliasIndex);
 	LLC_TEST_CHECK(errors, ENUM_TEST_RESULT_PRIMARY_LOOKUP , definition.get_value("PRIMARY") != sampleValue);
 	LLC_TEST_CHECK(errors, ENUM_TEST_RESULT_ALIAS_LOOKUP , definition.get_value("ALIAS") != sampleValue);
 	LLC_TEST_CHECK(errors, ENUM_TEST_RESULT_ALIAS_INDEX , definition.get_value_index("ALIAS") != 1);
@@ -40,15 +40,15 @@ GDEFINE_ENUM_VALUED(ENUM_TEST_RESULT, WIFI_AUTH_ALIAS	, 17, "WIFI_AUTH_WPA2_ENTE
 	LLC_TEST_CHECK(errors, ENUM_TEST_RESULT_CANONICAL_NAME , definition.get_value_label(sampleValue) != "PRIMARY");
 
 	cnst ::llc::u2_t entryCount = definition.Values.size();
-	cnst ::llc::err_t repeatResult = definition.add_value(sampleValue, "ALIAS", "ALIAS", "Alternative name.");
-	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_REPEAT_RESULT, false == ::llc::failed(repeatResult), "Repeat result:%i.", repeatResult);
+	::llc::err_t repeatResult;
+	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_REPEAT_RESULT, false == ::llc::failed((repeatResult = definition.add_value(sampleValue, "ALIAS", "ALIAS", "Alternative name."))), "Repeat result:%i.", repeatResult);
 	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_REPEAT_COUNT , entryCount != definition.Values.size() , "Entry count:%u, expected:%u.", definition.Values.size(), entryCount );
-	cnst ::llc::err_t conflictResult = definition.add_value((ENUM_ALIAS_SAMPLE)8, "ALIAS", "ALIAS", "Conflicting value.");
-	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_CONFLICT_RESULT, false == ::llc::failed(conflictResult), "Conflict result:%i.", conflictResult);
+	::llc::err_t conflictResult;
+	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_CONFLICT_RESULT, false == ::llc::failed((conflictResult = definition.add_value((ENUM_ALIAS_SAMPLE)8, "ALIAS", "ALIAS", "Conflicting value."))), "Conflict result:%i.", conflictResult);
 	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_CONFLICT_COUNT , entryCount != definition.Values.size() , "Entry count:%u, expected:%u.", definition.Values.size(), entryCount );
 	LLC_TEST_CHECK(errors, ENUM_TEST_RESULT_CONFLICT_VALUE , definition.get_value("ALIAS") != sampleValue);
-	cnst ::llc::err_t automaticResult = definition.add_value_auto("NEXT", "NEXT", "NEXT");
-	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_AUTO_INDEX , automaticResult != 2 , "NEXT index:%i, expected:2.", automaticResult );
+	::llc::err_t automaticResult;
+	LLC_TEST_CHECKF(errors, ENUM_TEST_RESULT_AUTO_INDEX , (automaticResult = definition.add_value_auto("NEXT", "NEXT", "NEXT")) != 2 , "NEXT index:%i, expected:2.", automaticResult );
 	LLC_TEST_CHECK(errors, ENUM_TEST_RESULT_AUTO_VALUE , definition.get_value("NEXT") != (ENUM_ALIAS_SAMPLE)1);
 
 	LLC_TEST_CHECK(errors, ENUM_TEST_RESULT_ALIGN_X_ALIAS , ::llc::get_enum<::llc::ALIGN>().get_value("XCENTER") != ::llc::ALIGN_HCENTER);

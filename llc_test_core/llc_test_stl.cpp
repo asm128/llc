@@ -73,9 +73,11 @@ sttc ::llc::err_t testSTLGeometry(::llc::ATestError & errors, ::llc::vcst_t outp
 		::llc::string path;
 		if_fail_fe(::llc::pathNameCompose(folder, filenames[iShape], path));
 		::llc::SSTLFile loaded;
-		cnst ::llc::err_t result = ::llc::stlFileLoad(path, loaded);
-		LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_GEOMETRY_ROUNDTRIP, result < 0 || loaded.Triangles.size() != count, "File:%.*s, result:%i, triangles:%u, expected:%u.", LLC_VIEW_ARGS(path), result, loaded.Triangles.size(), count);
-		cnst bool different = 0 != memcmp(loaded.Triangles.begin(), expected.begin(), expected.byte_count());
+		::llc::err_t result;
+		LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_GEOMETRY_ROUNDTRIP, (result = ::llc::stlFileLoad(path, loaded)) < 0 || loaded.Triangles.size() != count, "File:%.*s, result:%i, triangles:%u, expected:%u.", LLC_VIEW_ARGS(path), result, loaded.Triangles.size(), count);
+		cnst ::llc::vcu0_t loadedTriangleBytes = {(::llc::u0_c*)loaded.Triangles.begin(), loaded.Triangles.byte_count()};
+		cnst ::llc::vcu0_t expectedTriangleBytes = {(::llc::u0_c*)expected.begin(), expected.byte_count()};
+		cnst bool different = loadedTriangleBytes != expectedTriangleBytes;
 		LLC_TEST_CHECK(errors, STL_TEST_RESULT_GEOMETRY_ROUNDTRIP, different);
 		always_printf("STL geometry %.*s: vertices:%u, source triangles:%u, omitted collapsed triangles:%u, saved/loaded triangles:%u/%u, bytes:%u, comparison:%s. Box dimensions:40x30x20; sphere radius:20, cells:32x16. Units are application-defined.", LLC_VIEW_ARGS(filenames[iShape]), geometry.Positions.size(), geometry.PositionIndices.size() / 3, collapsed, count, loaded.Triangles.size(), serialized.size(), different ? "FAIL" : "PASS");
 	}
@@ -109,13 +111,15 @@ sttc ::llc::err_t testSTLGeometry(::llc::ATestError & errors, ::llc::vcst_t outp
 
 	::llc::vcu0_t					mutableHeader				= {};
 	::llc::view<::llc::SSTLTriangle>	mutableTriangles			= {};
-	cnst ::llc::err_t				mutableResult				= ::llc::stlFileLoad((::llc::vu0_t)serialized, mutableHeader, mutableTriangles);
-	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_MUTABLE_RESULT, mutableResult != (::llc::err_t)(COUNT_SIZE + payloadSize) , "Result:%i, expected:%u." , mutableResult, COUNT_SIZE + payloadSize );
+	::llc::err_t mutableResult;
+	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_MUTABLE_RESULT, (mutableResult = ::llc::stlFileLoad((::llc::vu0_t)serialized, mutableHeader, mutableTriangles)) != (::llc::err_t)(COUNT_SIZE + payloadSize) , "Result:%i, expected:%u." , mutableResult, COUNT_SIZE + payloadSize );
 	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_MUTABLE_HEADER, mutableHeader.size() != HEADER_SIZE , "Size:%u, expected:%u." , mutableHeader.size(), HEADER_SIZE );
 	LLC_TEST_CHECKF(errors, STL_TEST_RESULT_MUTABLE_HEADER, mutableHeader.begin() != serialized.begin() , "Begin:%p, expected:%p." , mutableHeader.begin(), serialized.begin() );
 	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_MUTABLE_TRIANGLE_COUNT, mutableTriangles.size() != triangleCount , "Count:%u, expected:%u." , mutableTriangles.size(), triangleCount );
 	LLC_TEST_CHECKF(errors, STL_TEST_RESULT_MUTABLE_TRIANGLE_COUNT, (::llc::uP_t)mutableTriangles.begin() != (::llc::uP_t)&serialized[HEADER_SIZE + COUNT_SIZE] , "Begin:%p, expected:%p." , mutableTriangles.begin(), &serialized[HEADER_SIZE + COUNT_SIZE] );
-	LLC_TEST_CHECK(errors, STL_TEST_RESULT_MUTABLE_TRIANGLE_VALUE, 0 != memcmp(mutableTriangles.begin(), expected, payloadSize));
+	cnst ::llc::vcu0_t mutableTriangleBytes = {(::llc::u0_c*)mutableTriangles.begin(), mutableTriangles.byte_count()};
+	cnst ::llc::vcu0_t expectedTriangleBytes = {(::llc::u0_c*)expected, payloadSize};
+	LLC_TEST_CHECK(errors, STL_TEST_RESULT_MUTABLE_TRIANGLE_VALUE, mutableTriangleBytes != expectedTriangleBytes);
 	for(::llc::u2_t iTriangle = 0; iTriangle < triangleCount; ++iTriangle) {
 		always_printf("STL triangle:%u; normal actual:{%g,%g,%g}, expected:{%g,%g,%g}; attribute actual:0x%04X expected:0x%04X.", iTriangle, (double)mutableTriangles[iTriangle].Normal.x, (double)mutableTriangles[iTriangle].Normal.y, (double)mutableTriangles[iTriangle].Normal.z, (double)expected[iTriangle].Normal.x, (double)expected[iTriangle].Normal.y, (double)expected[iTriangle].Normal.z, mutableTriangles[iTriangle].Attribute, expected[iTriangle].Attribute);
 	}
@@ -129,13 +133,14 @@ sttc ::llc::err_t testSTLGeometry(::llc::ATestError & errors, ::llc::vcst_t outp
 
 	::llc::vcu0_t					constHeader				= {};
 	::llc::view<cnst ::llc::SSTLTriangle>	constTriangles	= {};
-	cnst ::llc::err_t				constResult				= ::llc::stlFileLoad((::llc::vcu0_t)serialized, constHeader, constTriangles);
-	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_CONST_RESULT, constResult != (::llc::err_t)(COUNT_SIZE + payloadSize) , "Result:%i, expected:%u." , constResult, COUNT_SIZE + payloadSize );
+	::llc::err_t constResult;
+	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_CONST_RESULT, (constResult = ::llc::stlFileLoad((::llc::vcu0_t)serialized, constHeader, constTriangles)) != (::llc::err_t)(COUNT_SIZE + payloadSize) , "Result:%i, expected:%u." , constResult, COUNT_SIZE + payloadSize );
 	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_CONST_HEADER, constHeader.size() != HEADER_SIZE , "Size:%u, expected:%u." , constHeader.size(), HEADER_SIZE );
 	LLC_TEST_CHECKF(errors, STL_TEST_RESULT_CONST_HEADER, constHeader.begin() != serialized.begin() , "Begin:%p, expected:%p." , constHeader.begin(), serialized.begin() );
 	LLC_TEST_REQUIREF(errors, STL_TEST_RESULT_CONST_TRIANGLE_COUNT, constTriangles.size() != triangleCount , "Count:%u, expected:%u." , constTriangles.size(), triangleCount );
 	LLC_TEST_CHECKF(errors, STL_TEST_RESULT_CONST_TRIANGLE_COUNT, (::llc::uP_t)constTriangles.begin() != (::llc::uP_t)&serialized[HEADER_SIZE + COUNT_SIZE] , "Begin:%p, expected:%p." , constTriangles.begin(), &serialized[HEADER_SIZE + COUNT_SIZE] );
-	LLC_TEST_CHECK(errors, STL_TEST_RESULT_CONST_TRIANGLE_VALUE, 0 != memcmp(constTriangles.begin(), expected, payloadSize));
+	cnst ::llc::vcu0_t constTriangleBytes = {(::llc::u0_c*)constTriangles.begin(), constTriangles.byte_count()};
+	LLC_TEST_CHECK(errors, STL_TEST_RESULT_CONST_TRIANGLE_VALUE, constTriangleBytes != expectedTriangleBytes);
 
 	::llc::u0_t						headerSentinelStorage[]		= {0xA5U};
 	::llc::SSTLTriangle			triangleSentinelStorage[1]	= {};
@@ -143,8 +148,8 @@ sttc ::llc::err_t testSTLGeometry(::llc::ATestError & errors, ::llc::vcst_t outp
 		::llc::vcu0_t					headerSentinel				= headerSentinelStorage;
 		::llc::view<cnst ::llc::SSTLTriangle>	triangleSentinel		= triangleSentinelStorage;
 		cnst ::llc::vcu0_t				truncated					= {serialized.begin(), byteCount};
-		cnst ::llc::err_t				result						= ::llc::stlFileLoad(truncated, headerSentinel, triangleSentinel);
-		LLC_TEST_CHECKF(errors, STL_TEST_RESULT_TRUNCATED_RESULT, 0 <= result , "Accepted bytes:%u of %u. Result:%i." , byteCount, serialized.size(), result );
+		::llc::err_t result;
+		LLC_TEST_CHECKF(errors, STL_TEST_RESULT_TRUNCATED_RESULT, 0 <= (result = ::llc::stlFileLoad(truncated, headerSentinel, triangleSentinel)) , "Accepted bytes:%u of %u. Result:%i." , byteCount, serialized.size(), result );
 		LLC_TEST_CHECKF(errors, STL_TEST_RESULT_TRUNCATED_HEADER, headerSentinel.begin() != headerSentinelStorage , "Bytes:%u, begin:%p, expected:%p." , byteCount, headerSentinel.begin(), headerSentinelStorage );
 		LLC_TEST_CHECKF(errors, STL_TEST_RESULT_TRUNCATED_HEADER, headerSentinel.size() != ::llc::size(headerSentinelStorage) , "Bytes:%u, count:%u, expected:%u." , byteCount, headerSentinel.size(), ::llc::u2_t(::llc::size(headerSentinelStorage)) );
 		LLC_TEST_CHECKF(errors, STL_TEST_RESULT_TRUNCATED_TRIANGLES, triangleSentinel.begin() != triangleSentinelStorage , "Bytes:%u, begin:%p, expected:%p." , byteCount, triangleSentinel.begin(), triangleSentinelStorage );

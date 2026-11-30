@@ -112,7 +112,8 @@ sttc ::llc::err_t testStringArrayScan(::llc::ATestError & errors) {
 
 tplt<tpnm TString>
 sttc bool stringMismatch(cnst TString & value, ::llc::vcst_t expected) {
-	rtrn value.size() != expected.size() || (value.size() && 0 != memcmp(value.begin(), expected.begin(), value.size()));
+	cnst ::llc::vcst_t actual = value;
+	rtrn actual != expected;
 }
 
 tplt<tpnm T, ::llc::u2_t N>
@@ -207,34 +208,34 @@ sttc ::llc::err_t testCharacterCase(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CHARACTER_LOWERCASE, '7' != digitCharacter , "tolower('7'):%c, expected:7.", digitCharacter);
 
 	::llc::sc_t		upperStorage[]		= {'a', 'Z', 0, 'm', '-', '7'};
-	cnst ::llc::err_t upperResult		= ::llc::toupper({upperStorage});
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_UPPERCASE, upperResult , "Uppercase view result:%i.", upperResult);
+	::llc::err_t upperResult;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_UPPERCASE, (upperResult = ::llc::toupper({upperStorage})) , "Uppercase view result:%i.", upperResult);
 	::llc::sc_c expectedUpper[] = {'A', 'Z', 0, 'M', '-', '7'};
 	for(::llc::u2_t iCharacter = 0; iCharacter < ::llc::size(expectedUpper); ++iCharacter) {
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_UPPERCASE, upperStorage[iCharacter] != expectedUpper[iCharacter] , "Uppercase view[%u]:%i, expected:%i." , iCharacter, upperStorage[iCharacter], expectedUpper[iCharacter]);
 	}
 
 	::llc::sc_t		lowerStorage[]		= {'A', 'z', 0, 'M', '_', '7'};
-	cnst ::llc::err_t lowerResult		= ::llc::tolower({lowerStorage});
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_LOWERCASE, lowerResult , "Lowercase view result:%i.", lowerResult);
+	::llc::err_t lowerResult;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_LOWERCASE, (lowerResult = ::llc::tolower({lowerStorage})) , "Lowercase view result:%i.", lowerResult);
 	::llc::sc_c expectedLower[] = {'a', 'z', 0, 'm', '_', '7'};
 	for(::llc::u2_t iCharacter = 0; iCharacter < ::llc::size(expectedLower); ++iCharacter) {
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_LOWERCASE, lowerStorage[iCharacter] != expectedLower[iCharacter] , "Lowercase view[%u]:%i, expected:%i." , iCharacter, lowerStorage[iCharacter], expectedLower[iCharacter]);
 	}
 
 	::llc::view<::llc::sc_t> emptyView = {};
-	cnst ::llc::err_t emptyUpperResult = ::llc::toupper(emptyView);
-	cnst ::llc::err_t emptyLowerResult = ::llc::tolower(emptyView);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_CASE_VIEW, emptyUpperResult , "Empty uppercase view result:%i.", emptyUpperResult);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_LOWER_CASE_VIEW, emptyLowerResult , "Empty lowercase view result:%i.", emptyLowerResult);
+	::llc::err_t emptyUpperResult;
+	::llc::err_t emptyLowerResult;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_CASE_VIEW, (emptyUpperResult = ::llc::toupper(emptyView)) , "Empty uppercase view result:%i.", emptyUpperResult);
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_LOWER_CASE_VIEW, (emptyLowerResult = ::llc::tolower(emptyView)) , "Empty lowercase view result:%i.", emptyLowerResult);
 	rtrn 0;
 }
 
 sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	::llc::sc_c		digits[]			= {'4', '2', '9', 'x'};
 	::llc::u3_t		parsedValue		= {};
-	cnst ::llc::err_t parsedCount		= ::llc::stoull({digits}, parsedValue);
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT, 3 != parsedCount , "Parsed count:%i, expected:3.", parsedCount);
+	::llc::err_t parsedCount;
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT, 3 != (parsedCount = ::llc::stoull({digits}, parsedValue)) , "Parsed count:%i, expected:3.", parsedCount);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT_VALUE, 429 != parsedValue , "Parsed value:%" LLC_FMT_U3 ", expected:429.", parsedValue);
 
 	stct SCamelCase {
@@ -251,8 +252,8 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 		};
 	for(::llc::u2_t iCase = 0; iCase < ::llc::size(cases); ++iCase) {
 		::llc::string actual = {};
-		cnst ::llc::err_t result = ::llc::camelCase(cases[iCase].Input, actual);
-		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE_RESULT, ::llc::failed(result) , "Case:%u, result:%i, input:'%.*s'." , iCase, result, LLC_VIEW_ARGS(cases[iCase].Input));
+		::llc::err_t result;
+		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE_RESULT, ::llc::failed((result = ::llc::camelCase(cases[iCase].Input, actual))) , "Case:%u, result:%i, input:'%.*s'." , iCase, result, LLC_VIEW_ARGS(cases[iCase].Input));
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE, stringMismatch(actual, cases[iCase].Expected) , "Case:%u, input:'%.*s', actual:'%.*s', expected:'%.*s'." , iCase , LLC_VIEW_ARGS(cases[iCase].Input) , LLC_VIEW_ARGS(actual) , LLC_VIEW_ARGS(cases[iCase].Expected) );
 	}
 	rtrn 0;

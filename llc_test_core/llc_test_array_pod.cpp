@@ -92,8 +92,7 @@ GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_POP_BACK, 85, "Free pop_back() d
 
 tplt<tpnm TCall>
 sttc ::llc::err_t podExpectedFailure(TCall call) {
-	cnst ::llc::err_t result = call();
-	rtrn result;
+	rtrn call();
 }
 
 tplT 
@@ -189,16 +188,16 @@ tplT
 sttc ::llc::err_t testPodReserveResize(::llc::ATestError & errors) {
 	T expected[] = {T(1), T(2), T(3)};
 	::llc::apod<T> values{expected};
-	cnst ::llc::err_t capacity = values.reserve(32);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESERVE_GROW, capacity < 32 , "reserve capacity mismatch. actual:%i, requested:32." , capacity );
+	::llc::err_t capacity;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESERVE_GROW, (capacity = values.reserve(32)) < 32 , "reserve capacity mismatch. actual:%i, requested:32." , capacity );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_RESERVE_PRESERVE, values, {expected}));
 	cnst ::llc::view<T> reservedStorage = values;
-	cnst ::llc::err_t stableCapacity = values.reserve(16);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESERVE_STABLE, stableCapacity != capacity , "Satisfied reserve capacity:%i, expected:%i.", stableCapacity, capacity );
+	::llc::err_t stableCapacity;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESERVE_STABLE, (stableCapacity = values.reserve(16)) != capacity , "Satisfied reserve capacity:%i, expected:%i.", stableCapacity, capacity );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESERVE_STABLE, values.begin() != reservedStorage.begin() , "Satisfied reserve moved storage. address:%p, expected:%p.", values.begin(), reservedStorage.begin() );
 
-	::llc::err_t result = values.resize(5, T(9));
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_COUNT, result != 5 , "Filled resize result:%i, expected:5.", result );
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_COUNT, (result = values.resize(5, T(9))) != 5 , "Filled resize result:%i, expected:5.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_COUNT, values.size() != 5 , "Filled resize count:%u, expected:5.", values.size() );
 	for(::llc::u2_t iValue = 0; iValue < values.size() && iValue < 3; ++iValue) {
 		LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_PRESERVE, values[iValue] != expected[iValue] , "Growth changed element:%u value:%" LLC_FMT_S3 ", expected:%" LLC_FMT_S3 "." , iValue, (::llc::s3_t)values[iValue], (::llc::s3_t)expected[iValue] );
@@ -206,8 +205,8 @@ sttc ::llc::err_t testPodReserveResize(::llc::ATestError & errors) {
 	for(::llc::u2_t iValue = 3; iValue < values.size() && iValue < 5; ++iValue) {
 		LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_FILL, values[iValue] != T(9) , "Growth fill element:%u value:%" LLC_FMT_S3 ", expected:9." , iValue, (::llc::s3_t)values[iValue] );
 	}
-	result = values.resize(2);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_COUNT, result != 2 , "Shrinking resize result:%i, expected:2.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_COUNT, (result = values.resize(2)) != 2 , "Shrinking resize result:%i, expected:2.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_COUNT, values.size() != 2 , "Shrinking resize count:%u, expected:2.", values.size() );
 	T expectedShrink[] = {T(1), T(2)};
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_RESIZE_PRESERVE, values, {expectedShrink}));
@@ -215,17 +214,17 @@ sttc ::llc::err_t testPodReserveResize(::llc::ATestError & errors) {
 
 	::llc::apod<T> bits;
 	stxp ::llc::u2_t elementBits = szof(T) * 8U;
-	result = bits.resize_bits(0);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, result , "Zero-bit resize result:%i, expected:0.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, (result = bits.resize_bits(0)) , "Zero-bit resize result:%i, expected:0.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, bits.size() , "Zero-bit resize count:%u, expected:0.", bits.size() );
-	result = bits.resize_bits(1);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, result != 1 , "One-bit resize result:%i, expected:1.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, (result = bits.resize_bits(1)) != 1 , "One-bit resize result:%i, expected:1.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, bits.size() != 1 , "One-bit resize count:%u, expected:1.", bits.size() );
-	result = bits.resize_bits(elementBits);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, result != 1 , "Exact-element resize result:%i, expected:1.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, (result = bits.resize_bits(elementBits)) != 1 , "Exact-element resize result:%i, expected:1.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, bits.size() != 1 , "Exact-element resize count:%u, expected:1.", bits.size() );
-	result = bits.resize_bits(elementBits + 1);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, result != 2 , "Rounded-bit resize result:%i, expected:2.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, (result = bits.resize_bits(elementBits + 1)) != 2 , "Rounded-bit resize result:%i, expected:2.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RESIZE_BITS, bits.size() != 2 , "Rounded-bit resize count:%u, expected:2.", bits.size() );
 	rtrn 0;
 }
@@ -233,32 +232,33 @@ sttc ::llc::err_t testPodReserveResize(::llc::ATestError & errors) {
 tplT 
 sttc ::llc::err_t testPodAppend(::llc::ATestError & errors) {
 	::llc::apod<T> values = {T(1), T(2)};
-	::llc::err_t result = values.push_back(T(3));
+	::llc::err_t result;
+	if_fail_e(result = values.push_back(T(3)));
 	T expectedPush[] = {T(1), T(2), T(3)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_PUSH_BACK, result != 2 , "Push-back index:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_PUSH_BACK, values, {expectedPush}));
 
 	T pointerTail[] = {T(4), T(5)};
-	result = values.append(pointerTail, 2);
+	if_fail_e(result = values.append(pointerTail, 2));
 	T expectedPointer[] = {T(1), T(2), T(3), T(4), T(5)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_POINTER, result != 2 , "Pointer append count:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_POINTER, values, {expectedPointer}));
 
 	T arrayTail[] = {T(6), T(7)};
-	result = values.append(arrayTail);
+	if_fail_e(result = values.append(arrayTail));
 	T expectedArray[] = {T(1), T(2), T(3), T(4), T(5), T(6), T(7)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_ARRAY, result != 2 , "Array append count:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_ARRAY, values, {expectedArray}));
 
 	T viewTail[] = {T(8), T(9)};
 	::llc::view<cnst T> tailView{viewTail};
-	result = values.append(tailView);
+	if_fail_e(result = values.append(tailView));
 	T expectedView[] = {T(1), T(2), T(3), T(4), T(5), T(6), T(7), T(8), T(9)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_VIEW, result != 2 , "View append count:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_VIEW, values, {expectedView}));
 	cnst ::llc::view<T> storageBeforeEmpty = values;
-	result = values.append(nullptr, 0);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_EMPTY, result != 9 , "Empty append index:%i, expected:9.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_EMPTY, (result = values.append(nullptr, 0)) != 9 , "Empty append index:%i, expected:9.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_EMPTY, values.size() != 9 , "Empty append count:%u, expected:9.", values.size() );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_EMPTY, values.begin() != storageBeforeEmpty.begin() , "Empty append moved storage. address:%p, expected:%p.", values.begin(), storageBeforeEmpty.begin() );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(values) , "append terminator mismatch. size:%u, terminator:%" LLC_FMT_S3 "." , values.size(), (::llc::s3_t)values.begin()[values.size()] );
@@ -267,7 +267,7 @@ sttc ::llc::err_t testPodAppend(::llc::ATestError & errors) {
 	T secondChain[] = {T(3), T(4), T(5)};
 	::llc::view<cnst T> chains[] = {{firstChain}, {}, {secondChain}};
 	::llc::apod<T> chained = {T(9)};
-	result = chained.append(chains);
+	if_fail_e(result = chained.append(chains));
 	T expectedChains[] = {T(9), T(1), T(2), T(3), T(4), T(5)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_CHAINS, result != 5 , "Chained append written:%i, expected:5.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_CHAINS, chained, {expectedChains}));
@@ -278,7 +278,7 @@ sttc ::llc::err_t testPodAppend(::llc::ATestError & errors) {
 		cnst ::llc::view<cnst T> joinFields[] = {{joinLeft}, {joinRight}};
 		cnst ::llc::view<cnst ::llc::view<cnst T>> joinView = joinFields;
 		::llc::apod<T> joined;
-		result = ::llc::join(joined, T(0), joinView);
+		if_fail_e(result = ::llc::join(joined, T(0), joinView));
 		T expectedJoin[] = {T(1), T(2), T(0), T(3)};
 		LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_GENERIC_MULTIPLE, result != 4 , "Generic join written:%i, expected:4.", result );
 		if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_GENERIC_MULTIPLE, joined, {expectedJoin}));
@@ -289,16 +289,16 @@ sttc ::llc::err_t testPodStringAppend(::llc::ATestError & errors) {
 	cnst ::llc::vcst_t expectedAppendArray = "seedab", expectedAppendView = "seedabxyz", expectedAppendElement = "seedabxyz!";
 	cnst ::llc::vcst_t expectedJoinEmpty = "seed:", expectedJoinSingle = "seed:one", expectedJoinMultiple = "seed:one|two|";
 	::llc::asc_t text = {'s', 'e', 'e', 'd'};
-	::llc::err_t result = ::llc::append_string(text, "ab");
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ARRAY, result != 2 , "Array string append written:%i, expected:2.", result );
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ARRAY, (result = ::llc::append_string(text, "ab")) != 2 , "Array string append written:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ARRAY, text, expectedAppendArray));
 
-	result = ::llc::append_string(text, "xyz");
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_VIEW, result != 3 , "View string append written:%i, expected:3.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_VIEW, (result = ::llc::append_string(text, "xyz")) != 3 , "View string append written:%i, expected:3.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_VIEW, text, expectedAppendView));
 
-	result = ::llc::append_string(text, '!');
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ELEMENT, result != 1 , "Element string append written:%i, expected:1.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ELEMENT, (result = ::llc::append_string(text, '!')) != 1 , "Element string append written:%i, expected:1.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_STRING_ELEMENT, text, expectedAppendElement));
 
 	::llc::function<::llc::err_t(::llc::asc_t&)> formatter = [](::llc::asc_t & output) {
@@ -306,18 +306,18 @@ sttc ::llc::err_t testPodStringAppend(::llc::ATestError & errors) {
 		rtrn 2;
 	};
 	::llc::string joined = "seed:";
-	result = ::llc::join(joined, '|', {});
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_EMPTY, result , "Empty join written:%i, expected:0.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_EMPTY, (result = ::llc::join(joined, '|', {})) , "Empty join written:%i, expected:0.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_EMPTY, joined, expectedJoinEmpty));
 
 	cnst ::llc::vcst_t single[] = {"one",};
-	result = ::llc::join(joined, '|', single);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_SINGLE, result != 3 , "Single join written:%i, expected:3.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_SINGLE, (result = ::llc::join(joined, '|', single)) != 3 , "Single join written:%i, expected:3.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_SINGLE, joined, expectedJoinSingle));
 
 	cnst ::llc::vcst_t multiple[] = {"", "two", ""};
-	result = ::llc::join(joined, '|', multiple);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_MULTIPLE, result != 5 , "Multiple join written:%i, expected:5.", result );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_JOIN_MULTIPLE, (result = ::llc::join(joined, '|', multiple)) != 5 , "Multiple join written:%i, expected:5.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_JOIN_MULTIPLE, joined, expectedJoinMultiple));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(text) , "String append terminator:%i, expected:0.", text.begin()[text.size()] );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(joined) , "Joined string terminator:%i, expected:0.", joined.begin()[joined.size()] );
@@ -328,14 +328,15 @@ tplT
 sttc ::llc::err_t testPodPopBack(::llc::ATestError & errors) {
 	::llc::apod<T> values = {T(1), T(2), T(3)};
 	T removed = {};
-	::llc::err_t result = values.pop_back(removed);
+	::llc::err_t result;
+	if_fail_e(result = values.pop_back(removed));
 	T expectedValue[] = {T(1), T(2)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_POP_BACK_VALUE, result != 2 , "Pop-back-with-value result:%i, expected:2.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_POP_BACK_VALUE, removed != T(3) , "Pop-back removed:%" LLC_FMT_S3 ", expected:3.", (::llc::s3_t)removed );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_VALUE, values, {expectedValue}));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(values) , "pop_back(value) terminator mismatch. size:%u, terminator:%" LLC_FMT_S3 "." , values.size(), (::llc::s3_t)values.begin()[values.size()] );
 
-	result = values.pop_back();
+	if_fail_e(result = values.pop_back());
 	T expected[] = {T(1)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_POP_BACK, result != 1 , "Pop-back result:%i, expected:1.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK, values, {expected}));
@@ -348,17 +349,18 @@ sttc ::llc::err_t testPodInsert(::llc::ATestError & errors) {
 	::llc::apod<T> values = {T(2), T(4)};
 	values.reserve(16);
 	cnst ::llc::view<T> reservedStorage = values;
-	::llc::err_t result = values.insert(0, T(1));
+	::llc::err_t result;
+	if_fail_e(result = values.insert(0, T(1)));
 	T expectedFront[] = {T(1), T(2), T(4)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_FRONT_VALUE, result != 3 , "Front insertion result:%i, expected:3.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_FRONT_VALUE, values.begin() != reservedStorage.begin() , "Front insertion moved storage. begin:%p, expected:%p.", values.begin(), reservedStorage.begin() );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_FRONT_VALUE, values, {expectedFront}));
-	result = values.insert(2, T(3));
+	if_fail_e(result = values.insert(2, T(3)));
 	T expectedMiddle[] = {T(1), T(2), T(3), T(4)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_MIDDLE_VALUE, result != 4 , "Middle insertion result:%i, expected:4.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_MIDDLE_VALUE, values.begin() != reservedStorage.begin() , "Middle insertion moved storage. begin:%p, expected:%p.", values.begin(), reservedStorage.begin() );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_MIDDLE_VALUE, values, {expectedMiddle}));
-	result = values.insert(values.size(), T(5));
+	if_fail_e(result = values.insert(values.size(), T(5)));
 	T expectedEnd[] = {T(1), T(2), T(3), T(4), T(5)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_END_VALUE, result != 5 , "End insertion result:%i, expected:5.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_END_VALUE, values.begin() != reservedStorage.begin() , "End insertion moved storage. begin:%p, expected:%p.", values.begin(), reservedStorage.begin() );
@@ -368,8 +370,8 @@ sttc ::llc::err_t testPodInsert(::llc::ATestError & errors) {
 	cnst ::llc::u2_t capacity = reallocated.reserve(reallocated.size());
 	if_fail_fe(reallocated.resize(capacity, T(8)));
 	cnst ::llc::view<T> previousStorage = reallocated;
-	result = reallocated.insert(1, T(2));
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_VALUE_REALLOCATE, result != (::llc::err_t)capacity + 1 , "Reallocating value insertion result:%i, expected:%u.", result, capacity + 1 );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_VALUE_REALLOCATE, (result = reallocated.insert(1, T(2))) != (::llc::err_t)capacity + 1 , "Reallocating value insertion result:%i, expected:%u.", result, capacity + 1 );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_VALUE_REALLOCATE, reallocated.size() != capacity + 1 , "Reallocating value insertion count:%u, expected:%u.", reallocated.size(), capacity + 1 );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_VALUE_REALLOCATE, reallocated.begin() == previousStorage.begin() , "Reallocating value insertion retained address:%p.", reallocated.begin() );
 	T expectedReallocated[] = {T(1), T(2), T(3)};
@@ -381,17 +383,17 @@ sttc ::llc::err_t testPodInsert(::llc::ATestError & errors) {
 	::llc::apod<T> chains = {T(4), T(8)};
 	chains.reserve(32);
 	T pointerValues[] = {T(1), T(2), T(3)};
-	result = chains.insert(0, pointerValues, 3);
+	if_fail_e(result = chains.insert(0, pointerValues, 3));
 	T expectedPointer[] = {T(1), T(2), T(3), T(4), T(8)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_POINTER, result != 5 , "Pointer insertion result:%i, expected:5.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_POINTER, chains, {expectedPointer}));
 	T arrayValues[] = {T(5), T(6)};
-	result = chains.insert(4, arrayValues);
+	if_fail_e(result = chains.insert(4, arrayValues));
 	T expectedArray[] = {T(1), T(2), T(3), T(4), T(5), T(6), T(8)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_ARRAY, result != 7 , "Array insertion result:%i, expected:7.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_ARRAY, chains, {expectedArray}));
 	T viewValues[] = {T(7)};
-	result = chains.insert(chains.size() - 1, viewValues);
+	if_fail_e(result = chains.insert(chains.size() - 1, viewValues));
 	T expectedView[] = {T(1), T(2), T(3), T(4), T(5), T(6), T(7), T(8)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_VIEW, result != 8 , "View insertion result:%i, expected:8.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_VIEW, chains, {expectedView}));
@@ -402,8 +404,8 @@ sttc ::llc::err_t testPodInsert(::llc::ATestError & errors) {
 	if_fail_fe(chainReallocated.resize(chainCapacity, T(8)));
 	cnst ::llc::view<T> previousChainStorage = chainReallocated;
 	T inserted[] = {T(2), T(3)};
-	result = chainReallocated.insert(1, inserted, 2);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_CHAIN_REALLOCATE, result != (::llc::err_t)chainCapacity + 2 , "Reallocating chain insertion result:%i, expected:%u.", result, chainCapacity + 2 );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_CHAIN_REALLOCATE, (result = chainReallocated.insert(1, inserted, 2)) != (::llc::err_t)chainCapacity + 2 , "Reallocating chain insertion result:%i, expected:%u.", result, chainCapacity + 2 );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_CHAIN_REALLOCATE, chainReallocated.size() != chainCapacity + 2 , "Reallocating chain insertion count:%u, expected:%u.", chainReallocated.size(), chainCapacity + 2 );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_CHAIN_REALLOCATE, chainReallocated.begin() == previousChainStorage.begin() , "Reallocating chain insertion retained address:%p.", chainReallocated.begin() );
 	T expectedChainReallocated[] = {T(1), T(2), T(3), T(4)};
@@ -417,33 +419,34 @@ sttc ::llc::err_t testPodInsert(::llc::ATestError & errors) {
 tplT 
 sttc ::llc::err_t testPodRemove(::llc::ATestError & errors) {
 	::llc::apod<T> ordered = {T(1), T(2), T(3), T(4), T(5)};
-	::llc::err_t result = ordered.remove(0);
+	::llc::err_t result;
+	if_fail_e(result = ordered.remove(0));
 	T expectedFront[] = {T(2), T(3), T(4), T(5)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_REMOVE_FRONT, result != 4 , "Ordered front removal result:%i, expected:4.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_FRONT, ordered, {expectedFront}));
-	result = ordered.remove(1);
+	if_fail_e(result = ordered.remove(1));
 	T expectedMiddle[] = {T(2), T(4), T(5)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_REMOVE_MIDDLE, result != 3 , "Ordered middle removal result:%i, expected:3.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_MIDDLE, ordered, {expectedMiddle}));
-	result = ordered.remove(ordered.size() - 1);
+	if_fail_e(result = ordered.remove(ordered.size() - 1));
 	T expectedEnd[] = {T(2), T(4)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_REMOVE_END, result != 2 , "Ordered end removal result:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_END, ordered, {expectedEnd}));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(ordered) , "ordered removal terminator mismatch. size:%u, terminator:%" LLC_FMT_S3 "." , ordered.size(), (::llc::s3_t)ordered.begin()[ordered.size()] );
 
 	::llc::apod<T> unordered = {T(1), T(2), T(3), T(4)};
-	result = unordered.remove_unordered(1);
+	if_fail_e(result = unordered.remove_unordered(1));
 	T expectedUnordered[] = {T(1), T(4), T(3)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_REMOVE_UNORDERED_MIDDLE, result != 3 , "Unordered middle removal result:%i, expected:3.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_UNORDERED_MIDDLE, unordered, {expectedUnordered}));
-	result = unordered.remove_unordered(unordered.size() - 1);
+	if_fail_e(result = unordered.remove_unordered(unordered.size() - 1));
 	T expectedUnorderedEnd[] = {T(1), T(4)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_REMOVE_UNORDERED_END, result != 2 , "Unordered end removal result:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_UNORDERED_END, unordered, {expectedUnorderedEnd}));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(unordered) , "unordered removal terminator mismatch. size:%u, terminator:%" LLC_FMT_S3 "." , unordered.size(), (::llc::s3_t)unordered.begin()[unordered.size()] );
 
 	::llc::apod<T> erased = {T(1), T(2), T(3), T(4)};
-	result = erased.erase(&erased[1]);
+	if_fail_e(result = erased.erase(&erased[1]));
 	T expectedErased[] = {T(1), T(3), T(4)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ERASE, result != 3 , "Addressed removal result:%i, expected:3.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_ERASE, erased, {expectedErased}));
@@ -456,50 +459,39 @@ sttc ::llc::err_t testPodFailures(::llc::ATestError & errors) {
 	::llc::apod<T> empty;
 	cnst ::llc::view<cnst T> emptyView;
 	T removed = T(7);
-	::llc::err_t result = podExpectedFailure([&empty]() { rtrn empty.pop_back(); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY, result, empty, emptyView, {}));
-	result = podExpectedFailure([&empty, &removed]() { rtrn empty.pop_back(removed); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY_VALUE, result, empty, emptyView, {}));
+	::llc::err_t result;
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY, (result = podExpectedFailure([&empty]() { rtrn empty.pop_back(); })), empty, emptyView, {}));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY_VALUE, (result = podExpectedFailure([&empty, &removed]() { rtrn empty.pop_back(removed); })), empty, emptyView, {}));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_POP_BACK_EMPTY_VALUE, removed != T(7) , "Empty pop-back output:%" LLC_FMT_S3 ", expected:7.", (::llc::s3_t)removed );
 
 	T expected[] = {T(1), T(2), T(3)};
 	::llc::apod<T> values{expected};
 	cnst ::llc::view<cnst T> originalStorage = values;
-	result = podExpectedFailure([&values]() { rtrn values.insert(values.size() + 1, T(9)); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_INVALID_INDEX, result, values, {expected}, originalStorage));
-	result = podExpectedFailure([&values]() { rtrn values.remove(values.size()); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_INVALID_INDEX, result, values, {expected}, originalStorage));
-	result = podExpectedFailure([&values]() { rtrn values.remove_unordered(values.size()); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_UNORDERED_INVALID, result, values, {expected}, originalStorage));
-	result = podExpectedFailure([&values]() { rtrn values.erase(values.end()); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_ONE_PAST, result, values, {expected}, originalStorage));
-	result = podExpectedFailure([&values]() { rtrn values.erase(0); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_NULL, result, values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_INVALID_INDEX, (result = podExpectedFailure([&values]() { rtrn values.insert(values.size() + 1, T(9)); })), values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_INVALID_INDEX, (result = podExpectedFailure([&values]() { rtrn values.remove(values.size()); })), values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_REMOVE_UNORDERED_INVALID, (result = podExpectedFailure([&values]() { rtrn values.remove_unordered(values.size()); })), values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_ONE_PAST, (result = podExpectedFailure([&values]() { rtrn values.erase(values.end()); })), values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_NULL, (result = podExpectedFailure([&values]() { rtrn values.erase(0); })), values, {expected}, originalStorage));
 	T unrelated = T(9);
-	result = podExpectedFailure([&values, &unrelated]() { rtrn values.erase(&unrelated); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_UNRELATED, result, values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_UNRELATED, (result = podExpectedFailure([&values, &unrelated]() { rtrn values.erase(&unrelated); })), values, {expected}, originalStorage));
 	if constexpr(szof(T) > 1) {
 		// erase() accepts an element pointer; this deliberately malformed pointer proves its boundary validation.
 		cnst T * misaligned = (cnst T*)((cnst ::llc::u0_t*)values.begin() + 1);
-		result = podExpectedFailure([&values, misaligned]() { rtrn values.erase(misaligned); });
+		if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_MISALIGNED, (result = podExpectedFailure([&values, misaligned]() { rtrn values.erase(misaligned); })), values, {expected}, originalStorage));
 	}
-	else
+	else {
 		result = -1;
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_MISALIGNED, result, values, {expected}, originalStorage));
+		if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_ERASE_MISALIGNED, result, values, {expected}, originalStorage));
+	}
 
-	result = podExpectedFailure([&values]() { rtrn values.reserve(0x40000000U); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_RESERVE_INVALID_COUNT, result, values, {expected}, originalStorage));
-	result = podExpectedFailure([&values]() { rtrn values.resize(0x40000000U); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_RESIZE_INVALID_COUNT, result, values, {expected}, originalStorage));
-	result = podExpectedFailure([&values]() { rtrn values.resize(0x40000000U, T(9)); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_RESIZE_INVALID_FILLED_COUNT, result, values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_RESERVE_INVALID_COUNT, (result = podExpectedFailure([&values]() { rtrn values.reserve(0x40000000U); })), values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_RESIZE_INVALID_COUNT, (result = podExpectedFailure([&values]() { rtrn values.resize(0x40000000U); })), values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_RESIZE_INVALID_FILLED_COUNT, (result = podExpectedFailure([&values]() { rtrn values.resize(0x40000000U, T(9)); })), values, {expected}, originalStorage));
 
-	result = podExpectedFailure([&values]() { rtrn values.append(nullptr, 1); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_NULL_SOURCE, result, values, {expected}, originalStorage));
-	result = podExpectedFailure([&values]() { rtrn values.insert(1, nullptr, 1); });
-	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_NULL_SOURCE, result, values, {expected}, originalStorage));
-	result = values.insert(1, nullptr, 0);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_EMPTY_SOURCE, result != 3 , "Empty insertion result:%i, expected:3.", result );
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_NULL_SOURCE, (result = podExpectedFailure([&values]() { rtrn values.append(nullptr, 1); })), values, {expected}, originalStorage));
+	if_fail_fe(podFailureCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_NULL_SOURCE, (result = podExpectedFailure([&values]() { rtrn values.insert(1, nullptr, 1); })), values, {expected}, originalStorage));
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_EMPTY_SOURCE, (result = values.insert(1, nullptr, 0)) != 3 , "Empty insertion result:%i, expected:3.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_INSERT_EMPTY_SOURCE, values.begin() != originalStorage.begin() , "Empty insertion moved storage. begin:%p, expected:%p.", values.begin(), originalStorage.begin() );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_INSERT_EMPTY_SOURCE, values, {expected}));
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(values) , "failed-operation terminator mismatch. size:%u, terminator:%" LLC_FMT_S3 "." , values.size(), (::llc::s3_t)values.begin()[values.size()] );
@@ -511,8 +503,8 @@ sttc ::llc::err_t testPodAliasing(::llc::ATestError & errors) {
 	::llc::apod<T> pushed = {T(1), T(2)};
 	cnst ::llc::u2_t pushCapacity = pushed.reserve(pushed.size());
 	if_fail_fe(pushed.resize(pushCapacity, T(8)));
-	::llc::err_t result = pushed.push_back(pushed[1]);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_PUSH_BACK, result != (::llc::err_t)pushCapacity , "Aliased push-back index:%i, expected:%u.", result, pushCapacity );
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_PUSH_BACK, (result = pushed.push_back(pushed[1])) != (::llc::err_t)pushCapacity , "Aliased push-back index:%i, expected:%u.", result, pushCapacity );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_PUSH_BACK, pushed.size() != pushCapacity + 1 , "Aliased push-back count:%u, expected:%u.", pushed.size(), pushCapacity + 1 );
 	if(pushCapacity < pushed.size()) {
 		LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_PUSH_BACK, pushed[pushCapacity] != T(2) , "Aliased push-back element:%u value:%" LLC_FMT_S3 ", expected:2." , pushCapacity, (::llc::s3_t)pushed[pushCapacity] );
@@ -521,8 +513,8 @@ sttc ::llc::err_t testPodAliasing(::llc::ATestError & errors) {
 	::llc::apod<T> resized = {T(1), T(2)};
 	cnst ::llc::u2_t resizeCapacity = resized.reserve(resized.size());
 	if_fail_fe(resized.resize(resizeCapacity, T(8)));
-	result = resized.resize(resizeCapacity + 2, resized[1]);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_RESIZE, result != (::llc::err_t)resizeCapacity + 2 , "Aliased filled resize result:%i, expected:%u.", result, resizeCapacity + 2 );
+
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_RESIZE, (result = resized.resize(resizeCapacity + 2, resized[1])) != (::llc::err_t)resizeCapacity + 2 , "Aliased filled resize result:%i, expected:%u.", result, resizeCapacity + 2 );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_RESIZE, resized.size() != resizeCapacity + 2 , "Aliased filled resize count:%u, expected:%u.", resized.size(), resizeCapacity + 2 );
 	for(::llc::u2_t iValue = resizeCapacity; iValue < resized.size() && iValue < resizeCapacity + 2; ++iValue) {
 		LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_RESIZE, resized[iValue] != T(2) , "Aliased filled resize element:%u value:%" LLC_FMT_S3 ", expected:2." , iValue, (::llc::s3_t)resized[iValue] );
@@ -530,14 +522,14 @@ sttc ::llc::err_t testPodAliasing(::llc::ATestError & errors) {
 
 	::llc::apod<T> appended = {T(1), T(2), T(3)};
 	::llc::view<cnst T> appendedSource{appended.begin(), appended.size()};
-	result = appended.append(appendedSource);
+	if_fail_e(result = appended.append(appendedSource));
 	T expectedAppend[] = {T(1), T(2), T(3), T(1), T(2), T(3)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_APPEND, result != 3 , "Aliased append index:%i, expected:3.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_ALIAS_APPEND, appended, {expectedAppend}));
 
 	::llc::apod<T> insertedValue = {T(1), T(2), T(3)};
 	insertedValue.reserve(16);
-	result = insertedValue.insert(0, insertedValue[1]);
+	if_fail_e(result = insertedValue.insert(0, insertedValue[1]));
 	T expectedValue[] = {T(2), T(1), T(2), T(3)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_INSERT_VALUE, result != 4 , "Aliased value insertion result:%i, expected:4.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_ALIAS_INSERT_VALUE, insertedValue, {expectedValue}));
@@ -545,7 +537,7 @@ sttc ::llc::err_t testPodAliasing(::llc::ATestError & errors) {
 	::llc::apod<T> insertedChain = {T(1), T(2), T(3), T(4)};
 	insertedChain.reserve(16);
 	::llc::view<cnst T> insertedSource{&insertedChain[1], 2};
-	result = insertedChain.insert(0, insertedSource);
+	if_fail_e(result = insertedChain.insert(0, insertedSource));
 	T expectedChain[] = {T(2), T(3), T(1), T(2), T(3), T(4)};
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_ALIAS_INSERT_CHAIN, result != 6 , "Aliased chain insertion result:%i, expected:6.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_ALIAS_INSERT_CHAIN, insertedChain, {expectedChain}));
@@ -569,14 +561,14 @@ tplT
 sttc ::llc::err_t testPodClear(::llc::ATestError & errors) {
 	::llc::apod<T> values = {T(1), T(2), T(3)};
 	cnst ::llc::view<T> allocatedStorage = values;
-	cnst ::llc::err_t result = values.clear();
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR, result , "Clear result:%i, expected:0.", result );
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR, (result = values.clear()) , "Clear result:%i, expected:0.", result );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR, values.size() , "Clear count:%u, expected:0.", values.size() );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR, values.begin() != allocatedStorage.begin() , "Clear moved storage. begin:%p, expected:%p.", values.begin(), allocatedStorage.begin() );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR, values.end() != allocatedStorage.begin() , "Clear end:%p, expected:%p.", values.end(), allocatedStorage.begin() );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_TERMINATOR, podTerminatorMismatch(values) , "clear terminator mismatch. size:%u, terminator:%" LLC_FMT_S3 "." , values.size(), (::llc::s3_t)values.begin()[values.size()] );
-	cnst ::llc::err_t clearResult = values.clear_pointer();
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR_POINTER, clearResult , "Clear-pointer result:%i, expected:0.", clearResult );
+	::llc::err_t clearResult;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR_POINTER, (clearResult = values.clear_pointer()) , "Clear-pointer result:%i, expected:0.", clearResult );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR_POINTER, values.size() , "Clear-pointer count:%u, expected:0.", values.size() );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR_POINTER, values.begin() , "Clear-pointer begin:%p, expected:null.", values.begin() );
 	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_CLEAR_POINTER, values.end() , "Clear-pointer end:%p, expected:null.", values.end() );
@@ -588,14 +580,14 @@ sttc ::llc::err_t testPodFind(::llc::ATestError & errors) {
 	::llc::apod<T> values = {T(1), T(2), T(1), T(2)};
 	T sequenceData[] = {T(1), T(2)};
 	cnst ::llc::view<cnst T> sequence{sequenceData};
-	cnst ::llc::err_t firstFind = values.find(sequence);
-	cnst ::llc::err_t offsetFind = values.find(sequence, 1);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_FIND_SEQUENCE, firstFind , "First sequence index:%i, expected:0.", firstFind );
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_FIND_SEQUENCE, offsetFind != 2 , "Offset sequence index:%i, expected:2.", offsetFind );
-	cnst ::llc::err_t lastFind = values.rfind(sequence);
-	cnst ::llc::err_t reverseOffsetFind = values.rfind(sequence, 1);
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RFIND_SEQUENCE, lastFind != 2 , "Last sequence index:%i, expected:2.", lastFind );
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RFIND_SEQUENCE, reverseOffsetFind , "Reverse-offset sequence index:%i, expected:0.", reverseOffsetFind );
+	::llc::err_t firstFind;
+	::llc::err_t offsetFind;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_FIND_SEQUENCE, (firstFind = values.find(sequence)) , "First sequence index:%i, expected:0.", firstFind );
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_FIND_SEQUENCE, (offsetFind = values.find(sequence, 1)) != 2 , "Offset sequence index:%i, expected:2.", offsetFind );
+	::llc::err_t lastFind;
+	::llc::err_t reverseOffsetFind;
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RFIND_SEQUENCE, (lastFind = values.rfind(sequence)) != 2 , "Last sequence index:%i, expected:2.", lastFind );
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_RFIND_SEQUENCE, (reverseOffsetFind = values.rfind(sequence, 1)) , "Reverse-offset sequence index:%i, expected:0.", reverseOffsetFind );
 	rtrn 0;
 }
 

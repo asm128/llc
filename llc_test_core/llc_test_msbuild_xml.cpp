@@ -19,26 +19,31 @@ GDEFINE_ENUM_VALUED(MSBUILD_XML_TEST_RESULT, PROJECT_VALUE		, 3, "The XML reader
 		"</Project>"
 		;
 	::llc::SXMLReader reader;
-	cnst ::llc::err_t parseResult = ::llc::xmlParse(reader, input);
+	::llc::err_t parseResult;
+	if_fail_e(parseResult = ::llc::xmlParse(reader, input));
 	always_printf("MSBUILD XML fixture (parsing only, not a build):\n%.*s\nExpected parse success; result:%i.", LLC_VIEW_ARGS(input), parseResult);
 	LLC_TEST_REQUIREF(errors, MSBUILD_XML_TEST_RESULT_PARSE, ::llc::failed(parseResult) , "Valid MSBuild XML parse failed. result:%i, input:'%.*s'." , parseResult, LLC_VIEW_ARGS(input) );
 
-	cnst ::llc::err_t iProject = ::llc::xmlNodeChild(reader, input, 0, "Project");
-	LLC_TEST_REQUIREF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_NODE, ::llc::failed(iProject) , "Project node not found. result:%i, tokens:%u." , iProject, reader.Token.size() );
-	cnst ::llc::err_t iPropertyGroup = ::llc::xmlNodeChild(reader, input, (::llc::u2_t)iProject, "PropertyGroup");
-	LLC_TEST_REQUIREF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_NODE, ::llc::failed(iPropertyGroup) , "PropertyGroup node not found. result:%i." , iPropertyGroup );
+	::llc::err_t iProject;
+	LLC_TEST_REQUIREF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_NODE, ::llc::failed((iProject = ::llc::xmlNodeChild(reader, input, 0, "Project"))) , "Project node not found. result:%i, tokens:%u." , iProject, reader.Token.size() );
+	::llc::err_t iPropertyGroup;
+	LLC_TEST_REQUIREF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_NODE, ::llc::failed((iPropertyGroup = ::llc::xmlNodeChild(reader, input, (::llc::u2_t)iProject, "PropertyGroup"))) , "PropertyGroup node not found. result:%i." , iPropertyGroup );
 
 	::llc::vcst_t condition = {};
-	cnst ::llc::err_t iCondition = ::llc::xmlNodeAttribute(reader, input, (::llc::u2_t)iPropertyGroup, "Condition", condition);
+	::llc::err_t iCondition;
+	if_fail_e(iCondition = ::llc::xmlNodeAttribute(reader, input, (::llc::u2_t)iPropertyGroup, "Condition", condition));
 	always_printf("Condition attribute: return:%i; actual:'%.*s'; expected: '$(Configuration)|$(Platform)'=='Debug|x64'.", iCondition, LLC_VIEW_ARGS(condition));
 	LLC_TEST_CHECKF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_ATTRIBUTE, ::llc::failed(iCondition) , "Condition attribute result:%i, expected success.", iCondition );
 	if(0 <= iCondition) {
 		LLC_TEST_CHECKF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_ATTRIBUTE, condition != "'$(Configuration)|$(Platform)'=='Debug|x64'" , "Condition value:'%.*s', expected Debug|x64." , LLC_VIEW_ARGS(condition) );
 	}
 
-	cnst ::llc::err_t iOutDir = ::llc::xmlNodeChild(reader, input, (::llc::u2_t)iPropertyGroup, "OutDir");
+	::llc::err_t iOutDir;
+	if_fail_e(iOutDir = ::llc::xmlNodeChild(reader, input, (::llc::u2_t)iPropertyGroup, "OutDir"));
 	::llc::vcst_t outDir = {};
-	cnst ::llc::err_t iOutText = ::llc::failed(iOutDir) ? -1 : ::llc::xmlNodeText(reader, input, (::llc::u2_t)iOutDir, outDir);
+	::llc::err_t iOutText = -1;
+	if(0 <= iOutDir)
+		if_fail_e(iOutText = ::llc::xmlNodeText(reader, input, (::llc::u2_t)iOutDir, outDir));
 	always_printf("OutDir text: return:%i; actual:'%.*s'; expected: $(SolutionDir)../$(Platform).$(Configuration)/.", iOutText, LLC_VIEW_ARGS(outDir));
 	LLC_TEST_CHECKF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_NODE, ::llc::failed(iOutDir) , "OutDir node result:%i, expected success.", iOutDir );
 	if(0 <= iOutDir) {
@@ -48,9 +53,12 @@ GDEFINE_ENUM_VALUED(MSBUILD_XML_TEST_RESULT, PROJECT_VALUE		, 3, "The XML reader
 		}
 	}
 
-	cnst ::llc::err_t iIntDir = ::llc::xmlNodeChild(reader, input, (::llc::u2_t)iPropertyGroup, "IntDir");
+	::llc::err_t iIntDir;
+	if_fail_e(iIntDir = ::llc::xmlNodeChild(reader, input, (::llc::u2_t)iPropertyGroup, "IntDir"));
 	::llc::vcst_t intDir = {};
-	cnst ::llc::err_t iIntText = ::llc::failed(iIntDir) ? -1 : ::llc::xmlNodeText(reader, input, (::llc::u2_t)iIntDir, intDir);
+	::llc::err_t iIntText = -1;
+	if(0 <= iIntDir)
+		if_fail_e(iIntText = ::llc::xmlNodeText(reader, input, (::llc::u2_t)iIntDir, intDir));
 	always_printf("IntDir text: return:%i; actual:'%.*s'; expected: $(SolutionDir)../obj/$(Platform).$(Configuration)/$(ProjectName)/.", iIntText, LLC_VIEW_ARGS(intDir));
 	LLC_TEST_CHECKF(errors, MSBUILD_XML_TEST_RESULT_PROJECT_NODE, ::llc::failed(iIntDir) , "IntDir node result:%i, expected success.", iIntDir );
 	if(0 <= iIntDir) {

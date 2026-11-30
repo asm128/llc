@@ -15,19 +15,18 @@ GDEFINE_ENUM_VALUED(LABEL_TEST_RESULT, MANAGER_FAILURE_STATE	, 7, "A failed CLab
 
 tplt<tpnm TCall>
 sttc ::llc::err_t labelExpectedFailure(TCall call) {
-	cnst ::llc::err_t result = call();
-	rtrn result;
+	rtrn call();
 }
 
 sttc ::llc::err_t testLabelManager(::llc::ATestError & errors) {
 	::llc::CLabelManager manager = {};
 	::llc::vcst_t alpha = {}, beta = {}, repeated = {};
-	cnst ::llc::err_t iAlpha	= manager.View("alpha", 5, alpha);
-	cnst ::llc::err_t iBeta		= manager.View("beta", 4, beta);
-	cnst ::llc::err_t iRepeated	= manager.View("alpha", 5, repeated);
-	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, ::llc::failed(iAlpha) , "View('alpha') failed:%i." , iAlpha );
-	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, ::llc::failed(iBeta) , "View('beta') failed:%i." , iBeta );
-	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, ::llc::failed(iRepeated) , "Repeated View('alpha') failed:%i." , iRepeated );
+	::llc::err_t iAlpha;
+	::llc::err_t iBeta;
+	::llc::err_t iRepeated;
+	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, ::llc::failed((iAlpha = manager.View("alpha", 5, alpha))) , "View('alpha') failed:%i." , iAlpha );
+	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, ::llc::failed((iBeta = manager.View("beta", 4, beta))) , "View('beta') failed:%i." , iBeta );
+	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, ::llc::failed((iRepeated = manager.View("alpha", 5, repeated))) , "Repeated View('alpha') failed:%i." , iRepeated );
 	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, 1 != iAlpha , "Alpha index:%i, expected:1." , iAlpha );
 	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, 2 != iBeta , "Beta index:%i, expected:2." , iBeta );
 	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_INTERN, iAlpha != iRepeated , "Repeated alpha index:%i, original:%i." , iRepeated, iAlpha );
@@ -50,8 +49,8 @@ sttc ::llc::err_t testLabelManager(::llc::ATestError & errors) {
 	if_fail_fe(preserved.View("kept", 4, kept));
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_FAILURE_STATE, !kept.begin() , "%s", "Preserved manager did not return the initial label." );
 	cnst ::llc::vcu0_t malformedBefore = malformed;
-	cnst ::llc::err_t malformedResult = ::labelExpectedFailure([&]() { rtrn preserved.Load(malformed); });
-	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_FAILURE_STATE, false == ::llc::failed(malformedResult) , "Malformed manager Load() result:%i, expected failure." , malformedResult );
+	::llc::err_t malformedResult;
+	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_FAILURE_STATE, false == ::llc::failed((malformedResult = ::labelExpectedFailure([&]() { rtrn preserved.Load(malformed); }))) , "Malformed manager Load() result:%i, expected failure." , malformedResult );
 	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_FAILURE_STATE, malformed.begin() != malformedBefore.begin() , "Malformed Load() moved input begin:%p, expected:%p." , malformed.begin(), malformedBefore.begin() );
 	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_FAILURE_STATE, malformed.size() != malformedBefore.size() , "Malformed Load() changed input size:%u, expected:%u." , malformed.size(), malformedBefore.size() );
 	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_MANAGER_FAILURE_STATE, preserved.Size() != 2 , "Malformed Load() changed manager size:%i, expected:2." , preserved.Size() );
@@ -69,7 +68,8 @@ sttc ::llc::err_t testLabelManager(::llc::ATestError & errors) {
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_SERIALIZATION, ::llc::failed(loaded.Load(input)) , "%s", "manager Load() failed." );
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_SERIALIZATION, loaded.Size() != 3 , "Loaded manager size:%i, expected:3." , loaded.Size() );
 	::llc::vcst_t loadedAlpha = loaded.View(1), loadedBeta = loaded.View(2), loadedRepeated = {};
-	cnst ::llc::err_t iLoadedRepeated = loaded.View("alpha", 5, loadedRepeated);
+	::llc::err_t iLoadedRepeated;
+	if_fail_e(iLoadedRepeated = loaded.View("alpha", 5, loadedRepeated));
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_SERIALIZATION, !loadedAlpha.begin() , "%s", "Loaded alpha has no storage." );
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_SERIALIZATION, !loadedBeta.begin() , "%s", "Loaded beta has no storage." );
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_MANAGER_SERIALIZATION, loadedAlpha.size() != alpha.size() , "Loaded alpha size:%u, expected:%u." , loadedAlpha.size(), alpha.size() );
@@ -110,8 +110,8 @@ sttc ::llc::err_t testLabels(::llc::ATestError & errors) {
 	if_fail_fe(serialized.push_back(0x5A));
 	::llc::vcu0_t input = serialized;
 	::llc::vcst_t loaded = {};
-	cnst ::llc::err_t bytesRead = ::llc::loadLabel(input, loaded);
-	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_LABEL_SERIALIZATION, (::llc::err_t)serializedSize != bytesRead , "loadLabel() consumed:%i, expected:%u bytes." , bytesRead, serializedSize );
+	::llc::err_t bytesRead;
+	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_LABEL_SERIALIZATION, (::llc::err_t)serializedSize != (bytesRead = ::llc::loadLabel(input, loaded)) , "loadLabel() consumed:%i, expected:%u bytes." , bytesRead, serializedSize );
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_LABEL_SERIALIZATION, !loaded.begin() , "%s", "loadLabel() returned no storage." );
 	LLC_TEST_REQUIREF(errors, LABEL_TEST_RESULT_LABEL_SERIALIZATION, loaded.size() != alpha.size() , "loadLabel() count:%u, expected:%u." , loaded.size(), alpha.size() );
 	LLC_TEST_CHECKF(errors, LABEL_TEST_RESULT_LABEL_SERIALIZATION, loaded != alpha , "loadLabel() text:'%.*s', expected:'%.*s'." , LLC_VIEW_ARGS(loaded), LLC_VIEW_ARGS(alpha) );

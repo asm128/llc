@@ -23,7 +23,8 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventEnqueueChild(queue, ::llc::RESULT_Connected, ::llc::RESULT_Read, input)) || queue.size() != 1, "%.*s event count:%u.", LLC_VIEW_ARGS(label), queue.size());
 		::llc::SEventView<::llc::RESULT> child;
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_EXTRACT, ::llc::failed(queue[0]->ExtractChild(child)), "%.*s child extraction failed.", LLC_VIEW_ARGS(label));
-		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, queue[0]->Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data.size() != expected.byte_count() || (expected.byte_count() && memcmp(child.Data.begin(), expected.begin(), expected.byte_count())), "%.*s child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.byte_count());
+		cnst ::llc::vcu0_t expectedBytes = {(::llc::u0_c*)expected.begin(), expected.byte_count()};
+		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, queue[0]->Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data != expectedBytes, "%.*s child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.byte_count());
 		rtrn 0;
 	};
 	auto checkWrapped = [&errors](cnst auto & input, cnst auto & expected, ::llc::vcst_t label) -> ::llc::err_t {
@@ -31,7 +32,8 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventWrapChild(parent, ::llc::RESULT_Read, input)), "%.*s wrap failed.", LLC_VIEW_ARGS(label));
 		::llc::SEventView<::llc::RESULT> child;
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_EXTRACT, ::llc::failed(parent.ExtractChild(child)), "%.*s wrapped child extraction failed.", LLC_VIEW_ARGS(label));
-		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, parent.Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data.size() != expected.byte_count() || (expected.byte_count() && memcmp(child.Data.begin(), expected.begin(), expected.byte_count())), "%.*s wrapped child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.byte_count());
+		cnst ::llc::vcu0_t expectedBytes = {(::llc::u0_c*)expected.begin(), expected.byte_count()};
+		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, parent.Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data != expectedBytes, "%.*s wrapped child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.byte_count());
 		rtrn 0;
 	};
 	cnst ::llc::view<cnst ::llc::u2_t> podView = {&pod, 1};
@@ -55,7 +57,8 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 	source[0] = 'x';
 	::llc::SEventView<::llc::RESULT> copied;
 	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_EXTRACT, ::llc::failed(queue[0]->ExtractChild(copied)), "Copied child extraction failed.");
-	LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, copied.Data.size() != text.size() || 0 != memcmp(copied.Data.begin(), text.begin(), text.size()), "Copied child bytes:%u expected:%u.", copied.Data.size(), text.size());
+	cnst ::llc::vcu0_t textBytes = {(::llc::u0_c*)text.begin(), text.byte_count()};
+	LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, copied.Data != textBytes, "Copied child bytes:%u expected:%u.", copied.Data.size(), text.size());
 
 	::llc::au0_t saved;
 	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ROUNDTRIP, ::llc::failed(queue[0]->Save(saved)), "Parent event save failed.");
@@ -64,6 +67,6 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ROUNDTRIP, ::llc::failed(loaded.Load(serialized)), "Parent event load failed.");
 	::llc::SEventView<::llc::RESULT> restored;
 	LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ROUNDTRIP, ::llc::failed(loaded.ExtractChild(restored)), "Restored child extraction failed.");
-	LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_ROUNDTRIP, loaded.Type != ::llc::RESULT_Connected || restored.Type != ::llc::RESULT_Read || restored.Data.size() != text.size() || 0 != memcmp(restored.Data.begin(), text.begin(), text.size()) || serialized.size(), "Restored child bytes:%u expected:%u, trailing:%u.", restored.Data.size(), text.size(), serialized.size());
+	LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_ROUNDTRIP, loaded.Type != ::llc::RESULT_Connected || restored.Type != ::llc::RESULT_Read || restored.Data != textBytes || serialized.size(), "Restored child bytes:%u expected:%u, trailing:%u.", restored.Data.size(), text.size(), serialized.size());
 	rtrn 0;
 }
