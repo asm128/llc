@@ -454,7 +454,7 @@ sttc	llc::err_t	jsonParseKeyword			(llc::vcst_t token, llc::JSON_TYPE jsonType, 
 sttc	llc::err_t	lengthJsonNumber			(u2_t indexCurrentChar, llc::vcst_t jsonAsString)	{
     u2_c					offset						= indexCurrentChar;
     sc_t					charCurrent					= jsonAsString[indexCurrentChar];
-    while(indexCurrentChar < jsonAsString.size() && ('.' == charCurrent || llc::in_range(charCurrent, '0', '9'))) {
+    while(indexCurrentChar < jsonAsString.size() && ('.' == charCurrent || llc::in_range(charCurrent, '0', sc_t('9' + 1)))) {
         ++indexCurrentChar;
         if(indexCurrentChar >= jsonAsString.size())
             break;

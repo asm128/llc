@@ -62,17 +62,17 @@ namespace llc
 
 #pragma pack(push, 1)
 	struct SVOXFileHeader {
-		astatic<sc_t, 4>			MagicNumber				= {};
+		sstring<4>					MagicNumber				= {};
 		u2_t						Version					= {};
 	};
 
 	struct SVOXChunkHeader {
-		astatic<sc_t, 4>			Type					= {};
+		sstring<4>					Type					= {};
 		u2_t						ChunkSize				= 0;	// | num bytes of chunk content (N)
 		u2_t						ChildChunks				= 0;	// | num bytes of children chunks (M)
 
 		inline	bool				IsType					(vcst_t riff)	const	{
-			return riff == Type;
+			return Type == riff;
 		}
 	};
 
@@ -270,13 +270,18 @@ namespace llc
 
 		err_t					Load					(vcu0_t & input) {
 			vcu0_t					remaining				= input;
-			SVOXData					loaded					= {};
-			if_fail_fe(loadPOD(remaining, loaded.Header));
-			if_true_fe(vcst_t{loaded.Header.MagicNumber} != "VOX ");
+			astsc_t<4>					magicNumber				= {};
+			if_fail_fe(loadPOD(remaining, magicNumber));
+			SVOXData					loaded					= {SVOXFileHeader{magicNumber}};
+			if_fail_fe(loadPOD(remaining, loaded.Header.Version));
+			if_true_fe(loaded.Header.MagicNumber != "VOX ");
 			bool						mainFound				= false;
 			while(remaining.size()) {
-				SVOXChunkHeader			readChunkHeader			= {};
-				if_fail_fe(loadPOD(remaining, readChunkHeader));
+				astsc_t<4>					readChunkType				= {};
+				if_fail_fe(loadPOD(remaining, readChunkType));
+				SVOXChunkHeader			readChunkHeader			= {readChunkType};
+				if_fail_fe(loadPOD(remaining, readChunkHeader.ChunkSize));
+				if_fail_fe(loadPOD(remaining, readChunkHeader.ChildChunks));
 				if_true_fe(readChunkHeader.ChunkSize > remaining.size());
 				if_true_fe(readChunkHeader.ChildChunks > remaining.size() - readChunkHeader.ChunkSize);
 				vcu0_t					content					= {};
@@ -420,8 +425,7 @@ namespace llc
 					if_fail_fe(loaded.ChunksTransform.push_back(newChunk));
 				}
 				else {
-					vcst_t					chunkType				= {readChunkHeader.Type};
-					warning_printf("Unknown chunk type: %.*s.", LLC_VIEW_ARGS(chunkType));
+					warning_printf("Unknown chunk type: %.*s.", LLC_VIEW_ARGS(readChunkHeader.Type));
 				}
 			}
 			if_true_fe(false == mainFound);
