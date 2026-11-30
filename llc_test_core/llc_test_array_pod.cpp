@@ -241,20 +241,20 @@ sttc ::llc::err_t testPodAppend(::llc::ATestError & errors) {
 	T pointerTail[] = {T(4), T(5)};
 	result = values.append(pointerTail, 2);
 	T expectedPointer[] = {T(1), T(2), T(3), T(4), T(5)};
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_POINTER, result != 3 , "Pointer append index:%i, expected:3.", result );
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_POINTER, result != 2 , "Pointer append count:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_POINTER, values, {expectedPointer}));
 
 	T arrayTail[] = {T(6), T(7)};
 	result = values.append(arrayTail);
 	T expectedArray[] = {T(1), T(2), T(3), T(4), T(5), T(6), T(7)};
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_ARRAY, result != 5 , "Array append index:%i, expected:5.", result );
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_ARRAY, result != 2 , "Array append count:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_ARRAY, values, {expectedArray}));
 
 	T viewTail[] = {T(8), T(9)};
 	::llc::view<cnst T> tailView{viewTail};
 	result = values.append(tailView);
 	T expectedView[] = {T(1), T(2), T(3), T(4), T(5), T(6), T(7), T(8), T(9)};
-	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_VIEW, result != 7 , "View append index:%i, expected:7.", result );
+	LLC_TEST_CHECKF(errors, ARRAY_POD_TEST_RESULT_APPEND_VIEW, result != 2 , "View append count:%i, expected:2.", result );
 	if_fail_fe(podCheck(errors, ARRAY_POD_TEST_RESULT_APPEND_VIEW, values, {expectedView}));
 	cnst ::llc::view<T> storageBeforeEmpty = values;
 	result = values.append(nullptr, 0);
@@ -625,9 +625,9 @@ sttc ::llc::err_t testPodFreeWrappers(::llc::ATestError & errors) {
 	::llc::au1_t values = {};
 	cnst ::llc::u1_t source[] = {3, 4};
 	cnst ::llc::view<cnst ::llc::u1_t> one{source, 1};
-	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(values, source) != 0 || values.size() != 2);
-	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(values, one) != 2 || values.size() != 3);
-	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(values, source, 1) != 3 || values.size() != 4);
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(values, source) != 2 || values.size() != 2);
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(values, one) != 1 || values.size() != 3);
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(values, source, 1) != 1 || values.size() != 4);
 	::llc::au1_t nested = {};
 	cnst ::llc::view<cnst ::llc::view<cnst ::llc::u1_t>> chains{&one, 1};
 	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(nested, chains) != 1 || nested.size() != 1 || nested[0] != 3);

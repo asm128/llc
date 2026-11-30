@@ -13,18 +13,18 @@ GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, COUNTED_INPUT	, 6, "xmlParse() depen
 GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, RESET_REUSE		, 7, "The XML reader did not clear and reuse its token storage.");
 GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, STEP_PARSE		, 8, "xmlParseStep() did not reproduce xmlParse().");
 
-tydf ::llc::err_t (*TXMLParse)(::llc::SXMLReader &, ::llc::vcst_t);
-tydf ::llc::err_t (*TXMLTokenView)(::llc::vcst_t, cnst ::llc::SXMLToken &, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeView)(cnst ::llc::SXMLReader &, ::llc::vcst_t, ::llc::u2_t, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeAttribute)(cnst ::llc::SXMLReader &, ::llc::vcst_t, ::llc::u2_t, ::llc::vcst_t, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeChild)(cnst ::llc::SXMLReader &, ::llc::vcst_t, ::llc::u2_t, ::llc::vcst_t);
-tydf ::llc::err_t (*TXMLFileRead)(::llc::SXMLFile &, ::llc::vcst_t);
+tydf ::llc::err_t (*TXMLParse)(::llc::SXMLReader &, ::llc::vcst_c &);
+tydf ::llc::err_t (*TXMLTokenView)(::llc::vcst_c &, cnst ::llc::SXMLToken &, ::llc::vcst_t &);
+tydf ::llc::err_t (*TXMLNodeView)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_t &);
+tydf ::llc::err_t (*TXMLNodeAttribute)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &, ::llc::vcst_t &);
+tydf ::llc::err_t (*TXMLNodeChild)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &);
+tydf ::llc::err_t (*TXMLFileRead)(::llc::SXMLFile &, ::llc::vcst_c &);
 
 static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "XML string views must expose const characters.");
 static_assert(requires {
 	static_cast<TXMLParse>(&::llc::xmlParse);
 	static_cast<TXMLParse>(&::llc::xmlParseStep);
-	static_cast<TXMLTokenView>(&::llc::xmlTokenView);
+	static_cast<TXMLTokenView>(&::llc::tokenView<::llc::XML_TOKEN>);
 	static_cast<TXMLNodeView>(&::llc::xmlNodeName);
 	static_cast<TXMLNodeAttribute>(&::llc::xmlNodeAttribute);
 	static_cast<TXMLNodeChild>(&::llc::xmlNodeChild);
@@ -37,29 +37,29 @@ sttc ::llc::err_t testXMLDocument
 	::llc::SXMLReader reader;
 	cnst ::llc::err_t parseResult = ::llc::xmlParse(reader, input);
 	always_printf("XML input (%u bytes):\n%.*s\nExpected parse success; return:%i, tokens:%u.", input.size(), LLC_VIEW_ARGS(input), parseResult, reader.Token.size());
-	LLC_TEST_REQUIREF(errors, parseTest, ::llc::failed(parseResult) , "Valid XML parse failed. result:%i, input:'%.*s'." , parseResult, (int)input.size(), input.begin() );
+	LLC_TEST_REQUIREF(errors, parseTest, ::llc::failed(parseResult) , "Valid XML parse failed. result:%i, input:'%.*s'." , parseResult, LLC_VIEW_ARGS(input) );
 	for(::llc::u2_t iToken = 0; iToken < reader.Token.size(); ++iToken) {
 		cnst ::llc::SXMLToken & token = reader.Token[iToken];
 		always_printf("XML token:%u parent:%i begin:%u end:%u.", iToken, token.ParentIndex, token.Span.Begin, token.Span.End);
 		if(token.Span.Begin <= token.Span.End && token.Span.End <= input.size())
 			always_printf("Token text:'%.*s'.", (int)(token.Span.End - token.Span.Begin), input.begin() + token.Span.Begin);
-		LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_RANGE, token.Span.Begin > token.Span.End || token.Span.End > input.size() , "Token:%u span:%u..%u exceeds input:%u. Document:'%.*s'." , iToken, token.Span.Begin, token.Span.End, input.size(), (int)input.size(), input.begin() );
+		LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_RANGE, token.Span.Begin > token.Span.End || token.Span.End > input.size() , "Token:%u span:%u..%u exceeds input:%u. Document:'%.*s'." , iToken, token.Span.Begin, token.Span.End, input.size(), LLC_VIEW_ARGS(input) );
 		if(0 == iToken) {
-			LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_PARENT, -1 != token.ParentIndex , "Root token parent:%i, expected:-1. Document:'%.*s'." , token.ParentIndex, (int)input.size(), input.begin() );
+			LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_PARENT, -1 != token.ParentIndex , "Root token parent:%i, expected:-1. Document:'%.*s'." , token.ParentIndex, LLC_VIEW_ARGS(input) );
 		}
 		else {
-			LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_PARENT, token.ParentIndex < 0 , "Token:%u parent:%i, expected nonnegative. Document:'%.*s'." , iToken, token.ParentIndex, (int)input.size(), input.begin() );
+			LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_PARENT, token.ParentIndex < 0 , "Token:%u parent:%i, expected nonnegative. Document:'%.*s'." , iToken, token.ParentIndex, LLC_VIEW_ARGS(input) );
 			if(0 <= token.ParentIndex) {
-				LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_PARENT, (::llc::u2_t)token.ParentIndex >= iToken , "Token:%u parent:%i is not earlier. Document:'%.*s'." , iToken, token.ParentIndex, (int)input.size(), input.begin() );
+				LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_TOKEN_PARENT, (::llc::u2_t)token.ParentIndex >= iToken , "Token:%u parent:%i is not earlier. Document:'%.*s'." , iToken, token.ParentIndex, LLC_VIEW_ARGS(input) );
 			}
 		}
 	}
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.IndexCurrentChar != input.size() , "Final position:%u, expected:%u. Document:'%.*s'." , reader.State.IndexCurrentChar, input.size(), (int)input.size(), input.begin() );
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.IndexCurrentElement != -1 , "Final element index:%i, expected:-1. Document:'%.*s'." , reader.State.IndexCurrentElement, (int)input.size(), input.begin() );
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.CurrentElement , "Final current element:%p, expected:null. Document:'%.*s'." , reader.State.CurrentElement, (int)input.size(), input.begin() );
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.NestLevel , "Final nesting level:%u, expected:0. Document:'%.*s'." , reader.State.NestLevel, (int)input.size(), input.begin() );
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.CharCurrent , "Final character:%i, expected:0. Document:'%.*s'." , reader.State.CharCurrent, (int)input.size(), input.begin() );
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, false == reader.State.Flags.DoneReading , "Final done flag:%s, expected:true. Document:'%.*s'." , reader.State.Flags.DoneReading ? "true" : "false", (int)input.size(), input.begin() );
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.IndexCurrentChar != input.size() , "Final position:%u, expected:%u. Document:'%.*s'." , reader.State.IndexCurrentChar, input.size(), LLC_VIEW_ARGS(input) );
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.IndexCurrentElement != -1 , "Final element index:%i, expected:-1. Document:'%.*s'." , reader.State.IndexCurrentElement, LLC_VIEW_ARGS(input) );
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.CurrentElement , "Final current element:%p, expected:null. Document:'%.*s'." , reader.State.CurrentElement, LLC_VIEW_ARGS(input) );
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.NestLevel , "Final nesting level:%u, expected:0. Document:'%.*s'." , reader.State.NestLevel, LLC_VIEW_ARGS(input) );
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, reader.State.CharCurrent , "Final character:%i, expected:0. Document:'%.*s'." , reader.State.CharCurrent, LLC_VIEW_ARGS(input) );
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_READER_STATE, false == reader.State.Flags.DoneReading , "Final done flag:%s, expected:true. Document:'%.*s'." , reader.State.Flags.DoneReading ? "true" : "false", LLC_VIEW_ARGS(input) );
 	rtrn 0;
 }
 
