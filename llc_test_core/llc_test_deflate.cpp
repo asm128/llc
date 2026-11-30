@@ -21,52 +21,58 @@ GDEFINE_ENUM_VALUED(DEFLATE_TEST_RESULT, CORRUPT_REJECTED	, 6, "arrayInflate() a
 		source[iByte] = (::llc::u0_t)((iByte * 73U) ^ (iByte >> 3));
 
 	cnst ::llc::u2_t lengths[] = {0, 1, ::llc::size(source)};
-	if_fail_fe(::llc::fileFromMemory(outputFolder, "source.bin", ::llc::vcu0_t{source}));
+	if_fail_fe(::llc::fileFromMemory(outputFolder, "source.bin", source, false));
 	always_printf("%s", "DEFLATE fixtures: source.bin; each case saves its compressed and restored bytes. Expected restoration: first input-length bytes of source.bin.");
 	cnst ::llc::u2_t chunks [] = {1, 7, ::llc::DEFLATE_DEFAULT_CHUNK_SIZE};
 	for(::llc::u2_t length : lengths)
 		for(::llc::u2_t chunkSize : chunks) {
 			::llc::au0_t compressed = {}, restored = {};
-			cnst ::llc::err_t compression = ::llc::arrayDeflate({source, length}, compressed, chunkSize);
+			::llc::err_t compression;
+			if_fail_e(compression = ::llc::arrayDeflate({source, length}, compressed, chunkSize));
 			always_printf("DEFLATE input:%u bytes, chunk:%u; compression result:%i, compressed:%u bytes; expected successful round trip.", length, chunkSize, compression, compressed.size());
 			::llc::testTraceBytes("Input", {source, length});
 			::llc::testTraceBytes("Compressed", compressed);
 			LLC_TEST_CHECKF(errors, DEFLATE_TEST_RESULT_COMPRESS_RESULT, ::llc::failed(compression), "Input:%u, chunk:%u, result:%i.", length, chunkSize, compression);
 			if(::llc::failed(compression))
 				continue;
-			cnst ::llc::err_t inflation = ::llc::arrayInflate(compressed, restored, chunkSize);
-			always_printf("Inflation result:%i; restored:%u, expected:%u bytes; byte equality:%s.", inflation, restored.size(), length, restored.size() == length && (!length || 0 == ::memcmp(restored.begin(), source, length)) ? "PASS" : "FAIL");
+			::llc::err_t inflation;
+			if_fail_e(inflation = ::llc::arrayInflate(compressed, restored, chunkSize));
+			cnst ::llc::vcu0_t restoredView = restored;
+			cnst ::llc::vcu0_t sourceView = {source, length};
+			cnst bool restoredMatches = restoredView == sourceView;
+			always_printf("Inflation result:%i; restored:%u, expected:%u bytes; byte equality:%s.", inflation, restored.size(), length, restoredMatches ? "PASS" : "FAIL");
 			::llc::testTraceBytes("Restored", restored);
 			char name[96] = {};
 			if_fail_fe(::llc::sprintf_s(name, "input_%u_chunk_%u.deflate", length, chunkSize));
-			if_fail_fe(::llc::fileFromMemory(outputFolder, ::llc::vcst_t{name}, compressed));
+			if_fail_fe(::llc::fileFromMemory(outputFolder, name, compressed, false));
 			if_fail_fe(::llc::sprintf_s(name, "input_%u_chunk_%u.restored.bin", length, chunkSize));
-			if_fail_fe(::llc::fileFromMemory(outputFolder, ::llc::vcst_t{name}, restored));
+			if_fail_fe(::llc::fileFromMemory(outputFolder, name, restored, false));
 			LLC_TEST_CHECKF(errors, DEFLATE_TEST_RESULT_INFLATE_RESULT, ::llc::failed(inflation), "Input:%u, chunk:%u, result:%i.", length, chunkSize, inflation);
 			if(::llc::failed(inflation))
 				continue;
 			LLC_TEST_CHECKF(errors, DEFLATE_TEST_RESULT_ROUND_TRIP_SIZE, restored.size() != length, "Input:%u, chunk:%u, output:%u.", length, chunkSize, restored.size());
 			if(restored.size() == length)
-				LLC_TEST_CHECKF(errors, DEFLATE_TEST_RESULT_ROUND_TRIP_BYTES, length && 0 != ::memcmp(restored.begin(), source, length), "Input:%u, chunk:%u.", length, chunkSize);
+				LLC_TEST_CHECKF(errors, DEFLATE_TEST_RESULT_ROUND_TRIP_BYTES, false == restoredMatches, "Input:%u, chunk:%u.", length, chunkSize);
 		}
 
 #if !defined(LLC_ESP32) && !defined(LLC_ARDUINO)
 	::llc::au0_t output = {}, compressed = {};
-	cnst ::llc::err_t emptyResult = ::llc::arrayInflate(::llc::vcu0_t{}, output, 7);
+	cnst ::llc::vcu0_t emptyInput;
+	::llc::err_t emptyResult;
+	LLC_TEST_CHECK(errors, DEFLATE_TEST_RESULT_EMPTY_REJECTED, false == ::llc::failed((emptyResult = ::llc::arrayInflate(emptyInput, output, 7))));
 	always_printf("Inflate empty stream: result:%i; expected negative (rejection).", emptyResult);
-	LLC_TEST_CHECK(errors, DEFLATE_TEST_RESULT_EMPTY_REJECTED, false == ::llc::failed(emptyResult));
-	cnst ::llc::err_t compression = ::llc::arrayDeflate({source, ::llc::size(source)}, compressed, 7);
-	LLC_TEST_REQUIREF(errors, DEFLATE_TEST_RESULT_COMPRESS_RESULT, ::llc::failed(compression), "Invalid-stream fixture result:%i.", compression);
+	::llc::err_t compression;
+	LLC_TEST_REQUIREF(errors, DEFLATE_TEST_RESULT_COMPRESS_RESULT, ::llc::failed((compression = ::llc::arrayDeflate({source, ::llc::size(source)}, compressed, 7))), "Invalid-stream fixture result:%i.", compression);
 	LLC_TEST_REQUIRE(errors, DEFLATE_TEST_RESULT_COMPRESS_RESULT, compressed.size() < 2);
 	output.clear();
-	cnst ::llc::err_t truncatedResult = ::llc::arrayInflate({compressed.begin(), compressed.size() - 1}, output, 7);
+	::llc::err_t truncatedResult;
+	LLC_TEST_CHECK(errors, DEFLATE_TEST_RESULT_TRUNCATED_REJECTED, false == ::llc::failed((truncatedResult = ::llc::arrayInflate({compressed.begin(), compressed.size() - 1}, output, 7))));
 	always_printf("Inflate stream missing final byte: input:%u, result:%i; expected negative.", compressed.size() - 1, truncatedResult);
-	LLC_TEST_CHECK(errors, DEFLATE_TEST_RESULT_TRUNCATED_REJECTED, false == ::llc::failed(truncatedResult));
 	compressed[0] ^= 0xFF;
 	output.clear();
-	cnst ::llc::err_t corruptResult = ::llc::arrayInflate(compressed, output, 7);
+	::llc::err_t corruptResult;
+	LLC_TEST_CHECK(errors, DEFLATE_TEST_RESULT_CORRUPT_REJECTED, false == ::llc::failed((corruptResult = ::llc::arrayInflate(compressed, output, 7))));
 	always_printf("Inflate stream with first byte XOR FF: result:%i; expected negative.", corruptResult);
-	LLC_TEST_CHECK(errors, DEFLATE_TEST_RESULT_CORRUPT_REJECTED, false == ::llc::failed(corruptResult));
 #endif
 	rtrn 0;
 }

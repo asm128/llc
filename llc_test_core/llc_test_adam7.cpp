@@ -21,8 +21,8 @@ stxp ::llc::n2u2_t ADAM7_SIZE_8X8  [] = {{1, 1}, {1, 1}, {2, 1}, {2, 2}, {4, 2},
 sttc ::llc::err_t testAdam7Scale(::llc::ATestError & errors) {
 	for(::llc::u2_t iPass = 0; iPass < ::llc::size(ADAM7_MULTIPLIER); ++iPass) {
 		::llc::n2u2_t multiplier = {}, base = {};
-		cnst ::llc::err_t result = ::llc::adam7ScaleIndex(iPass, multiplier, base);
-		LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SCALE_RESULT, ::llc::failed(result), "Pass:%u, result:%i.", iPass, result);
+		::llc::err_t result;
+		LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SCALE_RESULT, ::llc::failed((result = ::llc::adam7ScaleIndex(iPass, multiplier, base))), "Pass:%u, result:%i.", iPass, result);
 		if(::llc::failed(result))
 			continue;
 		LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SCALE_MULTIPLIER, multiplier.x != ADAM7_MULTIPLIER[iPass].x, "Pass:%u, x:%u, expected:%u.", iPass, multiplier.x, ADAM7_MULTIPLIER[iPass].x);
@@ -46,8 +46,8 @@ sttc ::llc::err_t testAdam7Sizes(::llc::ATestError & errors) {
 			::llc::n2u2_t passSize[7] = {};
 			::llc::view<::llc::n2u2_t> passSizeView = {passSize};
 			cnst ::llc::n2u2_t imageSize = {width, height};
-			cnst ::llc::err_t result = ::llc::adam7Sizes(passSizeView, imageSize);
-			LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SIZE_RESULT, ::llc::failed(result) , "Image:%ux%u, result:%i." , width, height, result );
+			::llc::err_t result;
+			LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SIZE_RESULT, ::llc::failed((result = ::llc::adam7Sizes(passSizeView, imageSize))) , "Image:%ux%u, result:%i." , width, height, result );
 			if(::llc::failed(result))
 				continue;
 			::llc::u2_t covered = {};
@@ -85,8 +85,8 @@ sttc ::llc::err_t testAdam7Interlace(::llc::ATestError & errors) {
 	cnst ::llc::n2u2_t outputSize = {8, 8};
 	if_fail_fe(output.resize(outputSize, 0U));
 	::llc::view<::llc::imgu2_t> passView = {passes};
-	cnst ::llc::err_t result = ::llc::adam7Interlace(passView, output.View);
-	LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_INTERLACE_RESULT, ::llc::failed(result), "Result:%i.", result);
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_INTERLACE_RESULT, ::llc::failed((result = ::llc::adam7Interlace(passView, output.View))), "Result:%i.", result);
 	if(::llc::failed(result))
 		rtrn 0;
 	for(::llc::u2_t y = 0; y < output.metrics().y; ++y) {

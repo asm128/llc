@@ -35,8 +35,8 @@ sttc ::llc::err_t testGridCopy(::llc::ATestError & errors) {
 	cnst ::llc::grid<::llc::u2_t> source = {sourceCells};
 	::llc::u2_t copiedCells[2][3] = {};
 	::llc::grid<::llc::u2_t> copied = {copiedCells};
-	cnst ::llc::err_t copyResult = ::llc::grid_copy(copied, source);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_RESULT, copyResult != 6, "Copied cells:%i, expected:6.", copyResult);
+	::llc::err_t copyResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_RESULT, (copyResult = ::llc::grid_copy(copied, source)) != 6, "Copied cells:%i, expected:6.", copyResult);
 	for(::llc::u2_t y = 0; y < copied.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < copied.metrics().x; ++x)
 			LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_CELL, copied[y][x] != source[y][x], "Cell:%u,%u, value:%u, expected:%u.", x, y, copied[y][x], source[y][x]);
@@ -44,8 +44,8 @@ sttc ::llc::err_t testGridCopy(::llc::ATestError & errors) {
 	::llc::u2_t clippedCells[3][4] = {{9, 9, 9, 9}, {9, 9, 9, 9}, {9, 9, 9, 9}};
 	::llc::grid<::llc::u2_t> clipped = {clippedCells};
 	cnst ::llc::n2s2_t negativeOffset = {-1, 1};
-	cnst ::llc::err_t clippedResult = ::llc::grid_copy(clipped, source, negativeOffset);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_CLIPPED_RESULT, clippedResult != 4, "Clipped cells:%i, expected:4.", clippedResult);
+	::llc::err_t clippedResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_CLIPPED_RESULT, (clippedResult = ::llc::grid_copy(clipped, source, negativeOffset)) != 4, "Clipped cells:%i, expected:4.", clippedResult);
 	cnst ::llc::u2_t clippedExpected[3][4] = {{9, 9, 9, 9}, {2, 3, 9, 9}, {5, 6, 9, 9}};
 	for(::llc::u2_t y = 0; y < clipped.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < clipped.metrics().x; ++x)
@@ -55,8 +55,8 @@ sttc ::llc::err_t testGridCopy(::llc::ATestError & errors) {
 	cnst ::llc::grid<::llc::u2_t> alphaSource = {alphaSourceCells};
 	::llc::u2_t alphaCells[2][3] = {{9, 9, 9}, {9, 9, 9}};
 	::llc::grid<::llc::u2_t> alpha = {alphaCells};
-	cnst ::llc::err_t alphaResult = ::llc::grid_copy_alpha(alpha, alphaSource, ::llc::u2_t(0));
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_ALPHA_RESULT, alphaResult != 6, "Visited cells:%i, expected:6.", alphaResult);
+	::llc::err_t alphaResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_ALPHA_RESULT, (alphaResult = ::llc::grid_copy_alpha(alpha, alphaSource, ::llc::u2_t(0))) != 6, "Visited cells:%i, expected:6.", alphaResult);
 	cnst ::llc::u2_t alphaExpected[2][3] = {{9, 2, 9}, {4, 9, 6}};
 	for(::llc::u2_t y = 0; y < alpha.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < alpha.metrics().x; ++x)
@@ -65,8 +65,8 @@ sttc ::llc::err_t testGridCopy(::llc::ATestError & errors) {
 	::llc::u2_t coloredCells[2][3] = {{9, 9, 9}, {9, 9, 9}};
 	::llc::grid<::llc::u2_t> colored = {coloredCells};
 	cnst ::llc::n2s2_t origin = {};
-	cnst ::llc::err_t colorResult = ::llc::grid_copy_alpha(colored, alphaSource, origin, ::llc::u2_t(0), ::llc::u2_t(7));
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_COLOR_RESULT, colorResult != 6, "Visited cells:%i, expected:6.", colorResult);
+	::llc::err_t colorResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_COPY_COLOR_RESULT, (colorResult = ::llc::grid_copy_alpha(colored, alphaSource, origin, ::llc::u2_t(0), ::llc::u2_t(7))) != 6, "Visited cells:%i, expected:6.", colorResult);
 	cnst ::llc::u2_t colorExpected[2][3] = {{9, 7, 9}, {7, 9, 7}};
 	for(::llc::u2_t y = 0; y < colored.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < colored.metrics().x; ++x)
@@ -74,8 +74,8 @@ sttc ::llc::err_t testGridCopy(::llc::ATestError & errors) {
 
 	::llc::u2_t mirrorXCells[2][3] = {};
 	::llc::grid<::llc::u2_t> mirrorX = {mirrorXCells};
-	cnst ::llc::err_t mirrorXResult = ::llc::grid_mirror_x(mirrorX, source);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_MIRROR_X_RESULT, mirrorXResult != 6, "Mirrored cells:%i, expected:6.", mirrorXResult);
+	::llc::err_t mirrorXResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_MIRROR_X_RESULT, (mirrorXResult = ::llc::grid_mirror_x(mirrorX, source)) != 6, "Mirrored cells:%i, expected:6.", mirrorXResult);
 	cnst ::llc::u2_t mirrorXExpected[2][3] = {{3, 2, 1}, {6, 5, 4}};
 	for(::llc::u2_t y = 0; y < mirrorX.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < mirrorX.metrics().x; ++x)
@@ -83,8 +83,8 @@ sttc ::llc::err_t testGridCopy(::llc::ATestError & errors) {
 
 	::llc::u2_t mirrorYCells[2][3] = {};
 	::llc::grid<::llc::u2_t> mirrorY = {mirrorYCells};
-	cnst ::llc::err_t mirrorYResult = ::llc::grid_mirror_y(mirrorY, source);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_MIRROR_Y_RESULT, mirrorYResult != 6, "Mirrored cells:%i, expected:6.", mirrorYResult);
+	::llc::err_t mirrorYResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_MIRROR_Y_RESULT, (mirrorYResult = ::llc::grid_mirror_y(mirrorY, source)) != 6, "Mirrored cells:%i, expected:6.", mirrorYResult);
 	cnst ::llc::u2_t mirrorYExpected[2][3] = {{4, 5, 6}, {1, 2, 3}};
 	for(::llc::u2_t y = 0; y < mirrorY.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < mirrorY.metrics().x; ++x)
@@ -97,8 +97,8 @@ sttc ::llc::err_t testGridScale(::llc::ATestError & errors) {
 	cnst ::llc::grid<::llc::u2_t> source = {sourceCells};
 	::llc::u2_t scaledCells[2][6] = {};
 	::llc::grid<::llc::u2_t> scaled = {scaledCells};
-	cnst ::llc::err_t scaleResult = ::llc::grid_scale(scaled, source);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_SCALE_RESULT, ::llc::failed(scaleResult), "Scale result:%i.", scaleResult);
+	::llc::err_t scaleResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_SCALE_RESULT, ::llc::failed((scaleResult = ::llc::grid_scale(scaled, source))), "Scale result:%i.", scaleResult);
 	cnst ::llc::u2_t expected[2][6] = {{1, 1, 2, 2, 3, 3}, {4, 4, 5, 5, 6, 6}};
 	for(::llc::u2_t y = 0; y < scaled.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < scaled.metrics().x; ++x)
@@ -106,8 +106,8 @@ sttc ::llc::err_t testGridScale(::llc::ATestError & errors) {
 
 	::llc::u2_t explicitCells[2][6] = {};
 	::llc::grid<::llc::u2_t> explicitScale = {explicitCells};
-	cnst ::llc::err_t factorResult = ::llc::grid_scale(explicitScale, source, 0.5F, 1.0F);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_SCALE_FACTOR_RESULT, ::llc::failed(factorResult), "Explicit-factor scale result:%i.", factorResult);
+	::llc::err_t factorResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_SCALE_FACTOR_RESULT, ::llc::failed((factorResult = ::llc::grid_scale(explicitScale, source, 0.5F, 1.0F))), "Explicit-factor scale result:%i.", factorResult);
 	for(::llc::u2_t y = 0; y < explicitScale.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < explicitScale.metrics().x; ++x)
 			LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_SCALE_FACTOR_CELL, explicitScale[y][x] != expected[y][x], "Cell:%u,%u, value:%u, expected:%u. factors:0.5,1.0.", x, y, explicitScale[y][x], expected[y][x]);
@@ -125,32 +125,34 @@ sttc ::llc::err_t testGridStatic(::llc::ATestError & errors) {
 			source[y][x] = y * source.metrics().x + x + 1;
 
 	::llc::u2_t requiredBytes = 7;
-	cnst ::llc::err_t countResult = source.write(nullptr, &requiredBytes);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_RESULT, ::llc::failed(countResult), "Count-only write result:%i.", countResult);
+	::llc::err_t countResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_RESULT, ::llc::failed((countResult = source.write(nullptr, &requiredBytes))), "Count-only write result:%i.", countResult);
 	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_SIZE, requiredBytes != 7 + source.byte_count(), "Accumulated byte count:%u, expected:%u.", requiredBytes, 7 + source.byte_count());
 
 	::llc::s0_t serialized[szof(source.Cells)] = {};
 	::llc::u2_t bytesWritten = {};
-	cnst ::llc::err_t writeResult = source.write(serialized, &bytesWritten);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_RESULT, ::llc::failed(writeResult), "Write result:%i.", writeResult);
+	::llc::err_t writeResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_RESULT, ::llc::failed((writeResult = source.write(serialized, &bytesWritten))), "Write result:%i.", writeResult);
 	LLC_TEST_REQUIREF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_SIZE, bytesWritten != source.byte_count(), "Written bytes:%u, expected:%u.", bytesWritten, source.byte_count());
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_VALUE, 0 != memcmp(serialized, source.Cells, bytesWritten), "%s", "Serialized cells differ from source storage.");
+	cnst ::llc::vcs0_t serializedBytes = serialized;
+	cnst ::llc::vcs0_t sourceBytes = {(::llc::s0_c*)source.begin(), source.byte_count()};
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_WRITE_VALUE, serializedBytes != sourceBytes, "%s", "Serialized cells differ from source storage.");
 
 	::llc::grid_static<::llc::u2_t, 3, 2> loaded = {};
 	::llc::u2_t bytesRead = 5;
-	cnst ::llc::err_t readResult = loaded.read(serialized, &bytesRead);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_READ_RESULT, ::llc::failed(readResult), "Read result:%i.", readResult);
+	::llc::err_t readResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_READ_RESULT, ::llc::failed((readResult = loaded.read(serialized, &bytesRead))), "Read result:%i.", readResult);
 	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_READ_SIZE, bytesRead != 5 + source.byte_count(), "Accumulated bytes:%u, expected:%u.", bytesRead, 5 + source.byte_count());
 	for(::llc::u2_t y = 0; y < loaded.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < loaded.metrics().x; ++x)
 			LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_READ_VALUE, loaded[y][x] != source[y][x], "Cell:%u,%u, value:%u, expected:%u.", x, y, loaded[y][x], source[y][x]);
 
-	cnst ::llc::err_t missingSourceResult = loaded.read(nullptr, &bytesRead);
-	cnst ::llc::err_t missingCounterResult = loaded.read(serialized, nullptr);
-	cnst ::llc::err_t missingWriteResult = source.write(nullptr, nullptr);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_INVALID_READ, 0 <= missingSourceResult, "read() accepted a missing source. result:%i.", missingSourceResult);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_INVALID_READ, 0 <= missingCounterResult, "read() accepted a missing byte counter. result:%i.", missingCounterResult);
-	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_INVALID_WRITE, 0 <= missingWriteResult, "write() accepted no destination and no byte counter. result:%i.", missingWriteResult);
+	::llc::err_t missingSourceResult;
+	::llc::err_t missingCounterResult;
+	::llc::err_t missingWriteResult;
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_INVALID_READ, 0 <= (missingSourceResult = loaded.read(nullptr, &bytesRead)), "read() accepted a missing source. result:%i.", missingSourceResult);
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_INVALID_READ, 0 <= (missingCounterResult = loaded.read(serialized, nullptr)), "read() accepted a missing byte counter. result:%i.", missingCounterResult);
+	LLC_TEST_CHECKF(errors, GRID_OPERATIONS_TEST_RESULT_STATIC_INVALID_WRITE, 0 <= (missingWriteResult = source.write(nullptr, nullptr)), "write() accepted no destination and no byte counter. result:%i.", missingWriteResult);
 	return 0;
 }
 

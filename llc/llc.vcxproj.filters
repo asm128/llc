@@ -708,9 +708,6 @@
     <ClInclude Include="llc_queue_event.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="llc_comm.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="llc_log_core.h">
       <Filter>base</Filter>
     </ClInclude>
@@ -773,9 +770,6 @@
     </ClInclude>
     <ClInclude Include="llc_micro.h">
       <Filter>base</Filter>
-    </ClInclude>
-    <ClInclude Include="llc_pack.h">
-      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="llc_platform_error.h">
       <Filter>base</Filter>
@@ -879,20 +873,32 @@
     <ClInclude Include="llc_file_pack.h">
       <Filter>dialog</Filter>
     </ClInclude>
-    <ClInclude Include="llc_crc.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="llc_gauge_n3.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="llc_gauge_n2.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="llc_reader.h">
+      <Filter>script</Filter>
+    </ClInclude>
     <ClInclude Include="llc_index.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_index_catalog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_index_path.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="llc_reader.h">
       <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_crc.h">
+      <Filter>encoding</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_pack.h">
+      <Filter>encoding</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1109,9 +1115,6 @@
     <ClCompile Include="llc_append_xml.cpp">
       <Filter>string</Filter>
     </ClCompile>
-    <ClCompile Include="llc_pack.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="llc_typeint.cpp">
       <Filter>base</Filter>
     </ClCompile>
@@ -1166,9 +1169,6 @@
     <ClCompile Include="llc_ccsds.cpp">
       <Filter>encoding</Filter>
     </ClCompile>
-    <ClCompile Include="llc_comm.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="llc_stdstring.cpp">
       <Filter>string</Filter>
     </ClCompile>
@@ -1178,14 +1178,23 @@
     <ClCompile Include="llc_file_pack.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="llc_crc.cpp">
-      <Filter>Source Files</Filter>
+    <ClCompile Include="llc_reader.cpp">
+      <Filter>script</Filter>
     </ClCompile>
     <ClCompile Include="llc_index.cpp">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_index_catalog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_index_path.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="llc_reader.cpp">
       <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_crc.cpp">
+      <Filter>encoding</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

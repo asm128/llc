@@ -366,7 +366,6 @@
 //	::llc::u0_t exactLength = (::llc::u0_t)::llc::size(moduleTitle);
 //	LLC_TEST_CHECK(errors, APP_TEST_RESULT_MODULE_TITLE_COPY_RESULT, ::llc::failed(appTestMTModuleTitle(output, &exactLength)));
 //	LLC_TEST_CHECKF(errors, APP_TEST_RESULT_MODULE_TITLE_COPY_LENGTH, ::llc::size(moduleTitle) != exactLength, "Length:%u, expected:%u.", exactLength, ::llc::size(moduleTitle));
-//	LLC_TEST_CHECK(errors, APP_TEST_RESULT_MODULE_TITLE_COPY_CONTENT, 0 != ::memcmp(output, moduleTitle, ::llc::size(moduleTitle)));
 //
 //	void* instance = 0;
 //	LLC_TEST_CHECK(errors, APP_TEST_RESULT_MODULE_CREATE_INSTANCE_NULL, ::llc::OS_INVALID_PARAMETER != appTestMTModuleCreate(0, &runtimeValues));
