@@ -39,18 +39,18 @@ namespace llc
         | ((IsNorm)				? ::llc::DATA_TYPE_IS_NORMALIZED		: 0)                            \
         | ((IsFloat)			? ::llc::DATA_TYPE_IS_FLOAT				: 0)                            \
         | ((IsBigEndian)		? ::llc::DATA_TYPE_IS_BIG_ENDIAN		: 0)                            \
-        | ((((ElementCount)-1)	& 0xFFFFF) << 12)							                            \
+        | (((::llc::u2_t(ElementCount)-1)	& 0xFFFFFU) << 12)							                            \
         | ((ElementPad)			? ::llc::DATA_TYPE_HAS_INNER_PADDING	: 0)                            \
-        | ((((SizeInBits)-1)	& 0x0000007F) << 4)							                            \
+        | (((::llc::u2_t(SizeInBits)-1)	& 0x0000007F) << 4)							                            \
     ))
 
-#define	GTYPEID_ISSIGNED(       _dataTypeID)   (0U == (::llc::DATA_TYPE_IS_SIGNED                   & _dataTypeID))  // returns true if signed
-#define	GTYPEID_ISNORMALIZED(   _dataTypeID)   (0U != (::llc::DATA_TYPE_IS_NORMALIZED               & _dataTypeID))  // returns true if the value represents a range between 0 and 1
-#define	GTYPEID_ISFLOAT(        _dataTypeID)   (0U != (::llc::DATA_TYPE_IS_FLOAT                    & _dataTypeID))  // returns true if the element bits represent a floating point number
-#define	GTYPEID_ISBIGENDIAN(    _dataTypeID)   (0U != (::llc::DATA_TYPE_IS_BIG_ENDIAN               & _dataTypeID))  // returns true if the element bits has the bits inverted
-#define	GTYPEID_ELEMENTPAD(     _dataTypeID)   (0U != (::llc::DATA_TYPE_HAS_INNER_PADDING           & _dataTypeID))  // returns true if the elements have inner padding to next byte size
-#define	GTYPEID_ELEMENTCOUNT(   _dataTypeID)   (::llc::u2_t((::llc::DATA_TYPE_ELEMENT_COUNT_MASK    & _dataTypeID) >> 12) + 1U) // returns the element count (up to 1024k elements)
-#define	GTYPEID_ELEMENTSIZE(    _dataTypeID)   (::llc::u2_t((::llc::DATA_TYPE_BIT_COUNT_MASK        & _dataTypeID) >>  4) + 1U) // returns the element size in bits (up to 128 bits)
+#define	GTYPEID_ISSIGNED(       _dataTypeID)    (0U == (::llc::DATA_TYPE_IS_SIGNED                   & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if signed
+#define	GTYPEID_ISNORMALIZED(   _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_NORMALIZED               & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the value represents a range between 0 and 1
+#define	GTYPEID_ISFLOAT(        _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_FLOAT                    & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the element bits represent a floating point number
+#define	GTYPEID_ISBIGENDIAN(    _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_BIG_ENDIAN               & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the element bits has the bits inverted
+#define	GTYPEID_ELEMENTPAD(     _dataTypeID)    (0U != (::llc::DATA_TYPE_HAS_INNER_PADDING           & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the elements have inner padding to next byte size
+#define GTYPEID_ELEMENTCOUNT(   _dataTypeID)    (((::llc::u2_t(::llc::DATA_TYPE_ELEMENT_COUNT_MASK) & ::llc::u2_t(_dataTypeID)) >> 12) + 1u)
+#define	GTYPEID_ELEMENTSIZE(    _dataTypeID)    (((::llc::u2_t(::llc::DATA_TYPE_BIT_COUNT_MASK    ) & ::llc::u2_t(_dataTypeID)) >>  4) + 1U) // returns the element size in bits (up to 128 bits)
 
 // Return the byte count of the element type (ElementSize/8). Note: this funcion pads leading bits to next byte size.
 #define	GTYPEID_ELEMENTBYTES( _dataTypeID)  ((GTYPEID_ELEMENTSIZE(_dataTypeID) >> 3) + one_if(GTYPEID_ELEMENTSIZE(_dataTypeID) & 7))

@@ -893,6 +893,7 @@
     </ClInclude>
     <ClInclude Include="llc_reader.h">
       <Filter>script</Filter>
+    </ClInclude>
     <ClInclude Include="llc_crc.h">
       <Filter>encoding</Filter>
     </ClInclude>
@@ -1191,6 +1192,7 @@
     </ClCompile>
     <ClCompile Include="llc_reader.cpp">
       <Filter>script</Filter>
+    </ClCompile>
     <ClCompile Include="llc_crc.cpp">
       <Filter>encoding</Filter>
     </ClCompile>
