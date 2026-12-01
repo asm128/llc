@@ -5,7 +5,7 @@
 #include "llc_size.h"
 
 //
-llc::err_t	llc::getStringFromDataType		( ::llc::DATA_TYPE dataType, string & output) {
+llc::err_t	llc::getStringFromDataType		( ::llc::DATA_TYPE dataType, asc_t & output) {
 	stxp	vcst_c	typeUINT						= "UINT";
 	stxp	vcst_c	typeINT							= "INT";
 	stxp	vcst_c	typeFLOAT						= "FLOAT";

@@ -541,7 +541,7 @@ namespace llc
     nsix DATA_TYPE	dataType		(sc_t)	{ rtrn DATA_TYPE_INT8;		}
 #pragma pack(pop)
     err_t			getStringFromDataType			(DATA_TYPE dataType, asc_t & output);
-
+    ndsc    sc_c*	get_value_namep                 (DATA_TYPE value);
 #if defined(__WINDOWS__)
 #	pragma warning(disable : 4063)	// On Windows, using enum types like we do cause the compiler to throw a warning when the warning level is set to 4
 #endif
