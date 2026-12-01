@@ -277,7 +277,7 @@ tplTstin    llc::err_t	jsonObjectGetInteger	(cnst ::llc::SJSONReader & reader, u
     vcst_t          number          = reader.Reader.View[iNode];
     b8_t            isNegative      = false, isFloat = false;
     llc::err_t      signLength     ;
-    if_fail_fe(signLength = ::parseSign(number, isNegative, isFloat));
+    if_fail_fe(signLength = ::llc::parseSign(number, isNegative, isFloat));
     if_fail_fe(number.slice(number, signLength));
     u3_t            absolute        = 0;
     if_fail_fe(llc::parseIntegerDecimal(number, absolute));
@@ -288,7 +288,7 @@ tplTstin    llc::err_t  jsonObjectGetDecimal	(cnst ::llc::SJSONReader & reader, 
     vcst_t          number          = reader.Reader.View[iNode];
     b8_t            isNegative      = false, leadingPoint = false;
     ::llc::err_t      signLength     ;
-    if_fail_fe(signLength = ::parseSign(number, isNegative, leadingPoint));
+    if_fail_fe(signLength = ::llc::parseSign(number, isNegative, leadingPoint));
     if_fail_fe(number.slice(number, signLength));
     u3_t            absolute        = 0;
     ::llc::err_t      integerDigits  ;
@@ -476,27 +476,12 @@ sttc	llc::err_t	lengthJsonNumber			(u2_t indexCurrentChar, llc::vcst_t jsonAsStr
     }
     rtrn indexCurrentChar - offset;
 }
-sttc	llc::err_t	parseSign					(llc::vcst_t strNumber, b8_t & isNegative, b8_t & isFloat)	{
-    u2_t					index						= 0;
-    if(index < strNumber.size() && strNumber[index] == '+')
-        ++index;
-    if((isNegative = index < strNumber.size() && strNumber[index] == '-')) {
-        ++index;
-    }
-    if(index < strNumber.size() && strNumber[index] == '+')
-        ++index;
-    if((isFloat = index < strNumber.size() && strNumber[index] == '.')) {
-        ++index;
-    }
-    rtrn (llc::err_t)index;
-}
-
 sttc	llc::err_t	parseJsonNumber				(llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & tokens, llc::vcst_t jsonAsString)	{
     u2_c					offset						= stateReader.IndexCurrentChar;
     sc_t					charCurrent					= jsonAsString[offset];
     b8_t					isNegative					= false;
     b8_t					isFloat						= false;
-    s2_t					signLength					= parseSign({&jsonAsString[offset], jsonAsString.size() - offset}, isNegative, isFloat);
+    s2_t					signLength					= ::llc::parseSign({&jsonAsString[offset], jsonAsString.size() - offset}, isNegative, isFloat);
     u2_t					index						= offset + signLength;
     charCurrent			= jsonAsString[index];
     if_true_fef(index < jsonAsString.size() && (charCurrent != '0' && (charCurrent < '1' || charCurrent > '9')), "Character '%c' at index %" LLC_FMT_S2 " is not a number.", charCurrent, index);

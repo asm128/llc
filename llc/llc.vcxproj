@@ -42,6 +42,8 @@
     <ClInclude Include="llc_ccsds.h" />
     <ClInclude Include="llc_cerrno.h" />
     <ClInclude Include="llc_circuit.h" />
+    <ClInclude Include="llc_gui_control_script.h" />
+    <ClInclude Include="llc_gui_control_table.h" />
     <ClInclude Include="llc_crc.h" />
     <ClInclude Include="llc_file_pack.h" />
     <ClInclude Include="llc_gauge_n2.h" />
@@ -328,6 +330,7 @@
     <ClCompile Include="llc_component_scene_draw.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="llc_gui_control_table.cpp" />
     <ClCompile Include="llc_crc.cpp" />
     <ClCompile Include="llc_datatype.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
@@ -347,6 +350,7 @@
     <ClCompile Include="llc_gui_checkbox.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="llc_gui_control_script.cpp" />
     <ClCompile Include="llc_gui_input.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>

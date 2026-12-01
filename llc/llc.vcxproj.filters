@@ -636,9 +636,6 @@
     <ClInclude Include="llc_stl.h">
       <Filter>models</Filter>
     </ClInclude>
-    <ClInclude Include="llc_swap.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="llc_scene.h">
       <Filter>scene</Filter>
     </ClInclude>
@@ -843,9 +840,6 @@
     <ClInclude Include="llc_wifi.h">
       <Filter>wifi</Filter>
     </ClInclude>
-    <ClInclude Include="llc_astatic_n2.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="llc_ccsds.h">
       <Filter>encoding</Filter>
     </ClInclude>
@@ -873,12 +867,6 @@
     <ClInclude Include="llc_file_pack.h">
       <Filter>dialog</Filter>
     </ClInclude>
-    <ClInclude Include="llc_gauge_n3.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="llc_gauge_n2.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="llc_reader.h">
       <Filter>script</Filter>
     </ClInclude>
@@ -899,6 +887,24 @@
     </ClInclude>
     <ClInclude Include="llc_pack.h">
       <Filter>encoding</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_control_table.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_control_script.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_astatic_n2.h">
+      <Filter>math</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gauge_n2.h">
+      <Filter>math</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gauge_n3.h">
+      <Filter>math</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_swap.h">
+      <Filter>base</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -1184,17 +1190,23 @@
     <ClCompile Include="llc_index.cpp">
       <Filter>script</Filter>
     </ClCompile>
-    <ClCompile Include="llc_index_catalog.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_index_path.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="llc_reader.cpp">
       <Filter>script</Filter>
     </ClCompile>
     <ClCompile Include="llc_crc.cpp">
       <Filter>encoding</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_control_script.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_index_catalog.cpp">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_index_path.cpp">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_control_table.cpp">
+      <Filter>gui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

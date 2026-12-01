@@ -44,11 +44,11 @@ namespace llc
         | (((::llc::u2_t(SizeInBits)-1)	& 0x0000007F) << 4)							                            \
     ))
 
-#define	GTYPEID_ISSIGNED(       _dataTypeID)    (0U == (::llc::DATA_TYPE_IS_SIGNED                   & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if signed
-#define	GTYPEID_ISNORMALIZED(   _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_NORMALIZED               & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the value represents a range between 0 and 1
-#define	GTYPEID_ISFLOAT(        _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_FLOAT                    & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the element bits represent a floating point number
-#define	GTYPEID_ISBIGENDIAN(    _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_BIG_ENDIAN               & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the element bits has the bits inverted
-#define	GTYPEID_ELEMENTPAD(     _dataTypeID)    (0U != (::llc::DATA_TYPE_HAS_INNER_PADDING           & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the elements have inner padding to next byte size
+#define	GTYPEID_ISSIGNED(       _dataTypeID)    (0U == (::llc::DATA_TYPE_IS_SIGNED                  & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if signed
+#define	GTYPEID_ISNORMALIZED(   _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_NORMALIZED              & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the value represents a range between 0 and 1
+#define	GTYPEID_ISFLOAT(        _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_FLOAT                   & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the element bits represent a floating point number
+#define	GTYPEID_ISBIGENDIAN(    _dataTypeID)    (0U != (::llc::DATA_TYPE_IS_BIG_ENDIAN              & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the element bits has the bits inverted
+#define	GTYPEID_ELEMENTPAD(     _dataTypeID)    (0U != (::llc::DATA_TYPE_HAS_INNER_PADDING          & ::llc::DATA_TYPE(_dataTypeID)))  // returns true if the elements have inner padding to next byte size
 #define GTYPEID_ELEMENTCOUNT(   _dataTypeID)    (((::llc::u2_t(::llc::DATA_TYPE_ELEMENT_COUNT_MASK) & ::llc::u2_t(_dataTypeID)) >> 12) + 1u)
 #define	GTYPEID_ELEMENTSIZE(    _dataTypeID)    (((::llc::u2_t(::llc::DATA_TYPE_BIT_COUNT_MASK    ) & ::llc::u2_t(_dataTypeID)) >>  4) + 1U) // returns the element size in bits (up to 128 bits)
 
