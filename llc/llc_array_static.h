@@ -16,7 +16,9 @@ nmsp llc
 		T			Storage	[N]			;
 
 		ndix	oper		view<T>			()								{ rtrn Storage; }
-		ndix	oper		view<TCnst>		()						csnx	{ rtrn Storage; }
+		ndix	oper		view<TCnst>		()							csnx	{ rtrn Storage; }
+		tplT2 inxp view<T2> as() nxpt { rtrn view<T>{Storage, N}.template as<T2>(); }
+		tplT2 inxp view<T2> as() csnx { rtrn view<TCnst>{Storage, N}.template as<T2>(); }
 
 		ndix	TCnst&		oper[]			(u2_t index)			cnst	{ if_true_tef(index >= N, LLC_FMT_GE_U2, index, N); rtrn Storage[index]; }
 		ndix	T&			oper[]			(u2_t index)					{ if_true_tef(index >= N, LLC_FMT_GE_U2, index, N); rtrn Storage[index]; }

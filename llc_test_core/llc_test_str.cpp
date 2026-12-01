@@ -103,6 +103,8 @@ sttc ::llc::err_t testStringArrayScan(::llc::ATestError & errors) {
 	::llc::vstr_t measured = {padded};
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(measured == "hello") || measured != "hello" || measured == "hell" || !(measured != "world"));
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !(expectedOwned == "hello") || expectedOwned != "hello" || expectedOwned == "hell" || !(expectedOwned != "world"));
+	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !("hello" == expectedOwned) || "hello" != expectedOwned || "hell" == expectedOwned || !("world" != expectedOwned));
+	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, !("hello" == measured) || "hello" != measured || "hell" == measured || !("world" != measured));
 	cnst ::llc::vcs0_t countedLiteral = "hello";
 	LLC_TEST_CHECK(errors, STR_TEST_RESULT_ARRAY_COMPARE, measured == countedLiteral || expectedOwned == countedLiteral);
 	padded[1] = 0;
