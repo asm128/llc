@@ -1,0 +1,75 @@
+#include "llc_enum.h"
+#include "llc_aobj_pobj.h"
+
+#ifndef LLC_ATMEL
+#	include <mutex>
+#endif
+
+#ifndef LLC_GTL_COMMAND_H
+#define LLC_GTL_COMMAND_H
+
+nmsp llc
+{
+#pragma pack(push, 1)
+	GDEFINE_ENUM_TYPE (GTL_COMMAND, u0_t)
+	GDEFINE_ENUM_VALUE(GTL_COMMAND, Payload		, 0);	// - Payload 0: Single payload. - Payload 1: Payload combo.
+	GDEFINE_ENUM_VALUE(GTL_COMMAND, Connect		, 1);	// - Payload 0: Request connect. - Payload 1: Confirm connect
+	GDEFINE_ENUM_VALUE(GTL_COMMAND, Disconnect	, 2);
+	GDEFINE_ENUM_VALUE(GTL_COMMAND, Upgrade		, 3);
+
+	GDEFINE_ENUM_TYPE (GTL_COMMAND_TYPE, u0_t)
+	GDEFINE_ENUM_VALUE(GTL_COMMAND_TYPE, Request	, 0);
+	GDEFINE_ENUM_VALUE(GTL_COMMAND_TYPE, Response	, 1);
+
+	struct SGTLCommand {
+		GTL_COMMAND							Command						: 2;
+		GTL_COMMAND_TYPE					Type						: 1;
+		u0_t								Packed						: 1;
+		u0_t								Encrypted					: 1;
+		u0_t								Compressed					: 1;
+		u0_t								Multipart					: 1;
+		u0_t								Resend						: 1;
+	};
+
+	stxp	size_t	GTL_COMMAND_SIZE	= sizeof(SGTLCommand);
+	struct SGTLPayloadHeader {
+		::llc::SGTLCommand					Command			;
+		u3_t							IdSender		;
+		u2_t							IdMessage		;
+		::llc::packedu1_t					CounterHeader	;
+	};
+#pragma pack(pop)
+
+	struct SGTLMessage {
+		::llc::au0_t							Payload		;
+		u3_t							Time		;
+		::llc::SGTLCommand					Command		;
+		u0_t								RetryCount	;
+	};
+
+	struct SGTLClientQueue {
+		::llc::apobj<::llc::SGTLMessage>	Received	;
+		::llc::apobj<::llc::SGTLMessage>	Send		;
+		::llc::apobj<::llc::SGTLMessage>	Sent		;
+#ifndef LLC_ATMEL
+		mutex						MutexSend	;
+		mutex						MutexReceive;
+#endif
+	};
+
+	GDEFINE_ENUM_TYPE (GTL_STATE, u0_t)
+	GDEFINE_ENUM_VALUE(GTL_STATE, Disconnected	, 0);
+	GDEFINE_ENUM_VALUE(GTL_STATE, Handshake		, 1);	// - Payload 0: Request connect. - Payload 1: Confirm connect
+	GDEFINE_ENUM_VALUE(GTL_STATE, Idle			, 2);	// - Payload 0: Single payload. - Payload 1: Payload combo.
+
+	struct SGTLConnection {
+		::llc::SGTLClientQueue	Queue			= {};
+		u3_t				LastPing		= 0;
+		u3_t				FirstPing		= 0;
+		u3_t				KeyPing			= 0;
+		::llc::GTL_STATE		State			= ::llc::GTL_STATE_Disconnected;
+	};
+
+} // nmsp
+
+#endif // LLC_GTL_COMMAND_H
