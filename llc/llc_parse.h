@@ -1,17 +1,45 @@
 #include "llc_enum.h"
 #include "llc_reader.h"
+#include "llc_datatype.h"
 
 #ifndef LLC_PARSE_H_23627
 #define LLC_PARSE_H_23627
 
 namespace llc
 {
-	stxp	vcst_t	DIGITS_HEX						= "0123456789abcdef";
-	stxp	vcst_t	DIGITS_DECIMAL					= "0123456789";
-	err_t			parseArbitraryBaseInteger		(u2_t base, vcst_t symbolList, vcst_t sourceChars, u3_t * number_);
+	stxp	err_t	parseSign					(vcst_c & strNumber, b8_t & isNegative, b8_t & isFloat)	{
+		u2_t				index						= 0;
+		if(index < strNumber.size() && strNumber[index] == '+')
+			++index;
+		if((isNegative = index < strNumber.size() && strNumber[index] == '-'))
+			++index;
+		if(index < strNumber.size() && strNumber[index] == '+')
+			++index;
+		if((isFloat = index < strNumber.size() && strNumber[index] == '.'))
+			++index;
+		rtrn (err_t)index;
+	}
+	sinx	err_t	parseSign					(vcst_c & strNumber)	{
+		u2_t				index						= 0;
+		SDataTypeID			typeInfo;		
+		if(index < strNumber.size() && strNumber[index] == '+')
+			++index;
+		if(((typeInfo.IsSigned = index < strNumber.size() && strNumber[index] == '-')))
+			++index;
+		if(index < strNumber.size() && strNumber[index] == '+')
+			++index;
+		if(((typeInfo.IsFloat = index < strNumber.size() && strNumber[index] == '.')))
+			++index;
+		typeInfo.ElementCount = index;
+		rtrn (err_t)(DATA_TYPE)typeInfo;
+	}
+
+	stxp	vcst_t	DIGITS_HEX					= "0123456789abcdef";
+	stxp	vcst_t	DIGITS_DECIMAL				= "0123456789";
+	err_t			parseArbitraryBaseInteger	(u2_t base, vcst_t symbolList, vcst_t sourceChars, u3_t * number_);
 	tplt<tpnm _tInt>	
-	inline	err_t	parseIntegerDecimal				(vcst_t sourceChars, _tInt & number_)	{
-		u3_t				number							= 0; 
+	inline	err_t	parseIntegerDecimal			(vcst_t sourceChars, _tInt & number_)	{
+		u3_t				number						= 0; 
 		err_t				countDigits; 
 		if_fail_fe(countDigits = parseArbitraryBaseInteger(10, vcst_t{"0123456789"}, sourceChars, &number)); 
 		number_ = (_tInt)number; 
@@ -19,8 +47,8 @@ namespace llc
 	}
 
 	tplt<tpnm _tInt>	
-	inline	err_t	parseIntegerHexadecimal			(vcst_t sourceChars, _tInt & number_)	{
-		u3_t				number							= 0; 
+	inline	err_t	parseIntegerHexadecimal		(vcst_t sourceChars, _tInt & number_)	{
+		u3_t				number						= 0; 
 		err_t countDigits;
 		if_fail_fe(countDigits = parseArbitraryBaseInteger(16, vcst_t{"0123456789abcdef"}, sourceChars, &number)); 
 		number_ = (_tInt)number; 

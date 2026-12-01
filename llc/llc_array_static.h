@@ -18,6 +18,9 @@ nmsp llc
 		ndix	oper		view<T>			()								{ rtrn Storage; }
 		ndix	oper		view<TCnst>		()						csnx	{ rtrn Storage; }
 
+		tplT2inxp view<T2>	as				()						nxpt	{ rtrn view<T>{Storage, N}.template as<T2>(); }
+		tplT2inxp view<T2>	as				()						csnx	{ rtrn view<TCnst>{Storage, N}.template as<T2>(); }
+
 		ndix	TCnst&		oper[]			(u2_t index)			cnst	{ if_true_tef(index >= N, LLC_FMT_GE_U2, index, N); rtrn Storage[index]; }
 		ndix	T&			oper[]			(u2_t index)					{ if_true_tef(index >= N, LLC_FMT_GE_U2, index, N); rtrn Storage[index]; }
 		LLC_DEFAULT_OPERATOR(TAStatic
@@ -54,40 +57,42 @@ nmsp llc
 
 	tplTN2usng	asttc		= array_static<T, N>;
 	tplTN2usng	astatic		= array_static<T, N>;
+	tplTN2usng	sarray		= array_static<T, N>;
 
-	tplN2uusng	astvcst_t	= astatic<vcst_t	, N>;	
-	tplN2uusng	astvstr_t	= astatic<vstr_t	, N>;	
+	tplN2uusng	astvcst_t	= sarray<vcst_t	, N>;	
+	tplN2uusng	astvstr_t	= sarray<vstr_t	, N>;	
 
-	tplN2uusng	astb8_t		= astatic<b8_t, N>; tplN2uusng	astb8_c	= cnst astb8_t<N>; 
-	tplN2uusng	astuc_t		= astatic<uc_t, N>; tplN2uusng	astuc_c	= cnst astuc_t<N>; 
-	tplN2uusng	astsc_t		= astatic<sc_t, N>; tplN2uusng	astsc_c	= cnst astsc_t<N>; 
-	tplN2uusng	astu0_t		= astatic<u0_t, N>; tplN2uusng	astu0_c	= cnst astu0_t<N>; 
-	tplN2uusng	astu1_t		= astatic<u1_t, N>; tplN2uusng	astu1_c	= cnst astu1_t<N>; 
-	tplN2uusng	astu2_t		= astatic<u2_t, N>; tplN2uusng	astu2_c	= cnst astu2_t<N>; 
-	tplN2uusng	astu3_t		= astatic<u3_t, N>; tplN2uusng	astu3_c	= cnst astu3_t<N>; 
-	tplN2uusng	asts0_t		= astatic<s0_t, N>; tplN2uusng	asts0_c	= cnst asts0_t<N>; 
-	tplN2uusng	asts1_t		= astatic<s1_t, N>; tplN2uusng	asts1_c	= cnst asts1_t<N>; 
-	tplN2uusng	asts2_t		= astatic<s2_t, N>; tplN2uusng	asts2_c	= cnst asts2_t<N>; 
-	tplN2uusng	asts3_t		= astatic<s3_t, N>; tplN2uusng	asts3_c	= cnst asts3_t<N>; 
-	tplN2uusng	astf2_t		= astatic<f2_t, N>; tplN2uusng	astf2_c	= cnst astf2_t<N>; 
-	tplN2uusng	astf3_t		= astatic<f3_t, N>; tplN2uusng	astf3_c	= cnst astf3_t<N>; 
+	tplN2uusng	astuc_t		= sarray<uc_t, N>; tplN2uusng	astuc_c	= cnst astuc_t<N>; 
+	tplN2uusng	astsc_t		= sarray<sc_t, N>; tplN2uusng	astsc_c	= cnst astsc_t<N>; 
+	tplN2uusng	astu0_t		= sarray<u0_t, N>; tplN2uusng	astu0_c	= cnst astu0_t<N>; 
+	tplN2uusng	astu1_t		= sarray<u1_t, N>; tplN2uusng	astu1_c	= cnst astu1_t<N>; 
+	tplN2uusng	astu2_t		= sarray<u2_t, N>; tplN2uusng	astu2_c	= cnst astu2_t<N>; 
+	tplN2uusng	astu3_t		= sarray<u3_t, N>; tplN2uusng	astu3_c	= cnst astu3_t<N>; 
+	tplN2uusng	asts0_t		= sarray<s0_t, N>; tplN2uusng	asts0_c	= cnst asts0_t<N>; 
+	tplN2uusng	asts1_t		= sarray<s1_t, N>; tplN2uusng	asts1_c	= cnst asts1_t<N>; 
+	tplN2uusng	asts2_t		= sarray<s2_t, N>; tplN2uusng	asts2_c	= cnst asts2_t<N>; 
+	tplN2uusng	asts3_t		= sarray<s3_t, N>; tplN2uusng	asts3_c	= cnst asts3_t<N>; 
+	tplN2uusng	astf2_t		= sarray<f2_t, N>; tplN2uusng	astf2_c	= cnst astf2_t<N>; 
+	tplN2uusng	astf3_t		= sarray<f3_t, N>; tplN2uusng	astf3_c	= cnst astf3_t<N>; 
+	tplN2uusng	astb8_t		= sarray<b8_t, N>; tplN2uusng	astb8_c	= cnst astb8_t<N>; 
 
-	tplN2uusng	astvcu0_t 	= astatic<vcu0_t 	, N>; 
-	tplN2uusng	astvcu1_t	= astatic<vcu1_t	, N>; 
-	tplN2uusng	astvcu2_t	= astatic<vcu2_t	, N>; 
-	tplN2uusng	astvcu3_t	= astatic<vcu3_t	, N>; 
-	tplN2uusng	astvcs0_t 	= astatic<vcs0_t 	, N>; 
-	tplN2uusng	astvcs1_t	= astatic<vcs1_t	, N>; 
-	tplN2uusng	astvcs2_t	= astatic<vcs2_t	, N>; 
-	tplN2uusng	astvcs3_t	= astatic<vcs3_t	, N>; 
-	tplN2uusng	astvcf2_t	= astatic<vcf2_t	, N>; 
-	tplN2uusng	astvcf3_t	= astatic<vcf3_t	, N>; 
+	tplN2uusng	astvcu0_t 	= sarray<vcu0_t, N>; 
+	tplN2uusng	astvcu1_t	= sarray<vcu1_t, N>; 
+	tplN2uusng	astvcu2_t	= sarray<vcu2_t, N>; 
+	tplN2uusng	astvcu3_t	= sarray<vcu3_t, N>; 
+	tplN2uusng	astvcs0_t 	= sarray<vcs0_t, N>; 
+	tplN2uusng	astvcs1_t	= sarray<vcs1_t, N>; 
+	tplN2uusng	astvcs2_t	= sarray<vcs2_t, N>; 
+	tplN2uusng	astvcs3_t	= sarray<vcs3_t, N>; 
+	tplN2uusng	astvcf2_t	= sarray<vcf2_t, N>; 
+	tplN2uusng	astvcf3_t	= sarray<vcf3_t, N>; 
+	tplN2uusng	astvcb8_t	= sarray<vcb8_t, N>; 
 	
-	tplTN2sinx	u2_t	size		(asttc<T, N> & /*viewToTest*/)	nxpt	{ rtrn u2_t(N);				}
-	tplTN2sinx	u2_t	byte_count	(asttc<T, N> & /*viewToTest*/)	nxpt	{ rtrn u2_t(sizeof(T) * N);	}
-	tplTN2sinx	err_t	find		(cnst T & element, cnst astatic<T, N> & target, u2_t offset = 0)		{ rtrn find(element, view<cnst T>{target.begin(), target.size()}, offset); }
-	tplN2ustin	vstr_t	str			(astsc_t<N> & arg)			{ rtrn arg.Storage; }
-	tplN2usinx	vcst_t	str			(astsc_c<N> & arg)	nxpt	{ rtrn arg.Storage; }
+	tplTN2sinx	u2_t	size		(asttc<T, N> & /*viewToTest*/)								nxpt	{ rtrn u2_t(N);				}
+	tplTN2sinx	u2_t	byte_count	(asttc<T, N> & /*viewToTest*/)								nxpt	{ rtrn u2_t(sizeof(T) * N);	}
+	tplTN2sinx	err_t	find		(cnst T & element, cnst sarray<T, N> & target, u2_t offset = 0)		{ rtrn find(element, view<cnst T>{target.begin(), target.size()}, offset); }
+	tplN2ustin	vstr_t	str			(astsc_t<N> & arg)													{ rtrn arg.Storage; }
+	tplN2usinx	vcst_t	str			(astsc_c<N> & arg)											nxpt	{ rtrn arg.Storage; }
 
 	tplt<u2_t N>
 	stct static_string :  astsc_t<N> {
@@ -149,7 +154,8 @@ nmsp llc
 } // nmsp
 
 #define LLC_USING_ASTATIC()					\
-	usng	::llc::asttc, ::llc::sstring	\
+	usng	::llc::sarray, ::llc::sstring	\
+		,	::llc::asttc					\
 		,	::llc::astb8_t, ::llc::astb8_c	\
 		,	::llc::astuc_t, ::llc::astuc_c	\
 		,	::llc::astsc_t, ::llc::astsc_c	\
