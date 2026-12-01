@@ -6,10 +6,10 @@
 
 LLC_USING_TYPEINT();
 
-llc::err_t			llc::loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & port, vcst_t & adapter) {
-	if_fail_w(jsonExpressionResolve("listen_port", jsonConfig, parentNode, port));
-	if_fail_w(jsonExpressionResolve("adapter", jsonConfig, parentNode, adapter));
-	info_printf("\nListen port: %.*s.\nAdapter: %.*s.'", LLC_VIEW_ARGS(port), LLC_VIEW_ARGS(adapter));
+llc::err_t			llc::loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SServer & server) {
+	if_fail_w(jsonExpressionResolve("listen_port", jsonConfig, parentNode, server.Port));
+	if_fail_w(jsonExpressionResolve("adapter", jsonConfig, parentNode, server.Adapter));
+	info_printf("\nListen port: %.*s.\nAdapter: %.*s.'", LLC_VIEW_ARGS(server.Port), LLC_VIEW_ARGS(server.Adapter));
 	return 0;
 }
 

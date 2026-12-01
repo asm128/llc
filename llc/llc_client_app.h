@@ -47,7 +47,7 @@ nmsp llc
 		}
 	};
 
-	err_t		loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & remote_ip, vcst_t & remote_port, vcst_t & adapter);
+	err_t		loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SClient & client);
 	err_t		clientConnect		(SClient & client, SGUI & gui);
 	err_t		clientUpdate		(SClient & client, SGUI & gui);
 	err_t		setupGUI			(SClientUI & client, SGUI & gui);
