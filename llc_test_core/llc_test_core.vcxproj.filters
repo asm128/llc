@@ -48,6 +48,9 @@
     <ClCompile Include="llc_test_camera.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="llc_test_client_server.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="llc_test_collision.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

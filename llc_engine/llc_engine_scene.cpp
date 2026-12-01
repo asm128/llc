@@ -47,14 +47,6 @@ sttc	::llc::err_t	transformTriangles
 		output.PositionsScreen.push_back(transformedPositions);
 		
 		::llc::tri2f2_t				transformedUVs			= {uv[vertexIndices.A], uv[vertexIndices.B], uv[vertexIndices.C]};
-		if( transformedUVs.A.x > 1.0f
-		 || transformedUVs.A.y > 1.0f
-		 || transformedUVs.B.x > 1.0f
-		 || transformedUVs.B.y > 1.0f
-		 || transformedUVs.C.x > 1.0f
-		 || transformedUVs.C.y > 1.0f
-		) 
-			_CrtDbgBreak();
 		output.UVs.push_back(transformedUVs);
 	}
 	return 0; 
