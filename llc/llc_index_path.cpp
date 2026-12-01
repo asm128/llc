@@ -75,17 +75,21 @@ sttc llc::err_t	pathContentWordViews			(llc::aobj<llc::vcst_t> & upper, llc::vcs
 	rtrn upper.size();
 }
 
-sttc llc::err_t	pathIndexViews				(llc::SPathIndexData & indexData, llc::aobj<llc::vcst_t> & upper, cnst llc::SPathTree & tree, cnst llc::SPathNode & node) {
-	if_fail_fe(::pathNodePath(indexData.RelativePath, indexData.FilePath, tree, node));
+sttc llc::err_t	pathIndexViews				(llc::SPathIndexData & indexData, llc::string & relativePath, llc::string & filePath, llc::string & fileContents, llc::aobj<llc::vcst_t> & upper, cnst llc::SPathTree & tree, cnst llc::SPathNode & node) {
+	if_fail_fe(::pathNodePath(relativePath, filePath, tree, node));
+	indexData.RelativePath = relativePath;
+	indexData.FilePath = filePath;
 	if(indexData.IndexPath) {
-		if_fail_fe(::llc::split({indexData.FilePath}, '/', upper));
+		if_fail_fe(::llc::split(indexData.FilePath, '/', upper));
 		if_fail_fe(::pathWordViews(upper, tree, node));
 	}
 	if(node.Info->Folder) {
-		if_fail_fe(indexData.FileContents.clear());
+		if_fail_fe(fileContents.clear());
+		indexData.FileContents = fileContents;
 		rtrn 0;
 	}
-	if_fail_fe(fileToMemory(indexData.FilePath, indexData.FileContents));
+	if_fail_fe(fileToMemory(indexData.FilePath, fileContents));
+	indexData.FileContents = fileContents;
 	if(false == ::pathContentsText(indexData.FileContents))
 		rtrn 0;
 	rtrn ::pathContentWordViews(upper, indexData.FileContents);
@@ -97,16 +101,16 @@ llc::err_t	llc::pathWordList					(aobj<string> & itemWords, aobj<vcst_t> & upper
 	rtrn llc::getWordList(itemWords, upper, exceptions);
 }
 
-llc::err_t	llc::getWordDict	(SPathIndexData & indexData, aobj<SWordIndices> & wordSet, aobj<vcst_t> & reverseMap, cnst SPathTree & tree, view<vcst_c> exceptions) {
+llc::err_t	llc::getWordDict	(SWordDictData & wordData, SPathIndexData & indexData, string & relativePath, string & filePath, string & fileContents, aobj<SWordIndices> & wordSet, aobj<vcst_t> & reverseMap, cnst SPathTree & tree, view<vcst_c> exceptions) {
 	if_true_fef(tree.Tree.size() != tree.Name.size(), "Path tree nodes:%u, names:%u.", tree.Tree.size(), tree.Name.size());
 	if_fail_fe(reverseMap.resize(tree.Name.size()));
-	rtrn llc::getWordDict(indexData.WordData, wordSet, tree.Tree.size()
-		, [&indexData, &reverseMap, &tree](u2_t iNode, u2_t & itemIndex, aobj<vcst_t> & itemViews) -> err_t {
+	rtrn llc::getWordDict(wordData, wordSet, tree.Tree.size()
+		, [&indexData, &relativePath, &filePath, &fileContents, &reverseMap, &tree](u2_t iNode, u2_t & itemIndex, aobj<vcst_t> & itemViews) -> err_t {
 			cnst pobj<SPathNode> & node = tree.Tree[iNode];
 			if_true_fef(!node || !node->Info || node->ObjectIndex >= tree.Name.size(), "Invalid path node: %u.", iNode);
 			itemIndex = node->ObjectIndex;
 			reverseMap[itemIndex] = tree.Name[itemIndex];
-			rtrn ::pathIndexViews(indexData, itemViews, tree, *node);
+			rtrn ::pathIndexViews(indexData, relativePath, filePath, fileContents, itemViews, tree, *node);
 		}
 		, exceptions);
 }

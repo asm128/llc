@@ -18,6 +18,7 @@ GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, REOPEN_RESULT		, 8, "A resolved source fi
 GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, SOURCE_BYTES		, 9, "A reopened source file does not match its indexed fixture bytes.");
 GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, EXCLUDED_CONTENT	, 10, "Content from the excluded extension entered the index.");
 GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, OPTIONAL_PATH		, 11, "Optional path indexing did not honor its selected state.");
+GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, SOURCE_VIEWS		, 12, "Path index source fields do not alias their caller-owned strings.");
 
 stxp ::llc::vcst_c	INDEX_FILE_NAMES[]		= {"index_fixture.cpp", "index_fixture.h", "index_fixture.txt"};
 stxp ::llc::vcst_c	INDEX_FILE_CONTENTS[]	= {"cpp_content_probe alpha", "header_content_probe beta", "excluded_text_probe gamma"};
@@ -70,10 +71,13 @@ sttc b8_t indexExtensionAccepted(::llc::vcst_t path) {
 
 	::llc::aobj<::llc::SWordIndices> wordSet = {};
 	::llc::aobj<::llc::vcst_t> reverseMap = {};
+	::llc::SWordDictData wordData = {};
 	::llc::SPathIndexData indexData = {};
+	::llc::string relativePath = {}, filePath = {}, fileContents = {};
 	indexData.IndexPath = false;
-	cnst ::llc::err_t buildResult = ::llc::getWordDict(indexData, wordSet, reverseMap, tree);
+	cnst ::llc::err_t buildResult = ::llc::getWordDict(wordData, indexData, relativePath, filePath, fileContents, wordSet, reverseMap, tree);
 	LLC_TEST_REQUIREF(errors, INDEX_TEST_RESULT_BUILD_RESULT, ::llc::failed(buildResult), "Result:%i.", buildResult);
+	LLC_TEST_CHECKF(errors, INDEX_TEST_RESULT_SOURCE_VIEWS, indexData.RelativePath.begin() != relativePath.begin() || indexData.FilePath.begin() != filePath.begin() || indexData.FileContents.begin() != fileContents.begin(), "Relative:%p/%p, file:%p/%p, contents:%p/%p.", indexData.RelativePath.begin(), relativePath.begin(), indexData.FilePath.begin(), filePath.begin(), indexData.FileContents.begin(), fileContents.begin());
 
 	for(::llc::u2_t iFile = 0; iFile < ::llc::size(INDEX_CONTENT_PROBES); ++iFile) {
 		::llc::au2_t resolved = {};
@@ -99,7 +103,7 @@ sttc b8_t indexExtensionAccepted(::llc::vcst_t path) {
 
 	if_fail_fe(wordSet.clear());
 	indexData.IndexPath = true;
-	cnst ::llc::err_t pathBuildResult = ::llc::getWordDict(indexData, wordSet, reverseMap, tree);
+	cnst ::llc::err_t pathBuildResult = ::llc::getWordDict(wordData, indexData, relativePath, filePath, fileContents, wordSet, reverseMap, tree);
 	LLC_TEST_REQUIREF(errors, INDEX_TEST_RESULT_BUILD_RESULT, ::llc::failed(pathBuildResult), "Result:%i.", pathBuildResult);
 	cnst ::llc::err_t pathEnabledResult = ::llc::wordDictResolve(wordSet, INDEX_FILE_NAMES[0], tree.Name.size(), pathMatches);
 	LLC_TEST_CHECKF(errors, INDEX_TEST_RESULT_OPTIONAL_PATH, 1 != pathEnabledResult || 1 != pathMatches.size(), "Result:%i, count:%u.", pathEnabledResult, pathMatches.size());
