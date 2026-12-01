@@ -1,4 +1,6 @@
 #include "llc_array_static.h"
+#include "llc_astatic_serialize.h"
+#include "llc_apod_serialize.h"
 
 #include "llc_test_core.h"
 
@@ -64,6 +66,7 @@ GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, FIND_END_OFFSET		, 72, "array_stat
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_OUTER_SIZE		, 73, "size() returned the flattened element count of a multidimensional array.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_INNER_SIZE		, 74, "size() returned the wrong inner extent of a multidimensional array.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_BYTE_COUNT		, 75, "byte_count() returned the wrong byte count for a multidimensional array.");
+GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, LOAD_VIEW, 76, "load() did not read a serialized static array and advance its input.");
 
 usns llc;
 tplt<tpnm TSource, tpnm TOutput>
@@ -218,6 +221,12 @@ sttc ::llc::err_t testStaticTypeLogged(::llc::ATestError & errors) {
 }
 
 ::llc::err_t test_array_static(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+	cnst ::llc::astatic<::llc::u0_t, 2> source = {{3, 4}};
+	::llc::au0_t bytes = {};
+	if_fail_fe(::llc::saveView(bytes, ::llc::view<::llc::u0_c>{source.Storage, source.size()}));
+	::llc::vcu0_t input = bytes;
+	::llc::astatic<::llc::u0_t, 2> loaded = {};
+	LLC_TEST_CHECK(errors, ARRAY_STATIC_TEST_RESULT_LOAD_VIEW, ::llc::load(input, loaded) != 0 || loaded[0] != 3 || loaded[1] != 4 || input.size() != 0);
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testStaticTypeLogged<::llc::u0_t>(errors));
 	if_fail_fe(testStaticTypeLogged<::llc::u1_t>(errors));
