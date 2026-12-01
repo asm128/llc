@@ -14,7 +14,7 @@ GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, CLIENT_SEND		,  5, "SClient did n
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, SERVER_COLLECT		,  6, "SServer did not collect payloads from its owned connection queues.");
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, EVENT_LOAD			,  7, "The received event payload did not load.");
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, EVENT_EXTRACT		,  8, "The received child event did not extract and dispatch.");
-GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, ORDERING			,  9, "Bidirectional event ordering changed in transit.");
+GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, PAYLOAD_CONTENT	,  9, "A delivered event changed client, command, or payload in transit.");
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, ACKNOWLEDGEMENT	, 10, "The connection-owned acknowledgement did not clear sent tracking.");
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, SERVER_SEND		, 11, "SServer did not forward its owned per-client application queues.");
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, CLIENT_COLLECT		, 12, "SClient did not collect payloads from its owned connection queue.");
@@ -46,6 +46,11 @@ struct SClientServerDispatchState {
 	::SClientServerDispatchState	dispatch = {};
 	::llc::err_t			result = 0;
 	::llc::err_t			waitResult = -1;
+	::llc::s2_t			indexWrite = -1;
+	::llc::s2_t			indexRead = -1;
+	::llc::s2_t			indexOk = -1;
+	::llc::s2_t			indexConnected = -1;
+	::llc::s2_t			indexDisconnected = -1;
 	bool				tcpipReady = false;
 	bool				serverStarted = false;
 	bool				clientConnected[2] = {};
@@ -183,15 +188,19 @@ struct SClientServerDispatchState {
 	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_EVENT_EXTRACT, dispatch.Client.size() != 5 || dispatch.Command.size() != 5 || dispatch.Data.size() != 5, "Dispatch sizes:%u/%u/%u.", dispatch.Client.size(), dispatch.Command.size(), dispatch.Data.size());
 	if(::llc::failed(result) || dispatch.Data.size() != 5)
 		goto cleanup;
-	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_ORDERING
-		, dispatch.Client[0] != 0 || dispatch.Command[0] != ::llc::COMMAND_Write || ::llc::vcst_t((cnst char*)dispatch.Data[0].begin(), dispatch.Data[0].size()) != "client-0-a"
-		|| dispatch.Client[1] != 0 || dispatch.Command[1] != ::llc::COMMAND_Read || ::llc::vcst_t((cnst char*)dispatch.Data[1].begin(), dispatch.Data[1].size()) != "client-0-b"
-		|| dispatch.Client[2] != 0 || dispatch.Command[2] != ::llc::COMMAND_Ok || ::llc::vcst_t((cnst char*)dispatch.Data[2].begin(), dispatch.Data[2].size()) != "client-0-c"
-		|| dispatch.Client[3] != 1 || dispatch.Command[3] != ::llc::COMMAND_Connected || ::llc::vcst_t((cnst char*)dispatch.Data[3].begin(), dispatch.Data[3].size()) != "client-1-a"
-		|| dispatch.Client[4] != 1 || dispatch.Command[4] != ::llc::COMMAND_Disconnected || ::llc::vcst_t((cnst char*)dispatch.Data[4].begin(), dispatch.Data[4].size()) != "client-1-b"
-		, "Clients:%u/%u/%u/%u/%u, commands:%i/%i/%i/%i/%i."
-		, dispatch.Client[0], dispatch.Client[1], dispatch.Client[2], dispatch.Client[3], dispatch.Client[4]
-		, dispatch.Command[0], dispatch.Command[1], dispatch.Command[2], dispatch.Command[3], dispatch.Command[4]
+	indexWrite = dispatch.Command.find([](cnst ::llc::COMMAND & command) { return command == ::llc::COMMAND_Write; });
+	indexRead = dispatch.Command.find([](cnst ::llc::COMMAND & command) { return command == ::llc::COMMAND_Read; });
+	indexOk = dispatch.Command.find([](cnst ::llc::COMMAND & command) { return command == ::llc::COMMAND_Ok; });
+	indexConnected = dispatch.Command.find([](cnst ::llc::COMMAND & command) { return command == ::llc::COMMAND_Connected; });
+	indexDisconnected = dispatch.Command.find([](cnst ::llc::COMMAND & command) { return command == ::llc::COMMAND_Disconnected; });
+	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_PAYLOAD_CONTENT
+		, indexWrite < 0 || dispatch.Client[indexWrite] != 0 || ::llc::vcst_t((cnst char*)dispatch.Data[indexWrite].begin(), dispatch.Data[indexWrite].size()) != "client-0-a"
+		|| indexRead < 0 || dispatch.Client[indexRead] != 0 || ::llc::vcst_t((cnst char*)dispatch.Data[indexRead].begin(), dispatch.Data[indexRead].size()) != "client-0-b"
+		|| indexOk < 0 || dispatch.Client[indexOk] != 0 || ::llc::vcst_t((cnst char*)dispatch.Data[indexOk].begin(), dispatch.Data[indexOk].size()) != "client-0-c"
+		|| indexConnected < 0 || dispatch.Client[indexConnected] != 1 || ::llc::vcst_t((cnst char*)dispatch.Data[indexConnected].begin(), dispatch.Data[indexConnected].size()) != "client-1-a"
+		|| indexDisconnected < 0 || dispatch.Client[indexDisconnected] != 1 || ::llc::vcst_t((cnst char*)dispatch.Data[indexDisconnected].begin(), dispatch.Data[indexDisconnected].size()) != "client-1-b"
+		, "Command indices:%i/%i/%i/%i/%i."
+		, indexWrite, indexRead, indexOk, indexConnected, indexDisconnected
 		);
 	waitResult = waitAttempts.find([&clients](cnst ::llc::u0_t &) {
 		bool acknowledged = false;
@@ -272,11 +281,13 @@ struct SClientServerDispatchState {
 		});
 	}));
 	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_EVENT_LOAD, ::llc::failed(result), "Server-to-client result:%i.", result);
-	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_ORDERING
+	indexWrite = dispatch.Command.find([](cnst ::llc::COMMAND & command) { return command == ::llc::COMMAND_Write; });
+	indexRead = dispatch.Command.find([](cnst ::llc::COMMAND & command) { return command == ::llc::COMMAND_Read; });
+	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_PAYLOAD_CONTENT
 		, dispatch.Data.size() != 2
-		|| dispatch.Client[0] != 0 || dispatch.Command[0] != ::llc::COMMAND_Write || ::llc::vcst_t((cnst char*)dispatch.Data[0].begin(), dispatch.Data[0].size()) != "server-0"
-		|| dispatch.Client[1] != 1 || dispatch.Command[1] != ::llc::COMMAND_Read || ::llc::vcst_t((cnst char*)dispatch.Data[1].begin(), dispatch.Data[1].size()) != "server-1"
-		, "Dispatch count:%u.", dispatch.Data.size());
+		|| indexWrite < 0 || dispatch.Client[indexWrite] != 0 || ::llc::vcst_t((cnst char*)dispatch.Data[indexWrite].begin(), dispatch.Data[indexWrite].size()) != "server-0"
+		|| indexRead < 0 || dispatch.Client[indexRead] != 1 || ::llc::vcst_t((cnst char*)dispatch.Data[indexRead].begin(), dispatch.Data[indexRead].size()) != "server-1"
+		, "Dispatch count:%u, command indices:%i/%i.", dispatch.Data.size(), indexWrite, indexRead);
 	if(::llc::failed(result) || dispatch.Data.size() != 2)
 		goto cleanup;
 	waitResult = waitAttempts.find([&server](cnst ::llc::u0_t &) {

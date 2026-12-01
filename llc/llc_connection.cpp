@@ -38,8 +38,17 @@ usns llc;
 		return 1;
 
 	lock_guard			lockRecv							(client.Queue.MutexReceive);
-	if_fail_fe(receivedMessages.append(client.Queue.Received));
-	return client.Queue.Received.clear();
+	for(s2_t iMessage = 0; iMessage < (s2_t)client.Queue.Received.size(); ++iMessage) {
+		cnst ::llc::pobj<::llc::SMessage>	& messageReceived		= client.Queue.Received[iMessage];
+		cnst ::llc::SCommand				udpCommand				= messageReceived->Command;
+		if( udpCommand.Type		!= ::llc::ENDPOINT_COMMAND_TYPE_REQUEST 
+		 || udpCommand.Command	!= ::llc::ENDPOINT_COMMAND_PAYLOAD
+		) 
+			continue;
+		if_fail_fe(receivedMessages.push_back(messageReceived));
+		if_fail_fe(client.Queue.Received.remove_unordered(iMessage--));
+	}
+	return 0;
 }
 
 stxp	u3_t		hashFromTime						(u3_t currentTime)		nxpt	{ return ::llc::noise1DBase(currentTime & 0xFFFFFFFF) + (currentTime >> 16); }
