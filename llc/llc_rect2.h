@@ -29,6 +29,11 @@ namespace llc
 		inxp	rect2<f3_t>	f3			()	const	noexcept	{ return Cast<f3_t>(); }
 
 		inline	n2<T>		Limit		()	const	noexcept	{ return Offset + Size; }
+		inxp	rect2<T>	Intersection(cnst rect2<T> & other)	csnx	{
+			cnst n2<T>	offset	= {::llc::max(Offset.x, other.Offset.x), ::llc::max(Offset.y, other.Offset.y)};
+			cnst n2<T>	limit	= {::llc::min(Limit().x, other.Limit().x), ::llc::min(Limit().y, other.Limit().y)};
+			rtrn {offset, {(T)::llc::max<T>({}, limit.x - offset.x), (T)::llc::max<T>({}, limit.y - offset.y)}};
+		}
 	};
 	tydf rect2<uc_t>	rect2uc_t;	tydf	const rect2uc_t	rect2uc_c;	
 	tydf rect2<sc_t>	rect2sc_t;	tydf	const rect2sc_t	rect2sc_c;	

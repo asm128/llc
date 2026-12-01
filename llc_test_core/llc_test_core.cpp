@@ -55,6 +55,7 @@ sttc ::llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues) {
 		, LLC_TEST_SUITE(expression)
 		, LLC_TEST_SUITE(geometry)
 		, LLC_TEST_SUITE(grid)
+		, LLC_TEST_SUITE(grid_copy)
 		, LLC_TEST_SUITE(grid_serialize)
 		, LLC_TEST_SUITE(grid_image)
 		, LLC_TEST_SUITE(grid_operations)
