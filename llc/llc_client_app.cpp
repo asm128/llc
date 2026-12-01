@@ -1,12 +1,14 @@
 #include "llc_client_app.h"
+#include "llc_parse.h"
 #include "llc_gui_control_list.h"
 #include "llc_json_expression.h"
 #include "llc_chrono.h"
 
-::llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t parentNode, ::llc::vcst_t & remote_ip, ::llc::vcst_t & remote_port) {
+::llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t parentNode, ::llc::vcst_t & remote_ip, ::llc::vcst_t & remote_port, ::llc::vcst_t & adapter) {
 	if_fail_w(::llc::jsonExpressionResolve("remote_ip"  , jsonConfig, parentNode, remote_ip));
 	if_fail_w(::llc::jsonExpressionResolve("remote_port", jsonConfig, parentNode, remote_port));
-	info_printf("Remote server address '%.*s:%.*s'", LLC_VIEW_ARGS(remote_ip), LLC_VIEW_ARGS(remote_port));
+	if_fail_w(::llc::jsonExpressionResolve("adapter"    , jsonConfig, parentNode, adapter));
+	info_printf("Remote server address '%.*s:%.*s'. Adapter: %.*s.", LLC_VIEW_ARGS(remote_ip), LLC_VIEW_ARGS(remote_port), LLC_VIEW_ARGS(adapter));
 	return 0;
 }
 
@@ -21,6 +23,7 @@
 
 ::llc::err_t		llc::clientConnect		(::llc::SClient & client, ::llc::SGUI & gui) {
 	if_fail_fe(llc::tcpipAddress(client.RemoteIp, client.RemotePort, client.SocketClient.AddressConnect));
+	if_fail_fe(llc::parseIntegerDecimal(client.Adapter, client.SocketClient.AdapterIndex));
 	if_fail_fe(llc::clientConnect(client.SocketClient)); 
 
 	client.ConnectedSince	= ::llc::timeCurrentInMs() / 1000.0;
