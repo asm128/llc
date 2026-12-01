@@ -123,6 +123,7 @@ struct STestRunReport {
 
 
 	err_t testSuiteReportWrite(vcst_t folder, cnst STestSuiteReport & report, cnst ATestError & results);
+	err_t testJSONString(vcst_t text, string & result);
 	err_t testRunPrepare(SRuntimeValues & runtimeValues, STestRunReport & run, aobj<vcst_t> & selectedSuites);
 	err_t testRunSummary(cnst ATestError & results, err_t result, u3_t microseconds);
 	err_t testRunFinish(cnst STestRunReport & run, err_t status, u3_t microseconds);

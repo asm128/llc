@@ -527,7 +527,7 @@ nmsp llc
 		ndix		sc_c*	begin				()					csnx	{ rtrn (Data && Count) ? Data : ""; }
 		ndix		sc_c*	end					()					csnx	{ rtrn (Data && Count) ? Data + Count : begin(); }
 		ndix		oper	sc_c* 				()					csnx	{ rtrn begin(); }
-		ndin		sc_t*	begin				()					nxpt	{ rtrn Data; }
+		ndix		sc_t*	begin				()					nxpt	{ rtrn Data; }
 		ndin		sc_t*	end					()					nxpt	{ rtrn begin() + Count; }
 		ndin		oper	sc_t* 				()					nxpt	{ rtrn begin(); }
 
