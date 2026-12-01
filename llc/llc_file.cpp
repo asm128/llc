@@ -57,7 +57,8 @@ llc::err_t	llc::fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & f
 llc::err_t	llc::fileFromMemory		(vcst_c & folderPath, vcst_c & fileName, vcu0_c & fileInMemory, bool append) {
 	string			filePath			= {}; 
 	if_fail_fef(pathNameCompose(folderPath, fileName, filePath), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
-	if_fail_fef(fileFromMemory(filePath, fileInMemory, append), "folderPath: '%.*s', fileName: '%.*s', append: %s.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName), (sc_c*)llc::b82st(append));
+	cnst vcst_t appendText = b82st(append);
+	if_fail_fef(fileFromMemory(filePath, fileInMemory, append), "folderPath: '%.*s', fileName: '%.*s', append: %.*s.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName), LLC_VIEW_ARGS(appendText));
 	return 0;
 }
 #ifdef LLC_ARDUINO
