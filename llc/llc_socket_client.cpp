@@ -34,7 +34,7 @@ sttc	::llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
 	sockaddr_in														sa_client									= {};				/* Information about the server */
 
 	::llc::SIPv4End localAddr;
-	::llc::tcpipAddress(rand() % (1024*32) + (1024*32), 0, ::llc::TRANSPORT_PROTOCOL_UDP, localAddr);
+	::llc::tcpipAddress(rand() % (1024*32) + (1024*32), client.AdapterIndex, ::llc::TRANSPORT_PROTOCOL_UDP, localAddr);
 	::llc::tcpipAddressToSockaddr(localAddr, sa_client);
 	if(-1 == ::bind(client.Socket.Socket, (sockaddr*)&sa_client, sizeof(sockaddr_in)))
 		sa_client.sin_port	= 0;
