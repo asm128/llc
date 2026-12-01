@@ -59,12 +59,12 @@ nmsp llc
 	stin	err_t	base64EncodeFS	(vcu0_c & in_binary, asc_t & out_base64) { rtrn base64Encode(B64_SYMBOL_MAP_FS, in_binary, out_base64); }
 	stin	err_t	base64DecodeFS	(vcst_c & in_base64, au0_t & out_binary) { rtrn base64Decode(B64_SYMBOL_MAP_FS, in_base64, out_binary); }
 
-	tplt<tpn(T1), tpn(T2)>
-	stin	err_t	base64			(view<cnst T1> inputView, apod<T2> & outputStorage, b8_t decode = false) {
-		static_assert(1 == szof(T1));
-		static_assert(1 == szof(T2));
-		return decode ? base64Decode(inputView, outputStorage) : base64Encode(inputView, outputStorage);
-	}																	 
+	//tplt<tpn(T1), tpn(T2)>
+	//stin	err_t	base64			(view<cnst T1> inputView, apod<T2> & outputStorage, b8_t decode = false) {
+	//	static_assert(1 == szof(T1));
+	//	static_assert(1 == szof(T2));
+	//	return decode ? base64Decode(inputView, outputStorage) : base64Encode(inputView, outputStorage);
+	//}																	 
 } // nmsp
 
 #endif // LLC_BASE64_H_23627
