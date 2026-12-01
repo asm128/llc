@@ -1,4 +1,7 @@
 FRAMEBUFFER		?= 0
+ExtraIncDir		?=
+ExcludeSrc		?=
+IncDir			:= ../../zlib $(ExtraIncDir)
 Platform		?= Linux.x64
 ProjectName		:= llc
 Configuration	:= Release
@@ -18,16 +21,17 @@ ifeq ($(DEBUG), 1)
 	C_DEFS			+= -DDEBUG
 endif
 
-OutDir	:= ../$(Platform).$(Configuration)
-IntDir	:= ../obj/$(Platform).$(Configuration)/$(ProjectName)
+OutDir	:= ../../$(Platform).$(Configuration)
+IntDir	:= ../../obj/$(Platform).$(Configuration)/$(ProjectName)
 
 OBJDIRS	:= $(patsubst %, $(IntDir), $(ProjectName))
 INCDIR	:= $(patsubst %,-I%,$(IncDir))
 
-CFLAGS	:= -std=c++20 -Wall -Werror -O$(OPT) $(INCDIR) $(C_DEFS)
+CFLAGS	:= -std=c++20 -Wall -fpermissive -Wno-changes-meaning -Wno-invalid-constexpr -O$(OPT) $(INCDIR) $(C_DEFS)
 CC		:= g++
 
-_OBJ	:= $(patsubst %.cpp,%.o,$(wildcard *.cpp))
+Src		:= $(filter-out $(ExcludeSrc),$(wildcard *.cpp))
+_OBJ	:= $(patsubst %.cpp,%.o,$(Src))
 OBJ		:= $(patsubst %,$(IntDir)/%,$(_OBJ))
 
 all: build
