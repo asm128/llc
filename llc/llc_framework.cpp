@@ -14,7 +14,16 @@
 #	include <xinput.h>
 #	pragma warning(disable: 4995)
 #elif defined(LLC_XCB)
-#	include <xcb/xcb_image.h>
+#	include <xkbcommon/xkbcommon-x11.h>
+#	include <locale.h>
+#elif defined(LLC_FRAMEBUFFER)
+#	include <fcntl.h>
+#	include <stdio.h>
+#	include <stdlib.h>
+#	include <string.h>
+#	include <sys/ioctl.h>
+#	include <sys/mman.h>
+#	include <unistd.h>
 #endif
 
 using ::llc::sc_t;
@@ -74,67 +83,17 @@ sttc	::llc::err_t	updateDPI									(::llc::SFramework & framework)													
 	::llc::STimer								& timer										= framework.Timer;
 	timer		.Frame();
 	frameInfo	.Frame(::llc::min(timer.LastTimeMicroseconds, (uint64_t)200000));
-#if defined(LLC_XCB)
-	::llc::pobj<::llc::rt<::llc::bgra, uint32_t>>
-												& guiRenderTarget			= framework.RootWindow.BackBuffer;
-	if(mainWindow.Repaint) {
-		xcb_screen_t								* xcbScreen					= xcb_setup_roots_iterator(xcb_get_setup(framework.PlatformDetail.XCBConnection)).data;
-		const xcb_image_format_t					format						= XCB_IMAGE_FORMAT_Z_PIXMAP;
-		const ::llc::n2<uint32_t>				& guiRenderTargetMetrics	= guiRenderTarget->Color.View.metrics();
-		xcb_image_t									* image						= xcb_image_create_native
-			( mainWindow.PlatformDetail.Connection
-			, guiRenderTargetMetrics.x
-			, guiRenderTargetMetrics.y
-			, format
-			, xcbScreen->root_depth
-			, (uint8_t*)guiRenderTarget->Color.View.begin()
-			, guiRenderTarget->Color.View.size() * 4
-			, (uint8_t*)guiRenderTarget->Color.View.begin()
-			);
-		xcb_image_put(mainWindow.PlatformDetail.Connection, mainWindow.PlatformDetail.IdDrawable, mainWindow.PlatformDetail.GC, image, 0, 0, 0);
-		image->base						= 0;
-		xcb_image_destroy(image);
-		xcb_flush(mainWindow.PlatformDetail.Connection);
-		framework.RootWindow.Repaint	= false;
-	}
 	::llc::err_t				updateResult		= ::llc::windowUpdate(mainWindow);
-	while (xcb_generic_event_t * ev = xcb_poll_for_event(mainWindow.PlatformDetail.Connection)) {
-		switch (ev->response_type & ~0x80) {
-		default					: break;
-		case XCB_EXPOSE			: {
-			//xcb_expose_event_t												* x					= (xcb_expose_event_t *)ev;
-			mainWindow.Repaint	= true;
-			break;
-		}
-		case XCB_KEY_PRESS		: { framework.RootWindow.Repaint = true; const xcb_key_press_event_t * iev = (xcb_key_press_event_t *)ev; info_printf("Key %i Down"	, iev->detail); input.KeyboardCurrent.KeyState		[iev->detail]		= 1; break;	}
-		case XCB_KEY_RELEASE	: { framework.RootWindow.Repaint = true; const xcb_key_press_event_t * iev = (xcb_key_press_event_t *)ev; info_printf("Key %i Up"		, iev->detail); input.KeyboardCurrent.KeyState		[iev->detail]		= 0; break;	}
-		case XCB_BUTTON_PRESS	: { framework.RootWindow.Repaint = true; const xcb_key_press_event_t * iev = (xcb_key_press_event_t *)ev; info_printf("Button %i Down"	, iev->detail); input.MouseCurrent   .ButtonState	[iev->detail - 1]	= 1; break;	}
-		case XCB_BUTTON_RELEASE	: { framework.RootWindow.Repaint = true; const xcb_key_press_event_t * iev = (xcb_key_press_event_t *)ev; info_printf("Button %i Up"	, iev->detail); input.MouseCurrent   .ButtonState	[iev->detail - 1]	= 0; break;	}
-		case XCB_MOTION_NOTIFY	: {
-			xcb_motion_notify_event_t			* mev				= (xcb_motion_notify_event_t*)ev;
-			int32_t								xPos				= mev->same_screen ? mev->event_x : mev->root_x;
-			int32_t								yPos				= mev->same_screen ? mev->event_y : mev->root_y;
-			input.MouseCurrent.Position.x	= ::llc::clamped(xPos, 0, (int32_t)mainWindow.Size.x);
-			input.MouseCurrent.Position.y	= ::llc::clamped(yPos, 0, (int32_t)mainWindow.Size.y);
-			input.MouseCurrent.Deltas.x		= input.MouseCurrent.Position.x - input.MousePrevious.Position.x;
-			input.MouseCurrent.Deltas.y		= input.MouseCurrent.Position.y - input.MousePrevious.Position.y;
-			//info_printf("Mouse position: %i, %i", input.MouseCurrent.Position.x, input.MouseCurrent.Position.y);
-			framework.RootWindow.Repaint	= true;
-			break;
-		}
-		}
-	}
-#else
-	::llc::err_t				updateResult		= ::llc::windowUpdate(mainWindow);
-#endif
 	if_true_fe(llc::failed(updateResult));
 	if_true_vi(1, mainWindow.Closed);
 	if_true_vi(1, 1 == updateResult);
 	::llc::pobj<::llc::SWindow::TOffscreen>	offscreen	= framework.RootWindow.BackBuffer;
 #if defined(LLC_WINDOWS)
 	if(mainWindow.PlatformDetail.WindowHandle) {
+#endif
 		if(offscreen && offscreen->Color.Texels.size())
 			if_true_e(llc::failed(::llc::windowPresentTarget(mainWindow, offscreen->Color.View)));
+#if defined(LLC_WINDOWS)
 	}
 #endif
 	::llc::SGUI						& gui				= *framework.GUI;
@@ -177,6 +136,56 @@ sttc	::llc::err_t	updateDPI									(::llc::SFramework & framework)													
 
 sttc	::RECT			minClientRect			= {100, 100, 100 + 320, 100 + 200};
 
+sttc	::llc::u0_t	win32ScanCode			(LPARAM lParam) {
+	return (::llc::u0_t)((lParam >> 16) & 0xFF);
+}
+
+sttc	::llc::u0_t	win32SystemKey			(WPARAM wParam, LPARAM lParam) {
+	const ::llc::u0_t	scanCode				= ::win32ScanCode(lParam);
+	switch(wParam) {
+	default			: return (::llc::u0_t)wParam;
+	case VK_SHIFT	: return (::llc::u0_t)::MapVirtualKeyExW(scanCode, MAPVK_VSC_TO_VK_EX, ::GetKeyboardLayout(0));
+	case VK_CONTROL	: return lParam & (1 << 24) ? VK_RCONTROL : VK_LCONTROL;
+	case VK_MENU		: return lParam & (1 << 24) ? VK_RMENU : VK_LMENU;
+	}
+}
+
+sttc	::llc::u2_t	win32TextCodePoint		(::llc::SWindowPlatformDetail & detail, ::llc::u1_t codeUnit) {
+	if(codeUnit >= 0xD800 && codeUnit <= 0xDBFF) {
+		detail.PendingHighSurrogate = codeUnit;
+		return 0;
+	}
+	if(codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
+		const ::llc::u1_t highSurrogate = detail.PendingHighSurrogate;
+		detail.PendingHighSurrogate = 0;
+		return highSurrogate >= 0xD800 && highSurrogate <= 0xDBFF
+			? 0x10000 + (((::llc::u2_t)highSurrogate - 0xD800) << 10) + ((::llc::u2_t)codeUnit - 0xDC00)
+			: 0;
+	}
+	detail.PendingHighSurrogate = 0;
+	return codeUnit;
+}
+
+sttc	::llc::err_t	win32EnqueueText		(::llc::SWindow & window, ::llc::u2_t codePoint) {
+	if(0 == codePoint)
+		return 0;
+	return ::llc::eventEnqueueTextChar(window.EventQueue, codePoint);
+}
+
+sttc	::llc::err_t	win32EnqueueKey			(::llc::SWindow & window, UINT message, WPARAM wParam, LPARAM lParam) {
+	const ::llc::b8_t pressed = WM_KEYDOWN == message || WM_SYSKEYDOWN == message;
+	const ::llc::u0_t keyCode = ::win32SystemKey(wParam, lParam);
+	const ::llc::u2_t time = (::llc::u2_t)::GetMessageTime();
+	if_fail_fe(::llc::inputKeyboardStateSet(*window.Input, keyCode, pressed, 0, time * .001f));
+	switch(message) {
+	default				: return -1;
+	case WM_KEYDOWN		: return ::llc::eventEnqueueKeyboardDown	(window.EventQueue, keyCode);
+	case WM_KEYUP		: return ::llc::eventEnqueueKeyboardUp		(window.EventQueue, keyCode);
+	case WM_SYSKEYDOWN	: return ::llc::eventEnqueueKeyboardSysDown(window.EventQueue, keyCode);
+	case WM_SYSKEYUP	: return ::llc::eventEnqueueKeyboardSysUp	(window.EventQueue, keyCode);
+	}
+}
+
 //extern				::SApplication				* g_ApplicationInstance						;
 sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)							{
 	switch(uMsg) {
@@ -185,19 +194,19 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 		((::MINMAXINFO*)lParam)->ptMinTrackSize	= {minClientRect.right - minClientRect.left, minClientRect.bottom - minClientRect.top};
 		return 0;
 	case WM_NCCREATE			: {
-		const CREATESTRUCTA						& createStruct			= *(const CREATESTRUCTA*)lParam;
+		const CREATESTRUCTW						& createStruct			= *(const CREATESTRUCTW*)lParam;
 		::SetWindowLongPtrA(hWnd, GWLP_USERDATA, (LONG_PTR)createStruct.lpCreateParams);
-		return DefWindowProc(hWnd, uMsg, wParam, lParam);
+		return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 	}
 	}
 	//::SApplication						& app						= *g_ApplicationInstance;
 	sttc	const int						adjustedMinRect								= ::AdjustWindowRectEx(&minClientRect, WS_OVERLAPPEDWINDOW, FALSE, 0);
 	if(0 == ::GetWindowLongPtrA(hWnd, GWLP_USERDATA))
-		return DefWindowProc(hWnd, uMsg, wParam, lParam);
+		return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 
 	::llc::SWindow				* pWindow		= (::llc::SWindow*)::GetWindowLongPtrA(hWnd, GWLP_USERDATA);
 	if(0 == pWindow)
-		return DefWindowProc(hWnd, uMsg, wParam, lParam);
+		return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 
 	::llc::SWindow				& mainDisplay	= *pWindow;
 
@@ -233,11 +242,29 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 		}
 		break;
 	}
-	case WM_CHAR			: verbose_printf("WM_CHAR          '%u'.", wParam); if_fail_e(llc::eventEnqueueTextChar				(mainDisplay.EventQueue, (uint32_t)wParam)); mainDisplay.Repaint = true; break;
-	case WM_KEYDOWN			: verbose_printf("WM_KEYDOWN       '%u'.", wParam); if_fail_e(llc::eventEnqueueKeyboardDown			(mainDisplay.EventQueue, (uint8_t )wParam)); if(wParam < ::llc::size(input.KeyboardPrevious.KeyState)) input.KeyboardCurrent.KeyState[(uint32_t)wParam] = 1; mainDisplay.Repaint = true; break;
-	case WM_KEYUP			: verbose_printf("WM_KEYUP         '%u'.", wParam); if_fail_e(llc::eventEnqueueKeyboardUp			(mainDisplay.EventQueue, (uint8_t )wParam)); if(wParam < ::llc::size(input.KeyboardPrevious.KeyState)) input.KeyboardCurrent.KeyState[(uint32_t)wParam] = 0; mainDisplay.Repaint = true; break;
-	case WM_SYSKEYDOWN		: verbose_printf("WM_SYSKEYDOWN    '%u'.", wParam); if_fail_e(llc::eventEnqueueKeyboardSysDown		(mainDisplay.EventQueue, (uint8_t )wParam)); if(wParam < ::llc::size(input.KeyboardPrevious.KeyState)) input.KeyboardCurrent.KeyState[(uint32_t)wParam] = 1; mainDisplay.Repaint = true; break;
-	case WM_SYSKEYUP		: verbose_printf("WM_SYSKEYUP      '%u'.", wParam); if_fail_e(llc::eventEnqueueKeyboardSysUp		(mainDisplay.EventQueue, (uint8_t )wParam)); if(wParam < ::llc::size(input.KeyboardPrevious.KeyState)) input.KeyboardCurrent.KeyState[(uint32_t)wParam] = 0; mainDisplay.Repaint = true; break;
+	case WM_CHAR			:
+	case WM_SYSCHAR		: {
+		verbose_printf("WM_CHAR          '%u'.", wParam);
+		if_fail_e(::win32EnqueueText(mainDisplay, ::win32TextCodePoint(displayDetail, (::llc::u1_t)wParam)));
+		mainDisplay.Repaint = true;
+		break;
+	}
+	case WM_UNICHAR		: {
+		if(UNICODE_NOCHAR == wParam)
+			return TRUE;
+		if_fail_e(::win32EnqueueText(mainDisplay, (::llc::u2_t)wParam));
+		mainDisplay.Repaint = true;
+		return 0;
+	}
+	case WM_KEYDOWN			:
+	case WM_KEYUP			:
+	case WM_SYSKEYDOWN		:
+	case WM_SYSKEYUP		: {
+		verbose_printf("WM_KEY           '%u'.", wParam);
+		if_fail_e(::win32EnqueueKey(mainDisplay, uMsg, wParam, lParam));
+		mainDisplay.Repaint = true;
+		break;
+	}
 	case WM_LBUTTONDOWN		: verbose_printf("WM_LBUTTONDOWN   '%u'.", wParam); if_fail_e(llc::eventEnqueueMouseDown			(mainDisplay.EventQueue, 0)); input.MouseCurrent.ButtonState[0] = 1; mainDisplay.Repaint = true; break;
 	case WM_RBUTTONDOWN		: verbose_printf("WM_RBUTTONDOWN   '%u'.", wParam); if_fail_e(llc::eventEnqueueMouseDown			(mainDisplay.EventQueue, 1)); input.MouseCurrent.ButtonState[1] = 1; mainDisplay.Repaint = true; break;
 	case WM_MBUTTONDOWN		: verbose_printf("WM_MBUTTONDOWN   '%u'.", wParam); if_fail_e(llc::eventEnqueueMouseDown			(mainDisplay.EventQueue, 2)); input.MouseCurrent.ButtonState[2] = 1; mainDisplay.Repaint = true; break;
@@ -337,11 +364,11 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 	//	break;// Joystick JOYSTICKID2 changed position in the z-direction.
 	//}
 	}
-	return DefWindowProc(hWnd, uMsg, wParam, lParam);
+	return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 }
 
-sttc	void					initWndClass								(::HINSTANCE hInstance, const TCHAR* className, WNDPROC wndProc, ::WNDCLASSEX& wndClassToInit)	{
-	wndClassToInit					= {sizeof(::WNDCLASSEX),};
+sttc	void					initWndClass								(::HINSTANCE hInstance, LPCWSTR className, WNDPROC wndProc, ::WNDCLASSEXW& wndClassToInit)	{
+	wndClassToInit					= {sizeof(::WNDCLASSEXW),};
 	wndClassToInit.lpfnWndProc		= wndProc;
 	wndClassToInit.hInstance		= hInstance;
 	wndClassToInit.hIcon			= LoadIcon	(NULL, IDC_ICON);
@@ -351,10 +378,68 @@ sttc	void					initWndClass								(::HINSTANCE hInstance, const TCHAR* className
 	wndClassToInit.style			= CS_DBLCLKS;
 }
 #elif defined(LLC_XCB)
+void		xcbInputCleanup								(::llc::SWindowPlatformDetail & detail) {
+	if(detail.XKBComposeState) xkb_compose_state_unref(detail.XKBComposeState);
+	if(detail.XKBComposeTable) xkb_compose_table_unref(detail.XKBComposeTable);
+	if(detail.XKBState) xkb_state_unref(detail.XKBState);
+	if(detail.XKBKeymap) xkb_keymap_unref(detail.XKBKeymap);
+	if(detail.XKBContext) xkb_context_unref(detail.XKBContext);
+	detail.XKBComposeState = {};
+	detail.XKBComposeTable = {};
+	detail.XKBState = {};
+	detail.XKBKeymap = {};
+	detail.XKBContext = {};
+	detail.XKBDeviceId = -1;
+}
+
+::llc::err_t	xcbInputSetup								(::llc::SWindowPlatformDetail & detail) {
+	if(detail.XKBState)
+		return 0;
+
+	detail.XKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+	if(0 == detail.XKBContext)
+		return -1;
+
+	::llc::u1_t	majorVersion	= {};
+	::llc::u1_t	minorVersion	= {};
+	::llc::u0_t	eventBase		= {};
+	::llc::u0_t	errorBase		= {};
+	if(false == xkb_x11_setup_xkb_extension(detail.Connection
+		, XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION
+		, XKB_X11_SETUP_XKB_EXTENSION_NO_FLAGS
+		, &majorVersion, &minorVersion, &eventBase, &errorBase
+		)) {
+		::xcbInputCleanup(detail);
+		return -1;
+	}
+
+	detail.XKBDeviceId = xkb_x11_get_core_keyboard_device_id(detail.Connection);
+	if(0 > detail.XKBDeviceId) {
+		::xcbInputCleanup(detail);
+		return -1;
+	}
+
+	detail.XKBKeymap = xkb_x11_keymap_new_from_device(detail.XKBContext, detail.Connection, detail.XKBDeviceId, XKB_KEYMAP_COMPILE_NO_FLAGS);
+	detail.XKBState = detail.XKBKeymap ? xkb_x11_state_new_from_device(detail.XKBKeymap, detail.Connection, detail.XKBDeviceId) : 0;
+	if(0 == detail.XKBKeymap || 0 == detail.XKBState) {
+		::xcbInputCleanup(detail);
+		return -1;
+	}
+
+	const char * locale = setlocale(LC_CTYPE, "");
+	if(locale) {
+		detail.XKBComposeTable = xkb_compose_table_new_from_locale(detail.XKBContext, locale, XKB_COMPOSE_COMPILE_NO_FLAGS);
+		if(detail.XKBComposeTable)
+			detail.XKBComposeState = xkb_compose_state_new(detail.XKBComposeTable, XKB_COMPOSE_STATE_NO_FLAGS);
+	}
+	return 0;
+}
+
 sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
 	if(0 == window.PlatformDetail.Connection) {
 		window.PlatformDetail.Connection														= xcb_connect(NULL, NULL);
 	}
+	if_fail_fe(::xcbInputSetup(window.PlatformDetail));
 	xcb_screen_t			* xcbScreen									= xcb_setup_roots_iterator(xcb_get_setup(window.PlatformDetail.Connection)).data;
 	window.PlatformDetail.IdDrawableBackPixmap												= xcb_generate_id(window.PlatformDetail.Connection);
 	xcb_create_pixmap(window.PlatformDetail.Connection, xcbScreen->root_depth, window.PlatformDetail.IdDrawableBackPixmap, xcbScreen->root, window.Size.x, window.Size.y);
@@ -370,6 +455,7 @@ sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
 		const uint32_t			values[2]	= { window.PlatformDetail.IdDrawableBackPixmap
 			, XCB_EVENT_MASK_EXPOSURE | XCB_EVENT_MASK_BUTTON_PRESS | XCB_EVENT_MASK_STRUCTURE_NOTIFY
 			| XCB_EVENT_MASK_BUTTON_RELEASE | XCB_EVENT_MASK_KEY_PRESS  | XCB_EVENT_MASK_KEY_RELEASE | XCB_EVENT_MASK_BUTTON_MOTION | XCB_EVENT_MASK_POINTER_MOTION
+			| XCB_EVENT_MASK_FOCUS_CHANGE
 		};
 		xcb_create_window
 			( window.PlatformDetail.Connection			// connection
@@ -384,7 +470,141 @@ sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
 			, mask, values								// masks
 			);
 		xcb_map_window(window.PlatformDetail.Connection, window.PlatformDetail.IdDrawable);
+		xcb_intern_atom_reply_t * protocols = xcb_intern_atom_reply(window.PlatformDetail.Connection, xcb_intern_atom(window.PlatformDetail.Connection, 0, 12, "WM_PROTOCOLS"), 0);
+		xcb_intern_atom_reply_t * deleteWindow = xcb_intern_atom_reply(window.PlatformDetail.Connection, xcb_intern_atom(window.PlatformDetail.Connection, 0, 16, "WM_DELETE_WINDOW"), 0);
+		if(protocols && deleteWindow) {
+			window.PlatformDetail.WMDelete = deleteWindow->atom;
+			xcb_change_property(window.PlatformDetail.Connection, XCB_PROP_MODE_REPLACE, window.PlatformDetail.IdDrawable, protocols->atom, XCB_ATOM_ATOM, 32, 1, &window.PlatformDetail.WMDelete);
+		}
+		free(protocols);
+		free(deleteWindow);
 	}
+	xcb_flush(window.PlatformDetail.Connection);
+	return 0;
+}
+#elif defined(LLC_FRAMEBUFFER)
+using namespace ::llc;
+sttc	void		framebufferCleanup						(SWindowPlatformDetail & detail) {
+	cnst u2_t		inputDeviceCount			= ::llc::min(detail.InputDeviceCount, detail.InputDeviceLimit);
+	for(u2_t iDevice = 0; iDevice < inputDeviceCount; ++iDevice)
+		if(0 <= detail.InputDevices[iDevice])
+			::close(detail.InputDevices[iDevice]);
+	detail.InputDeviceCount = {};
+
+	for(u2_t iLayout = 0; iLayout < detail.KeyboardLayoutCount; ++iLayout) {
+		if(detail.XKBStates [iLayout]) ::xkb_state_unref (detail.XKBStates [iLayout]);
+		if(detail.XKBKeymaps[iLayout]) ::xkb_keymap_unref(detail.XKBKeymaps[iLayout]);
+		detail.XKBStates [iLayout] = {};
+		detail.XKBKeymaps[iLayout] = {};
+	}
+	if(detail.XKBContext)
+		::xkb_context_unref(detail.XKBContext);
+	detail.XKBContext = {};
+
+	if(detail.FramebufferMemory && MAP_FAILED != detail.FramebufferMemory)
+		::munmap(detail.FramebufferMemory, detail.FramebufferBytes);
+	detail.FramebufferMemory = {};
+	detail.FramebufferBytes = {};
+	if(0 <= detail.Framebuffer)
+		::close(detail.Framebuffer);
+	detail.Framebuffer = -1;
+}
+
+sttc	char		* framebufferTextFileRead				(cnst char * fileName) {
+	::FILE				* input					= ::fopen(fileName, "rb");
+	if(0 == input)
+		return {};
+	if(0 != ::fseek(input, 0, SEEK_END)) {
+		::fclose(input);
+		return {};
+	}
+	cnst long			length					= ::ftell(input);
+	if(0 >= length || 1024 * 1024 < length || 0 != ::fseek(input, 0, SEEK_SET)) {
+		::fclose(input);
+		return {};
+	}
+	char				* text					= (char*)::malloc((size_t)length + 1);
+	if(0 == text) {
+		::fclose(input);
+		return {};
+	}
+	if((size_t)length != ::fread(text, 1, (size_t)length, input)) {
+		::free(text);
+		::fclose(input);
+		return {};
+	}
+	::fclose(input);
+	text[length] = 0;
+	return text;
+}
+
+sttc	llc::err_t framebufferInputSetup					(SWindowPlatformDetail & detail) {
+	stxp cnst char		* keymapPaths[detail.KeyboardLayoutCount] =
+		{ "/etc/melina-us.xkb"
+		, "/etc/melina-es.xkb"
+		, "/etc/melina-latam.xkb"
+		};
+
+	detail.XKBContext = ::xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+	if(0 == detail.XKBContext)
+		return -1;
+	for(u2_t iLayout = 0; iLayout < detail.KeyboardLayoutCount; ++iLayout) {
+		char				* keymapText				= ::framebufferTextFileRead(keymapPaths[iLayout]);
+		if(0 == keymapText) {
+			::framebufferCleanup(detail);
+			return -1;
+		}
+		detail.XKBKeymaps[iLayout] = ::xkb_keymap_new_from_string(detail.XKBContext, keymapText, XKB_KEYMAP_FORMAT_TEXT_V1, XKB_KEYMAP_COMPILE_NO_FLAGS);
+		::free(keymapText);
+		detail.XKBStates[iLayout] = detail.XKBKeymaps[iLayout] ? ::xkb_state_new(detail.XKBKeymaps[iLayout]) : 0;
+		if(0 == detail.XKBKeymaps[iLayout] || 0 == detail.XKBStates[iLayout]) {
+			::framebufferCleanup(detail);
+			return -1;
+		}
+	}
+
+	char				inputPath[64] = {};
+	for(u2_t iInput = 0; iInput < detail.InputDeviceLimit; ++iInput) {
+		::snprintf(inputPath, ::llc::size(inputPath), "/dev/input/event%u", iInput);
+		cnst int			inputDevice				= ::open(inputPath, O_RDONLY | O_NONBLOCK);
+		if(0 <= inputDevice)
+			detail.InputDevices[detail.InputDeviceCount++] = inputDevice;
+	}
+	return 0;
+}
+
+sttc	llc::err_t framebufferWindowCreate				(SWindow & window) {
+	SWindowPlatformDetail	& detail					= window.PlatformDetail;
+	detail.Framebuffer = ::open("/dev/fb0", O_RDWR);
+	if(0 > detail.Framebuffer
+	|| 0 > ::ioctl(detail.Framebuffer, FBIOGET_FSCREENINFO, &detail.FramebufferFixed)
+	|| 0 > ::ioctl(detail.Framebuffer, FBIOGET_VSCREENINFO, &detail.FramebufferVariable)
+	) {
+		::framebufferCleanup(detail);
+		return -1;
+	}
+	detail.FramebufferBytes = detail.FramebufferFixed.smem_len;
+	detail.FramebufferMemory = (u0_t*)::mmap(0, detail.FramebufferBytes, PROT_READ | PROT_WRITE, MAP_SHARED, detail.Framebuffer, 0);
+	if(MAP_FAILED == detail.FramebufferMemory) {
+		detail.FramebufferMemory = {};
+		::framebufferCleanup(detail);
+		return -1;
+	}
+	::memset(detail.FramebufferMemory, 0, detail.FramebufferBytes);
+	window.PreviousSize = window.Size;
+	window.Size = {(u1_t)detail.FramebufferVariable.xres, (u1_t)detail.FramebufferVariable.yres};
+	window.WindowedWindowRect = {0, 0, window.Size.x, window.Size.y};
+	window.FullScreen = true;
+	detail.PointerX = window.Size.x / 2;
+	detail.PointerY = window.Size.y / 2;
+	if_fail_fe(::framebufferInputSetup(detail));
+	info_printf("Framebuffer %ux%u, %u bpp, stride %u. Input devices: %u."
+		, detail.FramebufferVariable.xres
+		, detail.FramebufferVariable.yres
+		, detail.FramebufferVariable.bits_per_pixel
+		, detail.FramebufferFixed.line_length
+		, detail.InputDeviceCount
+		);
 	return 0;
 }
 #endif
@@ -394,7 +614,21 @@ sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
 	::DestroyWindow(mainWindow.PlatformDetail.WindowHandle);
 	::llc::windowUpdate(mainWindow);
 #elif defined(LLC_XCB)
-
+	::llc::SWindowPlatformDetail & detail = mainWindow.PlatformDetail;
+	if(detail.Connection) {
+		::xcbInputCleanup(detail);
+		if(detail.IdDrawable) xcb_destroy_window(detail.Connection, detail.IdDrawable);
+		if(detail.IdDrawableBackPixmap) xcb_free_pixmap(detail.Connection, detail.IdDrawableBackPixmap);
+		if(detail.GC) xcb_free_gc(detail.Connection, detail.GC);
+		xcb_flush(detail.Connection);
+		xcb_disconnect(detail.Connection);
+		detail.Connection = {};
+		detail.IdDrawable = detail.IdDrawableBackPixmap = detail.GC = detail.WMDelete = {};
+	}
+	mainWindow.Closed = true;
+#elif defined(LLC_FRAMEBUFFER)
+	::framebufferCleanup(mainWindow.PlatformDetail);
+	mainWindow.Closed = true;
 #else
 	(void)mainWindow;
 #endif
@@ -409,11 +643,11 @@ sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
 	::llc::SWindowPlatformDetail	& displayDetail			= mainWindow.PlatformDetail;
 	HINSTANCE						hInstance				= runtimeValues.hInstance;
 	::initWndClass(hInstance, ::llc::SWindowPlatformDetail::DefaultRootWindowClassName.begin(), ::mainWndProc, displayDetail.WindowClass);
-	::RegisterClassEx(&displayDetail.WindowClass);
+	::RegisterClassExW(&displayDetail.WindowClass);
 	::RECT							finalClientRect			= {100, 100, 100 + (LONG)mainWindow.Size.x, 100 + (LONG)mainWindow.Size.y};
 	DWORD							windowStyle				= WS_OVERLAPPEDWINDOW; //WS_POPUP;
 	::AdjustWindowRectEx(&finalClientRect, windowStyle, FALSE, 0);
-	displayDetail.WindowHandle	= ::CreateWindowEx(0, displayDetail.WindowClass.lpszClassName, TEXT("Window"), windowStyle | CS_DBLCLKS
+	displayDetail.WindowHandle	= ::CreateWindowExW(0, displayDetail.WindowClass.lpszClassName, L"Window", windowStyle | CS_DBLCLKS
 		, finalClientRect.left
 		, finalClientRect.top
 		, finalClientRect.right		- finalClientRect.left
@@ -433,10 +667,12 @@ sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
 	if(0 == mainWindow.PlatformDetail.Connection) {
 		mainWindow.PlatformDetail.Connection = xcb_connect(0, 0);
 	}
-	xcb_screen_t				* xcbScreen			= xcb_setup_roots_iterator(xcb_get_setup(mainWindow.PlatformDetail.Connection)).data;
-	::std::shared_ptr<xcb_get_geometry_reply_t>	geometry									(xcb_get_geometry_reply(mainWindow.PlatformDetail.Connection, xcb_get_geometry(mainWindow.PlatformDetail.Connection, xcbScreen->root), nullptr), free);
-	mainWindow.Size						= {geometry->width, geometry->height};
 	if_fail_fef(xcbWindowCreate(mainWindow), "%s", "Failed to create main window.");
+	if_fail_fe(::llc::eventEnqueueScreenCreate(mainWindow.EventQueue, {mainWindow.Size}));
+	(void)runtimeValues;
+#elif defined(LLC_FRAMEBUFFER)
+	if_fail_fef(framebufferWindowCreate(mainWindow), "%s", "Failed to open the framebuffer or input devices.");
+	if_fail_fe(::llc::eventEnqueueScreenCreate(mainWindow.EventQueue, {mainWindow.Size}));
 	(void)runtimeValues;
 #else
 	(void)runtimeValues;

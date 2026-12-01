@@ -20,7 +20,7 @@
 #elif defined(LLC_LINUX)
 #	define llc_test_dup		dup
 #	define llc_test_dup2		dup2
-#	define llc_test_close	close
+#	define llc_test_close	::close
 #	define llc_test_fileno	fileno
 #endif
 
@@ -95,7 +95,7 @@ STestLogCapture::~STestLogCapture() { close(); }
 	rtrn result;
 }
 
-::llc::err_t llc::testJSONString(::llc::vcst_t text, ::llc::string & result) {
+::llc::err_t testJSONString(::llc::vcst_t text, ::llc::string & result) {
 	result.clear();
 	if_fail_fe(result.push_back('"'));
 	stxp char hex[] = "0123456789abcdef";
