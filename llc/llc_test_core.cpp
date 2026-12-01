@@ -95,7 +95,7 @@ STestLogCapture::~STestLogCapture() { close(); }
 	rtrn result;
 }
 
-sttc ::llc::err_t testJSONString(::llc::vcst_t text, ::llc::string & result) {
+::llc::err_t llc::testJSONString(::llc::vcst_t text, ::llc::string & result) {
 	result.clear();
 	if_fail_fe(result.push_back('"'));
 	stxp char hex[] = "0123456789abcdef";
