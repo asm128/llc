@@ -8,6 +8,7 @@
 #include "llc_rect.h"
 #include "llc_grid_color.h"
 #include "llc_string.h"
+#include "llc_color_type.h"
 
 #if defined(LLC_WINDOWS)
 #	include <Windows.h>
@@ -76,6 +77,10 @@ namespace llc
 		size_t						FramebufferBytes			= {};
 		::fb_var_screeninfo			FramebufferVariable		= {};
 		::fb_fix_screeninfo			FramebufferFixed			= {};
+		COLOR_TYPE					FramebufferSourceFormat		= COLOR_TYPE_BGRA;
+		u2_t						FramebufferPixelBytes		= {};
+		b8_t						FramebufferNativeCopy		= {};
+		color_bgra<u2_t>				FramebufferChannelMaximum	= {};
 		astatic<int, InputDeviceLimit>	InputDevices				= {};
 		u2_t						InputDeviceCount			= {};
 		::xkb_context				* XKBContext				= {};
@@ -111,6 +116,9 @@ namespace llc
 	};
 
 	err_t						windowPresentTarget		(SWindow & windowInstance, const g8bgra & targetToPresent);
+#if defined(LLC_FRAMEBUFFER)
+	err_t						windowSetFramebufferFormat(SWindow & windowInstance, COLOR_TYPE sourceFormat);
+#endif
 	err_t						windowSaveFramebuffer	(SWindow & windowInstance);
 	err_t						windowScreenshotHotkey	(SWindow & windowInstance, vcst_t programName, vcst_t screenshotDirectory);
 	err_t						windowUpdate			(SWindow & windowInstance);
