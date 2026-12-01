@@ -81,6 +81,9 @@
     <ClCompile Include="llc_test_grid_image.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="llc_test_grid_copy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="llc_test_grid_operations.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
