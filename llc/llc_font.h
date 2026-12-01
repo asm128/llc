@@ -31,12 +31,6 @@ namespace llc
 		rtrn 0;
 	}
 	tplt<tpnm TCell>
-	::llc::err_t	rasterFontLoadB64	(::llc::imgmono<TCell> & image, ::llc::n2u0_c & charSize, ::llc::vcu0_c & base64String) {
-		::llc::au0_t		decoded;
-		if_fail_fe(::llc::base64Decode(base64String, decoded));
-		rtrn rasterFontLoad(image, charSize, decoded);
-	}
-	tplt<tpnm TCell>
 	::llc::err_t	rasterFontLoadB64	(::llc::imgmono<TCell> & image, ::llc::n2u0_c & charSize, ::llc::vcst_t base64String) {
 		::llc::au0_t		decoded;
 		if_fail_fe(::llc::base64Decode(base64String, decoded));

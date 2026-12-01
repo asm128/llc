@@ -27,7 +27,7 @@ nmsp llc
         inln    err_t   str         (asc_t & output) cnst {
             rtrn append_strings(output
                 , "ParentIndex  :", ::llc::str      (ParentIndex  )
-                , "Type         :", ::llc::str      (Type         )
+                , "Type         :", ::llc::str      ((s2_t)Type   )
                 , "Container    :", ::llc::b82st    (Container)
                 , "Span         :", ::llc::str      (Span.Begin), ',', ::llc::str(Span.End)
                 );

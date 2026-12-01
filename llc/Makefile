@@ -17,7 +17,7 @@ IntDir	:= ../obj/$(Platform).$(Configuration)/$(ProjectName)
 OBJDIRS	:= $(patsubst %, $(IntDir), $(ProjectName))
 INCDIR	:= $(patsubst %,-I%,$(IncDir))
 
-CFLAGS	:= -std=c++17 -Wall -O$(OPT) $(INCDIR) $(C_DEFS)
+CFLAGS	:= -std=c++20 -Wall -O$(OPT) $(INCDIR) $(C_DEFS)
 CC		:= g++
 
 _OBJ	:= $(patsubst %.cpp,%.o,$(wildcard *.cpp))

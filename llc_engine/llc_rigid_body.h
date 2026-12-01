@@ -4,6 +4,12 @@
 #include "llc_array_obj.h"
 #include "llc_enum.h"
 
+#ifndef LLC_ATMEL
+#	include <cfloat>
+#else
+#	include <float.h>
+#endif
+
 #ifndef LLC_RIGIDBODY_H_23627
 #define LLC_RIGIDBODY_H_23627
 
