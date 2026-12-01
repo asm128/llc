@@ -63,13 +63,7 @@ nmsp llc
 	stin	err_t	base64			(view<cnst T1> inputView, apod<T2> & outputStorage, b8_t decode = false) {
 		static_assert(1 == szof(T1));
 		static_assert(1 == szof(T2));
-		err_t				result;
-		if(decode) {
-			if_fail_fe(result = base64Decode(*(vcu0_t*)&inputView, *(au0_t*)&outputStorage));
-		}
-		else
-			if_fail_fe(result = base64Encode(*(vcu0_t*)&inputView, *(au0_t*)&outputStorage));
-		return result;
+		return decode ? base64Decode(inputView, outputStorage) : base64Encode(inputView, outputStorage);
 	}																	 
 } // nmsp
 
