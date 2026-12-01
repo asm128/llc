@@ -8,7 +8,7 @@
 #define LLC_READER_H_261125
 
 
-#define llc_reader_info_printf  info_printf
+#define llc_reader_info_printf(...) //  info_printf
 
 nmsp llc
 {
