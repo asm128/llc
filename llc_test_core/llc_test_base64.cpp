@@ -337,16 +337,13 @@ sttc ::llc::err_t testBase64FontImage(::llc::vcst_t outputFolder, cnst SBase64Fo
 	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_namev(BASE64_TEST_RESULT_FONT_CONTENT), folder));
 	if_fail_fe(::llc::pathCreate(folder));
 	::llc::img8bgra image;
-	stxp ::llc::u2_t scale = 3;
-	if_fail_fe(image.resize(::llc::n2u2_t{font.Width * 16U * scale, font.Height * 16U * scale}));
+	if_fail_fe(image.resize(::llc::n2u2_t{font.Width, font.Height * 256U}));
 	for(::llc::u2_t character = 0; character < 256; ++character)
 		for(::llc::u2_t y = 0; y < font.Height; ++y)
 			for(::llc::u2_t x = 0; x < font.Width; ++x) {
 				cnst ::llc::u2_t bit = character * font.Width * font.Height + y * font.Width + x;
 				cnst ::llc::u0_t color = (bitmap[bit / 8] & (1U << (bit % 8))) ? 255 : 0;
-				for(::llc::u2_t sy = 0; sy < scale; ++sy)
-					for(::llc::u2_t sx = 0; sx < scale; ++sx)
-						image.View[(character / 16 * font.Height + y) * scale + sy][(character % 16 * font.Width + x) * scale + sx] = {color, color, color, 255};
+				image.View[character * font.Height + y][x] = {color, color, color, 255};
 			}
 	::llc::au0_t bytes;
 	if_fail_fe(::llc::pngFileWrite(image.View, bytes));
