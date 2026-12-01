@@ -8,18 +8,22 @@ namespace llc
 {
 	stxp vcst_c	INDEX_PATH_INCLUSIONS_DEFAULT[]	= {".cpp", ".h", ".txt", ".log"};
 
-	// Source views alias the caller-owned strings supplied to getWordDict().
+	// Source views alias caller-owned storage that must outlive indexing.
 	struct SPathIndexData {
 		vcst_t			RelativePath		= {};
 		vcst_t			FilePath			= {};
 		vcst_t			FileContents		= {};
+		b8_t			Folder				= false;
 		b8_t			IndexPath			= true;
 	};
 
-	// reverseMap copies tree.Name views; tree.Char owns their storage and must outlive the map.
+	err_t	pathNodePath		(string & relativePath, string & output, cnst SPathTree & tree, cnst SPathNode & node);
 	err_t	pathNodePath		(string & output, cnst SPathTree & tree, cnst SPathNode & node);
-	err_t	pathWordList		(aobj<string> & itemWords, aobj<vcst_t> & upper, cnst SPathTree & tree, cnst SPathNode & node, view<vcst_c> exceptions);
-	err_t	getWordDict			(SWordDictData & wordData, SPathIndexData & indexData, string & relativePath, string & filePath, string & fileContents, aobj<SWordIndices> & wordSet, aobj<vcst_t> & reverseMap, cnst SPathTree & tree, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS);
+	err_t	getWordDict			(SWordDictData & wordData, aobj<SWordIndices> & wordSet, cnst SPathIndexData & item, u2_t iItem, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS);
+	stin err_t	getWordDict		(aobj<SWordIndices> & wordSet, cnst SPathIndexData & item, u2_t iItem, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS) { SWordDictData tempCache; rtrn getWordDict(tempCache, wordSet, item, iItem, exceptions); }
+	err_t	getWordDict			(SWordDictData & wordData, aobj<SWordIndices> & wordSet, view<cnst SPathIndexData> items, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS);
+	stin err_t	getWordDict		(aobj<SWordIndices> & wordSet, view<cnst SPathIndexData> items, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS) { SWordDictData tempCache; rtrn getWordDict(tempCache, wordSet, items, exceptions); }
+	err_t	getWordList			(aobj<string> & itemWords, cnst SPathIndexData & item, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS);
 }
 
 
