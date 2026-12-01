@@ -35,7 +35,8 @@ static_assert(requires {
 sttc ::llc::err_t testXMLDocument
 	(::llc::ATestError & errors, ::llc::vcst_t input, XML_READER_TEST_RESULT parseTest = XML_READER_TEST_RESULT_PARSE) {
 	::llc::SXMLReader reader;
-	cnst ::llc::err_t parseResult = ::llc::xmlParse(reader, input);
+	::llc::err_t parseResult;
+	if_fail_e(parseResult = ::llc::xmlParse(reader, input));
 	always_printf("XML input (%u bytes):\n%.*s\nExpected parse success; return:%i, tokens:%u.", input.size(), LLC_VIEW_ARGS(input), parseResult, reader.Token.size());
 	LLC_TEST_REQUIREF(errors, parseTest, ::llc::failed(parseResult) , "Valid XML parse failed. result:%i, input:'%.*s'." , parseResult, LLC_VIEW_ARGS(input) );
 	for(::llc::u2_t iToken = 0; iToken < reader.Token.size(); ++iToken) {
@@ -79,9 +80,9 @@ sttc ::llc::err_t testXMLDocuments(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testXMLFailures(::llc::ATestError & errors) {
 	::llc::SXMLReader reader;
-	cnst ::llc::err_t result = ::llc::xmlParse(reader, "<Root><Child></Root>");
+	::llc::err_t result;
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_CLOSING_TAG, false == ::llc::failed((result = ::llc::xmlParse(reader, "<Root><Child></Root>"))), "Mismatched closing tag accepted. result:%i.", result);
 	always_printf("XML mismatched tags: '<Root><Child></Root>'; expected rejection; result:%i.", result);
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_CLOSING_TAG, false == ::llc::failed(result), "Mismatched closing tag accepted. result:%i.", result);
 	rtrn 0;
 }
 
@@ -90,10 +91,10 @@ sttc ::llc::err_t testXMLStorage(::llc::ATestError & errors) {
 	::llc::SXMLReader reader;
 	if_fail_fe(::llc::xmlParse(reader, {countedInput}));
 	cnst ::llc::view<const ::llc::SXMLToken> storage = {reader.Token.begin(), reader.Token.size()};
-	cnst ::llc::err_t resetResult = reader.Reset();
-	cnst ::llc::err_t parseResult = ::llc::xmlParse(reader, {countedInput});
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, resetResult , "Reader reset result:%i, expected:0.", resetResult );
-	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, ::llc::failed(parseResult) , "Reader reuse parse result:%i, expected success.", parseResult );
+	::llc::err_t resetResult;
+	::llc::err_t parseResult;
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, (resetResult = reader.Reset()) , "Reader reset result:%i, expected:0.", resetResult );
+	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, ::llc::failed((parseResult = ::llc::xmlParse(reader, {countedInput}))) , "Reader reuse parse result:%i, expected success.", parseResult );
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, reader.Token.begin() != storage.begin() , "Reader reuse storage:%p, expected:%p.", reader.Token.begin(), storage.begin() );
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, reader.State.IndexCurrentElement != -1 , "Reader reuse element index:%i, expected:-1.", reader.State.IndexCurrentElement );
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, reader.State.CurrentElement , "Reader reuse current element:%p, expected:null.", reader.State.CurrentElement );
@@ -107,8 +108,8 @@ sttc ::llc::err_t testXMLStep(::llc::ATestError & errors) {
 	::llc::SXMLReader stepped;
 	if_fail_fe(::llc::xmlParse(parsed, input));
 	for(stepped.State.IndexCurrentChar = 0; stepped.State.IndexCurrentChar < input.size(); ++stepped.State.IndexCurrentChar) {
-		cnst ::llc::err_t result = ::llc::xmlParseStep(stepped, input);
-		LLC_TEST_REQUIREF(errors, XML_READER_TEST_RESULT_STEP_PARSE, ::llc::failed(result), "Step parse failed at offset:%u with result:%i.", stepped.State.IndexCurrentChar, result);
+		::llc::err_t result;
+		LLC_TEST_REQUIREF(errors, XML_READER_TEST_RESULT_STEP_PARSE, ::llc::failed((result = ::llc::xmlParseStep(stepped, input))), "Step parse failed at offset:%u with result:%i.", stepped.State.IndexCurrentChar, result);
 	}
 	LLC_TEST_REQUIREF(errors, XML_READER_TEST_RESULT_STEP_PARSE, parsed.Token.size() != stepped.Token.size(), "Step token count:%u, whole parse token count:%u.", stepped.Token.size(), parsed.Token.size());
 	for(::llc::u2_t iToken = 0; iToken < parsed.Token.size(); ++iToken) {

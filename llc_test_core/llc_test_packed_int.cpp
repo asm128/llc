@@ -73,7 +73,8 @@ sttc ::llc::err_t testValue(::llc::ATestError & errors, ::llc::u3_c source, ::ll
 
 	::llc::vcu0_t input = bytes;
 	T loaded = {};
-	cnst ::llc::err_t loadResult = ::llc::loadUInt(input, loaded);
+	::llc::err_t loadResult;
+	if_fail_e(loadResult = ::llc::loadUInt(input, loaded));
 	if(trace) {
 		always_printf("PACKED %u-bit input:%" LLC_FMT_U3 "; tail width actual:%u expected:%u; multiplier actual:%" LLC_FMT_U3 " expected:%" LLC_FMT_U3 "; bytes:%u expected:%u; restored:%" LLC_FMT_U3 "; load:%i; remaining:%u expected:0.", typeBits, source, (::llc::u2_t)packed.TailWidth, (::llc::u2_t)expectedTailWidth, (::llc::u3_t)packed.Multiplier, expectedMultiplier, bytes.size(), (::llc::u2_t)expectedValueWidth, (::llc::u3_t)loaded, loadResult, input.size());
 		::llc::testTraceBytes("Packed representation", bytes);
