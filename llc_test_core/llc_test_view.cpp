@@ -3,6 +3,9 @@
 
 #include "llc_test_core.h"
 
+static_assert([] { cnst ::llc::u2_t left[] = {1, 2}, right[] = {1, 2}; rtrn ::llc::equal(left, right, 2); }());
+static_assert([] { cnst ::llc::f2_t left[] = {-0.0f}, right[] = {0.0f}; rtrn ::llc::equal(left, right, 1); }());
+
 GDEFINE_ENUM_TYPE(VIEW_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, OK						, 0, "All view tests passed.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, INVALID_CONSTRUCTION		, 8, "view<> accepted null storage with a nonzero element count.");
