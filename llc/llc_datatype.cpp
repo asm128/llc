@@ -5,7 +5,7 @@
 #include "llc_size.h"
 
 //
-llc::err_t	llc::getStringFromDataType		( ::llc::DATA_TYPE dataType, string & output) {
+llc::err_t	llc::getStringFromDataType		( ::llc::DATA_TYPE dataType, asc_t & output) {
 	stxp	vcst_c	typeUINT						= "UINT";
 	stxp	vcst_c	typeINT							= "INT";
 	stxp	vcst_c	typeFLOAT						= "FLOAT";
@@ -20,7 +20,8 @@ llc::err_t	llc::getStringFromDataType		( ::llc::DATA_TYPE dataType, string & out
 	rtrn 0;
 }
 
-ndsc llc::sc_c*	llc::get_value_namep (::llc::DATA_TYPE value)	nxpt {
+namespace llc {
+ndsc sc_c*	get_value_namep (DATA_TYPE value)	nxpt {
 	switch(value) { 
 	GDEFINE_ENUM_CASE_DEFAULT(DATA_TYPE, UNKNOWN);
 	GDEFINE_ENUM_CASE(DATA_TYPE, IS_NORMALIZED		);
@@ -372,4 +373,5 @@ ndsc llc::sc_c*	llc::get_value_namep (::llc::DATA_TYPE value)	nxpt {
 	GDEFINE_ENUM_CASE(DATA_TYPE, STLSTRING	);		
 	}
 	rtrn 0;
+}
 }
