@@ -4,11 +4,11 @@
 #include "llc_json_expression.h"
 #include "llc_chrono.h"
 
-::llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t parentNode, ::llc::vcst_t & remote_ip, ::llc::vcst_t & remote_port, ::llc::vcst_t & adapter) {
-	if_fail_w(::llc::jsonExpressionResolve("remote_ip"  , jsonConfig, parentNode, remote_ip));
-	if_fail_w(::llc::jsonExpressionResolve("remote_port", jsonConfig, parentNode, remote_port));
-	if_fail_w(::llc::jsonExpressionResolve("adapter"    , jsonConfig, parentNode, adapter));
-	info_printf("Remote server address '%.*s:%.*s'. Adapter: %.*s.", LLC_VIEW_ARGS(remote_ip), LLC_VIEW_ARGS(remote_port), LLC_VIEW_ARGS(adapter));
+::llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t parentNode, ::llc::SClient & client) {
+	if_fail_w(::llc::jsonExpressionResolve("remote_ip"  , jsonConfig, parentNode, client.RemoteIp));
+	if_fail_w(::llc::jsonExpressionResolve("remote_port", jsonConfig, parentNode, client.RemotePort));
+	if_fail_w(::llc::jsonExpressionResolve("adapter"    , jsonConfig, parentNode, client.Adapter));
+	info_printf("Remote server address '%.*s:%.*s'. Adapter: %.*s.", LLC_VIEW_ARGS(client.RemoteIp), LLC_VIEW_ARGS(client.RemotePort), LLC_VIEW_ARGS(client.Adapter));
 	return 0;
 }
 

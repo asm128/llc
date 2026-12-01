@@ -44,7 +44,7 @@ nmsp llc
 		f3_t					ListeningSince		= {};
 	};
 
-	err_t			loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & port, vcst_t & adapter);
+	err_t			loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SServer & server);
 	err_t			serverStart			(SServer & server, SGUI & gui);
 	err_t			serverUpdate		(SServer & server, SGUI & gui);
 	err_t			setupGUI			(SServerUI & serverUI, SGUI & gui);
