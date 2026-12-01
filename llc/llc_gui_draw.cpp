@@ -222,23 +222,14 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		rectImage.Offset		+= controlMetrics.Client.Global.Offset;
 		if(controlState.IsHovered())
 			rectImage.Offset		+= {1, 1};
-		cnst ::llc::n2s1_t		imageOffset			= rectImage.Offset;
-		cnst ::llc::n2s1_t		imageLimit			= rectImage.Limit();
 		cnst ::llc::rect2s1_t	& client				= controlMetrics.Client.Global;
-		rectImage.Offset.x		= ::llc::max(rectImage.Offset.x, client.Offset.x);
-		rectImage.Offset.y		= ::llc::max(rectImage.Offset.y, client.Offset.y);
-		rectImage.Size.x		= ::llc::max<::llc::s1_t>(0, ::llc::min(imageLimit.x, client.Limit().x) - rectImage.Offset.x);
-		rectImage.Size.y		= ::llc::max<::llc::s1_t>(0, ::llc::min(imageLimit.y, client.Limit().y) - rectImage.Offset.y);
-		cnst ::llc::n2s1_t		sourceOffset			= controlImage.ImageOffset + rectImage.Offset - imageOffset;
-		if(0 == rectImage.Size.x || 0 == rectImage.Size.y)
-			rtrn 0;
 		if(0 == controlImage.ImageInvertY)
-			::llc::grid_copy_blend(target, controlImage.Image, rectImage, sourceOffset);
+			::llc::grid_copy_blend(target, controlImage.Image, client, rectImage, controlImage.ImageOffset);
 		else {
 			::llc::img8bgra				& inverted				= gui.Controls.Images[iControl].Temp.Color;
 			if_fail_fe(gui.Controls.Images[iControl].Temp.resize(controlImage.Image.metrics()));
 			::llc::grid_mirror_y(inverted.View, controlImage.Image);
-			::llc::grid_copy_blend(target, inverted.View, rectImage, sourceOffset);
+			::llc::grid_copy_blend(target, inverted.View, client, rectImage, controlImage.ImageOffset);
 		}
 	}
 

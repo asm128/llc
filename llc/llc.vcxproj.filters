@@ -873,12 +873,6 @@
     <ClInclude Include="llc_index.h">
       <Filter>script</Filter>
     </ClInclude>
-    <ClInclude Include="llc_index_catalog.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="llc_index_path.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="llc_reader.h">
       <Filter>script</Filter>
     </ClInclude>
@@ -905,6 +899,12 @@
     </ClInclude>
     <ClInclude Include="llc_swap.h">
       <Filter>base</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_index_catalog.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_index_path.h">
+      <Filter>script</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
