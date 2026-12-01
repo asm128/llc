@@ -67,6 +67,7 @@ GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_OUTER_SIZE		, 73, "size() re
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_INNER_SIZE		, 74, "size() returned the wrong inner extent of a multidimensional array.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_BYTE_COUNT		, 75, "byte_count() returned the wrong byte count for a multidimensional array.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, LOAD_VIEW, 76, "load() did not read a serialized static array and advance its input.");
+GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, AS_VIEW, 77, "array_static<>::as<>() did not preserve its storage and byte extent.");
 
 usns llc;
 tplt<tpnm TSource, tpnm TOutput>
@@ -221,6 +222,11 @@ sttc ::llc::err_t testStaticTypeLogged(::llc::ATestError & errors) {
 }
 
 ::llc::err_t test_array_static(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+	::llc::astatic<::llc::u2_t, 2> castSource = {{1, 2}};
+	cnst auto mutableBytes = castSource.as<::llc::u0_t>();
+	cnst auto & constCastSource = castSource;
+	cnst auto constBytes = constCastSource.as<::llc::u0_c>();
+	LLC_TEST_CHECK(errors, ARRAY_STATIC_TEST_RESULT_AS_VIEW, mutableBytes.size() != castSource.byte_count() || constBytes.size() != castSource.byte_count() || mutableBytes.begin() != constBytes.begin());
 	cnst ::llc::astatic<::llc::u0_t, 2> source = {{3, 4}};
 	::llc::au0_t bytes = {};
 	if_fail_fe(::llc::saveView(bytes, ::llc::view<::llc::u0_c>{source.Storage, source.size()}));
