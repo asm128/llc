@@ -31,6 +31,7 @@
 		"test_udp_client": 
 		{	"remote_ip"		: "192.168.1.4"
 		,	"remote_port"	: "9898"
+		,	"adapter"			: "0"
 		},
 		"llc_lobby": 
 		{	"listen_port"	: "9898"
