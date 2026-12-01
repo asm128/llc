@@ -89,6 +89,11 @@ GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_APPEND, 82, "Free append() did n
 GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_PUSH_BACK, 83, "Free push_back() did not return the new element index.");
 GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_REMOVE, 84, "Free remove() did not preserve array order.");
 GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_POP_BACK, 85, "Free pop_back() did not forward its output and empty forms.");
+GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_APPEND_BATCH, 86, "Free append() did not append multiple views in order.");
+GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_PUSH_BACK_BATCH, 87, "Free push_back() did not append successive values.");
+GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_REMOVE_BATCH, 88, "Free remove() did not remove successive indices.");
+GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_POP_BACK_BATCH, 89, "Free pop_back() did not return successive values.");
+GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, WRAP_BATCH_STOP, 90, "A failed batch operation continued to its next element.");
 
 tplt<tpnm TCall>
 sttc ::llc::err_t podExpectedFailure(TCall call) {
@@ -627,6 +632,15 @@ sttc ::llc::err_t testPodFreeWrappers(::llc::ATestError & errors) {
 	::llc::au1_t nested = {};
 	cnst ::llc::view<cnst ::llc::view<cnst ::llc::u1_t>> chains{&one, 1};
 	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND, ::llc::append(nested, chains) != 1 || nested.size() != 1 || nested[0] != 3);
+	::llc::au1_t batched = {};
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_APPEND_BATCH, ::llc::append(batched, source, one) != 3 || batched.size() != 3 || batched[0] != 3 || batched[1] != 4 || batched[2] != 3);
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_PUSH_BACK_BATCH, ::llc::push_back(batched, (::llc::u1_t)5, (::llc::u1_t)6) != 2 || batched.size() != 5 || batched[3] != 5 || batched[4] != 6);
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_REMOVE_BATCH, ::llc::remove(batched, (::llc::u2_t)0, (::llc::u2_t)1) != 2 || batched.size() != 3 || batched[0] != 4 || batched[1] != 5 || batched[2] != 6);
+	::llc::u1_t last = 0, previous = 0;
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_POP_BACK_BATCH, ::llc::pop_back(batched, last, previous) != 2 || last != 6 || previous != 5 || batched.size() != 1);
+	last = 77; previous = 88;
+	::llc::u1_t extra = 99;
+	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_BATCH_STOP, ::llc::pop_back(batched, last, previous, extra) >= 0 || last != 4 || previous != 88 || extra != 99 || batched.size() != 0);
 	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_PUSH_BACK, ::llc::push_back(values, (::llc::u1_t)5) != 4 || values[4] != 5);
 	LLC_TEST_CHECK(errors, ARRAY_POD_TEST_RESULT_WRAP_REMOVE, ::llc::remove(values, (::llc::u2_t)1) != 4 || values[1] != 3);
 	::llc::u1_t popped = {};
