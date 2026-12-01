@@ -17,10 +17,9 @@
 #	include <xkbcommon/xkbcommon-x11.h>
 #	include <locale.h>
 #elif defined(LLC_FRAMEBUFFER)
+#	include "llc_file.h"
+#	include "llc_string_compose.h"
 #	include <fcntl.h>
-#	include <stdio.h>
-#	include <stdlib.h>
-#	include <string.h>
 #	include <sys/ioctl.h>
 #	include <sys/mman.h>
 #	include <unistd.h>
@@ -510,36 +509,8 @@ sttc	void		framebufferCleanup						(SWindowPlatformDetail & detail) {
 	detail.Framebuffer = -1;
 }
 
-sttc	char		* framebufferTextFileRead				(cnst char * fileName) {
-	::FILE				* input					= ::fopen(fileName, "rb");
-	if(0 == input)
-		return {};
-	if(0 != ::fseek(input, 0, SEEK_END)) {
-		::fclose(input);
-		return {};
-	}
-	cnst long			length					= ::ftell(input);
-	if(0 >= length || 1024 * 1024 < length || 0 != ::fseek(input, 0, SEEK_SET)) {
-		::fclose(input);
-		return {};
-	}
-	char				* text					= (char*)::malloc((size_t)length + 1);
-	if(0 == text) {
-		::fclose(input);
-		return {};
-	}
-	if((size_t)length != ::fread(text, 1, (size_t)length, input)) {
-		::free(text);
-		::fclose(input);
-		return {};
-	}
-	::fclose(input);
-	text[length] = 0;
-	return text;
-}
-
 sttc	llc::err_t framebufferInputSetup					(SWindowPlatformDetail & detail) {
-	stxp cnst char		* keymapPaths[detail.KeyboardLayoutCount] =
+	stxp ::llc::vcst_t keymapPaths[detail.KeyboardLayoutCount] =
 		{ "/etc/melina-us.xkb"
 		, "/etc/melina-es.xkb"
 		, "/etc/melina-latam.xkb"
@@ -549,13 +520,14 @@ sttc	llc::err_t framebufferInputSetup					(SWindowPlatformDetail & detail) {
 	if(0 == detail.XKBContext)
 		return -1;
 	for(u2_t iLayout = 0; iLayout < detail.KeyboardLayoutCount; ++iLayout) {
-		char				* keymapText				= ::framebufferTextFileRead(keymapPaths[iLayout]);
-		if(0 == keymapText) {
+		::llc::asc_t keymapText;
+		if(0 > ::llc::fileToMemory(keymapPaths[iLayout], keymapText, 1024 * 1024 + 1)
+		|| 0 == keymapText.size() || 1024 * 1024 < keymapText.size()
+		|| 0 > keymapText.push_back(0)) {
 			::framebufferCleanup(detail);
 			return -1;
 		}
-		detail.XKBKeymaps[iLayout] = ::xkb_keymap_new_from_string(detail.XKBContext, keymapText, XKB_KEYMAP_FORMAT_TEXT_V1, XKB_KEYMAP_COMPILE_NO_FLAGS);
-		::free(keymapText);
+		detail.XKBKeymaps[iLayout] = ::xkb_keymap_new_from_string(detail.XKBContext, keymapText.begin(), XKB_KEYMAP_FORMAT_TEXT_V1, XKB_KEYMAP_COMPILE_NO_FLAGS);
 		detail.XKBStates[iLayout] = detail.XKBKeymaps[iLayout] ? ::xkb_state_new(detail.XKBKeymaps[iLayout]) : 0;
 		if(0 == detail.XKBKeymaps[iLayout] || 0 == detail.XKBStates[iLayout]) {
 			::framebufferCleanup(detail);
@@ -563,10 +535,13 @@ sttc	llc::err_t framebufferInputSetup					(SWindowPlatformDetail & detail) {
 		}
 	}
 
-	char				inputPath[64] = {};
 	for(u2_t iInput = 0; iInput < detail.InputDeviceLimit; ++iInput) {
-		::snprintf(inputPath, ::llc::size(inputPath), "/dev/input/event%u", iInput);
-		cnst int			inputDevice				= ::open(inputPath, O_RDONLY | O_NONBLOCK);
+		::llc::string inputPath;
+		if(0 > ::llc::append_strings(inputPath, "/dev/input/event", ::llc::str(iInput))) {
+			::framebufferCleanup(detail);
+			return -1;
+		}
+		cnst int			inputDevice				= ::open(inputPath.begin(), O_RDONLY | O_NONBLOCK);
 		if(0 <= inputDevice)
 			detail.InputDevices[detail.InputDeviceCount++] = inputDevice;
 	}
@@ -583,6 +558,10 @@ sttc	llc::err_t framebufferWindowCreate				(SWindow & window) {
 		::framebufferCleanup(detail);
 		return -1;
 	}
+	if(0 > ::llc::windowSetFramebufferFormat(window, ::llc::COLOR_TYPE_BGRA)) {
+		::framebufferCleanup(detail);
+		return -1;
+	}
 	detail.FramebufferBytes = detail.FramebufferFixed.smem_len;
 	detail.FramebufferMemory = (u0_t*)::mmap(0, detail.FramebufferBytes, PROT_READ | PROT_WRITE, MAP_SHARED, detail.Framebuffer, 0);
 	if(MAP_FAILED == detail.FramebufferMemory) {
@@ -590,7 +569,7 @@ sttc	llc::err_t framebufferWindowCreate				(SWindow & window) {
 		::framebufferCleanup(detail);
 		return -1;
 	}
-	::memset(detail.FramebufferMemory, 0, detail.FramebufferBytes);
+	::llc::vu0_t{detail.FramebufferMemory, detail.FramebufferFixed.smem_len}.fill(0);
 	window.PreviousSize = window.Size;
 	window.Size = {(u1_t)detail.FramebufferVariable.xres, (u1_t)detail.FramebufferVariable.yres};
 	window.WindowedWindowRect = {0, 0, window.Size.x, window.Size.y};

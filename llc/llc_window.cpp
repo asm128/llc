@@ -70,6 +70,25 @@ void xcbInputCleanup(::llc::SWindowPlatformDetail & detail);
 
 LLC_USING_TYPEINT();
 
+#if defined(LLC_FRAMEBUFFER)
+::llc::err_t llc::windowSetFramebufferFormat(SWindow & windowInstance, COLOR_TYPE sourceFormat) {
+	SWindowPlatformDetail & detail = windowInstance.PlatformDetail;
+	cnst ::fb_var_screeninfo & format = detail.FramebufferVariable;
+	// windowPresentTarget currently accepts BGRA8 grids.
+	if(COLOR_TYPE_BGRA != sourceFormat || 0 == format.bits_per_pixel || 32 < format.bits_per_pixel)
+		return -1;
+	detail.FramebufferSourceFormat = sourceFormat;
+	detail.FramebufferPixelBytes = (format.bits_per_pixel + 7) / 8;
+	detail.FramebufferNativeCopy = 4 == detail.FramebufferPixelBytes
+		&& 0 == format.blue.offset && 8 == format.blue.length
+		&& 8 == format.green.offset && 8 == format.green.length
+		&& 16 == format.red.offset && 8 == format.red.length;
+	auto channelMaximum = [](u2_t length) -> u2_t { return 32 <= length ? 0xFFFFFFFFU : ((1U << length) - 1U); };
+	detail.FramebufferChannelMaximum = {channelMaximum(format.blue.length), channelMaximum(format.green.length), channelMaximum(format.red.length), channelMaximum(format.transp.length)};
+	return 0;
+}
+#endif
+
 ::llc::err_t			llc::fullScreenExit			(::llc::SWindow & window) {
 	if(false == window.FullScreen)
 		return 0;
@@ -654,16 +673,13 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 	cnst ::llc::n2<u2_t>	& metrics					= targetToPresent.metrics();
 	if(0 == metrics.x || 0 == metrics.y)
 		return 0;
-	cnst u2_t			bytesPerPixel				= (detail.FramebufferVariable.bits_per_pixel + 7) / 8;
+	cnst u2_t			bytesPerPixel				= detail.FramebufferPixelBytes;
 	if(0 == bytesPerPixel || 4 < bytesPerPixel)
 		return -1;
 	cnst b8_t			directCopy					=
-		   4 == bytesPerPixel
+		   detail.FramebufferNativeCopy
 		&& metrics.x == detail.FramebufferVariable.xres
-		&& metrics.y == detail.FramebufferVariable.yres
-		&&  0 == detail.FramebufferVariable.blue.offset && 8 == detail.FramebufferVariable.blue.length
-		&&  8 == detail.FramebufferVariable.green.offset && 8 == detail.FramebufferVariable.green.length
-		&& 16 == detail.FramebufferVariable.red.offset && 8 == detail.FramebufferVariable.red.length;
+		&& metrics.y == detail.FramebufferVariable.yres;
 	for(u2_t y = 0; y < detail.FramebufferVariable.yres; ++y) {
 		u0_t				* targetRow					= detail.FramebufferMemory
 			+ (size_t)(y + detail.FramebufferVariable.yoffset) * detail.FramebufferFixed.line_length
@@ -676,16 +692,15 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 		for(u2_t x = 0; x < detail.FramebufferVariable.xres; ++x) {
 			cnst u2_t			sourceX					= (u2_t)((u3_t)x * metrics.x / detail.FramebufferVariable.xres);
 			cnst ::llc::bgra	& source					= targetToPresent.begin()[(size_t)sourceY * metrics.x + sourceX];
-			auto scaleChannel = [](u0_t value, cnst ::fb_bitfield & field) -> u2_t {
+			auto scaleChannel = [](u0_t value, cnst ::fb_bitfield & field, u2_t maximum) -> u2_t {
 				if(0 == field.length)
 					return 0;
-				u2_c maximum = 32 <= field.length ? 0xFFFFFFFFU : ((1U << field.length) - 1U);
 				return ((u2_t)value * maximum / 255U) << field.offset;
 			};
-			u2_c output = scaleChannel(source.r, detail.FramebufferVariable.red)
-				| scaleChannel(source.g, detail.FramebufferVariable.green)
-				| scaleChannel(source.b, detail.FramebufferVariable.blue)
-				| scaleChannel(source.a, detail.FramebufferVariable.transp);
+			u2_c output = scaleChannel(source.r, detail.FramebufferVariable.red, detail.FramebufferChannelMaximum.r)
+				| scaleChannel(source.g, detail.FramebufferVariable.green, detail.FramebufferChannelMaximum.g)
+				| scaleChannel(source.b, detail.FramebufferVariable.blue, detail.FramebufferChannelMaximum.b)
+				| scaleChannel(source.a, detail.FramebufferVariable.transp, detail.FramebufferChannelMaximum.a);
 			::memcpy(targetRow + (size_t)x * bytesPerPixel, &output, bytesPerPixel);
 		}
 	}
