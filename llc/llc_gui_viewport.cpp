@@ -120,52 +120,24 @@ bool					llc::viewportIsPressed	(cnst ::llc::SGUI & gui, cnst ::llc::SViewport &
 		controlConstraints.DockToControl	= {-1, -1, -1, viewport.IdControls[VIEWPORT_CONTROL_TITLE]};
 		//controlConstraints.AttachSizeToControl	= {-1, viewport.IdControl};
 	}
+	cnst ::llc::cid_t root = viewport.IdControl;
+	cnst ::llc::rectcid locks[] = {
+		{root, -1, -1, -1}, {-1, root, -1, -1}, {-1, -1, root, -1}, {-1, -1, -1, root},
+		{root, root, -1, -1}, {-1, root, root, -1}, {root, -1, -1, root}, {-1, -1, root, root},
+		{root, root, root, root}
+	};
+	if_fail_fe((::llc::view<cnst ::llc::rectcid>{locks}).enumerate([&](::llc::u2_t i, cnst ::llc::rectcid & lock) {
+		gui.Controls.Constraints[viewport.IdControls[i]].LockToControl = lock;
+		rtrn 0;
+	}));
+	viewport.UnfoldedSize = gui.Controls.Placement[root].Area.Size;
+	gui.Controls.Constraints[root].SizeMinMax.Min = viewport.UnfoldedSize - gui.Controls.Placement[viewport.IdControls[VIEWPORT_CONTROL_TARGET]].Area.Size;
 	//for(::llc::u2_t i = 0; i < 2; ++i)
 	//	::llc::controlUpdateMetricsTopToDown(gui, viewport.IdControl, gui.LastSize, true);
 	return 0;
 }
 
 namespace llc {
-sttc llc::err_t viewportResize(SGUI & gui, cnst SInput & input, SViewport & viewport, llc::VIEWPORT_CONTROL resizeControl) {
-	cnst cid_t idViewport = viewport.IdControl;
-	cnst cid_t idTarget = viewport.IdControls[VIEWPORT_CONTROL_TARGET];
-	n2s1_t mouseDeltas = (input.MouseCurrent.Position - input.MousePrevious.Position).s1();
-	if(0 == mouseDeltas.x && 0 == mouseDeltas.y)
-		rtrn 0;
-	mouseDeltas.InPlaceScale(1 / gui.Zoom.DPI.x, 1 / gui.Zoom.DPI.y);
-	mouseDeltas.InPlaceScale(1 / gui.Zoom.ZoomLevel);
-	b8_c resizeLeft = VIEWPORT_CONTROL_RESIZE_LEFT == resizeControl || VIEWPORT_CONTROL_RESIZE_TOP_LEFT == resizeControl || VIEWPORT_CONTROL_RESIZE_BOTTOM_LEFT == resizeControl;
-	b8_c resizeRight = VIEWPORT_CONTROL_RESIZE_RIGHT == resizeControl || VIEWPORT_CONTROL_RESIZE_TOP_RIGHT == resizeControl || VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT == resizeControl;
-	b8_c resizeTop = VIEWPORT_CONTROL_RESIZE_TOP == resizeControl || VIEWPORT_CONTROL_RESIZE_TOP_LEFT == resizeControl || VIEWPORT_CONTROL_RESIZE_TOP_RIGHT == resizeControl;
-	b8_c resizeBottom = VIEWPORT_CONTROL_RESIZE_BOTTOM == resizeControl || VIEWPORT_CONTROL_RESIZE_BOTTOM_LEFT == resizeControl || VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT == resizeControl;
-	SControlPlacement & placementViewport = gui.Controls.Placement[idViewport];
-	SControlPlacement & placementTarget = gui.Controls.Placement[idTarget];
-	if(resizeLeft) {
-		mouseDeltas.x = min(mouseDeltas.x, placementTarget.Area.Size.x);
-		placementViewport.Area.Offset.x += mouseDeltas.x;
-		placementViewport.Area.Size.x -= mouseDeltas.x;
-		placementTarget.Area.Size.x -= mouseDeltas.x;
-	}
-	else if(resizeRight) {
-		mouseDeltas.x = max(mouseDeltas.x, (s1_t)-placementTarget.Area.Size.x);
-		placementViewport.Area.Size.x += mouseDeltas.x;
-		placementTarget.Area.Size.x += mouseDeltas.x;
-	}
-	if(resizeTop) {
-		mouseDeltas.y = min(mouseDeltas.y, placementTarget.Area.Size.y);
-		placementViewport.Area.Offset.y += mouseDeltas.y;
-		placementViewport.Area.Size.y -= mouseDeltas.y;
-		placementTarget.Area.Size.y -= mouseDeltas.y;
-	}
-	else if(resizeBottom) {
-		mouseDeltas.y = max(mouseDeltas.y, (s1_t)-placementTarget.Area.Size.y);
-		placementViewport.Area.Size.y += mouseDeltas.y;
-		placementTarget.Area.Size.y += mouseDeltas.y;
-	}
-	viewport.UnfoldedSize = placementViewport.Area.Size;
-	rtrn controlMetricsInvalidate(gui, idViewport);
-}
-
 err_t viewportUpdate(SGUI & gui, cnst SInput & input, SViewport & viewport) {
 	cnst cid_t idViewport = viewport.IdControl;
 	if_true_vef(-1, controlInvalid(gui, idViewport), "Invalid viewport control: %i.", idViewport);
@@ -174,25 +146,17 @@ err_t viewportUpdate(SGUI & gui, cnst SInput & input, SViewport & viewport) {
 	cnst cid_t idTitle = viewport.IdControls[VIEWPORT_CONTROL_TITLE];
 	cnst cid_t idTarget = viewport.IdControls[VIEWPORT_CONTROL_TARGET];
 	if_true_fe(controlInvalid(gui, idTitle) || controlInvalid(gui, idTarget));
-	cnst SControlState & titleState = gui.Controls.States[idTitle];
-	if(input.ButtonDown(0) && titleState.IsPressed())
+	if(input.ButtonDown(0) && gui.Controls.IsPressed(idTitle))
 		if_fail_fe(controlToFront(gui, idViewport));
-	if(titleState.IsDragging()) {
-		n2s1_t mouseDeltas = (input.MouseCurrent.Position - input.MousePrevious.Position).s1();
-		if(mouseDeltas.x || mouseDeltas.y) {
-			mouseDeltas.InPlaceScale(1 / gui.Zoom.DPI.x, 1 / gui.Zoom.DPI.y);
-			mouseDeltas.InPlaceScale(1 / gui.Zoom.ZoomLevel);
-			SControlPlacement & placement = gui.Controls.Placement[idViewport];
-			placement.Area.Offset.x += ((placement.Align & ALIGN_HCENTER) == ALIGN_RIGHT) ? -mouseDeltas.x : mouseDeltas.x;
-			placement.Area.Offset.y += ((placement.Align & ALIGN_VCENTER) == ALIGN_BOTTOM) ? -mouseDeltas.y : mouseDeltas.y;
+	if(false == gui.Controls.IsHidden(idTarget)) {
+		cnst n2s1_t size = gui.Controls.Placement[idViewport].Area.Size;
+		SControlPlacement & client = gui.Controls.Placement[idTarget];
+		if(size != viewport.UnfoldedSize) {
+			client.Area.Size += size - viewport.UnfoldedSize;
+			viewport.UnfoldedSize = size;
 			if_fail_fe(controlMetricsInvalidate(gui, idViewport));
 		}
-		rtrn 0;
-	}
-	if(false == gui.Controls.IsHidden(idTarget)) {
-		cnst err_t iResize = view<cid_t>{viewport.IdControls.Storage, VIEWPORT_CONTROL_TITLE}.find([&gui](cnst cid_t & id) { rtrn gui.Controls.IsDragging(id); });
-		if(iResize >= 0)
-			rtrn viewportResize(gui, input, viewport, (VIEWPORT_CONTROL)iResize);
+		gui.Controls.Constraints[idViewport].SizeMinMax.Min = size - client.Area.Size;
 	}
 	rtrn 0;
 }

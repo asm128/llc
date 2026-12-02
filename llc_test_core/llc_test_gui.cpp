@@ -1015,8 +1015,10 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	::llc::SViewport & viewport = viewports[0];
 	cnst ::llc::cid_t target = viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
 	cnst ::llc::cid_t title = viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
+	gui.LastSize = {800,600};
 	::llc::SInput dragInput = {};
 	dragInput.MouseCurrent.Position = {32, 24};
+	dragInput.MouseCurrent.ButtonState[0] = dragInput.MousePrevious.ButtonState[0] = 1;
 	gui.Zoom.DPI = {2, 2};
 	gui.Zoom.ZoomLevel = 2;
 	cnst ::llc::n2s1_t offsetDeltas[] = {{8,0}, {0,6}, {}, {}, {8,6}, {0,6}, {8,0}, {}};
@@ -1024,7 +1026,9 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	if_fail_fe((::llc::view<cnst ::llc::n2s1_t>{sizeDeltas}).enumerate([&](::llc::u2_t iGrip, cnst ::llc::n2s1_t & sizeDelta) {
 		gui.Controls.Placement[viewport.IdControl].Area = {{50,60}, {120,110}};
 		gui.Controls.Placement[target].Area.Size = {100,80};
+		viewport.UnfoldedSize = {120,110};
 		gui.Controls.SetDragging(viewport.IdControls[iGrip], true);
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::guiProcessInput(gui, dragInput), "Grip:%u core input failed.", iGrip);
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "Grip:%u update failed.", iGrip);
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(50 + offsetDeltas[iGrip].x, 60 + offsetDeltas[iGrip].y), "Grip:%u offset.", iGrip);
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[target].Area.Size != ::llc::n2s1_t(100 + sizeDelta.x, 80 + sizeDelta.y), "Grip:%u client size.", iGrip);
@@ -1034,11 +1038,42 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	}));
 	gui.Controls.Placement[viewport.IdControl].Area.Offset = {50,60};
 	gui.Controls.SetDragging(title, true);
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::guiProcessInput(gui, dragInput), "%s", "Title core input failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "%s", "Title drag failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(58,66));
 	gui.Controls.States[title].Mask = ::llc::bit_clear(gui.Controls.States[title].Mask, ::llc::GUI_CONTROL_FLAG_Dragging);
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "%s", "Masked title drag failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::guiProcessInput(gui, dragInput), "%s", "Masked title drag failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(58,66));
+	gui.Controls.States[title].Mask = ::llc::bit_set(gui.Controls.States[title].Mask, ::llc::GUI_CONTROL_FLAG_Dragging);
+	cnst ::llc::cid_t root = viewport.IdControl;
+	gui.Controls.Placement[root].Align = ::llc::ALIGN_BOTTOM_RIGHT;
+	gui.Controls.Placement[root].Area = {{50,60}, {120,110}};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(42,54) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(120,110));
+	gui.Controls.Placement[root].Align = ::llc::ALIGN_CENTER;
+	gui.Controls.Constraints[title].LockToControl = {root, -1, -1, -1};
+	gui.Controls.Placement[root].Area = {{50,60}, {121,111}};
+	dragInput.MouseCurrent.Position = {12,0};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(52,60) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(118,111));
+	gui.Controls.Placement[root].Align = ::llc::ALIGN_TOP_LEFT;
+	gui.Controls.Placement[root].Area = {{50,60}, {120,110}};
+	gui.Controls.Constraints[root].SizeMinMax = {{20,30}, {140,130}};
+	gui.Controls.Constraints[title].LockToControl = {root, root, -1, -1};
+	dragInput.MouseCurrent.Position = {800,800};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(150,140) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(20,30));
+	gui.Controls.Constraints[title].LockToControl = {-1, -1, root, root};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(150,140) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(140,130));
+	cnst ::llc::cid_t other = viewports[1].IdControl;
+	gui.Controls.Placement[root].Area = {{50,60}, {120,110}};
+	gui.Controls.Placement[other].Area = {{200,210}, {180,190}};
+	gui.Controls.Constraints[title].LockToControl = {root, other, root, other};
+	dragInput.MouseCurrent.Position = {32,24};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(58,60) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(120,110));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[other].Area.Offset != ::llc::n2s1_t(200,216) || gui.Controls.Placement[other].Area.Size != ::llc::n2s1_t(180,190));
 	rtrn 0;
 }
 
