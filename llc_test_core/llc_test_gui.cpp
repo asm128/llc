@@ -669,14 +669,14 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_BORDER, target.View[2][7] != untouched);
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_CLIENT, target.View[6][7] == untouched);
 	gui.Controls.Draw[parent].NoBorder = false;
-	cnst ::llc::GUI_CONTROL_FLAG drawModes[] = {{}, ::llc::GUI_CONTROL_FLAG_DrawBorder, ::llc::GUI_CONTROL_FLAG_DrawClient, ::llc::GUI_CONTROL_FLAG_DrawBorder | ::llc::GUI_CONTROL_FLAG_DrawClient};
+	cnst ::llc::GUI_CONTROL_FLAG drawModes[] = {{}, ::llc::GUI_CONTROL_FLAG_DrawClient};
 	cnst ::llc::GUI_CONTROL_FLAG savedMask = gui.Controls.States[parent].Mask;
 	if_fail_fe((::llc::view<cnst ::llc::GUI_CONTROL_FLAG>{drawModes}).for_each([&](cnst ::llc::GUI_CONTROL_FLAG & mode) {
-		gui.Controls.States[parent].Mask = ::llc::bit_clear(savedMask, ::llc::GUI_CONTROL_FLAG_DrawBorder | ::llc::GUI_CONTROL_FLAG_DrawClient) | mode;
+		gui.Controls.States[parent].Mask = ::llc::bit_clear(savedMask, ::llc::GUI_CONTROL_FLAG_DrawClient) | mode;
 		target.View.fill(untouched);
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_CLIENT, 0 > ::llc::guiDraw(gui, target.View), "Draw mask:%u.", (::llc::u2_t)mode);
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_CLIENT, (target.View[6][7] != untouched) != (0 != ::llc::bit_true(mode, ::llc::GUI_CONTROL_FLAG_DrawClient)), "Draw mask:%u.", (::llc::u2_t)mode);
-		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_BORDER, (target.View[2][7] != untouched) != (0 != ::llc::bit_true(mode, ::llc::GUI_CONTROL_FLAG_DrawBorder)), "Draw mask:%u.", (::llc::u2_t)mode);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_BORDER, target.View[2][7] == untouched, "Draw mask:%u.", (::llc::u2_t)mode);
 		rtrn 0;
 	}));
 	gui.Controls.States[parent].Mask = savedMask;

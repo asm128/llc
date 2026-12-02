@@ -173,7 +173,7 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		::fillColorTable(gui, iControl, disabled, colors);
 
 		for(::llc::u2_t iElement = 0; iElement < ::llc::GUI_CONTROL_AREA_OLD_COUNT; ++iElement) {
-			if( ((controlDraw.NoBorder || !::llc::bit_true(gui.Controls.States[iControl].Mask, ::llc::GUI_CONTROL_FLAG_DrawBorder)) && iElement != ::llc::GUI_CONTROL_AREA_OLD_CLIENT) // (iElement >= ::llc::GUI_CONTROL_AREA_OLD_BORDER_LEFT || iElement <= ::llc::GUI_CONTROL_AREA_OLD_BORDER_BOTTOM))
+			if( (controlDraw.NoBorder && iElement != ::llc::GUI_CONTROL_AREA_OLD_CLIENT) // (iElement >= ::llc::GUI_CONTROL_AREA_OLD_BORDER_LEFT || iElement <= ::llc::GUI_CONTROL_AREA_OLD_BORDER_BOTTOM))
 			 || ((controlDraw.NoClient || !::llc::bit_true(gui.Controls.States[iControl].Mask, ::llc::GUI_CONTROL_FLAG_DrawClient)) && iElement == ::llc::GUI_CONTROL_AREA_OLD_CLIENT) //(iElement == ::llc::GUI_CONTROL_AREA_OLD_BACKGROUND || iElement == ::llc::GUI_CONTROL_AREA_OLD_CLIENT))
 			)
 				continue;
@@ -190,7 +190,7 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		, ::llc::GUI_CONTROL_AREA_OLD_BORDER_RIGHT
 		, ::llc::GUI_CONTROL_AREA_OLD_BORDER_BOTTOM
 		};
-	if(false == controlDraw.NoBorder && ::llc::bit_true(gui.Controls.States[iControl].Mask, ::llc::GUI_CONTROL_FLAG_DrawBorder) && ::llc::controlNCSpacing(gui.Controls.Placement[iControl]).Area()) {
+	if(false == controlDraw.NoBorder && ::llc::controlNCSpacing(gui.Controls.Placement[iControl]).Area()) {
 		for(::llc::u2_t iTri = 0; iTri < 8; ++iTri)
 			::drawControlTriangle(target, colors[colorIndices[iTri]], controlMetrics.Triangles[iTri], clip);
 	}
