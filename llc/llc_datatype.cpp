@@ -349,5 +349,5 @@ ndsc llc::sc_c*	llc::get_value_namep	(DATA_TYPE value)	nxpt {
 	GDEFINE_ENUM_CASE(DATA_TYPE, UNKNOWN		);		
 
 	}
-	rtrn 0;
+
 }
