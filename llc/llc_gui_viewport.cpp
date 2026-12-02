@@ -27,16 +27,16 @@ bool					llc::viewportIsPressed	(cnst ::llc::SGUI & gui, cnst ::llc::SViewport &
 ::llc::err_t			llc::viewportFold		(::llc::SGUI & gui, ::llc::SViewport & viewport) {
 	::llc::SControlPlacement	& root					= gui.Controls.Placement[viewport.IdControl];
 	cnst ::llc::cid_t			idClient				= viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
-	if(viewport.Folded) {
+	cnst bool wasHidden = gui.Controls.IsHidden(idClient);
+	gui.Controls.SetHidden(idClient, !wasHidden);
+	if(wasHidden == gui.Controls.IsHidden(idClient)) rtrn 0;
+	if(wasHidden) {
 		root.Area.Size		= viewport.UnfoldedSize;
-		gui.Controls.SetHidden(idClient, false);
 	}
 	else {
 		viewport.UnfoldedSize	= root.Area.Size;
 		root.Area.Size.y		= 30;
-		gui.Controls.SetHidden(idClient, true);
 	}
-	viewport.Folded			= false == viewport.Folded;
 	rtrn ::llc::controlMetricsInvalidate(gui, viewport.IdControl);
 }
 

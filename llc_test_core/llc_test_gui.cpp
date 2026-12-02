@@ -987,13 +987,20 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_ACTIVATE, gui.Controls.IsSelected(viewports[1].IdControl) || gui.Controls.IsSelected(viewports[1].IdControls[::llc::VIEWPORT_CONTROL_TITLE]));
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_ACTIVATE, 0 <= ::llc::viewportActivate(gui, idParent, viewports, (::llc::u0_t)viewports.size()));
 
+	cnst ::llc::cid_t foldClient = viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	cnst ::llc::GUI_CONTROL_FLAG savedMask = gui.Controls.States[foldClient].Mask;
+	gui.Controls.States[foldClient].Mask = ::llc::bit_clear(savedMask, ::llc::GUI_CONTROL_FLAG_Hidden);
+	cnst ::llc::n2s1_t beforeMaskedFold = gui.Controls.Placement[viewports[0].IdControl].Area.Size;
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, 0 > ::llc::viewportFold(gui, viewports[0]), "%s", "Masked fold failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, gui.Controls.IsHidden(foldClient) || gui.Controls.Placement[viewports[0].IdControl].Area.Size != beforeMaskedFold);
+	gui.Controls.States[foldClient].Mask = savedMask;
 	cnst ::llc::n2s1_t unfoldedExpected = {320, 200};
 	cnst ::llc::n2s1_t foldedExpected = {320, 30};
 	gui.Controls.Placement[viewports[0].IdControl].Area.Size = unfoldedExpected;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, 0 > ::llc::viewportFold(gui, viewports[0]), "%s", "Viewport fold failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, false == viewports[0].Folded || viewports[0].UnfoldedSize != unfoldedExpected || gui.Controls.Placement[viewports[0].IdControl].Area.Size != foldedExpected || false == gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, viewports[0].UnfoldedSize != unfoldedExpected || gui.Controls.Placement[viewports[0].IdControl].Area.Size != foldedExpected || false == gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, 0 > ::llc::viewportFold(gui, viewports[0]), "%s", "Viewport restore failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, viewports[0].Folded || gui.Controls.Placement[viewports[0].IdControl].Area.Size != unfoldedExpected || gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, gui.Controls.Placement[viewports[0].IdControl].Area.Size != unfoldedExpected || gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
 	::llc::SViewport & viewport = viewports[0];
 	cnst ::llc::cid_t target = viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
 	cnst ::llc::cid_t title = viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
