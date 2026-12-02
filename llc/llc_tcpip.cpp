@@ -302,11 +302,11 @@ LLC_USING_TYPEINT();
 		//	verbose_printf("Other %ld", ptr->ai_protocol);
 		//	break;
 		//}
-		//++iAddress;
 		verbose_printf("Length of this sockaddr: %" LLC_FMT_U2 "", (::llc::u2_t)ptr->ai_addrlen);
 		verbose_printf("Canonical name: %s", ptr->ai_canonname);
 		if(addressFound)
 			break;
+		++iAddress;
 	}
 	::freeaddrinfo((::addrinfo*)createdAddrInfo);
 //#else
@@ -319,6 +319,7 @@ LLC_USING_TYPEINT();
 //	b3											= hp->h_addr_list[0][2];
 //	b4											= hp->h_addr_list[0][3];
 //#endif
+	if_true_vef(-1, !addressFound, "Adapter index %u is unavailable for host %s.", adapterIndex, szHostName);
 	return iAddress;
 }
 #endif // LLC_ESP8266
