@@ -523,11 +523,12 @@ sttc	::llc::cid_t	updateGUIControlHovered	(::llc::SGUI & gui, ::llc::cid_t iCont
 	return controlState.IsHovered() ? iControl : -1;
 }
 
-sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput & input, ::llc::cid_t iControl)														{
+sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput & input, ::llc::cid_t iControl, const ::llc::rect2s2_t & clip)														{
 	//--------------------
 	::llc::SControlState		& controlState			= gui.Controls.States[iControl];
 	::llc::cid_t				controlHovered			= -1;
 	::llc::cid_t				controlBranch			= -1;
+	cnst ::llc::rect2s2_t bounds = clip.Intersection(gui.Controls.Area[iControl].Total.Global.s2());
 	if(controlState.IsPressed() && input.MouseCurrent.ButtonState[0]) {
 		if(input.MouseCurrent.Position != input.MousePrevious.Position)
 			gui.Controls.SetDragging(iControl, true);
@@ -538,7 +539,7 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 		for(::llc::u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild) {
 			if(::llc::controlHidden(gui, children[iChild]))
 				continue;
-			::llc::cid_t				controlPressed			= ::controlProcessInput(gui, input, children[iChild]);
+			::llc::cid_t				controlPressed			= ::controlProcessInput(gui, input, children[iChild], bounds);
 			if(gui.Controls.States.size() > (::llc::u2_t)controlPressed) {
 				gui.Controls.SetPressed(iControl, false);
 				controlHovered			= controlPressed;
@@ -548,7 +549,7 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 	}
 	if(input.ButtonDown(0) && ::llc::controlInvalid(gui, controlState.Parent) && false == ::llc::controlInvalid(gui, controlBranch))
 		if_fail_fe(::llc::controlToFront(gui, controlBranch));
-	if(controlHovered == -1 && ::llc::in_range(gui.CursorPos.s1(), gui.Controls.Area[iControl].Total.Global))
+	if(controlHovered == -1 && ::llc::in_range(gui.CursorPos.s2(), bounds))
 		controlHovered = ::updateGUIControlHovered(gui, iControl, controlState, input, ::llc::controlDisabled(gui, iControl) || ::llc::controlHidden(gui, iControl));
 	else {
 		gui.Controls.SetHovered(iControl, false);
@@ -593,7 +594,7 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 		if(::llc::controlHidden(gui, rootControlsToProcess[iControl]))
 			continue;
 
-		::llc::cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl]);
+		::llc::cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl], {{}, gui.LastSize.s2()});
 		if(gui.Controls.States.size() > (::llc::u2_t)controlPressed)
 			controlHovered			= controlPressed;
 	}

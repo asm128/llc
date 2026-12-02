@@ -83,6 +83,46 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DRAW_LAYOUT_STATE  , 68, "Drawing changed t
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_RESIZE      , 69, "Target resize did not invalidate metrics during update.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_ZOOM        , 70, "Zoom change did not invalidate metrics during update.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, METRIC_RESIZE_EVENTS, 71, "Forced metric updates emitted redundant control-state events.");
+GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, HIERARCHY_CLIP, 72, "Child rendering or hit testing escaped its ancestor bounds.");
+
+sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
+	::llc::SGUI gui = {};
+	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
+	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_CREATE, parent < 0 || child < 0);
+	gui.Controls.Placement[parent].Area = {{10, 10}, {20, 20}};
+	gui.Controls.Placement[child].Area = {{10, 10}, {20, 20}};
+	cnst ::llc::cid_t controls[] = {parent, child};
+	if_fail_fe(::llc::vccid{controls}.for_each([&](::llc::cid_t id) {
+		gui.Controls.Placement[id].Border = gui.Controls.Placement[id].Margin = {};
+		gui.Controls.Draw[id].NoBorder = gui.Controls.Draw[id].NoClient = true;
+		gui.Controls.Text[id].Text = {};
+		rtrn 0;
+	}));
+	::llc::img8bgra source = {}, target = {};
+	if_fail_fe(source.resize(::llc::n2u2_t{20, 20}));
+	if_fail_fe(target.resize(::llc::n2u2_t{64, 64}));
+	cnst ::llc::bgra color = {0, 0, 255, 255};
+	if_fail_fe(source.View.fill(color));
+	if_fail_fe(target.View.fill({}));
+	gui.Controls.Images[child].Image = source.View;
+	if_fail_fe(::llc::guiUpdateMetrics(gui, target.metrics().u1(), true));
+	if_fail_fe(::llc::guiDraw(gui, target.View));
+	cnst ::llc::bgra drawnColor = {0, 0, 255, 0};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, target.View[25][25] != drawnColor || target.View[35][35] != ::llc::bgra{});
+	::llc::SInput input = {};
+	input.MouseCurrent.Position = {35, 35};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != (::llc::err_t)gui.Controls.States.size());
+	input.MouseCurrent.Position = {25, 25};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != child);
+	input.MousePrevious = input.MouseCurrent;
+	input.MouseCurrent.ButtonState[0] = true;
+	if_fail_fe(::llc::guiProcessInput(gui, input));
+	input.MousePrevious = input.MouseCurrent;
+	input.MouseCurrent.Position = {35, 35};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != child || !gui.Controls.IsDragging(child));
+	rtrn 0;
+}
 
 sttc ::llc::err_t testGUIUpdateDrawOrder(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
@@ -1039,5 +1079,6 @@ sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t o
 	if_fail_fe(::testGUIDraw(errors));
 	if_fail_fe(::testGUIVirtualKeyboard(errors));
 	if_fail_fe(::testGUIViewportOperations(errors));
+	if_fail_fe(::testGUIHierarchyClipping(errors));
 	rtrn ::testGUIComponents(errors);
 }

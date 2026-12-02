@@ -63,7 +63,7 @@ namespace llc
 	cid_t			controlCreateChild				(SGUI & gui, cid_t iParent);
 	err_t			controlSetParent				(SGUI & gui, cid_t iControl, cid_t iParent);
 	err_t			controlToFront				(SGUI & gui, cid_t iControl);
-	err_t			controlDrawHierarchy			(SGUI & gui, cid_t iControl, g8bgra target);
+	err_t			controlDrawHierarchy			(SGUI & gui, cid_t iControl, g8bgra target, const rect2s2_t & clip = {{}, {0x7FFFFFFF, 0x7FFFFFFF}});
 	err_t			controlTextSet					(SGUI & gui, cid_t iControl, vcst_t text);
 	err_t			controlFontSet					(SGUI & gui, cid_t iControl, int16_t iFont);
 	//error_t			controlUpdateMetrics			(SGUI & gui, int32_t iControl, const n2<u2_t> & targetSize);
