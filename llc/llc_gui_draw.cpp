@@ -136,7 +136,7 @@ sttc	::llc::err_t	fillColorTableBorders3D			(const ::llc::SControlState & contro
 	double						shaded;
 	bright					= controlState.IsPressed() ? 0.4 : controlState.IsHovered() ? 0.8 : 1.2;
 	shaded					= controlState.IsPressed() ? 1.5 : controlState.IsHovered() ? 1.2 : 0.8;
-	::llc::bgra					colorBackground											= colors[::llc::GUI_CONTROL_AREA_OLD_CLIENT];
+	::llc::bgra					colorBackground											= colors[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND];
 	colors[::llc::GUI_CONTROL_AREA_OLD_BORDER_LEFT		]	= colorBackground * bright;
 	colors[::llc::GUI_CONTROL_AREA_OLD_BORDER_TOP		]	= colorBackground * bright;
 	colors[::llc::GUI_CONTROL_AREA_OLD_BORDER_RIGHT		]	= colorBackground * shaded;
@@ -146,7 +146,7 @@ sttc	::llc::err_t	fillColorTableBorders3D			(const ::llc::SControlState & contro
 sttc	::llc::err_t	fillColorTableNew				(::llc::SGUI & gui, ::llc::GUI_COLOR_MODE colorMode, const ::llc::SControlState & controlState, const ::llc::SControlDraw & controlDraw, bool disabled, ::llc::v8bgra & colors)					{
 	const ::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT>
 								& colorCombo					= gui.Colors->Palettes[controlDraw.Palettes[::paletteIndexFromState(disabled, controlState)]];
-	//colors[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND	]	= colorCombo[::llc::UI_CONTROL_AREA_BACKGROUND	];
+	colors[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND	]	= colorCombo[::llc::UI_CONTROL_AREA_BACKGROUND	];
 	colors[::llc::GUI_CONTROL_AREA_OLD_CLIENT		]	= colorCombo[::llc::UI_CONTROL_AREA_CLIENT		];
 	if(colorMode == ::llc::GUI_COLOR_MODE_3D || colorMode == ::llc::GUI_COLOR_MODE_Default)
 		return ::fillColorTableBorders3D(controlState, colors);
@@ -161,7 +161,7 @@ sttc	::llc::err_t	fillColorTableOld				(::llc::SGUI & gui, ::llc::GUI_COLOR_MODE
 	const ::llc::SControlTheme	& theme							= (*gui.Colors->ControlThemes)[(0 == controlDraw.ColorTheme) ? gui.ThemeDefault : controlDraw.ColorTheme - 1];
 	const ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>	
 								& colorCombo					= theme.ColorCombos[::paletteIndexFromState(disabled, controlState)];
-	//colors[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND	]	= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_BACKGROUND	]];
+	colors[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND	]	= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_BACKGROUND	]];
 	colors[::llc::GUI_CONTROL_AREA_OLD_CLIENT		]	= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_CLIENT		]];
 	if(colorMode == ::llc::GUI_COLOR_MODE_3D || colorMode == ::llc::GUI_COLOR_MODE_Default)
 		return ::fillColorTableBorders3D(controlState, colors);
@@ -192,8 +192,9 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		::fillColorTable(gui, iControl, disabled, colors);
 
 		for(::llc::u2_t iElement = 0; iElement < ::llc::GUI_CONTROL_AREA_OLD_COUNT; ++iElement) {
-			if( (controlDraw.NoBorder && iElement != ::llc::GUI_CONTROL_AREA_OLD_CLIENT) // (iElement >= ::llc::GUI_CONTROL_AREA_OLD_BORDER_LEFT || iElement <= ::llc::GUI_CONTROL_AREA_OLD_BORDER_BOTTOM))
-			 || (controlDraw.NoClient && iElement == ::llc::GUI_CONTROL_AREA_OLD_CLIENT) //(iElement == ::llc::GUI_CONTROL_AREA_OLD_BACKGROUND || iElement == ::llc::GUI_CONTROL_AREA_OLD_CLIENT))
+			if( iElement == ::llc::GUI_CONTROL_AREA_OLD_CLIENT
+			 || (controlDraw.NoBorder && iElement != ::llc::GUI_CONTROL_AREA_OLD_BACKGROUND)
+			 || (controlDraw.NoClient && iElement == ::llc::GUI_CONTROL_AREA_OLD_BACKGROUND)
 			)
 				continue;
 			::drawRectangle(target, colors[iElement], controlMetrics.Rectangles[iElement]);
