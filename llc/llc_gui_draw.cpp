@@ -9,7 +9,7 @@
 tplt<tpnm _tCoord, tpnm _tColor>
 sttc ::llc::err_t drawRectangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::rect2<_tCoord> & rectangle, cnst ::llc::rect2s2_t & clip) {
 	cnst ::llc::rect2s2_t bounds = rectangle.s2().Intersection(clip).Intersection({{}, target.metrics().s2()});
-	bounds.Size.for_each([&](cnst ::llc::n2s2_t & cell) { target[(bounds.Offset + cell).u2()] = color; });
+	::llc::n2s2_t{1, bounds.Size.y}.for_each([&](cnst ::llc::n2s2_t & row) { target[bounds.Offset.y + row.y].fill(color, bounds.Offset.x, bounds.Offset.x + bounds.Size.x); });
 	rtrn bounds.Size.Area();
 }
 

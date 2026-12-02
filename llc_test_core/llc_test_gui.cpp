@@ -994,6 +994,33 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, false == viewports[0].Folded || viewports[0].UnfoldedSize != unfoldedExpected || gui.Controls.Placement[viewports[0].IdControl].Area.Size != foldedExpected || false == gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, 0 > ::llc::viewportFold(gui, viewports[0]), "%s", "Viewport restore failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, viewports[0].Folded || gui.Controls.Placement[viewports[0].IdControl].Area.Size != unfoldedExpected || gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
+	::llc::SViewport & viewport = viewports[0];
+	cnst ::llc::cid_t target = viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	cnst ::llc::cid_t title = viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
+	::llc::SInput dragInput = {};
+	dragInput.MouseCurrent.Position = {32, 24};
+	gui.Zoom.DPI = {2, 2};
+	gui.Zoom.ZoomLevel = 2;
+	cnst ::llc::n2s1_t offsetDeltas[] = {{8,0}, {0,6}, {}, {}, {8,6}, {0,6}, {8,0}, {}};
+	cnst ::llc::n2s1_t sizeDeltas[] = {{-8,0}, {0,-6}, {8,0}, {0,6}, {-8,-6}, {8,-6}, {-8,6}, {8,6}};
+	if_fail_fe((::llc::view<cnst ::llc::n2s1_t>{sizeDeltas}).enumerate([&](::llc::u2_t iGrip, cnst ::llc::n2s1_t & sizeDelta) {
+		gui.Controls.Placement[viewport.IdControl].Area = {{50,60}, {120,110}};
+		gui.Controls.Placement[target].Area.Size = {100,80};
+		gui.Controls.SetDragging(viewport.IdControls[iGrip], true);
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "Grip:%u update failed.", iGrip);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(50 + offsetDeltas[iGrip].x, 60 + offsetDeltas[iGrip].y), "Grip:%u offset.", iGrip);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[target].Area.Size != ::llc::n2s1_t(100 + sizeDelta.x, 80 + sizeDelta.y), "Grip:%u client size.", iGrip);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Size != ::llc::n2s1_t(120 + sizeDelta.x, 110 + sizeDelta.y) || viewport.UnfoldedSize != gui.Controls.Placement[viewport.IdControl].Area.Size, "Grip:%u root/restored size.", iGrip);
+		gui.Controls.SetDragging(viewport.IdControls[iGrip], false);
+		rtrn 0;
+	}));
+	gui.Controls.Placement[viewport.IdControl].Area.Offset = {50,60};
+	gui.Controls.SetDragging(title, true);
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "%s", "Title drag failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(58,66));
+	gui.Controls.States[title].Mask = ::llc::bit_clear(gui.Controls.States[title].Mask, ::llc::GUI_CONTROL_FLAG_Dragging);
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "%s", "Masked title drag failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(58,66));
 	rtrn 0;
 }
 
