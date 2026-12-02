@@ -1,4 +1,4 @@
-#include "llc_gui.h"
+#include "llc_gui_slider.h"
 #include "llc_runtime.h"
 #include "llc_window.h"
 #include "llc_timer.h"
@@ -17,6 +17,7 @@
 namespace llc
 {
 	struct SFrameworkDetail {
+		::llc::n2f3_t			DPI					= {1, 1};
 #if defined(LLC_WINDOWS)
 #elif defined(LLC_XCB)
 		xcb_connection_t			* XCBConnection			= {};
@@ -42,7 +43,7 @@ namespace llc
 	};
 
 	struct SFrameworkSettings {
-		bool						GUIZoom					: 1;
+		bool						GUIZoom					: 1 = true;
 	};
 
 	struct SFramework : llc::SFrameTimer {
@@ -52,6 +53,8 @@ namespace llc
 		::llc::SFrameworkDetail		PlatformDetail			= {};
 		::llc::SWindow				RootWindow				= {};
 		::llc::SFrameworkSettings	Settings				= {};
+		::llc::SSlider				SliderZoom				= {};
+		::llc::SSlider				SliderDPI				= {};
 		::llc::SJSONFile			JSONConfig				= {};
 
 #ifndef LLC_ATMEL
