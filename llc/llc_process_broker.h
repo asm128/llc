@@ -48,27 +48,23 @@ namespace llc
 #endif
 	};
 
-	struct SProcessBrokerJob {
-		au0_t					Request;
-		au0_t					Response;
-		au0_t					ErrorOutput;
-		string					CommandLineApp;
-		string					CommandLine;
-		SProcessHandles			IOHandles;
-		SProcess				Process;
-		refcount_t				ErrorDone			= 0;
-		err_t					ErrorResult			= 0;
-		refcount_t				Done				= 0;
-		err_t					Result				= 0;
-	};
-
+	struct SProcessBrokerState;
 	struct SProcessBroker {
 		string					CommandLine;
 		string					CommandLineApp;
-		apobj<SProcessBrokerJob>	Jobs;
+		pobj<SProcessBrokerState>	State;
+
+								SProcessBroker		();
+								~SProcessBroker		();
+								SProcessBroker		(cnst SProcessBroker &) = delete;
+		SProcessBroker &	oper=	(cnst SProcessBroker &) = delete;
 	};
 
-	err_t		processBrokerRun		(SProcessBrokerJob & job);
+	err_t		processBrokerCreate		(SProcessBroker & broker, vcu0_t request, vcst_t commandLineApp, vcst_t commandLine);
+	err_t		processBrokerRun		(SProcessBroker & broker, err_t handle);
+	err_t		processBrokerRead		(cnst SProcessBroker & broker, err_t handle, vcu0_t & response, vcu0_t & errorOutput);
+	err_t		processBrokerInfo		(cnst SProcessBroker & broker, err_t handle, u2_t & processId, u2_t & exitCode);
+	err_t		processBrokerClose		(SProcessBroker & broker, err_t handle);
 	err_t		initHandles			(SProcess & process, SProcessHandles & handles);
 	err_t		createChildProcess		(SProcess & process, vu0_t environmentBlock, vcst_t appPath, vsc_t commandLine, b8_t debugMessageBox = false);
 #if defined(LLC_WINDOWS)
