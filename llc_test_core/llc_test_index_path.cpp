@@ -18,6 +18,7 @@ GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, REOPEN_RESULT		, 8, "A resolved source fi
 GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, SOURCE_BYTES		, 9, "A reopened source file does not match its indexed fixture bytes.");
 GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, EXCLUDED_CONTENT	, 10, "Content from the excluded extension entered the index.");
 GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, OPTIONAL_PATH		, 11, "Optional path indexing did not honor its selected state.");
+GDEFINE_ENUM_VALUED(INDEX_TEST_RESULT, SOURCE_VIEWS		, 12, "Path index source fields do not alias their caller-owned strings.");
 
 stxp ::llc::vcst_c	INDEX_FILE_NAMES[]		= {"index_fixture.cpp", "index_fixture.h", "index_fixture.txt"};
 stxp ::llc::vcst_c	INDEX_FILE_CONTENTS[]	= {"cpp_content_probe alpha", "header_content_probe beta", "excluded_text_probe gamma"};
@@ -70,14 +71,31 @@ sttc b8_t indexExtensionAccepted(::llc::vcst_t path) {
 
 	::llc::aobj<::llc::SWordIndices> wordSet = {};
 	::llc::aobj<::llc::vcst_t> reverseMap = {};
-	::llc::SPathIndexData indexData = {};
-	indexData.IndexPath = false;
-	cnst ::llc::err_t buildResult = ::llc::getWordDict(indexData, wordSet, reverseMap, tree);
+	::llc::SWordDictData wordData = {};
+	::llc::aobj<::llc::SPathIndexData> indexData = {};
+	::llc::aobj<::llc::string> relativePath = {}, filePath = {}, fileContents = {};
+	if_fail_fe(reverseMap.resize(tree.Tree.size()));
+	if_fail_fe(indexData.resize(tree.Tree.size()));
+	if_fail_fe(relativePath.resize(tree.Tree.size()));
+	if_fail_fe(filePath.resize(tree.Tree.size()));
+	if_fail_fe(fileContents.resize(tree.Tree.size()));
+	if_fail_fe(indexData.enumerate([&](::llc::u2_t iNode, ::llc::SPathIndexData & item) -> ::llc::err_t {
+		cnst ::llc::pobj<::llc::SPathNode> & node = tree.Tree[iNode];
+		LLC_TEST_REQUIREF(errors, INDEX_TEST_RESULT_RESOLVED_ITEM, !node || !node->Info || node->ObjectIndex >= tree.Name.size(), "Node:%u, names:%u.", iNode, tree.Name.size());
+		reverseMap[iNode] = tree.Name[node->ObjectIndex];
+		if_fail_fe(::llc::pathNodePath(relativePath[iNode], filePath[iNode], tree, *node));
+		if(false == node->Info->Folder)
+			if_fail_fe(::llc::fileToMemory(filePath[iNode], fileContents[iNode]));
+		item = {relativePath[iNode], filePath[iNode], fileContents[iNode], 0 != node->Info->Folder, false};
+		LLC_TEST_CHECKF(errors, INDEX_TEST_RESULT_SOURCE_VIEWS, item.RelativePath.begin() != relativePath[iNode].begin() || item.FilePath.begin() != filePath[iNode].begin() || item.FileContents.begin() != fileContents[iNode].begin(), "Node:%u, relative:%p/%p, file:%p/%p, contents:%p/%p.", iNode, item.RelativePath.begin(), relativePath[iNode].begin(), item.FilePath.begin(), filePath[iNode].begin(), item.FileContents.begin(), fileContents[iNode].begin());
+		rtrn 0;
+	}));
+	cnst ::llc::err_t buildResult = ::llc::getWordDict(wordData, wordSet, indexData);
 	LLC_TEST_REQUIREF(errors, INDEX_TEST_RESULT_BUILD_RESULT, ::llc::failed(buildResult), "Result:%i.", buildResult);
 
 	for(::llc::u2_t iFile = 0; iFile < ::llc::size(INDEX_CONTENT_PROBES); ++iFile) {
 		::llc::au2_t resolved = {};
-		cnst ::llc::err_t resolveResult = ::llc::wordDictResolve(wordSet, INDEX_CONTENT_PROBES[iFile], tree.Name.size(), resolved);
+		cnst ::llc::err_t resolveResult = ::llc::wordDictResolve(wordSet, INDEX_CONTENT_PROBES[iFile], indexData.size(), resolved);
 		LLC_TEST_REQUIREF(errors, INDEX_TEST_RESULT_CONTENT_RESOLVE, 1 != resolveResult || 1 != resolved.size(), "File:%u, result:%i, count:%u.", iFile, resolveResult, resolved.size());
 		cnst ::llc::u2_t itemIndex = resolved[0];
 		LLC_TEST_REQUIREF(errors, INDEX_TEST_RESULT_RESOLVED_ITEM, itemIndex >= tree.Tree.size() || itemIndex >= reverseMap.size(), "File:%u, item:%u, nodes:%u, reverse:%u.", iFile, itemIndex, tree.Tree.size(), reverseMap.size());
@@ -91,17 +109,17 @@ sttc b8_t indexExtensionAccepted(::llc::vcst_t path) {
 		LLC_TEST_CHECKF(errors, INDEX_TEST_RESULT_SOURCE_BYTES, reopened != INDEX_FILE_CONTENTS[iFile], "File:%u, reopened:%u, expected:%u.", iFile, reopened.size(), INDEX_FILE_CONTENTS[iFile].size());
 	}
 	::llc::au2_t excluded = {};
-	cnst ::llc::err_t excludedResult = ::llc::wordDictResolve(wordSet, "excluded_text_probe", tree.Name.size(), excluded);
+	cnst ::llc::err_t excludedResult = ::llc::wordDictResolve(wordSet, "excluded_text_probe", indexData.size(), excluded);
 	LLC_TEST_CHECKF(errors, INDEX_TEST_RESULT_EXCLUDED_CONTENT, excludedResult || excluded.size(), "Result:%i, count:%u.", excludedResult, excluded.size());
 	::llc::au2_t pathMatches = {};
-	cnst ::llc::err_t pathDisabledResult = ::llc::wordDictResolve(wordSet, INDEX_FILE_NAMES[0], tree.Name.size(), pathMatches);
+	cnst ::llc::err_t pathDisabledResult = ::llc::wordDictResolve(wordSet, INDEX_FILE_NAMES[0], indexData.size(), pathMatches);
 	LLC_TEST_CHECKF(errors, INDEX_TEST_RESULT_OPTIONAL_PATH, pathDisabledResult || pathMatches.size(), "Result:%i, count:%u.", pathDisabledResult, pathMatches.size());
 
 	if_fail_fe(wordSet.clear());
-	indexData.IndexPath = true;
-	cnst ::llc::err_t pathBuildResult = ::llc::getWordDict(indexData, wordSet, reverseMap, tree);
+	if_fail_fe(indexData.for_each([](::llc::SPathIndexData & item) { item.IndexPath = true; rtrn 0; }));
+	cnst ::llc::err_t pathBuildResult = ::llc::getWordDict(wordSet, indexData);
 	LLC_TEST_REQUIREF(errors, INDEX_TEST_RESULT_BUILD_RESULT, ::llc::failed(pathBuildResult), "Result:%i.", pathBuildResult);
-	cnst ::llc::err_t pathEnabledResult = ::llc::wordDictResolve(wordSet, INDEX_FILE_NAMES[0], tree.Name.size(), pathMatches);
+	cnst ::llc::err_t pathEnabledResult = ::llc::wordDictResolve(wordSet, INDEX_FILE_NAMES[0], indexData.size(), pathMatches);
 	LLC_TEST_CHECKF(errors, INDEX_TEST_RESULT_OPTIONAL_PATH, 1 != pathEnabledResult || 1 != pathMatches.size(), "Result:%i, count:%u.", pathEnabledResult, pathMatches.size());
 	rtrn 0;
 }
