@@ -646,8 +646,6 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 	if_true_ef(failed(::drawBuffer(dc, displayInstance.PlatformDetail, displayInstance.Size.x, displayInstance.Size.y, targetToPresent)), "%s", "Not sure why this would happen.");
 	::ReleaseDC(windowHandle, dc);
 #elif defined(LLC_XCB)
-	if(false == displayInstance.Repaint)
-		return 0;
 	xcb_screen_t				* screen							= xcb_setup_roots_iterator(xcb_get_setup(displayInstance.PlatformDetail.Connection)).data;
 	cnst ::llc::n2u2_t		& metrics						= targetToPresent.metrics();
 	xcb_image_t				* image							= xcb_image_create_native
