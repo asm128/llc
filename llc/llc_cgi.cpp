@@ -1,0 +1,106 @@
+#include "llc_cgi_runtime.h"
+#include "llc_file.h"
+#include "llc_apod_serialize.h"
+#include "llc_slice.h"
+#include "llc_keyval.h"
+
+#ifdef LLC_ATMEL
+#	include <time.h>
+#else
+#	include <ctime>
+#endif
+
+nmsp llc
+{
+	err_t	keyValConstStringSerialize		(view<cnst kv<vcst_t>> keyVals, view<vcst_c> keysToSave, au0_t & output);
+	err_t	keyValConstStringDeserialize	(vcu0_c input, aobj<kv<vcst_t>> & output);
+} // nmsp 
+
+llc::err_t	llc::keyValConstStringSerialize	(view<cnst kv<vcst_t>> keyVals, view<vcst_c> keysToSave, au0_t & output)	{
+	::llc::apod<kv<vcst_t>>	keyValsToSave			= {};
+	for(u2_t iKey = 0; iKey < keyVals.size(); ++iKey) {
+		for(u2_t iRef = 0; iRef < keysToSave.size(); ++iRef) {
+			cnst kv<vcst_t>	& kvToCheck				= keyVals[iKey];
+			::llc::vcst_c		& keyToSave				= keysToSave[iRef];
+			if(kvToCheck.Key == keyToSave)
+				keyValsToSave.push_back(kvToCheck);
+		}
+	}
+	if_fail_fe(savePOD(output, keyValsToSave.size()));
+	u2_t					iOffset								= 0;
+	for(u2_t iKey = 0; iKey < keyValsToSave.size(); ++iKey) {
+		iOffset					+= saveView(output, keyValsToSave[iKey].Key);
+		iOffset					+= saveView(output, keyValsToSave[iKey].Val);
+	}
+	return 0;
+}
+
+llc::err_t			llc::keyValConstStringDeserialize	(vcu0_c input, ::llc::aobj<kv<vcst_t>> & output)	{
+	vcu0_t				cursor								= input;
+	u2_t					keysToRead							= 0;
+	if_fail_fe(loadPOD(cursor, keysToRead));
+	if_fail_fe(output.resize(keysToRead));
+	for(u2_t iKey = 0; iKey < keysToRead; ++iKey) {
+		vcsc_t					key, val;
+		if_fail_fe(loadView(cursor, key));
+		if_fail_fe(loadView(cursor, val));
+		output[iKey]			= {key, val};
+	}
+	return 0;
+}
+llc::err_t			llc::querystring_split	(vcst_t input_string, aobj<vcst_t> & output_views) {
+	if(0 == input_string.size())
+		return 0;
+	u2_t						start				= 0;
+	apod<sliceu2_t>	slices;
+	for(u2_t iChar = 0; iChar < input_string.size(); ++iChar) {
+		if('&' == input_string[iChar]) {
+			if(start != iChar)
+				slices.push_back({start, iChar});
+			start						= iChar + 1;
+		}
+	}
+	slices.push_back({start, input_string.size()});
+	for(u2_t iSlice = 0; iSlice < slices.size(); ++iSlice) {
+		sliceu2_c		& slice				= slices[iSlice];
+		u2_c			slicelen			= slice.End - slice.Begin;
+		if(slicelen) {
+		vcst_t				keyval				= {&input_string[slice.Begin], slicelen};
+			output_views.push_back(keyval);
+		}
+	}
+	return 0;
+}
+
+llc::err_t			llc::writeCGIEnvironToFile		(view<cnst kv<vcst_t>> environViews)	{
+	au0_t				environmentBlockToSave			= {};
+	keyValConstStringSerialize(environViews, cgi_environ, environmentBlockToSave);
+	if(environmentBlockToSave.size()) {
+		au0_t					temp;
+		apod<sc_t>				tempName						= {};
+		u3_t						curTime							= time(0);
+		for(u2_t iKey = 0; iKey < environViews.size(); ++iKey)
+			if(environViews[iKey].Key == "REMOTE_ADDR") {
+				tempName							= environViews[iKey].Val;
+				if(0 == tempName.size() || tempName[0] == ':')
+					tempName = "localhost";
+				tempName.append(".trace");
+			}
+		if(0 == tempName.size())
+			return 1;
+
+		fileToMemory({tempName}, temp);
+		if_fail_fe(savePOD(temp, curTime));
+		temp.append(environmentBlockToSave);
+		temp.push_back('\r');
+		temp.push_back('\n');
+		fileFromMemory({tempName}, temp);
+		aobj<kv<vcst_t>>	environViewsTest;
+		keyValConstStringDeserialize(environmentBlockToSave, environViewsTest);
+		//for(u2_t iEnviron = 0; iEnviron < environViews.size(); ++iEnviron)
+		//	info_printf("CGI Environ (original): '%.*s = %.*s'.", LLC_VIEW_ARGS(environViews[iEnviron].Key), LLC_VIEW_ARGS(environViews[iEnviron].Val));
+		for(u2_t iEnviron = 0; iEnviron < environViewsTest.size(); ++iEnviron)
+			info_printf("CGI Environ: '%.*s = %.*s'.", LLC_VIEW_ARGS(environViewsTest[iEnviron].Key), LLC_VIEW_ARGS(environViewsTest[iEnviron].Val));
+	}
+	return 0;
+}

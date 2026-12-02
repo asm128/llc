@@ -372,9 +372,7 @@
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_gui_inputbox.cpp" />
-    <ClCompile Include="llc_gui_slider.cpp">
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="llc_gui_slider.cpp" />
     <ClCompile Include="llc_gui_viewport.cpp" />
     <ClCompile Include="llc_i2c.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
