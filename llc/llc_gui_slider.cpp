@@ -66,7 +66,7 @@ sttc ::llc::err_t sliderTextUpdate(::llc::SSlider & slider, ::llc::SGUI & gui) {
 	rtrn ::llc::sliderSetValue(slider, gui, value);
 }
 
-::llc::err_t llc::sliderUpdate(::llc::SSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input) {
+::llc::err_t llc::sliderUpdate(::llc::SSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input, bool useWheel) {
 	::llc::s3_t valueNext = slider.ValueCurrent;
 	cnst bool focused = gui.Controls.IsFocused(slider.IdRoot) || gui.Controls.IsFocused(slider.IdThumb);
 	cnst bool hovered = gui.Controls.IsHovered(slider.IdRoot) || gui.Controls.IsHovered(slider.IdThumb);
@@ -84,7 +84,7 @@ sttc ::llc::err_t sliderTextUpdate(::llc::SSlider & slider, ::llc::SGUI & gui) {
 		else if(input.KeyDown(slider.Vertical ? ::llc::SYSTEM_KEY_Down : ::llc::SYSTEM_KEY_Left))
 			valueNext = ::sliderValueOffset(slider, false, slider.ValueStep);
 	}
-	if((focused || hovered) && input.MouseCurrent.Deltas.z)
+	if(useWheel && (focused || hovered) && input.MouseCurrent.Deltas.z)
 		valueNext = ::sliderValueOffset(slider, 0 < input.MouseCurrent.Deltas.z, slider.ValueStep);
 
 	cnst ::llc::SControlState & thumbState = gui.Controls.States[slider.IdThumb];

@@ -61,7 +61,7 @@ sttc ::llc::err_t frameworkScaleControlsSetup(::llc::SFramework & framework, ::l
 		rtrn 0;
 
 	framework.SliderZoom = {};
-	framework.SliderZoom.ValueLimits = {(::llc::s3_t)(gui.Zoom.ZoomLimits.Min * 100), (::llc::s3_t)(gui.Zoom.ZoomLimits.Max * 100)};
+	framework.SliderZoom.ValueLimits = {75, 200};
 	if_fail_fe(::llc::sliderCreate(framework.SliderZoom, gui, ::llc::CID_INVALID, {{20, 16}, {200, 28}}, false, (::llc::s3_t)(gui.Zoom.ZoomLevel * 100)));
 	gui.Controls.Draw[framework.SliderZoom.IdRoot ].UseNewPalettes = true;
 	gui.Controls.Draw[framework.SliderZoom.IdThumb].UseNewPalettes = true;
@@ -95,12 +95,13 @@ sttc ::llc::err_t frameworkScaleControlsUpdate(::llc::SFramework & framework, ::
 	cnst ::llc::s3_t zoomPercent = (::llc::s3_t)(gui.Zoom.ZoomLevel * 100);
 	if(zoomPercent != framework.SliderZoom.ValueCurrent)
 		if_fail_fe(::llc::sliderSetValue(framework.SliderZoom, gui, zoomPercent));
-	if_fail_fe(::llc::sliderUpdate(framework.SliderZoom, gui, input));
-	if_fail_fe(::llc::sliderUpdate(framework.SliderDPI, gui, input));
+	cnst bool controlDown = input.KeyboardCurrent.KeyState[::llc::SYSTEM_KEY_Control];
+	if_fail_fe(::llc::sliderUpdate(framework.SliderZoom, gui, input, controlDown));
+	if_fail_fe(::llc::sliderUpdate(framework.SliderDPI, gui, input, controlDown));
 
 	cnst bool zoomActive = gui.Controls.IsFocused(framework.SliderZoom.IdRoot) || gui.Controls.IsFocused(framework.SliderZoom.IdThumb) || gui.Controls.IsHovered(framework.SliderZoom.IdRoot) || gui.Controls.IsHovered(framework.SliderZoom.IdThumb);
 	cnst bool dpiActive = gui.Controls.IsFocused(framework.SliderDPI.IdRoot) || gui.Controls.IsFocused(framework.SliderDPI.IdThumb) || gui.Controls.IsHovered(framework.SliderDPI.IdRoot) || gui.Controls.IsHovered(framework.SliderDPI.IdThumb);
-	if(input.MouseCurrent.Deltas.z && false == zoomActive && false == dpiActive)
+	if(controlDown && input.MouseCurrent.Deltas.z && false == zoomActive && false == dpiActive)
 		if_fail_fe(::llc::sliderSetValue(framework.SliderZoom, gui, framework.SliderZoom.ValueCurrent + (input.MouseCurrent.Deltas.z > 0 ? framework.SliderZoom.ValueStep : -framework.SliderZoom.ValueStep)));
 
 	gui.Zoom.ZoomLevel = framework.SliderZoom.ValueCurrent * .01;
