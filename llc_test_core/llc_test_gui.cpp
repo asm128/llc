@@ -642,7 +642,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 		gui.Controls.States[parent].Flag = states[iState];
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 > ::llc::guiDraw(gui, target.View), "State:%u.", iState);
-		cnst ::llc::bgra expected = gui.Colors->Palettes[gui.Controls.Draw[parent].Palettes[palettes[iState]]][::llc::UI_CONTROL_AREA_CLIENT];
+		cnst ::llc::bgra expected = gui.Colors->Palettes[gui.Controls.Draw[parent].Palettes[palettes[iState]]][::llc::UI_CONTROL_AREA_BACKGROUND];
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_PALETTE, target.View[6][7] != expected, "State:%u.", iState);
 		::llc::string folder;
 		if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_namev(GUI_TEST_RESULT_DRAW_PALETTE), folder));
@@ -685,7 +685,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	target.View.fill({});
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_ORDER, 0 > ::llc::guiDraw(gui, target.View), "%s", "Hierarchy drawing failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_ORDER, target.View[6][6] != gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_HOVER]][::llc::UI_CONTROL_AREA_CLIENT]);
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_ORDER, target.View[6][6] != gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_HOVER]][::llc::UI_CONTROL_AREA_BACKGROUND]);
 	gui.Controls.SetHidden(child, true);
 	gui.Controls.Placement[parent].Area = {{-4, -3}, {8, 7}};
 	gui.Controls.Placement[parent].Margin = gui.Controls.Placement[parent].Border = {};

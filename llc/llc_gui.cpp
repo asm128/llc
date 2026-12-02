@@ -335,11 +335,16 @@ sttc	::llc::err_t	buildControlGeometry	(const ::llc::SControlPlacement & control
 	(void)scaledBorders;
 
 	const ::llc::rect2s1_t		& rectTotal				= controlMetrics.Total.Global;
-	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			]	= {rectTotal.Offset + ::llc::n2s1_t{(int16_t)control.Border.Left, (int16_t)control.Border.Top}, rectTotal.Size - ::llc::n2s1_t{(int16_t)(control.Border.Left + control.Border.Right), (int16_t)(control.Border.Top + control.Border.Bottom)}};
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		]	= rectTotal;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			]	= controlMetrics.Client.Global;
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_LEFT		]	= {rectTotal.Offset , ::llc::n2s1_t{(int16_t)control.Border.Left, rectTotal.Size.y}};
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_TOP		]	= {rectTotal.Offset , ::llc::n2s1_t{rectTotal.Size.x, (int16_t)control.Border.Top}};
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_RIGHT		]	= {rectTotal.Offset + ::llc::n2s1_t{int16_t(rectTotal.Size.x - control.Border.Right), 0} , ::llc::n2s1_t{(int16_t)control.Border.Right, controlMetrics.Total.Global.Size.y}};
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_BOTTOM	]	= {rectTotal.Offset + ::llc::n2s1_t{0, int16_t(rectTotal.Size.y - control.Border.Bottom)}, ::llc::n2s1_t{rectTotal.Size.x, (int16_t)control.Border.Bottom}};
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Offset.x	+= control.Border.Left	;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Offset.y	+= control.Border.Top	;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Size	.x	-= control.Border.Left	+ control.Border.Right	;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Size	.y	-= control.Border.Top	+ control.Border.Bottom	;
 	// --- Draw control corners
 	::llc::n2s1_t				startOffset				= controlMetrics.Total.Global.Offset;
 	triangles[0]			= {startOffset, startOffset + ::llc::n2u1_t{control.Border.Left, control.Border.Top}.s1(), startOffset + ::llc::n2u1_t{control.Border.Left, 0U}.s1()	};
