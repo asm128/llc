@@ -13,33 +13,30 @@ bool					llc::viewportIsPressed	(cnst ::llc::SGUI & gui, cnst ::llc::SViewport &
 	cnst ::llc::cid_t			idRoot				= viewports[iViewport].IdControl;
 	::llc::acid					& parentChildren		= gui.Controls.Children[idParent];
 	if(0 == parentChildren.size() || parentChildren[parentChildren.size() - 1] != idRoot) {
-		cnst ::llc::err_t			iChild				= parentChildren.find(idRoot);
-		if(iChild >= 0) {
-			if_fail_fe(parentChildren.remove((::llc::u2_t)iChild));
-		}
-		if_fail_fe(parentChildren.push_back(idRoot));
+		if_fail_fe(::llc::controlToFront(gui, idRoot));
 	}
-	for(::llc::u0_t iOther = 0; iOther < viewports.size(); ++iOther) {
-		cnst bool					active				= iOther == iViewport;
-		gui.Controls.SetSelected(viewports[iOther].IdControl, active);
-		gui.Controls.SetSelected(viewports[iOther].IdControls[::llc::VIEWPORT_CONTROL_TITLE], active);
-	}
+	if_fail_fe(viewports.for_each([&gui, idRoot](cnst ::llc::SViewport & viewport) {
+		cnst bool active = viewport.IdControl == idRoot;
+		gui.Controls.SetSelected(viewport.IdControl, active);
+		gui.Controls.SetSelected(viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE], active);
+		rtrn 0;
+	}));
 	rtrn 0;
 }
 
 ::llc::err_t			llc::viewportFold		(::llc::SGUI & gui, ::llc::SViewport & viewport) {
 	::llc::SControlPlacement	& root					= gui.Controls.Placement[viewport.IdControl];
 	cnst ::llc::cid_t			idClient				= viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
-	if(viewport.Folded) {
+	cnst bool wasHidden = gui.Controls.IsHidden(idClient);
+	gui.Controls.SetHidden(idClient, !wasHidden);
+	if(wasHidden == gui.Controls.IsHidden(idClient)) rtrn 0;
+	if(wasHidden) {
 		root.Area.Size		= viewport.UnfoldedSize;
-		gui.Controls.SetHidden(idClient, false);
 	}
 	else {
 		viewport.UnfoldedSize	= root.Area.Size;
 		root.Area.Size.y		= 30;
-		gui.Controls.SetHidden(idClient, true);
 	}
-	viewport.Folded			= false == viewport.Folded;
 	rtrn ::llc::controlMetricsInvalidate(gui, viewport.IdControl);
 }
 
@@ -123,7 +120,44 @@ bool					llc::viewportIsPressed	(cnst ::llc::SGUI & gui, cnst ::llc::SViewport &
 		controlConstraints.DockToControl	= {-1, -1, -1, viewport.IdControls[VIEWPORT_CONTROL_TITLE]};
 		//controlConstraints.AttachSizeToControl	= {-1, viewport.IdControl};
 	}
+	cnst ::llc::cid_t root = viewport.IdControl;
+	cnst ::llc::rectcid locks[] = {
+		{root, -1, -1, -1}, {-1, root, -1, -1}, {-1, -1, root, -1}, {-1, -1, -1, root},
+		{root, root, -1, -1}, {-1, root, root, -1}, {root, -1, -1, root}, {-1, -1, root, root},
+		{root, root, root, root}
+	};
+	if_fail_fe((::llc::view<cnst ::llc::rectcid>{locks}).enumerate([&](::llc::u2_t i, cnst ::llc::rectcid & lock) {
+		gui.Controls.Constraints[viewport.IdControls[i]].LockToControl = lock;
+		rtrn 0;
+	}));
+	viewport.UnfoldedSize = gui.Controls.Placement[root].Area.Size;
+	gui.Controls.Constraints[root].SizeMinMax.Min = viewport.UnfoldedSize - gui.Controls.Placement[viewport.IdControls[VIEWPORT_CONTROL_TARGET]].Area.Size;
 	//for(::llc::u2_t i = 0; i < 2; ++i)
 	//	::llc::controlUpdateMetricsTopToDown(gui, viewport.IdControl, gui.LastSize, true);
 	return 0;
+}
+
+namespace llc {
+err_t viewportUpdate(SGUI & gui, cnst SInput & input, SViewport & viewport) {
+	cnst cid_t idViewport = viewport.IdControl;
+	if_true_vef(-1, controlInvalid(gui, idViewport), "Invalid viewport control: %i.", idViewport);
+	if(controlHidden(gui, idViewport))
+		rtrn 0;
+	cnst cid_t idTitle = viewport.IdControls[VIEWPORT_CONTROL_TITLE];
+	cnst cid_t idTarget = viewport.IdControls[VIEWPORT_CONTROL_TARGET];
+	if_true_fe(controlInvalid(gui, idTitle) || controlInvalid(gui, idTarget));
+	if(input.ButtonDown(0) && gui.Controls.IsPressed(idTitle))
+		if_fail_fe(controlToFront(gui, idViewport));
+	if(false == gui.Controls.IsHidden(idTarget)) {
+		cnst n2s1_t size = gui.Controls.Placement[idViewport].Area.Size;
+		SControlPlacement & client = gui.Controls.Placement[idTarget];
+		if(size != viewport.UnfoldedSize) {
+			client.Area.Size += size - viewport.UnfoldedSize;
+			viewport.UnfoldedSize = size;
+			if_fail_fe(controlMetricsInvalidate(gui, idViewport));
+		}
+		gui.Controls.Constraints[idViewport].SizeMinMax.Min = size - client.Area.Size;
+	}
+	rtrn 0;
+}
 }

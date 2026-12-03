@@ -56,6 +56,7 @@ GDEFINE_ENUM_VALUED(GEOMETRY_TEST_RESULT, RECT_ALIGN_CENTER_LEFT	, 26, "CENTER_L
 GDEFINE_ENUM_VALUED(GEOMETRY_TEST_RESULT, RECT_ALIGN_CENTER_RIGHT	, 27, "CENTER_RIGHT rectangle realignment produced the wrong rectangle.");
 GDEFINE_ENUM_VALUED(GEOMETRY_TEST_RESULT, RECT_ALIGN_CENTER			, 28, "CENTER rectangle realignment produced the wrong rectangle.");
 GDEFINE_ENUM_VALUED(GEOMETRY_TEST_RESULT, RECT_ALIGN_OUTPUT			, 29, "realignRectangle() did not return its output rectangle.");
+GDEFINE_ENUM_VALUED(GEOMETRY_TEST_RESULT, RECT2_INTERSECTION		, 30, "rect2::Intersection() produced the wrong clipped rectangle.");
 
 sttc bool geometryDiffers(::llc::f3_t left, ::llc::f3_t right, ::llc::f3_t tolerance = 0.00001) {
 	rtrn false == (::llc::abs(left - right) <= tolerance);
@@ -223,6 +224,11 @@ sttc ::llc::err_t testGeometryTrianglesAndRegions(::llc::ATestError & errors) {
 	cnst ::llc::n2s2_t expectedAligned = {6, 2};
 	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RECT_DIMENSIONS, dimensions, expectedDimensions));
 	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RECT2_LIMIT, offsetSize.Limit(), expectedLimit2));
+	cnst ::llc::rect2s2_t intersectionBounds = {{2, 3}, {4, 5}};
+	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RECT2_INTERSECTION, ::llc::rect2s2_t{{0, 1}, {4, 4}}.Intersection(intersectionBounds), ::llc::rect2s2_t{{2, 3}, {2, 2}}));
+	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RECT2_INTERSECTION, ::llc::rect2s2_t{{3, 4}, {2, 2}}.Intersection(intersectionBounds), ::llc::rect2s2_t{{3, 4}, {2, 2}}));
+	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RECT2_INTERSECTION, ::llc::rect2s2_t{{6, 4}, {2, 2}}.Intersection(intersectionBounds), ::llc::rect2s2_t{{6, 4}, {0, 2}}));
+	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RECT2_INTERSECTION, ::llc::rect2s2_t{{8, 9}, {1, 1}}.Intersection(intersectionBounds), ::llc::rect2s2_t{{8, 9}, {0, 0}}));
 	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RECT3_LIMIT, volumeBounds.Limit(), expectedLimit3));
 	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_RANGE2_COUNT, range.Count, expectedCount));
 	if_fail_fe(geometryCheck(errors, GEOMETRY_TEST_RESULT_SLICE3_END, slice.End, expectedEnd));

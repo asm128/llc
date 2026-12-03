@@ -64,6 +64,7 @@
     <ClCompile Include="llc_test_expression.cpp" />
     <ClCompile Include="llc_test_geometry.cpp" />
     <ClCompile Include="llc_test_grid.cpp" />
+    <ClCompile Include="llc_test_grid_copy.cpp" />
     <ClCompile Include="llc_test_grid_image.cpp" />
     <ClCompile Include="llc_test_grid_operations.cpp" />
     <ClCompile Include="llc_test_grid_serialize.cpp" />

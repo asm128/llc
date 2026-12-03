@@ -335,17 +335,16 @@ sttc	::llc::err_t	buildControlGeometry	(const ::llc::SControlPlacement & control
 	(void)scaledBorders;
 
 	const ::llc::rect2s1_t		& rectTotal				= controlMetrics.Total.Global;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		]	= rectTotal;
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			]	= controlMetrics.Client.Global;
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_LEFT		]	= {rectTotal.Offset , ::llc::n2s1_t{(int16_t)control.Border.Left, rectTotal.Size.y}};
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_TOP		]	= {rectTotal.Offset , ::llc::n2s1_t{rectTotal.Size.x, (int16_t)control.Border.Top}};
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_RIGHT		]	= {rectTotal.Offset + ::llc::n2s1_t{int16_t(rectTotal.Size.x - control.Border.Right), 0} , ::llc::n2s1_t{(int16_t)control.Border.Right, controlMetrics.Total.Global.Size.y}};
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_BOTTOM	]	= {rectTotal.Offset + ::llc::n2s1_t{0, int16_t(rectTotal.Size.y - control.Border.Bottom)}, ::llc::n2s1_t{rectTotal.Size.x, (int16_t)control.Border.Bottom}};
-	//finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		]	= rectTotal;
-	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			].Offset.x	-= control.Margin.Left	;
-	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			].Offset.y	-= control.Margin.Top	;
-	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			].Size	.x	+= control.Margin.Left	+ control.Margin.Right	;
-	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			].Size	.y	+= control.Margin.Top	+ control.Margin.Bottom	;
-
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Offset.x	+= control.Border.Left	;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Offset.y	+= control.Border.Top	;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Size	.x	-= control.Border.Left	+ control.Border.Right	;
+	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		].Size	.y	-= control.Border.Top	+ control.Border.Bottom	;
 	// --- Draw control corners
 	::llc::n2s1_t				startOffset				= controlMetrics.Total.Global.Offset;
 	triangles[0]			= {startOffset, startOffset + ::llc::n2u1_t{control.Border.Left, control.Border.Top}.s1(), startOffset + ::llc::n2u1_t{control.Border.Left, 0U}.s1()	};
@@ -529,11 +528,12 @@ sttc	::llc::cid_t	updateGUIControlHovered	(::llc::SGUI & gui, ::llc::cid_t iCont
 	return controlState.IsHovered() ? iControl : -1;
 }
 
-sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput & input, ::llc::cid_t iControl)														{
+sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput & input, ::llc::cid_t iControl, const ::llc::rect2s2_t & clip)														{
 	//--------------------
 	::llc::SControlState		& controlState			= gui.Controls.States[iControl];
 	::llc::cid_t				controlHovered			= -1;
 	::llc::cid_t				controlBranch			= -1;
+	cnst ::llc::rect2s2_t bounds = clip.Intersection(gui.Controls.Area[iControl].Total.Global.s2());
 	if(controlState.IsPressed() && input.MouseCurrent.ButtonState[0]) {
 		if(input.MouseCurrent.Position != input.MousePrevious.Position)
 			gui.Controls.SetDragging(iControl, true);
@@ -544,7 +544,7 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 		for(::llc::u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild) {
 			if(::llc::controlHidden(gui, children[iChild]))
 				continue;
-			::llc::cid_t				controlPressed			= ::controlProcessInput(gui, input, children[iChild]);
+			::llc::cid_t				controlPressed			= ::controlProcessInput(gui, input, children[iChild], bounds);
 			if(gui.Controls.States.size() > (::llc::u2_t)controlPressed) {
 				gui.Controls.SetPressed(iControl, false);
 				controlHovered			= controlPressed;
@@ -554,7 +554,7 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 	}
 	if(input.ButtonDown(0) && ::llc::controlInvalid(gui, controlState.Parent) && false == ::llc::controlInvalid(gui, controlBranch))
 		if_fail_fe(::llc::controlToFront(gui, controlBranch));
-	if(controlHovered == -1 && ::llc::in_range(gui.CursorPos.s1(), gui.Controls.Area[iControl].Total.Global))
+	if(controlHovered == -1 && ::llc::in_range(gui.CursorPos.s2(), bounds))
 		controlHovered = ::updateGUIControlHovered(gui, iControl, controlState, input, ::llc::controlDisabled(gui, iControl) || ::llc::controlHidden(gui, iControl));
 	else {
 		gui.Controls.SetHovered(iControl, false);
@@ -599,7 +599,7 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 		if(::llc::controlHidden(gui, rootControlsToProcess[iControl]))
 			continue;
 
-		::llc::cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl]);
+		::llc::cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl], {{}, gui.LastSize.s2()});
 		if(gui.Controls.States.size() > (::llc::u2_t)controlPressed)
 			controlHovered			= controlPressed;
 	}
@@ -614,15 +614,33 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 			}
 		}
 		::llc::SControlState & controlState = gui.Controls.States[iControl];
-		if(controlState.IsDragging() && ::llc::controlInvalid(gui, controlState.Parent)) {
+		if(controlState.IsDragging()) {
 			::llc::n2s1_t mouseDeltas = (input.MouseCurrent.Position - input.MousePrevious.Position).s1();
 			mouseDeltas.InPlaceScale(1 / gui.Zoom.DPI.x, 1 / gui.Zoom.DPI.y);
 			mouseDeltas.InPlaceScale(1 / gui.Zoom.ZoomLevel);
 			if(mouseDeltas.x || mouseDeltas.y) {
-				::llc::SControlPlacement & placement = gui.Controls.Placement[iControl];
-				placement.Area.Offset.x += ((placement.Align & ::llc::ALIGN_HCENTER) == ::llc::ALIGN_RIGHT) ? -mouseDeltas.x : mouseDeltas.x;
-				placement.Area.Offset.y += ((placement.Align & ::llc::ALIGN_VCENTER) == ::llc::ALIGN_BOTTOM) ? -mouseDeltas.y : mouseDeltas.y;
-				if_fail_fe(::llc::controlMetricsInvalidate(gui, (::llc::cid_t)iControl));
+				::llc::rectcid locks = gui.Controls.Constraints[iControl].LockToControl;
+				if(locks == ::llc::rectcid{-1, -1, -1, -1} && ::llc::controlInvalid(gui, controlState.Parent))
+					locks = {(::llc::cid_t)iControl, (::llc::cid_t)iControl, (::llc::cid_t)iControl, (::llc::cid_t)iControl};
+				cnst ::llc::cid_t targets[] = {locks.Left, locks.Top, locks.Right, locks.Bottom};
+				if_fail_fe((::llc::view<cnst ::llc::cid_t>{targets}).enumerate([&](::llc::u2_t iTarget, cnst ::llc::cid_t & id) {
+					if(::llc::controlInvalid(gui, id) || (::llc::view<cnst ::llc::cid_t>{targets}).find(id) != (::llc::err_t)iTarget)
+						rtrn 0;
+					::llc::SControlPlacement & placement = gui.Controls.Placement[id];
+					cnst ::llc::minmax2s1_t & limits = gui.Controls.Constraints[id].SizeMinMax;
+					::llc::n2s2_t first = {locks.Left == id ? mouseDeltas.x : 0, locks.Top == id ? mouseDeltas.y : 0};
+					::llc::n2s2_t last = {locks.Right == id ? mouseDeltas.x : 0, locks.Bottom == id ? mouseDeltas.y : 0};
+					cnst ::llc::n2s2_t oldSize = placement.Area.Size.s2();
+					cnst ::llc::n2s2_t size = {first.x == last.x ? oldSize.x : ::llc::clamped(oldSize.x + last.x - first.x, (::llc::s2_t)limits.Min.x, (::llc::s2_t)limits.Max.x), first.y == last.y ? oldSize.y : ::llc::clamped(oldSize.y + last.y - first.y, (::llc::s2_t)limits.Min.y, (::llc::s2_t)limits.Max.y)};
+					if(locks.Left == id && locks.Right != id) first.x = oldSize.x - size.x;
+					if(locks.Right == id && locks.Left != id) last.x = size.x - oldSize.x;
+					if(locks.Top == id && locks.Bottom != id) first.y = oldSize.y - size.y;
+					if(locks.Bottom == id && locks.Top != id) last.y = size.y - oldSize.y;
+					placement.Area.Offset.x += (::llc::s1_t)(((placement.Align & ::llc::ALIGN_HCENTER) == ::llc::ALIGN_RIGHT) ? -last.x : ((placement.Align & ::llc::ALIGN_HCENTER) == ::llc::ALIGN_HCENTER) ? first.x + (size.x >> 1) - (oldSize.x >> 1) : first.x);
+					placement.Area.Offset.y += (::llc::s1_t)(((placement.Align & ::llc::ALIGN_VCENTER) == ::llc::ALIGN_BOTTOM) ? -last.y : ((placement.Align & ::llc::ALIGN_VCENTER) == ::llc::ALIGN_VCENTER) ? first.y + (size.y >> 1) - (oldSize.y >> 1) : first.y);
+					placement.Area.Size = size.s1();
+					rtrn ::llc::controlMetricsInvalidate(gui, id);
+				}));
 			}
 		}
 	}

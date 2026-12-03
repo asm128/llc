@@ -36,7 +36,7 @@ sttc ::llc::err_t testArrayBitResize(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_DEFAULT_VIEW, bits.View.begin() != bits.View.end(), "%u-bit backing type, default view is not empty.", ELEMENT_BITS);
 	for(::llc::u2_t iCount = 0; iCount < ::llc::size(BIT_COUNTS); ++iCount) {
 		cnst ::llc::u2_t bitCount = BIT_COUNTS[iCount];
-		cnst ::llc::u2_t elementCount = round_up(bitCount, ELEMENT_BITS);
+		cnst ::llc::u2_t elementCount = ::llc::round_up(bitCount, ELEMENT_BITS);
 		::llc::err_t resizeResult;
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_RESULT, ::llc::failed((resizeResult = bits.resize(bitCount))), "%u-bit backing type, resize bit count:%u, result:%i.", ELEMENT_BITS, bitCount, resizeResult);
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_SIZE, bits.size() != bitCount, "%u-bit backing type, logical size:%u, expected:%u.", ELEMENT_BITS, bits.size(), bitCount);

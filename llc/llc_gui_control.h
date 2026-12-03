@@ -110,7 +110,8 @@ namespace llc
         };
 
     enum GUI_CONTROL_AREA_OLD : u0_t
-        { GUI_CONTROL_AREA_OLD_CLIENT		= 0
+        { GUI_CONTROL_AREA_OLD_BACKGROUND	= 0
+        , GUI_CONTROL_AREA_OLD_CLIENT
         , GUI_CONTROL_AREA_OLD_BORDER_LEFT
         , GUI_CONTROL_AREA_OLD_BORDER_TOP
         , GUI_CONTROL_AREA_OLD_BORDER_RIGHT
@@ -178,6 +179,7 @@ namespace llc
         n2cid				            AttachSizeToControl	= {-1, -1};
         n2<bool>				        AttachSizeToText	= {};
         rectcid				            DockToControl		= {-1, -1, -1, -1};
+        rectcid                             LockToControl       = {-1, -1, -1, -1};
         minmax2s1_t			            SizeMinMax			= {{}, {0x7FFF, 0x7FFF}};
     };
 

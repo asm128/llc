@@ -158,7 +158,6 @@ namespace llc {
 			gui.Controls.SetDisabled(to, gui.Controls.IsDisabled(from));
 		}
 		target.UnfoldedSize = source.UnfoldedSize;
-		target.Folded = source.Folded;
 		if(::llc::guiViewportActionsLayout(gui, target, targetActions) < 0)
 			return ::llc::CID_INVALID;
 		return id;

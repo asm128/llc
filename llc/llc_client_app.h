@@ -35,6 +35,7 @@ nmsp llc
 
 		vcst_t				RemoteIp			= "192.168.1.4";
 		vcst_t				RemotePort			= "9865";
+		vcst_t				Adapter				= "0";
 
 		SClientUI			UI					= {};
 
@@ -46,7 +47,7 @@ nmsp llc
 		}
 	};
 
-	err_t		loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & remote_ip, vcst_t & remote_port);
+	err_t		loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SClient & client);
 	err_t		clientConnect		(SClient & client, SGUI & gui);
 	err_t		clientUpdate		(SClient & client, SGUI & gui);
 	err_t		setupGUI			(SClientUI & client, SGUI & gui);

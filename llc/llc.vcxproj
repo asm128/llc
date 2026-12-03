@@ -204,7 +204,6 @@
     <ClInclude Include="llc_window.h" />
     <ClInclude Include="llc_framework.h" />
     <ClInclude Include="llc_gui_control_list.h" />
-    <ClInclude Include="llc_gui_desktop.h" />
     <ClInclude Include="llc_raster_lh.h" />
     <ClInclude Include="llc_reader.h" />
     <ClInclude Include="llc_encoding.h" />
@@ -334,6 +333,14 @@
     <ClCompile Include="llc_crc.cpp" />
     <ClCompile Include="llc_datatype.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release-MT|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug-MT|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release-MT|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug-MT|x64'">false</ExcludedFromBuild>
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_deflate.cpp" />
     <ClCompile Include="llc_file_pack.cpp" />
@@ -364,9 +371,7 @@
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_gui_inputbox.cpp" />
-    <ClCompile Include="llc_gui_slider.cpp">
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="llc_gui_slider.cpp" />
     <ClCompile Include="llc_gui_viewport.cpp" />
     <ClCompile Include="llc_i2c.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
@@ -421,9 +426,6 @@
     <ClCompile Include="llc_window.cpp" />
     <ClCompile Include="llc_framework.cpp" />
     <ClCompile Include="llc_gui_control_list.cpp" />
-    <ClCompile Include="llc_gui_desktop.cpp">
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
     <ClCompile Include="llc_raster_lh.cpp" />
     <ClCompile Include="llc_reader.cpp" />
     <ClCompile Include="llc_encoding.cpp" />

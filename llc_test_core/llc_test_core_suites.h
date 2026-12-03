@@ -36,6 +36,7 @@ llc::err_t test_event			(::llc::ATestError & errors, [[maybe_unused]] vcst_t out
 llc::err_t test_expression		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_geometry		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_grid			(::llc::ATestError & errors, vcst_t outputFolder);
+llc::err_t test_grid_copy		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_grid_serialize	(::llc::ATestError & errors, vcst_t outputFolder);
 llc::err_t test_grid_image		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_grid_operations	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);

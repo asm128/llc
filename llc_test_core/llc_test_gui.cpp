@@ -83,6 +83,46 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DRAW_LAYOUT_STATE  , 68, "Drawing changed t
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_RESIZE      , 69, "Target resize did not invalidate metrics during update.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_ZOOM        , 70, "Zoom change did not invalidate metrics during update.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, METRIC_RESIZE_EVENTS, 71, "Forced metric updates emitted redundant control-state events.");
+GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, HIERARCHY_CLIP, 72, "Child rendering or hit testing escaped its ancestor bounds.");
+
+sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
+	::llc::SGUI gui = {};
+	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
+	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_CREATE, parent < 0 || child < 0);
+	gui.Controls.Placement[parent].Area = {{10, 10}, {20, 20}};
+	gui.Controls.Placement[child].Area = {{10, 10}, {20, 20}};
+	cnst ::llc::cid_t controls[] = {parent, child};
+	if_fail_fe(::llc::vccid{controls}.for_each([&](::llc::cid_t id) {
+		gui.Controls.Placement[id].Border = gui.Controls.Placement[id].Margin = {};
+		gui.Controls.Draw[id].NoBorder = gui.Controls.Draw[id].NoClient = true;
+		gui.Controls.Text[id].Text = {};
+		rtrn 0;
+	}));
+	::llc::img8bgra source = {}, target = {};
+	if_fail_fe(source.resize(::llc::n2u2_t{20, 20}));
+	if_fail_fe(target.resize(::llc::n2u2_t{64, 64}));
+	cnst ::llc::bgra color = {0, 0, 255, 255};
+	if_fail_fe(source.View.fill(color));
+	if_fail_fe(target.View.fill({}));
+	gui.Controls.Images[child].Image = source.View;
+	if_fail_fe(::llc::guiUpdateMetrics(gui, target.metrics().u1(), true));
+	if_fail_fe(::llc::guiDraw(gui, target.View));
+	cnst ::llc::bgra drawnColor = {0, 0, 255, 0};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, target.View[25][25] != drawnColor || target.View[35][35] != ::llc::bgra{});
+	::llc::SInput input = {};
+	input.MouseCurrent.Position = {35, 35};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != (::llc::err_t)gui.Controls.States.size());
+	input.MouseCurrent.Position = {25, 25};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != child);
+	input.MousePrevious = input.MouseCurrent;
+	input.MouseCurrent.ButtonState[0] = true;
+	if_fail_fe(::llc::guiProcessInput(gui, input));
+	input.MousePrevious = input.MouseCurrent;
+	input.MouseCurrent.Position = {35, 35};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != child || !gui.Controls.IsDragging(child));
+	rtrn 0;
+}
 
 sttc ::llc::err_t testGUIUpdateDrawOrder(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
@@ -602,7 +642,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 		gui.Controls.States[parent].Flag = states[iState];
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 > ::llc::guiDraw(gui, target.View), "State:%u.", iState);
-		cnst ::llc::bgra expected = gui.Colors->Palettes[gui.Controls.Draw[parent].Palettes[palettes[iState]]][::llc::UI_CONTROL_AREA_CLIENT];
+		cnst ::llc::bgra expected = gui.Colors->Palettes[gui.Controls.Draw[parent].Palettes[palettes[iState]]][::llc::UI_CONTROL_AREA_BACKGROUND];
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_PALETTE, target.View[6][7] != expected, "State:%u.", iState);
 		::llc::string folder;
 		if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_namev(GUI_TEST_RESULT_DRAW_PALETTE), folder));
@@ -629,12 +669,23 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_BORDER, target.View[2][7] != untouched);
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_CLIENT, target.View[6][7] == untouched);
 	gui.Controls.Draw[parent].NoBorder = false;
+	cnst ::llc::GUI_CONTROL_FLAG drawModes[] = {{}, ::llc::GUI_CONTROL_FLAG_DrawClient};
+	cnst ::llc::GUI_CONTROL_FLAG savedMask = gui.Controls.States[parent].Mask;
+	if_fail_fe((::llc::view<cnst ::llc::GUI_CONTROL_FLAG>{drawModes}).for_each([&](cnst ::llc::GUI_CONTROL_FLAG & mode) {
+		gui.Controls.States[parent].Mask = ::llc::bit_clear(savedMask, ::llc::GUI_CONTROL_FLAG_DrawClient) | mode;
+		target.View.fill(untouched);
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_CLIENT, 0 > ::llc::guiDraw(gui, target.View), "Draw mask:%u.", (::llc::u2_t)mode);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_CLIENT, (target.View[6][7] != untouched) != (0 != ::llc::bit_true(mode, ::llc::GUI_CONTROL_FLAG_DrawClient)), "Draw mask:%u.", (::llc::u2_t)mode);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_BORDER, target.View[2][7] == untouched, "Draw mask:%u.", (::llc::u2_t)mode);
+		rtrn 0;
+	}));
+	gui.Controls.States[parent].Mask = savedMask;
 	gui.Controls.SetHidden(child, false);
 	gui.Controls.Draw[child].Palettes[::llc::GUI_CONTROL_PALETTE_NORMAL] = gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_HOVER];
 	target.View.fill({});
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_ORDER, 0 > ::llc::guiDraw(gui, target.View), "%s", "Hierarchy drawing failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_ORDER, target.View[6][6] != gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_HOVER]][::llc::UI_CONTROL_AREA_CLIENT]);
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_ORDER, target.View[6][6] != gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_HOVER]][::llc::UI_CONTROL_AREA_BACKGROUND]);
 	gui.Controls.SetHidden(child, true);
 	gui.Controls.Placement[parent].Area = {{-4, -3}, {8, 7}};
 	gui.Controls.Placement[parent].Margin = gui.Controls.Placement[parent].Border = {};
@@ -947,13 +998,82 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_ACTIVATE, gui.Controls.IsSelected(viewports[1].IdControl) || gui.Controls.IsSelected(viewports[1].IdControls[::llc::VIEWPORT_CONTROL_TITLE]));
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_ACTIVATE, 0 <= ::llc::viewportActivate(gui, idParent, viewports, (::llc::u0_t)viewports.size()));
 
+	cnst ::llc::cid_t foldClient = viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	cnst ::llc::GUI_CONTROL_FLAG savedMask = gui.Controls.States[foldClient].Mask;
+	gui.Controls.States[foldClient].Mask = ::llc::bit_clear(savedMask, ::llc::GUI_CONTROL_FLAG_Hidden);
+	cnst ::llc::n2s1_t beforeMaskedFold = gui.Controls.Placement[viewports[0].IdControl].Area.Size;
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, 0 > ::llc::viewportFold(gui, viewports[0]), "%s", "Masked fold failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, gui.Controls.IsHidden(foldClient) || gui.Controls.Placement[viewports[0].IdControl].Area.Size != beforeMaskedFold);
+	gui.Controls.States[foldClient].Mask = savedMask;
 	cnst ::llc::n2s1_t unfoldedExpected = {320, 200};
 	cnst ::llc::n2s1_t foldedExpected = {320, 30};
 	gui.Controls.Placement[viewports[0].IdControl].Area.Size = unfoldedExpected;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, 0 > ::llc::viewportFold(gui, viewports[0]), "%s", "Viewport fold failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, false == viewports[0].Folded || viewports[0].UnfoldedSize != unfoldedExpected || gui.Controls.Placement[viewports[0].IdControl].Area.Size != foldedExpected || false == gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, viewports[0].UnfoldedSize != unfoldedExpected || gui.Controls.Placement[viewports[0].IdControl].Area.Size != foldedExpected || false == gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, 0 > ::llc::viewportFold(gui, viewports[0]), "%s", "Viewport restore failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, viewports[0].Folded || gui.Controls.Placement[viewports[0].IdControl].Area.Size != unfoldedExpected || gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_FOLD, gui.Controls.Placement[viewports[0].IdControl].Area.Size != unfoldedExpected || gui.Controls.IsHidden(viewports[0].IdControls[::llc::VIEWPORT_CONTROL_TARGET]));
+	::llc::SViewport & viewport = viewports[0];
+	cnst ::llc::cid_t target = viewport.IdControls[::llc::VIEWPORT_CONTROL_TARGET];
+	cnst ::llc::cid_t title = viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE];
+	gui.LastSize = {800,600};
+	::llc::SInput dragInput = {};
+	dragInput.MouseCurrent.Position = {32, 24};
+	dragInput.MouseCurrent.ButtonState[0] = dragInput.MousePrevious.ButtonState[0] = 1;
+	gui.Zoom.DPI = {2, 2};
+	gui.Zoom.ZoomLevel = 2;
+	cnst ::llc::n2s1_t offsetDeltas[] = {{8,0}, {0,6}, {}, {}, {8,6}, {0,6}, {8,0}, {}};
+	cnst ::llc::n2s1_t sizeDeltas[] = {{-8,0}, {0,-6}, {8,0}, {0,6}, {-8,-6}, {8,-6}, {-8,6}, {8,6}};
+	if_fail_fe((::llc::view<cnst ::llc::n2s1_t>{sizeDeltas}).enumerate([&](::llc::u2_t iGrip, cnst ::llc::n2s1_t & sizeDelta) {
+		gui.Controls.Placement[viewport.IdControl].Area = {{50,60}, {120,110}};
+		gui.Controls.Placement[target].Area.Size = {100,80};
+		viewport.UnfoldedSize = {120,110};
+		gui.Controls.SetDragging(viewport.IdControls[iGrip], true);
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::guiProcessInput(gui, dragInput), "Grip:%u core input failed.", iGrip);
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "Grip:%u update failed.", iGrip);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(50 + offsetDeltas[iGrip].x, 60 + offsetDeltas[iGrip].y), "Grip:%u offset.", iGrip);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[target].Area.Size != ::llc::n2s1_t(100 + sizeDelta.x, 80 + sizeDelta.y), "Grip:%u client size.", iGrip);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Size != ::llc::n2s1_t(120 + sizeDelta.x, 110 + sizeDelta.y) || viewport.UnfoldedSize != gui.Controls.Placement[viewport.IdControl].Area.Size, "Grip:%u root/restored size.", iGrip);
+		gui.Controls.SetDragging(viewport.IdControls[iGrip], false);
+		rtrn 0;
+	}));
+	gui.Controls.Placement[viewport.IdControl].Area.Offset = {50,60};
+	gui.Controls.SetDragging(title, true);
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::guiProcessInput(gui, dragInput), "%s", "Title core input failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportUpdate(gui, dragInput, viewport), "%s", "Title drag failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(58,66));
+	gui.Controls.States[title].Mask = ::llc::bit_clear(gui.Controls.States[title].Mask, ::llc::GUI_CONTROL_FLAG_Dragging);
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::guiProcessInput(gui, dragInput), "%s", "Masked title drag failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[viewport.IdControl].Area.Offset != ::llc::n2s1_t(58,66));
+	gui.Controls.States[title].Mask = ::llc::bit_set(gui.Controls.States[title].Mask, ::llc::GUI_CONTROL_FLAG_Dragging);
+	cnst ::llc::cid_t root = viewport.IdControl;
+	gui.Controls.Placement[root].Align = ::llc::ALIGN_BOTTOM_RIGHT;
+	gui.Controls.Placement[root].Area = {{50,60}, {120,110}};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(42,54) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(120,110));
+	gui.Controls.Placement[root].Align = ::llc::ALIGN_CENTER;
+	gui.Controls.Constraints[title].LockToControl = {root, -1, -1, -1};
+	gui.Controls.Placement[root].Area = {{50,60}, {121,111}};
+	dragInput.MouseCurrent.Position = {12,0};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(52,60) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(118,111));
+	gui.Controls.Placement[root].Align = ::llc::ALIGN_TOP_LEFT;
+	gui.Controls.Placement[root].Area = {{50,60}, {120,110}};
+	gui.Controls.Constraints[root].SizeMinMax = {{20,30}, {140,130}};
+	gui.Controls.Constraints[title].LockToControl = {root, root, -1, -1};
+	dragInput.MouseCurrent.Position = {800,800};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(150,140) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(20,30));
+	gui.Controls.Constraints[title].LockToControl = {-1, -1, root, root};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(150,140) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(140,130));
+	cnst ::llc::cid_t other = viewports[1].IdControl;
+	gui.Controls.Placement[root].Area = {{50,60}, {120,110}};
+	gui.Controls.Placement[other].Area = {{200,210}, {180,190}};
+	gui.Controls.Constraints[title].LockToControl = {root, other, root, other};
+	dragInput.MouseCurrent.Position = {32,24};
+	if_fail_fe(::llc::guiProcessInput(gui, dragInput));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[root].Area.Offset != ::llc::n2s1_t(58,60) || gui.Controls.Placement[root].Area.Size != ::llc::n2s1_t(120,110));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT, gui.Controls.Placement[other].Area.Offset != ::llc::n2s1_t(200,216) || gui.Controls.Placement[other].Area.Size != ::llc::n2s1_t(180,190));
 	rtrn 0;
 }
 
@@ -1039,5 +1159,6 @@ sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t o
 	if_fail_fe(::testGUIDraw(errors));
 	if_fail_fe(::testGUIVirtualKeyboard(errors));
 	if_fail_fe(::testGUIViewportOperations(errors));
+	if_fail_fe(::testGUIHierarchyClipping(errors));
 	rtrn ::testGUIComponents(errors);
 }
