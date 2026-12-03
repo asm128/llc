@@ -235,6 +235,12 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 	if(gui.Fonts.size() <= gui.SelectedFont)
 		gui.SelectedFont = ::llc::u1_t(gui.Fonts.size() - 1);
 
+	if(0 == gui.Controls.States.size()) {
+		if_fail_fe(::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors));
+		gui.Controls.SetHidden(0, true);
+	}
+	if(0 == gui.Controls.Cursors.size())
+		if_fail_fe(gui.Controls.Cursors.push_back({}));
 	return ::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors);
 }
 
@@ -594,7 +600,10 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 		rootControlsToProcess.push_back((::llc::cid_t)iControl);
 	}
 
-	gui.CursorPos			= {(float)input.MouseCurrent.Position.x, (float)input.MouseCurrent.Position.y}; //+= {(float)input.MouseCurrent.Deltas.x, (float)input.MouseCurrent.Deltas.y};
+	gui.Controls.Placement[0].Area.Offset = input.MouseCurrent.Position.s1();
+	if(input.ButtonDown(0) && gui.Controls.Cursors.size())
+		gui.Controls.Cursors[0].DragOrigin = gui.Controls.Placement[0].Area.Offset;
+	gui.CursorPos = gui.Controls.Placement[0].Area.Offset.f2();
 	for(::llc::u2_t iControl = 0, countControls = rootControlsToProcess.size(); iControl < countControls; ++iControl) {
 		if(::llc::controlHidden(gui, rootControlsToProcess[iControl]))
 			continue;
