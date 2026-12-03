@@ -17,6 +17,8 @@
 
 namespace llc
 {
+	::llc::rgbaf lightCalcSpecular(::llc::n3f2_t gEyePosW, float specularPower, ::llc::rgbaf specularLight, ::llc::rgbaf specularMaterial, ::llc::n3f2_t posW, ::llc::n3f2_t normalW, ::llc::n3f2_t lightVecW);
+	::llc::rgbaf lightCalcDiffuse(::llc::rgbaf diffuseMaterial, ::llc::n3f2_t normalW, ::llc::n3f2_t lightVecW);
 	struct SLight3 {
 		::llc::n3f2_t	Position;
 		float			Range;

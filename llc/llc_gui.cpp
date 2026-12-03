@@ -5,7 +5,7 @@
 #include "llc_rect_align.h"
 #include "llc_apod_color.h"
 #include "llc_geometry.h"
-#include "llc_bitmap_target.h"
+#include "llc_raster_lh.h"
 
 
 sttc	::llc::err_t	paletteSetupDefault			(::llc::a8bgra & palette, const ::llc::view<const ::llc::bgra> & colors, ::llc::u2_t iShades)	{
@@ -239,28 +239,52 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 
 	if(0 == gui.Controls.States.size()) {
 		if_fail_fe(::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors));
-		gui.Controls.Placement[0].Area.Size = {24, 32};
+		gui.Controls.Placement[0].Area.Size = {36, 44};
 		gui.Controls.Placement[0].Margin = {};
 		gui.Controls.Placement[0].Border = {};
 		gui.Controls.States[0].Mask = (::llc::GUI_CONTROL_FLAG)(::llc::GUI_CONTROL_FLAG_Hidden | ::llc::GUI_CONTROL_FLAG_Updated);
 		::llc::SControlImage & image = gui.Controls.Images[0];
-		if_fail_fe(image.Temp.resize(::llc::n2u2_t{24, 32}));
+		if_fail_fe(image.Temp.resize(::llc::n2u2_t{36, 44}));
 		image.Temp.Color.Texels.fill({0, 0, 0, 0});
 		::llc::SGeometryBuffers geometry;
 		::llc::SParamsCylinderWall shape;
 		shape.CellCount = {4, 1};
-		shape.Radius = {0, 7};
-		shape.Height = 18;
+		shape.Orientation = {0, 0, -.3007058f, .9537169f};
+		shape.Radius = {0, 11};
+		shape.Height = 28;
 		if_fail_fe(::llc::geometryBuildCylinderWall(geometry, shape));
-		shape.Origin = {0, -17, 0};
-		shape.Radius = {2, 2};
-		shape.Height = 10;
+		shape.Origin = {0, -28, 0};
+		shape.Radius = {11, 3};
+		shape.Height = 5;
 		if_fail_fe(::llc::geometryBuildCylinderWall(geometry, shape));
+		shape.Origin = {0, -33, 0};
+		shape.Radius = {3, 3};
+		shape.Height = 8;
+		if_fail_fe(::llc::geometryBuildCylinderWall(geometry, shape));
+		image.Temp.DepthStencil.Texels.fill(0xFFFFFFFFU);
+		::llc::apod<::llc::n2s1_t> pixels;
+		::llc::apod<::llc::trif2_t> weights;
 		if_fail_fe(geometry.PositionIndices.enumerate([&](::llc::u2_t i, ::llc::u2_t) -> ::llc::err_t {
 			if(i % 3) rtrn 0;
-			cnst auto project = [&](::llc::u2_t index) { cnst auto & p = geometry.Positions[index]; rtrn ::llc::n2s2_t{(::llc::s2_t)(p.x + p.y * .5f), (::llc::s2_t)p.y}; };
-			cnst ::llc::u0_t shade = (::llc::u0_t)(192 + (i / 6 % 2) * 63);
-			rtrn ::llc::drawTriangle(image.Temp.Color.View, ::llc::bgra{shade, shade, shade, 255}, ::llc::tri2s2_t{project(geometry.PositionIndices[i]), project(geometry.PositionIndices[i + 1]), project(geometry.PositionIndices[i + 2])});
+			cnst ::llc::tri3f2_t world = {geometry.Positions[geometry.PositionIndices[i]], geometry.Positions[geometry.PositionIndices[i + 1]], geometry.Positions[geometry.PositionIndices[i + 2]]};
+			cnst ::llc::tri3f2_t normals = {geometry.Normals[geometry.PositionIndices[i]], geometry.Normals[geometry.PositionIndices[i + 1]], geometry.Normals[geometry.PositionIndices[i + 2]]};
+			::llc::tri3f2_t projected = world;
+			projected.A.z = .5f - world.A.z / 32;
+			projected.B.z = .5f - world.B.z / 32;
+			projected.C.z = .5f - world.C.z / 32;
+			pixels.clear(); weights.clear();
+			if_fail_fe(::llc::drawTriangle(image.Temp.Color.View.metrics(), projected, pixels, weights, image.Temp.DepthStencil.View));
+			rtrn pixels.enumerate([&](::llc::u2_t iPixel, cnst ::llc::n2s1_t & pixel) -> ::llc::err_t {
+				cnst auto position = ::llc::triangleWeight(weights[iPixel], world);
+				cnst auto normal = ::llc::triangleWeight(weights[iPixel], normals).Normalized();
+				cnst auto light = (::llc::n3f2_t{-12, -16, 48} - position).Normalized();
+				auto color = ::llc::lightCalcDiffuse(::llc::rgbaf{.42f, .48f, .56f, 1}, normal, light)
+					+ ::llc::lightCalcSpecular({18, 20, 80}, 48, ::llc::WHITE, ::llc::WHITE, position, normal, light)
+					+ ::llc::rgbaf{.12f, .14f, .18f, 0};
+				color.a = 1;
+				image.Temp.Color.View[pixel.u2()] = color.Clamp();
+				rtrn 0;
+			});
 		}));
 		image.Image = image.Temp.Color.View;
 		image.ImageAlign = ::llc::ALIGN_TOP_LEFT;

@@ -643,3 +643,22 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 }
 
 #endif
+
+::llc::rgbaf			llc::lightCalcSpecular	(::llc::n3f2_t gEyePosW, float specularPower, ::llc::rgbaf specularLight, ::llc::rgbaf specularMaterial, ::llc::n3f2_t posW, ::llc::n3f2_t normalW, ::llc::n3f2_t lightVecW) {
+	const ::llc::n3f2_t			pointToEye				= (gEyePosW - posW).Normalize();
+	const ::llc::n3f2_t			reflected				= normalW.Reflect(-lightVecW);
+	const double				reflectedFactor			= ::llc::max(reflected.Dot(pointToEye), 0.0);
+	if(0 == reflectedFactor)
+		return ::llc::BLACK;
+
+	const double				factor					= pow(reflectedFactor, specularPower);
+	::llc::rgbaf				result					= specularMaterial * specularLight * factor;
+	result.a					= specularMaterial.a;
+	return result;
+}
+
+::llc::rgbaf			llc::lightCalcDiffuse	(::llc::rgbaf diffuserMaterial, ::llc::n3f2_t normalW, ::llc::n3f2_t lightVecW) {
+	double						lightFactor				= ::llc::max(0.0, normalW.Dot(lightVecW));
+	return lightFactor ? diffuserMaterial * (float)lightFactor : ::llc::BLACK;
+}
+

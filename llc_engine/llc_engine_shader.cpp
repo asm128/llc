@@ -8,24 +8,6 @@ sttc	::llc::rgbaf	shaderSampleNearest	(const ::llc::SPSIn & inPS, uint32_t iSurf
 sttc	::llc::rgbaf	shaderSample			(const ::llc::SPSIn & inPS, uint32_t iSurface, const ::llc::n2f2_t & uv);
 sttc	::llc::rgbaf	shaderSample			(const ::llc::SPSIn & inPS, const ::llc::n2f2_t & uv);
 
-::llc::rgbaf			llc::lightCalcSpecular	(::llc::n3f2_t gEyePosW, float specularPower, ::llc::rgbaf specularLight, ::llc::rgbaf specularMaterial, ::llc::n3f2_t posW, ::llc::n3f2_t normalW, ::llc::n3f2_t lightVecW) {
-	const ::llc::n3f2_t			pointToEye				= (gEyePosW - posW).Normalize();
-	const ::llc::n3f2_t			reflected				= normalW.Reflect(-lightVecW);
-	const double				reflectedFactor			= ::llc::max(reflected.Dot(pointToEye), 0.0);
-	if(0 == reflectedFactor)
-		return ::llc::BLACK;
-
-	const double				factor					= pow(reflectedFactor, specularPower);
-	::llc::rgbaf				result					= specularMaterial * specularLight * factor;
-	result.a					= specularMaterial.a;
-	return result;
-}
-
-::llc::rgbaf			llc::lightCalcDiffuse	(::llc::rgbaf diffuserMaterial, ::llc::n3f2_t normalW, ::llc::n3f2_t lightVecW) {
-	double						lightFactor				= ::llc::max(0.0, normalW.Dot(lightVecW));
-	return lightFactor ? diffuserMaterial * (float)lightFactor : ::llc::BLACK;
-}
-
 ::llc::err_t			llc::psSolid
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
