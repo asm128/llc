@@ -2,6 +2,7 @@
 #include "llc_gui_inputbox.h"
 #include "llc_gui_viewport.h"
 #include "llc_gui_text.h"
+#include "llc_gui_json_control.h"
 #include "llc_rect_align.h"
 #include "llc_png.h"
 #include "llc_file.h"
@@ -84,6 +85,7 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_RESIZE      , 69, "Target resize did
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_ZOOM        , 70, "Zoom change did not invalidate metrics during update.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, METRIC_RESIZE_EVENTS, 71, "Forced metric updates emitted redundant control-state events.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, HIERARCHY_CLIP, 72, "Child rendering or hit testing escaped its ancestor bounds.");
+GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, JSON_CONTROL, 73, "Control state JSON differs from its public representation.");
 
 sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
@@ -1137,7 +1139,28 @@ sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t o
 	rtrn 0;
 }
 
+sttc ::llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
+	::llc::SControlState state = {};
+	::llc::asc_t output;
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(state, output));
+	::llc::vcst_t actual = {output.begin(), output.size()};
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, actual != "{}");
+	output.clear();
+	state.Parent = 3;
+	state.Flag = (::llc::GUI_CONTROL_FLAG)(::llc::GUI_CONTROL_FLAG_Hidden | ::llc::GUI_CONTROL_FLAG_Dragging);
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(state, output));
+	actual = {output.begin(), output.size()};
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_JSON_CONTROL, actual != "{\"Parent\":3,\"Flag\":[\"HIDDEN\",\"DRAGGING\"]}", "Actual:%.*s", LLC_VIEW_ARGS(actual));
+	output.clear();
+	state.Mask = ::llc::bit_clear(::llc::GUI_CONTROL_FLAG_All, ::llc::GUI_CONTROL_FLAG_Hidden);
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(state, output));
+	actual = {output.begin(), output.size()};
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, actual != "{\"Parent\":3,\"Flag\":[\"HIDDEN\",\"DRAGGING\"],\"Mask\":65534}");
+	rtrn 0;
+}
+
 ::llc::err_t test_gui(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+	if_fail_fe(::testGUIControlJSON(errors));
 	if_fail_fe(::testGUIVisualScene(errors, outputFolder));
 	if_fail_fe(::testGUIUpdateDrawOrder(errors));
 	if_fail_fe(::testGUITextCore(errors));

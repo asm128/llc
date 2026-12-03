@@ -133,6 +133,7 @@
     <ClInclude Include="llc_grid_color.h" />
     <ClInclude Include="llc_gui_control.h" />
     <ClInclude Include="llc_gui_control_state.h" />
+    <ClInclude Include="llc_gui_json_control.h" />
     <ClInclude Include="llc_gui_text_flag.h" />
     <ClInclude Include="llc_gui_checkbox.h" />
     <ClInclude Include="llc_gui_render.h" />
@@ -373,6 +374,7 @@
     <ClCompile Include="llc_gui_inputbox.cpp" />
     <ClCompile Include="llc_gui_slider.cpp" />
     <ClCompile Include="llc_gui_viewport.cpp" />
+    <ClCompile Include="llc_gui_json_control.cpp" />
     <ClCompile Include="llc_i2c.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
