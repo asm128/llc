@@ -172,34 +172,45 @@ sttc ::llc::err_t testGUIUpdateDrawOrder(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUITextFontCreate(::llc::po<::llc::SRasterFont> & font, ::llc::n2u0_c & charSize) {
-	font->CharSize = charSize;
-	if_fail_fe(font->Texture.resize(16U * charSize.x, 16U * charSize.y));
-	rtrn font->Texture.Texels.fill(0);
-}
-
 sttc ::llc::err_t testGUITextCore(::llc::ATestError & errors) {
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_WIDTH, ::llc::textLineCalcWidth({3, 5}, "TEXT") != 12);
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_WIDTH, ::llc::textLineCalcWidth({3, 5}, {}) != 0);
-	::llc::po<::llc::SRasterFont> font = {};
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_RASTER, 0 > ::testGUITextFontCreate(font, {2, 2}), "%s", "Font creation failed.");
-	cnst ::llc::u0_t character = 'A';
-	cnst ::llc::n2u2_t cell = {(character % 16U) * 2U, (character / 16U) * 2U};
-	font->Texture.View[(cell.y + 0U) * font->Texture.Pitch + cell.x + 1U] = true;
-	font->Texture.View[(cell.y + 1U) * font->Texture.Pitch + cell.x + 0U] = true;
+	::llc::SGUI gui = {};
+	if_fail_fe(::llc::controlCreate(gui));
+	cnst auto & font = gui.Fonts[gui.SelectedFont];
+	cnst auto size = font->CharSize;
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_WIDTH, ::llc::textLineCalcWidth(size, "TEXT") != size.x * 4);
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_WIDTH, ::llc::textLineCalcWidth(size, {}) != 0);
+	cnst ::llc::sc_t blocks[] = {'\xDB', '\xDB'};
 	::llc::apod<::llc::n2u1_t> coordinates = {{99, 98}};
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_RASTER, 0 > ::llc::textLineRaster({8, 6}, font->CharSize, {{2, 1}, {4, 2}}, font->Texture, "AA", coordinates), "%s", "Raster failed.");
-	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_TEXT_RASTER, coordinates.size() != 5, "Coordinate count:%u expected:5.", coordinates.size());
-	stxp ::llc::n2u1_t expected[] = {{99, 98}, {3, 1}, {2, 2}, {5, 1}, {4, 2}};
-	for(::llc::u2_t iCoord = 0; iCoord < ::llc::size(expected) && iCoord < coordinates.size(); ++iCoord)
-		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_TEXT_RASTER, coordinates[iCoord] != expected[iCoord], "Coordinate:%u actual:{%u,%u} expected:{%u,%u}.", iCoord, coordinates[iCoord].x, coordinates[iCoord].y, expected[iCoord].x, expected[iCoord].y);
+	cnst ::llc::n2u2_t target = {2U * size.x + 4U, size.y + 3U};
+	if_fail_fe(::llc::textLineRaster(target, size, {{2, 1}, {(::llc::s1_t)(2 * size.x), size.y}}, font->Texture, ::llc::vcst_t{blocks, 2}, coordinates));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_RASTER, coordinates.size() != 1U + 2U * size.Area());
+	cnst ::llc::n2u1_t sentinel = {99, 98};
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_RASTER, coordinates[0] != sentinel);
+	if_fail_fe((::llc::n2u2_t{2U * size.x, size.y}).for_each([&](cnst ::llc::n2u2_t & pixel) -> ::llc::err_t {
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_TEXT_RASTER, coordinates.find((pixel + ::llc::n2u2_t{2, 1}).u1()) < 0, "CP437 block pixel:{%u,%u} missing.", pixel.x, pixel.y);
+		return 0;
+	}));
 	coordinates.clear();
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_CLIP, 0 > ::llc::textLineRaster({3, 2}, font->CharSize, {{-1, -1}, {4, 2}}, font->Texture, "AA", coordinates), "%s", "Clipped raster failed.");
-	cnst ::llc::n2u1_t clipped = {1, 0};
-	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_TEXT_CLIP, coordinates.size() != 1 || coordinates[0] != clipped, "Coordinate count:%u.", coordinates.size());
-	rtrn 0;
+	if_fail_fe(::llc::textLineRaster({3, 2}, size, {{-1, -1}, {(::llc::s1_t)(2 * size.x), size.y}}, font->Texture, ::llc::vcst_t{blocks, 2}, coordinates));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_CLIP, coordinates.size() != 6);
+	if_fail_fe(coordinates.for_each([&](cnst ::llc::n2u1_t & pixel) -> ::llc::err_t {
+		LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_CLIP, pixel.x >= 3 || pixel.y >= 2);
+		return 0;
+	}));
+	coordinates.clear();
+	if_fail_fe(::llc::textLineRaster(target, size, {{2, 1}, size.s1()}, font->Texture, "F", coordinates));
+	cnst ::llc::u2_t columns = font->Texture.Pitch / size.x;
+	cnst ::llc::n2u2_t glyph = {('F' % columns) * size.x, ('F' / columns) * size.y};
+	::llc::u2_t expectedCount = 0;
+	if_fail_fe(size.u2().for_each([&](cnst ::llc::n2u2_t & pixel) -> ::llc::err_t {
+		cnst bool lit = font->Texture.View[(glyph.y + pixel.y) * font->Texture.Pitch + glyph.x + pixel.x];
+		expectedCount += lit;
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_TEXT_RASTER, (coordinates.find((pixel + ::llc::n2u2_t{2, 1}).u1()) >= 0) != lit, "CP437 F pixel:{%u,%u}.", pixel.x, pixel.y);
+		return 0;
+	}));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_RASTER, coordinates.size() != expectedCount || !expectedCount);
+	return 0;
 }
-
 sttc ::llc::err_t testGUIStateEvent(::llc::ATestError & errors, cnst ::llc::TQueueSystemEvent & queue, ::llc::u2_c iEvent, ::llc::cid_t expectedId, ::llc::GUI_CONTROL_FLAG expectedClear, ::llc::GUI_CONTROL_FLAG expectedSet) {
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue.size() <= iEvent || 0 == queue[iEvent].get_ref(), "Event:%u queue size:%u.", iEvent, queue.size());
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue[iEvent]->Type != ::llc::SYSTEM_EVENT_GUI, "Event:%u parent type:%u.", iEvent, (::llc::u2_t)queue[iEvent]->Type);
@@ -616,6 +627,7 @@ sttc ::llc::err_t testGUILayoutAndInput(::llc::ATestError & errors) {
 sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
+	gui.Controls.SetHidden(0, true);
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, parent < 0 || child < 0, "Parent:%i child:%i.", parent, child);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 == gui.Colors || gui.Colors->Palettes.size() < ::llc::GUI_CONTROL_PALETTE_COUNT, "%s", "Default palettes missing.");
@@ -701,29 +713,23 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
-	gui.Fonts.clear();
-	::llc::po<::llc::SRasterFont> & fontDefault = gui.Fonts[gui.Fonts.push_back({})];
-	::llc::po<::llc::SRasterFont> & fontEmpty = gui.Fonts[gui.Fonts.push_back({})];
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_FONT, 0 > ::testGUITextFontCreate(fontDefault, {2, 2}) || 0 > ::testGUITextFontCreate(fontEmpty, {2, 2}), "%s", "GUI font creation failed.");
-	cnst ::llc::u0_t character = 'A';
-	cnst ::llc::n2u2_t cell = {(character % 16U) * 2U, (character / 16U) * 2U};
-	fontDefault->Texture.View[(cell.y + 0U) * fontDefault->Texture.Pitch + cell.x + 0U] = true;
-	fontDefault->Texture.View[(cell.y + 1U) * fontDefault->Texture.Pitch + cell.x + 1U] = true;
-	gui.SelectedFont = 0;
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_PALETTE, 0 == gui.Colors.create() || 0 > gui.Colors->Palettes.resize(::llc::GUI_CONTROL_PALETTE_COUNT), "%s", "Palette allocation failed.");
-	cnst ::llc::bgra colors[] = {{11, 12, 13, 0xFF}, {21, 22, 23, 0xFF}, {31, 32, 33, 0xFF}, {41, 42, 43, 0xFF}, {51, 52, 53, 0xFF}, {61, 62, 63, 0xFF}, {71, 72, 73, 0xFF}, {81, 82, 83, 0xFF}, {91, 92, 93, 0xFF}, {101, 102, 103, 0xFF}};
-	static_assert(::llc::size(colors) == ::llc::GUI_CONTROL_PALETTE_COUNT);
-	for(::llc::u0_t iState = 0; iState < ::llc::GUI_CONTROL_PALETTE_COUNT; ++iState) {
-		gui.Controls.Draw[control].Palettes[iState] = iState;
-		gui.Colors->Palettes[iState][::llc::UI_CONTROL_AREA_TEXT_FACE] = colors[iState];
-	}
+	gui.Controls.SetHidden(0, true);
+	cnst auto & fontDefault = gui.Fonts[gui.SelectedFont];
+	cnst ::llc::u1_t alternateFont = gui.SelectedFont ? 0 : 1;
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_FONT, gui.Fonts.size() <= alternateFont, "%s", "Alternate CP437 font missing.");
+	::llc::astatic<::llc::bgra, ::llc::GUI_CONTROL_PALETTE_COUNT> colors = {};
+	if_fail_fe((::llc::view<::llc::bgra>{colors}).enumerate([&](::llc::u2_t state, ::llc::bgra & color) -> ::llc::err_t {
+		color = gui.Colors->Palettes[gui.Controls.Draw[control].Palettes[state]][::llc::UI_CONTROL_AREA_TEXT_FACE];
+		return 0;
+	}));
 	gui.Controls.Draw[control].UseNewPalettes = true;
 	gui.Controls.Draw[control].NoClient = gui.Controls.Draw[control].NoBorder = true;
-	gui.Controls.Placement[control].Area = {{2, 2}, {10, 8}};
+	gui.Controls.Placement[control].Area = {{2, 2}, {80, 80}};
 	gui.Controls.Placement[control].Margin = gui.Controls.Placement[control].Border = {};
-	gui.Controls.Text[control].Text = "A";
+	cnst ::llc::sc_t blockCharacter[] = {'\xDB'};
+	gui.Controls.Text[control].Text = ::llc::vcst_t{blockCharacter, 1};
 	::llc::img8bgra target = {};
-	cnst ::llc::n2u2_t targetSize = {16, 12};
+	cnst ::llc::n2u2_t targetSize = {96, 96};
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_PALETTE, 0 > target.resize(targetSize), "%s", "Target allocation failed.");
 	stxp ::llc::ALIGN alignments[] =
 		{ ::llc::ALIGN_TOP_LEFT, ::llc::ALIGN_TOP_RIGHT, ::llc::ALIGN_BOTTOM_LEFT, ::llc::ALIGN_BOTTOM_RIGHT
@@ -732,7 +738,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	for(::llc::u2_t iAlign = 0; iAlign < ::llc::size(alignments); ++iAlign) {
 		gui.Controls.Text[control].Align = alignments[iAlign];
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_ALIGN, 0 > ::llc::controlMetricsInvalidate(gui, control) || 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "Alignment:%s.", ::llc::get_value_namep(alignments[iAlign]));
-		::llc::rect2s1_t expected = {{}, {2, 2}};
+		::llc::rect2s1_t expected = {{}, fontDefault->CharSize.s1()};
 		::llc::realignRectangle(gui.Controls.Area[control].Client.Global.Size.u2(), expected, expected, alignments[iAlign]);
 		expected.Offset += gui.Controls.Area[control].Client.Global.Offset;
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_TEXT_ALIGN, gui.Controls.Area[control].Text != expected, "Alignment:%s.", ::llc::get_value_namep(alignments[iAlign]));
@@ -765,14 +771,16 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	}
 	target.View.fill({});
 	gui.Controls.States[control].Flag = {};
-	gui.Controls.Text[control].FontSelected = 1;
+	if_fail_fe(::llc::controlFontSet(gui, control, (::llc::s1_t)alternateFont));
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_FONT, 0 > ::llc::guiDraw(gui, target.View), "%s", "Explicit font draw failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_FONT, gui.Controls.Area[control].Text.Size != gui.Fonts[alternateFont]->CharSize.s1());
 	cnst ::llc::n2u1_t textOffset = gui.Controls.Area[control].Text.Offset.u1();
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_FONT, target.View[textOffset.y][textOffset.x] != ::llc::bgra{});
-	gui.Controls.Text[control].FontSelected = -1;
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_FONT, target.View[textOffset.y][textOffset.x] != colors[::llc::GUI_CONTROL_PALETTE_NORMAL]);
+	if_fail_fe(::llc::controlFontSet(gui, control, -1));
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_FONT, 0 > ::llc::guiDraw(gui, target.View), "%s", "Default font draw failed.");
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_FONT, gui.Controls.Area[control].Text.Size != fontDefault->CharSize.s1());
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_FONT, target.View[textOffset.y][textOffset.x] != colors[::llc::GUI_CONTROL_PALETTE_NORMAL]);
 	rtrn 0;
 }
@@ -780,6 +788,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 sttc ::llc::err_t testGUIDrawImage(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
+	gui.Controls.SetHidden(0, true);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
 	gui.Controls.Draw[control].NoClient = gui.Controls.Draw[control].NoBorder = true;
 	gui.Controls.Text[control].Text = {};
@@ -928,6 +937,7 @@ sttc ::llc::err_t testGUIDraw(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
+	gui.Controls.SetHidden(0, true);
 	gui.Controls.Placement[control].Area = {{4, 4}, {20, 16}};
 	::llc::img8bgra target = {};
 	cnst ::llc::n2u2_t targetSize = {32, 24};

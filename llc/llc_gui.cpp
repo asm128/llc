@@ -6,6 +6,7 @@
 #include "llc_apod_color.h"
 #include "llc_geometry.h"
 #include "llc_raster_lh.h"
+#include "llc_event_input.h"
 
 
 sttc	::llc::err_t	paletteSetupDefault			(::llc::a8bgra & palette, const ::llc::view<const ::llc::bgra> & colors, ::llc::u2_t iShades)	{
@@ -239,13 +240,15 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 
 	if(0 == gui.Controls.States.size()) {
 		if_fail_fe(::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors));
+		if_fail_fe(gui.RootControls.push_back(0));
 		gui.Controls.Placement[0].Area.Size = {36, 44};
 		gui.Controls.Placement[0].Margin = {};
 		gui.Controls.Placement[0].Border = {};
 		gui.Controls.States[0].Mask = (::llc::GUI_CONTROL_FLAG)(::llc::GUI_CONTROL_FLAG_Hidden | ::llc::GUI_CONTROL_FLAG_Updated);
 		::llc::SControlImage & image = gui.Controls.Images[0];
-		if_fail_fe(image.Temp.resize(::llc::n2u2_t{36, 44}));
-		image.Temp.Color.Texels.fill({0, 0, 0, 0});
+		::llc::rt<::llc::bgra, ::llc::u2_t> target;
+		if_fail_fe(target.resize(::llc::n2u2_t{36, 44}));
+		target.Color.Texels.fill({0, 0, 0, 0});
 		::llc::SGeometryBuffers geometry;
 		::llc::SParamsCylinderWall shape;
 		shape.CellCount = {4, 1};
@@ -261,7 +264,7 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 		shape.Radius = {3, 3};
 		shape.Height = 8;
 		if_fail_fe(::llc::geometryBuildCylinderWall(geometry, shape));
-		image.Temp.DepthStencil.Texels.fill(0xFFFFFFFFU);
+		target.DepthStencil.Texels.fill(0xFFFFFFFFU);
 		::llc::apod<::llc::n2s1_t> pixels;
 		::llc::apod<::llc::trif2_t> weights;
 		if_fail_fe(geometry.PositionIndices.enumerate([&](::llc::u2_t i, ::llc::u2_t) -> ::llc::err_t {
@@ -273,7 +276,7 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 			projected.B.z = .5f - world.B.z / 32;
 			projected.C.z = .5f - world.C.z / 32;
 			pixels.clear(); weights.clear();
-			if_fail_fe(::llc::drawTriangle(image.Temp.Color.View.metrics(), projected, pixels, weights, image.Temp.DepthStencil.View));
+			if_fail_fe(::llc::drawTriangle(target.Color.View.metrics(), projected, pixels, weights, target.DepthStencil.View));
 			rtrn pixels.enumerate([&](::llc::u2_t iPixel, cnst ::llc::n2s1_t & pixel) -> ::llc::err_t {
 				cnst auto position = ::llc::triangleWeight(weights[iPixel], world);
 				cnst auto normal = ::llc::triangleWeight(weights[iPixel], normals).Normalized();
@@ -282,16 +285,22 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 					+ ::llc::lightCalcSpecular({18, 20, 80}, 48, ::llc::WHITE, ::llc::WHITE, position, normal, light)
 					+ ::llc::rgbaf{.12f, .14f, .18f, 0};
 				color.a = 1;
-				image.Temp.Color.View[pixel.u2()] = color.Clamp();
+				target.Color.View[pixel.u2()] = color.Clamp();
 				rtrn 0;
 			});
 		}));
-		image.Image = image.Temp.Color.View;
+		::llc::pobj<::llc::img8bgra> imageStorage;
+		if_null_fe(imageStorage.create(target.Color));
+		if_fail_fe(gui.Images.push_back(imageStorage));
+		image.Image = imageStorage->View;
 		image.ImageAlign = ::llc::ALIGN_TOP_LEFT;
 	}
 	if(0 == gui.Controls.Cursors.size())
 		if_fail_fe(gui.Controls.Cursors.push_back({}));
-	return ::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors);
+	::llc::cid_t iControl;
+	if_fail_fe(iControl = ::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors));
+	if_fail_fe(gui.RootControls.push_back(iControl));
+	return iControl;
 }
 
 ::llc::err_t			llc::controlDelete		(::llc::SGUI & gui, cid_t iControl, bool recursive)			{
@@ -330,6 +339,9 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 	if_true_ef(childrenRemoved > 1, "Parent should not reference a child control more than once. References found: %i.", childrenRemoved);
 #endif
 	gui.Controls.SetUnused(iControl, true);
+	cnst auto rootIndex = gui.RootControls.find(iControl);
+	if(rootIndex >= 0)
+		if_fail_fe(gui.RootControls.remove(rootIndex));
 	return 0;
 }
 
@@ -348,6 +360,11 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 	}
 
 	control.Parent			= iParent;
+	if(::llc::CID_INVALID == oldParent) {
+		cnst auto rootIndex = gui.RootControls.find(iControl);
+		if(rootIndex >= 0)
+			if_fail_fe(gui.RootControls.remove(rootIndex));
+	}
 	if((::llc::u2_t)oldParent < gui.Controls.States.size() && false == gui.Controls.IsUnused(oldParent)) {
 		::llc::acid					& children				= gui.Controls.Children[oldParent];
 		for(int32_t iChild = 0; iChild < (int32_t)children.size(); ++iChild)
@@ -358,8 +375,10 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 			}
 	}
 	gui.Controls.SetUpdated(iControl, false);
-	if(::llc::CID_INVALID == iParent)
+	if(::llc::CID_INVALID == iParent) {
+		if_fail_fe(gui.RootControls.push_back(iControl));
 		return 0;
+	}
 
 	// Set iControl to parent's children array.
 	::llc::acid					& children				= gui.Controls.Children[iParent];
@@ -375,6 +394,15 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 ::llc::err_t			llc::controlToFront	(::llc::SGUI & gui, cid_t iControl) {
 	if_true_fe(::llc::controlInvalid(gui, iControl));
 	cnst ::llc::cid_t iParent = gui.Controls.States[iControl].Parent;
+	if(::llc::CID_INVALID == iParent) {
+		cnst auto rootIndex = gui.RootControls.find(iControl);
+		if(rootIndex >= 0) {
+			if((::llc::u2_t)rootIndex + 1 == gui.RootControls.size()) return 0;
+			if_fail_fe(gui.RootControls.remove(rootIndex));
+		}
+		if_fail_fe(gui.RootControls.push_back(iControl));
+		return 0;
+	}
 	if_true_fe(::llc::controlInvalid(gui, iParent));
 	if_fail_fe(::llc::controlSetParent(gui, iControl, ::llc::CID_INVALID));
 	if_fail_fe(::llc::controlSetParent(gui, iControl, iParent));
@@ -630,7 +658,6 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 	::llc::cid_t				controlHovered			= -1;
 	::llc::acid					rootControlsToProcess	= {};
 	rootControlsToProcess.reserve(1000);
-	(void)sysEvents;
 	for(::llc::u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {	// Only process root parents
 		const ::llc::SControlState	& controlState			= gui.Controls.States[iControl];
 		if(controlState.IsUnused())
@@ -650,12 +677,22 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 		rootControlsToProcess.push_back((::llc::cid_t)iControl);
 	}
 
-	gui.Controls.Placement[0].Area.Offset = input.MouseCurrent.Position.s1();
+	::llc::n2s1_t cursorPosition = input.MouseCurrent.Position.s1();
+	if_fail_fe(sysEvents.for_each([&](cnst auto & event) -> ::llc::err_t {
+		if(event->Type != ::llc::SYSTEM_EVENT_Mouse) rtrn 0;
+		::llc::SEView<::llc::EVENT_MOUSE> mouse;
+		if_fail_fe(event->ExtractChild(mouse));
+		if(mouse.Type == ::llc::EVENT_MOUSE_Position)
+			if_fail_fe(::llc::loadPOD(mouse.Data, cursorPosition));
+		rtrn 0;
+	}));
+	gui.Controls.Placement[0].Area.Offset = cursorPosition;
 	gui.Controls.Placement[0].Area.Offset.InPlaceScale(1 / (gui.Zoom.DPI.x * gui.Zoom.ZoomLevel), 1 / (gui.Zoom.DPI.y * gui.Zoom.ZoomLevel));
 	gui.Controls.SetUpdated(0, false);
+	if_fail_fe(::llc::controlToFront(gui, 0));
 	if(input.ButtonDown(0) && gui.Controls.Cursors.size())
 		gui.Controls.Cursors[0].DragOrigin = gui.Controls.Placement[0].Area.Offset;
-	gui.CursorPos = input.MouseCurrent.Position.f2();
+	gui.CursorPos = cursorPosition.f2();
 	for(::llc::u2_t iControl = 0, countControls = rootControlsToProcess.size(); iControl < countControls; ++iControl) {
 		if(::llc::controlHidden(gui, rootControlsToProcess[iControl]))
 			continue;

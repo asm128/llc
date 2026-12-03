@@ -37,9 +37,11 @@ namespace llc
 		n2u1_t						LastSize			= {};
 		n2f2_t						CursorPos			= {};
 		SControlTable				Controls			= {};
+		acid						RootControls		= {};
 		pobj<SGUIColors>		Colors;
 		// Font
 		apobj<SRasterFont>	Fonts				= {};
+		apobj<img8bgra>		Images				= {};
 
 		SGUIZoom						LastZoom			= {};
 		SGUIZoom						Zoom				= {};
