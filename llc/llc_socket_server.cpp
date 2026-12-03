@@ -220,6 +220,9 @@ sttc	::llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::l
 		pClient->FirstPing		= ::llc::timeCurrentInUs();
 		if(INVALID_SOCKET == acceptedSocket) {
 			if_true_vef(-1, INVALID_SOCKET == (pSocket->Socket.Handle = socket(AF_INET, SOCK_DGRAM, 0)), "%s", "Could not create socket.");
+			sockaddr_in localAddress = {};
+			if_fail_fe(::llc::tcpipAddressToSockaddr(serverInstance.Address.IP, 0, localAddress));
+			if_fail_fef(::bind(pSocket->Socket, (sockaddr*)&localAddress, sizeof(localAddress)), "%s", "Could not bind connection to server address.");
 		}
 		else
 			pSocket->Socket.Handle	= acceptedSocket;

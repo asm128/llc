@@ -179,6 +179,7 @@ namespace llc
         n2cid				            AttachSizeToControl	= {-1, -1};
         n2<bool>				        AttachSizeToText	= {};
         rectcid				            DockToControl		= {-1, -1, -1, -1};
+        rectcid                             LockToControl       = {-1, -1, -1, -1};
         minmax2s1_t			            SizeMinMax			= {{}, {0x7FFF, 0x7FFF}};
     };
 

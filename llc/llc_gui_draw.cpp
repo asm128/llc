@@ -7,40 +7,21 @@
 #include "llc_view_color.h"
 
 tplt<tpnm _tCoord, tpnm _tColor>
-sttc ::llc::err_t drawRectangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::rect2<_tCoord> & rectangle) {
-	cnst ::llc::s2_t yStart = ::llc::max<::llc::s2_t>(0, rectangle.Offset.y);
-	cnst ::llc::s2_t yStop  = ::llc::min<::llc::s2_t>(target.metrics().y, (::llc::s2_t)rectangle.Offset.y + rectangle.Size.y);
-	cnst ::llc::s2_t xStart = ::llc::max<::llc::s2_t>(0, rectangle.Offset.x);
-	cnst ::llc::s2_t xStop  = ::llc::min<::llc::s2_t>(target.metrics().x, (::llc::s2_t)rectangle.Offset.x + rectangle.Size.x);
-	for(::llc::s2_t y = yStart; y < yStop; ++y)
-		for(::llc::s2_t x = xStart; x < xStop; ++x)
-			target[y][x] = color;
-	rtrn (yStop - yStart) * (xStop - xStart);
+sttc ::llc::err_t drawRectangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::rect2<_tCoord> & rectangle, cnst ::llc::rect2s2_t & clip) {
+	cnst ::llc::rect2s2_t bounds = rectangle.s2().Intersection(clip).Intersection({{}, target.metrics().s2()});
+	::llc::n2s2_t{1, bounds.Size.y}.for_each([&](cnst ::llc::n2s2_t & row) { target[bounds.Offset.y + row.y].fill(color, bounds.Offset.x, bounds.Offset.x + bounds.Size.x); });
+	rtrn bounds.Size.Area();
 }
 
 tplt<tpnm _tCoord, tpnm _tColor>
-sttc ::llc::err_t drawControlTriangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::tri2<_tCoord> & triangle) {
-	cnst ::llc::n2<int32_t> pointA = {(int32_t)triangle.A.x, (int32_t)triangle.A.y};
-	cnst ::llc::n2<int32_t> pointB = {(int32_t)triangle.B.x, (int32_t)triangle.B.y};
-	cnst ::llc::n2<int32_t> pointC = {(int32_t)triangle.C.x, (int32_t)triangle.C.y};
-	cnst ::llc::n2<int32_t> areaMin = {::llc::min(pointA.x, ::llc::min(pointB.x, pointC.x)), ::llc::min(pointA.y, ::llc::min(pointB.y, pointC.y))};
-	cnst ::llc::n2<int32_t> areaMax = {::llc::max(pointA.x, ::llc::max(pointB.x, pointC.x)), ::llc::max(pointA.y, ::llc::max(pointB.y, pointC.y))};
-	cnst int32_t xStop = ::llc::min(areaMax.x, (int32_t)target.metrics().x);
-	::llc::err_t pixelsDrawn = 0;
-	for(int32_t y = ::llc::max(areaMin.y, 0), yStop = ::llc::min(areaMax.y, (int32_t)target.metrics().y); y < yStop; ++y)
-	for(int32_t x = ::llc::max(areaMin.x, 0); x < xStop; ++x) {
-		cnst ::llc::n2<int32_t> cell = {x, y};
-		if(::llc::orient2d(::llc::line2<int32_t>{pointB, pointA}, cell) < 0
-		|| ::llc::orient2d(::llc::line2<int32_t>{pointC, pointB}, cell) < 0
-		|| ::llc::orient2d(::llc::line2<int32_t>{pointA, pointC}, cell) < 0)
-			continue;
-		target[y][x] = color;
-		++pixelsDrawn;
-	}
-	rtrn pixelsDrawn;
+sttc ::llc::err_t drawControlTriangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::tri2<_tCoord> & triangle, cnst ::llc::rect2s2_t & clip) {
+	rtrn ::llc::rasterTriangle(target.metrics(), triangle, [&](cnst ::llc::n2u2_t & cell) -> ::llc::err_t {
+		if(!::llc::in_range(cell.s2(), clip)) rtrn 0;
+		target[cell] = color;
+		rtrn 1;
+	});
 }
-
-sttc	::llc::err_t	controlTextDraw		(::llc::SGUI & gui, int32_t iControl, ::llc::g8bgra & target, bool bDisabled)				{
+sttc	::llc::err_t	controlTextDraw		(::llc::SGUI & gui, int32_t iControl, ::llc::g8bgra & target, bool bDisabled, cnst ::llc::rect2s2_t & clip)				{
 	::llc::SControlState		& controlState		= gui.Controls.States	[iControl];
 	::llc::SControlDraw			& controlDraw		= gui.Controls.Draw	[iControl];
 	::llc::bgra					colorFace			= {0xFF, 0x00, 0xFF, 0xFF};
@@ -104,11 +85,11 @@ sttc	::llc::err_t	controlTextDraw		(::llc::SGUI & gui, int32_t iControl, ::llc::
 		if(false == textStates[iCharacter].IsSelected() && false == textStates[iCharacter].IsSwapColors())
 			continue;
 		const ::llc::rect2s1_t characterRectangle = {{(::llc::s1_t)(rectText.Offset.x + selectedFont.CharSize.x * iCharacter), rectText.Offset.y}, selectedFont.CharSize.s1()};
-		::drawRectangle(target, textStates[iCharacter].IsSwapColors() ? colorFace : colorSelectedBack, characterRectangle);
+		::drawRectangle(target, textStates[iCharacter].IsSwapColors() ? colorFace : colorSelectedBack, characterRectangle, clip);
 	}
 	if_fail_fe(llc::textLineRaster(target.metrics(), selectedFont.CharSize, rectText, selectedFont.Texture, controlText.Text, dstCoords));
-	for(::llc::u2_t iCoord = 0; iCoord < dstCoords.size(); ++iCoord) {
-		const ::llc::n2u1_t			dstCoord			= dstCoords[iCoord];
+	if_fail_fe(dstCoords.for_each([&](cnst ::llc::n2u1_t & dstCoord) {
+		if(!::llc::in_range(dstCoord.s2(), clip)) rtrn 0;
 		const ::llc::s2_t characterOffsetX = (::llc::s2_t)dstCoord.x - rectText.Offset.x;
 		const ::llc::u2_t iCharacter = 0 <= characterOffsetX && selectedFont.CharSize.x ? characterOffsetX / selectedFont.CharSize.x : controlText.Text.size();
 		::llc::bgra colorGlyph = colorFace;
@@ -119,8 +100,8 @@ sttc	::llc::err_t	controlTextDraw		(::llc::SGUI & gui, int32_t iControl, ::llc::
 				colorGlyph = colorSelectedFace;
 		}
 		target[dstCoord.y][dstCoord.x] = colorGlyph;
-		//::llc::drawPixelLight(target, dstCoords[iCoord], colorFace, controlState.Pressed ? 0.75f : 0.5f, controlState.Pressed ? 1.0f : 0.95);
-	}
+		rtrn 0;
+	}));
 	return 0;
 }
 sttc	::llc::GUI_CONTROL_PALETTE	paletteIndexFromState	(bool disabled, const ::llc::SControlState & controlState)					{
@@ -183,7 +164,7 @@ sttc	::llc::err_t	fillColorTable					(::llc::SGUI & gui, ::llc::cid_t iControl, 
 
 	return 0;
 }
-sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::g8bgra & target)					{
+sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::g8bgra & target, cnst ::llc::rect2s2_t & clip)					{
 	::llc::bgra					colors[::llc::GUI_CONTROL_AREA_OLD_COUNT]	= {}; // -- Fill color table
 	const bool					disabled						= ::llc::controlDisabled(gui, iControl);
 	const ::llc::SControlArea	& controlMetrics				= gui.Controls.Area[iControl];
@@ -194,10 +175,10 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		for(::llc::u2_t iElement = 0; iElement < ::llc::GUI_CONTROL_AREA_OLD_COUNT; ++iElement) {
 			if( iElement == ::llc::GUI_CONTROL_AREA_OLD_CLIENT
 			 || (controlDraw.NoBorder && iElement != ::llc::GUI_CONTROL_AREA_OLD_BACKGROUND)
-			 || (controlDraw.NoClient && iElement == ::llc::GUI_CONTROL_AREA_OLD_BACKGROUND)
+			 || ((controlDraw.NoClient || !::llc::bit_true(gui.Controls.States[iControl].Mask, ::llc::GUI_CONTROL_FLAG_DrawClient)) && iElement == ::llc::GUI_CONTROL_AREA_OLD_BACKGROUND)
 			)
 				continue;
-			::drawRectangle(target, colors[iElement], controlMetrics.Rectangles[iElement]);
+			::drawRectangle(target, colors[iElement], controlMetrics.Rectangles[iElement], clip);
 		}
 	}
 	int32_t						colorIndices [8]				=
@@ -212,7 +193,7 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		};
 	if(false == controlDraw.NoBorder && ::llc::controlNCSpacing(gui.Controls.Placement[iControl]).Area()) {
 		for(::llc::u2_t iTri = 0; iTri < 8; ++iTri)
-			::drawControlTriangle(target, colors[colorIndices[iTri]], controlMetrics.Triangles[iTri]);
+			::drawControlTriangle(target, colors[colorIndices[iTri]], controlMetrics.Triangles[iTri], clip);
 	}
 
 	const ::llc::SControlImage	& controlImage			= gui.Controls.Images[iControl];
@@ -223,7 +204,7 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		rectImage.Offset		+= controlMetrics.Client.Global.Offset;
 		if(controlState.IsHovered())
 			rectImage.Offset		+= {1, 1};
-		cnst ::llc::rect2s1_t	& client				= controlMetrics.Client.Global;
+		cnst ::llc::rect2s1_t	& client				= controlMetrics.Client.Global.Intersection(clip.s1());
 		if(0 == controlImage.ImageInvertY)
 			::llc::grid_copy_blend(target, controlImage.Image, client, rectImage, controlImage.ImageOffset);
 		else {
@@ -234,16 +215,17 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 		}
 	}
 
-	if_true_e(::llc::failed(::controlTextDraw(gui, iControl, target, disabled)));
+	if_true_e(::llc::failed(::controlTextDraw(gui, iControl, target, disabled, clip)));
 	return 0;
 }
-::llc::err_t			llc::controlDrawHierarchy		(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::g8bgra target)								{
+::llc::err_t			llc::controlDrawHierarchy		(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::g8bgra target, cnst ::llc::rect2s2_t & clip)								{
 	if_fail_fef(llc::controlInvalid(gui, iControl), "Invalid control id: %u.", iControl);
 	if(false == ::llc::controlHidden(gui, iControl)) {
-		if_fail_fe(::actualControlDraw(gui, iControl, target));
+		cnst ::llc::rect2s2_t bounds = clip.Intersection(gui.Controls.Area[iControl].Total.Global.s2()).Intersection({{}, target.metrics().s2()});
+		if(!bounds.Size.Area()) rtrn 0;
+		if_fail_fe(::actualControlDraw(gui, iControl, target, bounds));
 		::llc::vccid				children						= gui.Controls.Children[iControl];
-		for(::llc::u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild)
-			if_fail_fe(llc::controlDrawHierarchy(gui, children[iChild], target));
+		if_fail_fe(children.for_each([&](::llc::cid_t child) { rtrn llc::controlDrawHierarchy(gui, child, target, bounds); }));
 	}
 	return 0;
 }
