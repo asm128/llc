@@ -4,6 +4,8 @@
 #include "llc_base64.h"
 #include "llc_rect_align.h"
 #include "llc_apod_color.h"
+#include "llc_geometry.h"
+#include "llc_bitmap_target.h"
 
 
 sttc	::llc::err_t	paletteSetupDefault			(::llc::a8bgra & palette, const ::llc::view<const ::llc::bgra> & colors, ::llc::u2_t iShades)	{
@@ -237,7 +239,31 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 
 	if(0 == gui.Controls.States.size()) {
 		if_fail_fe(::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors));
-		gui.Controls.SetHidden(0, true);
+		gui.Controls.Placement[0].Area.Size = {24, 32};
+		gui.Controls.Placement[0].Margin = {};
+		gui.Controls.Placement[0].Border = {};
+		gui.Controls.States[0].Mask = (::llc::GUI_CONTROL_FLAG)(::llc::GUI_CONTROL_FLAG_Hidden | ::llc::GUI_CONTROL_FLAG_Updated);
+		::llc::SControlImage & image = gui.Controls.Images[0];
+		if_fail_fe(image.Temp.resize(::llc::n2u2_t{24, 32}));
+		image.Temp.Color.Texels.fill({0, 0, 0, 0});
+		::llc::SGeometryBuffers geometry;
+		::llc::SParamsCylinderWall shape;
+		shape.CellCount = {4, 1};
+		shape.Radius = {0, 7};
+		shape.Height = 18;
+		if_fail_fe(::llc::geometryBuildCylinderWall(geometry, shape));
+		shape.Origin = {0, -17, 0};
+		shape.Radius = {2, 2};
+		shape.Height = 10;
+		if_fail_fe(::llc::geometryBuildCylinderWall(geometry, shape));
+		if_fail_fe(geometry.PositionIndices.enumerate([&](::llc::u2_t i, ::llc::u2_t) -> ::llc::err_t {
+			if(i % 3) rtrn 0;
+			cnst auto project = [&](::llc::u2_t index) { cnst auto & p = geometry.Positions[index]; rtrn ::llc::n2s2_t{(::llc::s2_t)(p.x + p.y * .5f), (::llc::s2_t)p.y}; };
+			cnst ::llc::u0_t shade = (::llc::u0_t)(192 + (i / 6 % 2) * 63);
+			rtrn ::llc::drawTriangle(image.Temp.Color.View, ::llc::bgra{shade, shade, shade, 255}, ::llc::tri2s2_t{project(geometry.PositionIndices[i]), project(geometry.PositionIndices[i + 1]), project(geometry.PositionIndices[i + 2])});
+		}));
+		image.Image = image.Temp.Color.View;
+		image.ImageAlign = ::llc::ALIGN_TOP_LEFT;
 	}
 	if(0 == gui.Controls.Cursors.size())
 		if_fail_fe(gui.Controls.Cursors.push_back({}));
@@ -601,9 +627,11 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 	}
 
 	gui.Controls.Placement[0].Area.Offset = input.MouseCurrent.Position.s1();
+	gui.Controls.Placement[0].Area.Offset.InPlaceScale(1 / (gui.Zoom.DPI.x * gui.Zoom.ZoomLevel), 1 / (gui.Zoom.DPI.y * gui.Zoom.ZoomLevel));
+	gui.Controls.SetUpdated(0, false);
 	if(input.ButtonDown(0) && gui.Controls.Cursors.size())
 		gui.Controls.Cursors[0].DragOrigin = gui.Controls.Placement[0].Area.Offset;
-	gui.CursorPos = gui.Controls.Placement[0].Area.Offset.f2();
+	gui.CursorPos = input.MouseCurrent.Position.f2();
 	for(::llc::u2_t iControl = 0, countControls = rootControlsToProcess.size(); iControl < countControls; ++iControl) {
 		if(::llc::controlHidden(gui, rootControlsToProcess[iControl]))
 			continue;
