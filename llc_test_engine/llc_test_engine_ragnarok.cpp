@@ -3,6 +3,7 @@
 #include "llc_apod_serialize.h"
 #include "llc_file.h"
 #include "llc_ro_map.h"
+#include "llc_ro_gnd.h"
 
 GDEFINE_ENUM_TYPE(RAGNAROK_GAT_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(RAGNAROK_GAT_RESULT, FIXTURE			, 1, "The in-memory GAT fixture could not be assembled.");
@@ -29,7 +30,7 @@ sttc ::llc::err_t gatFixture(::llc::au0_t & bytes, ::llc::SROGATTile (&tiles)[2]
 	if_fail_fe(bytes.append(GAT_MAGIC));
 	if_fail_fe(::llc::savePOD(bytes, version));
 	if_fail_fe(::llc::savePOD(bytes, dimensions));
-	return bytes.append(::llc::view<cnst ::llc::SROGATTile>{tiles}.cu8());
+	return bytes.append(::llc::view<cnst ::llc::SROGATTile>{tiles}.as<cnst ::llc::u0_t>());
 }
 
 sttc ::llc::err_t gatSentinel(::llc::SROGAT & output) {
@@ -127,6 +128,7 @@ GDEFINE_ENUM_VALUED(RAGNAROK_GND_RESULT, CORPUS_FILE		, 15, "A real GND corpus f
 GDEFINE_ENUM_VALUED(RAGNAROK_GND_RESULT, CORPUS_LOAD		, 16, "A real GND corpus fixture could not be decoded completely.");
 GDEFINE_ENUM_VALUED(RAGNAROK_GND_RESULT, CORPUS_LAYOUT	, 17, "A real GND corpus fixture produced unexpected metadata or section counts.");
 GDEFINE_ENUM_VALUED(RAGNAROK_GND_RESULT, CORPUS_REUSE	, 18, "A smaller real GND load did not reuse allocations retained from the larger corpus fixture.");
+GDEFINE_ENUM_VALUED(RAGNAROK_GND_RESULT, GEOMETRY		, 19, "The recovered GND geometry must preserve texture/direction grouping and tile vertex mappings.");
 
 stxp ::llc::u0_t GND_MAGIC[] = {'G', 'R', 'G', 'N'};
 
@@ -273,6 +275,14 @@ sttc bool gndIsSentinel(cnst ::llc::SROGND & output) {
 			|| loaded.Lightmaps[0].Brightness[0][0] != 17 || loaded.Lightmaps[0].Brightness[7][7] != 29 || loaded.Lightmaps[0].ColorRGB[0][0] != ::llc::n3u0_t{1, 2, 3} || loaded.Lightmaps[0].ColorRGB[7][7] != ::llc::n3u0_t{4, 5, 6}));
 		LLC_TEST_CHECK(errors, RAGNAROK_GND_RESULT_SKINS, loaded.Skins.size() != 1 || loaded.Skins[0].U[1] != 1 || loaded.Skins[0].V[2] != 1 || loaded.Skins[0].TextureIndex != 0 || loaded.Skins[0].LightmapIndex != 0 || loaded.Skins[0].Color != 0xAABBCCDDU);
 		LLC_TEST_CHECK(errors, RAGNAROK_GND_RESULT_TILES, loaded.Tiles.size() != 1 || loaded.Tiles[0].Height[0] != 1 || loaded.Tiles[0].Height[3] != 4 || loaded.Tiles[0].SkinIndexTop != 0 || loaded.Tiles[0].SkinIndexRight != -1 || loaded.Tiles[0].SkinIndexFront != -1 || loaded.Tiles[0].Flags != (iFixture ? 0 : 0x1234));
+		::llc::SModelGND model;
+		LLC_TEST_REQUIRE(errors, RAGNAROK_GND_RESULT_GEOMETRY, ::llc::failed(::llc::gndGenerateModel(loaded, model)));
+		LLC_TEST_REQUIRE(errors, RAGNAROK_GND_RESULT_GEOMETRY, (model.Nodes.size() != ::llc::TILE_FACE_FACING_COUNT || model.TileMapping.metrics() != ::llc::n2u2_t{1, 1}));
+		cnst ::llc::SGeometryBuffers & top = model.Nodes[::llc::TILE_FACE_FACING_TOP];
+		cnst ::llc::STileMapping & mapping = model.TileMapping.View[0][0];
+		LLC_TEST_CHECK(errors, RAGNAROK_GND_RESULT_GEOMETRY, (top.Positions.size() != 4 || top.Normals.size() != 4 || top.TextureCoords.size() != 4 || top.PositionIndices.size() != 6
+			|| top.Positions[0] != ::llc::n3f2_t{0, .1f, 0} || top.Positions[3] != ::llc::n3f2_t{1, .4f, 1}
+			|| mapping.SubsetIndexTop != 0 || mapping.VerticesTop[0] != 0 || mapping.VerticesTop[3] != 3));
 	}
 
 	::llc::SROGND corpusLoaded;

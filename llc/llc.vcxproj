@@ -90,6 +90,7 @@
     <ClInclude Include="llc_axis.h" />
     <ClInclude Include="llc_base64.h" />
     <ClInclude Include="llc_bit.h" />
+    <ClInclude Include="llc_bitmap_file.h" />
     <ClInclude Include="llc_bitmap_target.h" />
     <ClInclude Include="llc_block.h" />
     <ClInclude Include="llc_block_container_nts.h" />
@@ -454,6 +455,7 @@
     </ClCompile>
     <ClCompile Include="llc_noise.cpp" />
     <ClCompile Include="llc_parse.cpp" />
+    <ClCompile Include="llc_bitmap_file.cpp" />
     <ClCompile Include="llc_png.cpp" />
     <ClCompile Include="llc_png_write.cpp" />
     <ClCompile Include="llc_rsa.cpp">

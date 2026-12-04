@@ -207,6 +207,9 @@
     <ClInclude Include="llc_bit.h">
       <Filter>base</Filter>
     </ClInclude>
+    <ClInclude Include="llc_bitmap_file.h">
+      <Filter>image</Filter>
+    </ClInclude>
     <ClInclude Include="llc_bitmap_target.h">
       <Filter>raster</Filter>
     </ClInclude>
@@ -1051,6 +1054,9 @@
     </ClCompile>
     <ClCompile Include="llc_path.cpp">
       <Filter>file</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_bitmap_file.cpp">
+      <Filter>image</Filter>
     </ClCompile>
     <ClCompile Include="llc_png.cpp">
       <Filter>image</Filter>

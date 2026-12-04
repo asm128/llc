@@ -141,6 +141,9 @@
     <ClInclude Include="llc_ro_map.h">
       <Filter>ragnarok</Filter>
     </ClInclude>
+    <ClInclude Include="llc_gnd_geometry.h">
+      <Filter>ragnarok</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="llc_engine.cpp">
@@ -204,6 +207,9 @@
       <Filter>ragnarok</Filter>
     </ClCompile>
     <ClCompile Include="llc_ro_gnd.cpp">
+      <Filter>ragnarok</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gnd_geometry.cpp">
       <Filter>ragnarok</Filter>
     </ClCompile>
     <ClCompile Include="llc_ro_map.cpp">
