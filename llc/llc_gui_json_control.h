@@ -6,6 +6,7 @@
 nmsp llc
 {
 	err_t json(cnst SControlState & input, asc_t & output);
+	err_t json(SControlState & output, vcst_c & input);
 } // nmsp
 
 #endif // LLC_GUI_JSON_CONTROL_H

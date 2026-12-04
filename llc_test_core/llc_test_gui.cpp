@@ -1145,6 +1145,11 @@ sttc ::llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(state, output));
 	::llc::vcst_t actual = {output.begin(), output.size()};
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, actual != "{}");
+	::llc::SControlState restored = {};
+	restored.Parent = 7;
+	restored.Flag = ::llc::GUI_CONTROL_FLAG_Selected;
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(restored, actual));
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, restored.Parent != state.Parent || restored.Flag != state.Flag || restored.Mask != state.Mask);
 	output.clear();
 	state.Parent = 3;
 	state.Flag = (::llc::GUI_CONTROL_FLAG)(::llc::GUI_CONTROL_FLAG_Hidden | ::llc::GUI_CONTROL_FLAG_Dragging);
@@ -1156,6 +1161,12 @@ sttc ::llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(state, output));
 	actual = {output.begin(), output.size()};
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, actual != "{\"Parent\":3,\"Flag\":[\"HIDDEN\",\"DRAGGING\"],\"Mask\":65534}");
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(restored, actual));
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, restored.Parent != state.Parent || restored.Flag != state.Flag || restored.Mask != state.Mask);
+	::llc::asc_t roundTrip;
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(restored, roundTrip));
+	::llc::vcst_t roundTripText = {roundTrip.begin(), roundTrip.size()};
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, roundTripText != actual);
 	rtrn 0;
 }
 
