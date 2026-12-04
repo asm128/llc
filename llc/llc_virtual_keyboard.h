@@ -1,5 +1,5 @@
 #include "llc_event_input.h"
-#include "llc_gui_control_flag.h"
+#include "llc_gui_control_state.h"
 #include "llc_system_key.h"
 
 #ifndef LLC_VIRTUAL_KEYBOARD_H_23627
