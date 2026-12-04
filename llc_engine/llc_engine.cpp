@@ -3,6 +3,174 @@
 #include "llc_ascii_color.h"
 #include "llc_geometry_lh.h"
 #include "llc_engine_shader.h"
+#include "llc_stl.h"
+#include "llc_file.h"
+#include "llc_path.h"
+#include "llc_json.h"
+#include "llc_stdstring.h"
+
+#define llc_model_info_printf(...) // info_printf
+
+// Same tokenization and numeric facilities as the retained OBJ reader.
+tplt<tpnm TCallback>
+sttc llc::err_t modelLines(llc::vcst_t text, const TCallback & callback) {
+	llc::aobj<llc::vcst_t> lines, words, fields, parts;
+	if_fail_fe(llc::split(text, '\n', lines));
+	rtrn lines.for_each([&](llc::vcst_t line) -> llc::err_t {
+		llc::trim(line);
+		if(!line.size() || line[0] == '#') rtrn 0;
+		if_fail_fe(llc::clear(words, fields));
+		if_fail_fe(llc::split(line, ' ', words));
+		if_fail_fe(words.for_each([&](llc::vcst_t word) -> llc::err_t {
+			if_fail_fe(parts.clear());
+			if_fail_fe(llc::split(word, '\t', parts));
+			rtrn parts.for_each([&](llc::vcst_t part) -> llc::err_t {
+				llc::trim(part);
+				rtrn part.size() ? fields.push_back(part) : 0;
+			});
+		}));
+		llc_model_info_printf("%.*s", LLC_VIEW_ARGS(line));
+		rtrn fields.size() ? callback(fields) : 0;
+	});
+}
+
+llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
+	if_true_fe(fileName.size() < 4);
+	vcst_t suffix;
+	if_fail_fe(fileName.slice(suffix, fileName.size() - 4));
+	string extension = suffix;
+	tolower(extension);
+	if_true_fef(extension != ".stl" && extension != ".obj", "Unsupported model: %.*s", LLC_VIEW_ARGS(fileName));
+	aobj<SGeometryBuffers> geometry;
+	apod<bgra> colors;
+	minmax<n3f2_t> bounds = {};
+	auto triangleAdd = [&](const SSTLTriangle & triangle, bgra color) -> err_t {
+		err_t group = colors.find(color);
+		if(group < 0) {
+			if_fail_fe(group = colors.push_back(color));
+			if_fail_fe(geometry.push_back({}));
+		}
+		auto & mesh = geometry[group];
+		const n3f2_t vertices[] = {triangle.Triangle.A, triangle.Triangle.C, triangle.Triangle.B};
+		rtrn view<const n3f2_t>{vertices}.for_each([&](const n3f2_t & vertex) -> err_t {
+			const n3f2_t position = {vertex.x, vertex.z, vertex.y};
+			bounds.Min.x = min(bounds.Min.x, position.x); bounds.Max.x = max(bounds.Max.x, position.x);
+			bounds.Min.y = min(bounds.Min.y, position.y); bounds.Max.y = max(bounds.Max.y, position.y);
+			bounds.Min.z = min(bounds.Min.z, position.z); bounds.Max.z = max(bounds.Max.z, position.z);
+			if_fail_fe(mesh.PositionIndices.push_back(mesh.Positions.size()));
+			if_fail_fe(mesh.Positions.push_back(position));
+			if_fail_fe(mesh.Normals.push_back({triangle.Normal.x, triangle.Normal.z, triangle.Normal.y}));
+			rtrn mesh.TextureCoords.push_back({});
+		});
+	};
+	if(extension == ".stl") {
+		SSTLFile file;
+		if_fail_fe(stlFileLoad(fileName, file));
+		if_fail_fe(file.Triangles.for_each([&](const SSTLTriangle & triangle) { rtrn triangleAdd(triangle, bgra{0xFFC0C0C0}); }));
+	}
+	else {
+		string raw;
+		if_fail_fe(fileToMemory(fileName, raw));
+		lmpod<vcst_t, bgra> materials;
+		SJSONReader reader;
+        SJSONParseOptions numberOptions = JSON_PARSE_LLC;
+        numberOptions.Clear(JSON_PARSE_OPTION_BUILD_TREE);
+		auto decimal = [&](vcst_t text, f2_t & value) -> err_t {
+			if_fail_fe(reader.Reset());
+			if_fail_fe(jsonParse(reader, text, numberOptions));
+			rtrn jsonObjectGetDecimal(reader, 0, value);
+		};
+		auto vectorRead = [&](const aobj<vcst_t> & fields, n3f2_t & value) -> err_t {
+			if_true_fe(fields.size() < 4);
+			if_fail_fe(decimal(fields[1], value.x));
+			if_fail_fe(decimal(fields[2], value.y));
+			rtrn decimal(fields[3], value.z);
+		};
+		if_fail_fe(::modelLines(raw, [&](const aobj<vcst_t> & fields) -> err_t {
+			if(fields[0] != "mtllib") rtrn 0;
+			if_true_fe(fields.size() != 2);
+			vcst_t folder; string materialPath, materialText;
+			if_fail_fe(pathDirectory(fileName, folder));
+			if_fail_fe(pathNameCompose(folder, fields[1], materialPath));
+			if_fail_fe(fileToMemory(materialPath, materialText));
+			err_t current = -1;
+			rtrn ::modelLines(materialText, [&](const aobj<vcst_t> & values) -> err_t {
+				if(values[0] == "newmtl") {
+					if_true_fe(values.size() != 2);
+					if_fail_fe(current = materials.push_back(label(values[1]), bgra{0xFFC0C0C0}));
+				}
+				else if(values[0] == "Kd") {
+					if_fail_fe(current);
+					n3f2_t color;
+					if_fail_fe(vectorRead(values, color));
+					materials.Values[current] = rgbaf{color.x, color.y, color.z, 1};
+				}
+				rtrn 0;
+			});
+		}));
+		an3f2_t positions;
+		bgra color = {0xFFC0C0C0};
+		if_fail_fe(::modelLines(raw, [&](const aobj<vcst_t> & fields) -> err_t {
+			if(fields[0] == "usemtl") {
+				if_true_fe(fields.size() != 2);
+				const err_t material = materials.Keys.find(fields[1]);
+				if_fail_fe(material);
+				color = materials.Values[material];
+			}
+			else if(fields[0] == "v") {
+				n3f2_t position;
+				if_fail_fe(vectorRead(fields, position));
+				rtrn positions.push_back(position);
+			}
+			else if(fields[0] == "f") {
+				if_true_fef(fields.size() != 4, "%s", "Only triangular OBJ faces are supported.");
+				SSTLTriangle triangle;
+				view<n3f2_t> vertices = {&triangle.Triangle.A, 3};
+				if_fail_fe(vertices.enumerate([&](u2_t axis, n3f2_t & vertex) -> err_t {
+					u2_t index;
+					if_fail_fe(reader.Reset());
+					if_fail_fe(jsonParse(reader, fields[1 + axis], numberOptions));
+					if_fail_fe(jsonObjectGetInteger(reader, 0, index));
+					if_true_fe(!index || index > positions.size());
+					vertex = positions[index - 1];
+					rtrn 0;
+				}));
+				triangle.Normal = (triangle.Triangle.B - triangle.Triangle.A).Cross(triangle.Triangle.C - triangle.Triangle.A);
+				triangle.Normal.Normalize();
+				rtrn triangleAdd(triangle, color);
+			}
+			rtrn 0;
+		}));
+	}
+	if_true_fe(!geometry.size());
+	const n3f2_t center = (bounds.Min + bounds.Max) * .5;
+	const n3f2_t halfSizes = (bounds.Max - bounds.Min) * .5;
+	err_t root;
+	if_fail_fe(root = Entities.Create());
+	Entities.Names[root] = label(fileName);
+	lmpod<u2_t, u2_t> meshes;
+	if_fail_fe(geometry.enumerate([&](u2_t group, SGeometryBuffers & mesh) -> err_t {
+		if_fail_fe(mesh.Positions.for_each([&](n3f2_t & position) -> err_t { position -= center; rtrn 0; }));
+		err_t entity;
+		if_fail_fe(entity = CreateEntityFromGeometry(Entities.Names[root], halfSizes, true, group, meshes,
+			[&](SGeometryBuffers & target) -> err_t {
+				if_fail_fe(target.Positions.append(mesh.Positions));
+				if_fail_fe(target.Normals.append(mesh.Normals));
+				if_fail_fe(target.TextureCoords.append(mesh.TextureCoords));
+				rtrn target.PositionIndices.append(mesh.PositionIndices);
+			}));
+		if_fail_fe(SetParent(entity, root));
+		if_fail_fe(SetPhysicsActive(entity, false));
+		if_fail_fe(SetColorDiffuse(entity, colors[group]));
+		auto & skin = *Scene->Graphics->Skins[Scene->RenderNodes[GetRenderNode(entity)].Skin];
+		auto & surface = *Scene->Graphics->Surfaces[skin.Textures[0]];
+		g8bgra pixels = {(bgra*)surface.Data.begin(), surface.Desc.Dimensions.u2()};
+		rtrn pixels.fill(colors[group]);
+	}));
+	rtrn root;
+}
+
+
 
 ::llc::err_t			llc::updateEntityTransforms			
 	( ::llc::u2_t								iEntity
