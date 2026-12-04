@@ -342,6 +342,9 @@
     <ClInclude Include="llc_gui_control_state.h">
       <Filter>gui</Filter>
     </ClInclude>
+    <ClInclude Include="llc_gui_json_control.h">
+      <Filter>gui</Filter>
+    </ClInclude>
     <ClInclude Include="llc_gui_text_flag.h">
       <Filter>gui</Filter>
     </ClInclude>
@@ -1011,6 +1014,9 @@
       <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_viewport.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_json_control.cpp">
       <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_http_client.cpp">
