@@ -132,24 +132,8 @@ sttc	::llc::rgbaf	shaderSampleNearest	(const ::llc::gc8bgra & surface, const ::l
 }
 
 sttc	::llc::rgbaf	shaderSample			(const ::llc::gc8bgra & surface, const ::llc::n2f2_t & uv) {
-	const ::llc::n2u2_t		metrics					= surface.metrics();
-	if(0 == metrics.x || 0 == metrics.y)
-		return {};
-	const ::llc::n2f2_t		texel					= {uv.x * metrics.x - .5f, uv.y * metrics.y - .5f};
-	const int32_t				x0						= (int32_t)::floor(texel.x);
-	const int32_t				y0						= (int32_t)::floor(texel.y);
-	const float				factorX					= texel.x - x0;
-	const float				factorY					= texel.y - y0;
-	const auto				wrap						= [](int32_t coord, uint32_t size) { const int32_t wrapped = coord % (int32_t)size; return (uint32_t)(wrapped < 0 ? wrapped + size : wrapped); };
-	const uint32_t			x[2]						= {wrap(x0, metrics.x), wrap(x0 + 1, metrics.x)};
-	const uint32_t			y[2]						= {wrap(y0, metrics.y), wrap(y0 + 1, metrics.y)};
-	const ::llc::rgbaf		row[2]						=
-		{ ::llc::interpolate_linear(::llc::rgbaf{surface[y[0]][x[0]]}, ::llc::rgbaf{surface[y[0]][x[1]]}, factorX)
-		, ::llc::interpolate_linear(::llc::rgbaf{surface[y[1]][x[0]]}, ::llc::rgbaf{surface[y[1]][x[1]]}, factorX)
-		};
-	return ::llc::interpolate_linear(row[0], row[1], factorY);
+	return ::shaderSampleNearest(surface, uv);
 }
-
 sttc	::llc::rgbaf	shaderSampleNearest	(const ::llc::SPSIn & inPS, uint32_t iSurface, const ::llc::n2f2_t & uv) {
 	return iSurface < inPS.Surfaces.size() ? ::shaderSampleNearest(inPS.Surfaces[iSurface], uv) : ::llc::WHITE;
 }
