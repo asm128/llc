@@ -1,4 +1,4 @@
-#include "llc_gui_control_state.h"
+#include "llc_gui_control_flag.h"
 #include "llc_gui_text_flag.h"
 
 #include "llc_tri2.h"

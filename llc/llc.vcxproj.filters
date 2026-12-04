@@ -339,7 +339,7 @@
     <ClInclude Include="llc_gui_control_list.h">
       <Filter>gui</Filter>
     </ClInclude>
-    <ClInclude Include="llc_gui_control_state.h">
+    <ClInclude Include="llc_gui_control_flag.h">
       <Filter>gui</Filter>
     </ClInclude>
     <ClInclude Include="llc_gui_json_control.h">
