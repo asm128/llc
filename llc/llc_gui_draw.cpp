@@ -6,6 +6,8 @@
 #include "llc_rect_align.h"
 #include "llc_view_color.h"
 
+sttc ::llc::GUI_CONTROL_PALETTE paletteIndexFromState(bool disabled, const ::llc::SControlState & controlState);
+
 tplt<tpnm _tCoord, tpnm _tColor>
 sttc ::llc::err_t drawRectangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::rect2<_tCoord> & rectangle, cnst ::llc::rect2s2_t & clip) {
 	cnst ::llc::rect2s2_t bounds = rectangle.s2().Intersection(clip).Intersection({{}, target.metrics().s2()});
@@ -30,24 +32,14 @@ sttc	::llc::err_t	controlTextDraw		(::llc::SGUI & gui, int32_t iControl, ::llc::
 		const ::llc::SControlTheme	& theme				= (*gui.Colors->ControlThemes)[(0 == controlDraw.ColorTheme) ? gui.ThemeDefault : controlDraw.ColorTheme - 1];
 		const ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>	
 									& colorCombo		= theme.ColorCombos
-			[ bDisabled					? ::llc::GUI_CONTROL_PALETTE_DISABLED
-			: controlState.IsPressed () ? ::llc::GUI_CONTROL_PALETTE_PRESSED
-			: controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED
-			: controlState.IsHovered () ? ::llc::GUI_CONTROL_PALETTE_HOVER
-			: ::llc::GUI_CONTROL_PALETTE_NORMAL
-			];
+			[::paletteIndexFromState(bDisabled, controlState)];
 		colorFace				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_TEXT_FACE]];
 		colorBack				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_CLIENT]];
 	}
 	else {
 		const ::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT>	& colorCombo											=
 			gui.Colors->Palettes[controlDraw.Palettes
-				[ bDisabled					? ::llc::GUI_CONTROL_PALETTE_DISABLED
-				: controlState.IsPressed () ? ::llc::GUI_CONTROL_PALETTE_PRESSED
-				: controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED
-				: controlState.IsHovered () ? ::llc::GUI_CONTROL_PALETTE_HOVER
-				: ::llc::GUI_CONTROL_PALETTE_NORMAL
-				]]
+				[::paletteIndexFromState(bDisabled, controlState)]]
 				;
 		colorFace				= colorCombo[::llc::UI_CONTROL_AREA_TEXT_FACE];
 		colorBack				= colorCombo[::llc::UI_CONTROL_AREA_CLIENT];
@@ -105,10 +97,11 @@ sttc	::llc::err_t	controlTextDraw		(::llc::SGUI & gui, int32_t iControl, ::llc::
 	return 0;
 }
 sttc	::llc::GUI_CONTROL_PALETTE	paletteIndexFromState	(bool disabled, const ::llc::SControlState & controlState)					{
-	return disabled					? ::llc::GUI_CONTROL_PALETTE_DISABLED
-		: controlState.IsPressed () ? ::llc::GUI_CONTROL_PALETTE_PRESSED
+	return disabled					? (controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED_DISABLED : ::llc::GUI_CONTROL_PALETTE_DISABLED)
+		: controlState.IsDragging() ? (controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING : ::llc::GUI_CONTROL_PALETTE_DRAGGING)
+		: controlState.IsPressed () ? (controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED_PRESSED : ::llc::GUI_CONTROL_PALETTE_PRESSED)
+		: controlState.IsHovered () ? (controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED_HOVER : ::llc::GUI_CONTROL_PALETTE_HOVER)
 		: controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED
-		: controlState.IsHovered () ? ::llc::GUI_CONTROL_PALETTE_HOVER
 		: ::llc::GUI_CONTROL_PALETTE_NORMAL
 		;
 }

@@ -624,6 +624,10 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, parent < 0 || child < 0, "Parent:%i child:%i.", parent, child);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 == gui.Colors || gui.Colors->Palettes.size() < ::llc::GUI_CONTROL_PALETTE_COUNT, "%s", "Default palettes missing.");
+	cnst ::llc::bgra colorNormal = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_NORMAL]][::llc::UI_CONTROL_AREA_BACKGROUND];
+	cnst ::llc::bgra colorDragging = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_DRAGGING]][::llc::UI_CONTROL_AREA_BACKGROUND];
+	cnst ::llc::bgra colorSelectedDragging = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING]][::llc::UI_CONTROL_AREA_BACKGROUND];
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_PALETTE, colorNormal == colorDragging || colorDragging == colorSelectedDragging);
 	for(::llc::cid_t control : {parent, child}) {
 		gui.Controls.Draw[control].UseNewPalettes = true;
 		gui.Controls.Draw[control].ColorMode = ::llc::GUI_COLOR_MODE_Flat;
@@ -638,9 +642,9 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	cnst ::llc::n2u2_t targetSize = {18, 14};
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW, 0 > target.resize(targetSize), "%s", "Target resize failed.");
 	stxp ::llc::GUI_CONTROL_FLAG states[] =
-		{ {}, ::llc::GUI_CONTROL_FLAG_Hovered, ::llc::GUI_CONTROL_FLAG_Selected, ::llc::GUI_CONTROL_FLAG_Pressed, ::llc::GUI_CONTROL_FLAG_Disabled };
+		{ {}, ::llc::GUI_CONTROL_FLAG_Hovered, ::llc::GUI_CONTROL_FLAG_Selected, ::llc::GUI_CONTROL_FLAG_Pressed, ::llc::GUI_CONTROL_FLAG_Disabled, ::llc::GUI_CONTROL_FLAG_Dragging, (::llc::GUI_CONTROL_FLAG)(::llc::GUI_CONTROL_FLAG_Selected | ::llc::GUI_CONTROL_FLAG_Dragging) };
 	stxp ::llc::GUI_CONTROL_PALETTE palettes[] =
-		{ ::llc::GUI_CONTROL_PALETTE_NORMAL, ::llc::GUI_CONTROL_PALETTE_HOVER, ::llc::GUI_CONTROL_PALETTE_SELECTED, ::llc::GUI_CONTROL_PALETTE_PRESSED, ::llc::GUI_CONTROL_PALETTE_DISABLED };
+		{ ::llc::GUI_CONTROL_PALETTE_NORMAL, ::llc::GUI_CONTROL_PALETTE_HOVER, ::llc::GUI_CONTROL_PALETTE_SELECTED, ::llc::GUI_CONTROL_PALETTE_PRESSED, ::llc::GUI_CONTROL_PALETTE_DISABLED, ::llc::GUI_CONTROL_PALETTE_DRAGGING, ::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING };
 	gui.Controls.SetHidden(child, true);
 	for(::llc::u2_t iState = 0; iState < ::llc::size(states); ++iState) {
 		target.View.fill({});
@@ -716,7 +720,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	fontDefault->Texture.View[(cell.y + 1U) * fontDefault->Texture.Pitch + cell.x + 1U] = true;
 	gui.SelectedFont = 0;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_PALETTE, 0 == gui.Colors.create() || 0 > gui.Colors->Palettes.resize(::llc::GUI_CONTROL_PALETTE_COUNT), "%s", "Palette allocation failed.");
-	cnst ::llc::bgra colors[] = {{11, 12, 13, 0xFF}, {21, 22, 23, 0xFF}, {31, 32, 33, 0xFF}, {41, 42, 43, 0xFF}, {51, 52, 53, 0xFF}, {61, 62, 63, 0xFF}, {71, 72, 73, 0xFF}, {81, 82, 83, 0xFF}, {91, 92, 93, 0xFF}, {101, 102, 103, 0xFF}};
+	cnst ::llc::bgra colors[] = {{11, 12, 13, 0xFF}, {21, 22, 23, 0xFF}, {31, 32, 33, 0xFF}, {41, 42, 43, 0xFF}, {51, 52, 53, 0xFF}, {61, 62, 63, 0xFF}, {71, 72, 73, 0xFF}, {81, 82, 83, 0xFF}, {91, 92, 93, 0xFF}, {101, 102, 103, 0xFF}, {111, 112, 113, 0xFF}, {121, 122, 123, 0xFF}};
 	static_assert(::llc::size(colors) == ::llc::GUI_CONTROL_PALETTE_COUNT);
 	for(::llc::u0_t iState = 0; iState < ::llc::GUI_CONTROL_PALETTE_COUNT; ++iState) {
 		gui.Controls.Draw[control].Palettes[iState] = iState;

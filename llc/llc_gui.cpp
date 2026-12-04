@@ -41,6 +41,8 @@ sttc	::llc::err_t	paletteSetupDefault			(::llc::a8bgra & palette, const ::llc::v
 sttc	::llc::err_t	themeSetupDefault						(const ::llc::view<const ::llc::bgra> & palette, int32_t iColor, ::llc::SControlTheme & theme, ::llc::u2_t iShades)	{
 	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboDisabled									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_DISABLED	]	= {};
 	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboPressed 									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_PRESSED	]	= {};
+	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboDragging									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_DRAGGING	]	= {};
+	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboSelectedDragging							= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING] = {};
 	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboSelected									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_SELECTED	]	= {};
 	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboHover 										= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_HOVER	]	= {};
 	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboNormal										= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_NORMAL	]	= {};
@@ -48,6 +50,8 @@ sttc	::llc::err_t	themeSetupDefault						(const ::llc::view<const ::llc::bgra> &
 	//const int32_t														colorBase												= iColor / iShades;
 	const int32_t														colorShade												= iColor % iShades;
 	const int32_t														colorText												= (::llc::ASCII_COLOR_WHITE * iShades);
+	const int32_t														colorDragging											= iColor + ((colorShade < (int32_t)iShades / 2) ? 1 : -1);
+	const int32_t														draggingShade											= colorDragging % iShades;
 
 	colorComboDisabled	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= iColor;//(colorShade > 7) ? iColor : iColor;
 	colorComboDisabled	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (colorShade > 7) ? iColor - 1 : iColor + 1;
@@ -62,6 +66,12 @@ sttc	::llc::err_t	themeSetupDefault						(const ::llc::view<const ::llc::bgra> &
 	colorComboPressed 	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= (colorShade > 7) ? iColor - 3 : iColor + 3;
 	colorComboPressed 	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= (colorShade > 7) ? iColor - 3 : iColor + 3;
 	colorComboPressed 	[::llc::UI_CONTROL_AREA_TEXT_FACE		]	= (colorShade > 7) ? colorText + 7 : colorText + 9;
+	colorComboDragging	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= colorDragging;
+	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (draggingShade > 7) ? colorDragging - 3 : colorDragging + 3;
+	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_TOP	]	= colorComboDragging[::llc::UI_CONTROL_AREA_BORDER_LEFT];
+	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= colorComboDragging[::llc::UI_CONTROL_AREA_BORDER_LEFT];
+	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= colorComboDragging[::llc::UI_CONTROL_AREA_BORDER_LEFT];
+	colorComboDragging	[::llc::UI_CONTROL_AREA_TEXT_FACE	]	= colorComboPressed[::llc::UI_CONTROL_AREA_TEXT_FACE];
 //
 	colorComboSelected	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= (colorShade > 7) ? colorText - 7 : colorText + 9;
 	colorComboSelected	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (colorShade > 7) ? colorText - 7 : colorText + 9;
@@ -88,8 +98,12 @@ sttc	::llc::err_t	themeSetupDefault						(const ::llc::view<const ::llc::bgra> &
 	colorComboDisabled	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboDisabled	[::llc::UI_CONTROL_AREA_BACKGROUND];
 	colorComboPressed 	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboPressed		[::llc::UI_CONTROL_AREA_BACKGROUND];
 	colorComboPressed 	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboPressed 	[::llc::UI_CONTROL_AREA_BACKGROUND];
+	colorComboDragging	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND]	= colorComboDragging[::llc::UI_CONTROL_AREA_BACKGROUND];
+	colorComboDragging	[::llc::UI_CONTROL_AREA_CLIENT]		= colorComboDragging[::llc::UI_CONTROL_AREA_BACKGROUND];
 	colorComboSelected	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboSelected	[::llc::UI_CONTROL_AREA_BACKGROUND];
 	colorComboSelected	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboSelected	[::llc::UI_CONTROL_AREA_BACKGROUND];
+	colorComboSelectedDragging = colorComboDragging;
+	colorComboSelectedDragging[::llc::UI_CONTROL_AREA_TEXT_FACE] = colorComboSelected[::llc::UI_CONTROL_AREA_TEXT_FACE];
 	colorComboHover 	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboHover		[::llc::UI_CONTROL_AREA_BACKGROUND];
 	colorComboHover 	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboHover 		[::llc::UI_CONTROL_AREA_BACKGROUND];
 	colorComboNormal	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboNormal		[::llc::UI_CONTROL_AREA_BACKGROUND];
@@ -192,6 +206,21 @@ sttc	::llc::err_t	uiColorsSetupDefault (::llc::SGUIColors & guiColors) {
 	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_PRESSED		]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
 	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_ACTION				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
 	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_OUTDATED				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
+	const auto shadeFrom = [&](::llc::GUI_CONTROL_PALETTE source, ::llc::u2_t shade, ::llc::GUI_CONTROL_PALETTE target) -> ::llc::err_t {
+		::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT> shaded = {};
+		::llc::u2_t iArea = 0;
+		const auto & base = guiColors.Palettes[guiColors.DefaultColors[source]];
+		::llc::view<::llc::bgra> shadedView = shaded;
+		if_fail_fe(shadedView.for_each([&](::llc::bgra & output) -> ::llc::err_t {
+			output = ::llc::rgbaf(base[iArea]) / 16.0f * (16.0f - shade);
+			output.a = base[iArea++].a;
+			return 0;
+		}));
+		guiColors.DefaultColors[target] = (::llc::u1_t)guiColors.Palettes.push_back(shaded);
+		return 0;
+	};
+	if_fail_fe(shadeFrom(::llc::GUI_CONTROL_PALETTE_NORMAL, 1, ::llc::GUI_CONTROL_PALETTE_DRAGGING));
+	if_fail_fe(shadeFrom(::llc::GUI_CONTROL_PALETTE_DRAGGING, 8, ::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING));
 	return 0;
 }
 

@@ -79,7 +79,9 @@ namespace llc
     GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_PRESSED	, 7);
     GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, ACTION				, 8);
     GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, OUTDATED			, 9);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, COUNT				, 10);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, DRAGGING			, 10);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_DRAGGING	, 11);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, COUNT				, 12);
     
 
     struct SControlDraw {
@@ -92,7 +94,7 @@ namespace llc
 
         int16_t			ColorTheme			= 0;
         asts1_t<GUI_CONTROL_PALETTE_COUNT>	
-                        Palettes			= {{0, 1, 2, 3, 4, 5, 6, 7, 8, 9,}};
+                        Palettes			= {{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,}};
     };
 
     enum CONTROL_AREA_BASE : u0_t 
