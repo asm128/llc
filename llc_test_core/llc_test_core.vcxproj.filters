@@ -93,6 +93,9 @@
     <ClCompile Include="llc_test_gui.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="llc_test_gui_image.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="llc_test_control_table.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
