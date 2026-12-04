@@ -83,7 +83,9 @@ sttc	llc::err_t createFromMTL			(::llc::SComponentScene & scene, ::llc::vcst_t f
 		info_printf("Line %u: '%.*s'.", iLine, LLC_VIEW_ARGS(line));
 
 		::llc::aobj<::llc::vcst_t>	lineValues				= {};
-		::llc::split(line, vcst_t{" \t"}, lineValues);
+		::llc::aobj<::llc::vcst_t> words;
+        if_fail_fe(::llc::split(line, ' ', words));
+        if_fail_fe(words.for_each([&](::llc::vcst_t word) { rtrn ::llc::split(word, '\t', lineValues); }));
 		for(u2_t iValue = 0; iValue < lineValues.size(); ++iValue) {
 			::llc::vcst_t						& value					= lineValues[iValue];
 			::llc::trim(value);
@@ -135,6 +137,11 @@ sttc	llc::err_t createFromMTL			(::llc::SComponentScene & scene, ::llc::vcst_t f
 }
 
 sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t filename)  {
+	::llc::apod<::llc::n3f2_t> positions;
+	::llc::apod<::llc::SSTLTriangle> triangles;
+	::llc::apod<::llc::bgra> colors;
+	::llc::bgra color = {0xFFC0C0C0};
+
 	::llc::string							rawObj					= {};
 	if_fail_fef(llc::fileToMemory(filename, rawObj), "Failed to load OBJ file: %.*s.", LLC_VIEW_ARGS(filename));
 
@@ -160,9 +167,11 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 		::llc::trim(line);
 		if(0 == line.size() || line[0] == '#')
 			continue;
-		info_printf("Line %u: '%s'.", iLine, LLC_VIEW_ARGS(line));
+		info_printf("Line %u: '%.*s'.", iLine, LLC_VIEW_ARGS(line));
 		::llc::aobj<::llc::vcst_t>	lineValues				= {};
-		::llc::split(line, ::llc::vcst_t{" \t"}, lineValues);
+		::llc::aobj<::llc::vcst_t> words;
+        if_fail_fe(::llc::split(line, ' ', words));
+        if_fail_fe(words.for_each([&](::llc::vcst_t word) { rtrn ::llc::split(word, '\t', lineValues); }));
 
 		for(u2_t iValue = 0; iValue < lineValues.size(); ++iValue) {
 			::llc::vcst_t						& value					= lineValues[iValue];
@@ -192,10 +201,12 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 		::llc::trim(line);
 		if(0 == line.size() || line[0] == '#')
 			continue;
-		info_printf("Line %u: '%s'.", iLine, LLC_VIEW_ARGS(line));
+		info_printf("Line %u: '%.*s'.", iLine, LLC_VIEW_ARGS(line));
 
 		::llc::aobj<::llc::vcst_t>	lineValues				= {};
-		::llc::split(line, ::llc::vcst_t{" \t"}, lineValues);
+		::llc::aobj<::llc::vcst_t> words;
+        if_fail_fe(::llc::split(line, ' ', words));
+        if_fail_fe(words.for_each([&](::llc::vcst_t word) { rtrn ::llc::split(word, '\t', lineValues); }));
 		for(u2_t iValue = 0; iValue < lineValues.size(); ++iValue) {
 			::llc::vcst_t						& value					= lineValues[iValue];
 			::llc::trim(value);
@@ -220,7 +231,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 				objectIndices.push_back((s1_t)scene.Components.push_back(::llc::label(::llc::vcst_t{groupPath}), newGroup));
 			}
 			groupName								= lineValues[1];
-			newGroup.RenderNodes.push_back(scene.Renderer.Nodes.push_back(groupName, {}));
+			
 			++countGroups;
 			info_printf("Group #%i found: '%.*s'.", countGroups, LLC_VIEW_ARGS(groupName));
 		}
@@ -230,7 +241,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 			cnst ::llc::err_t iMaterial = materialIndices.Names.find(materialName);
 			if(0 <= iMaterial) {
 				info_printf("Setting material: %.*s", LLC_VIEW_ARGS(materialName));
-				scene.Renderer.Nodes[newGroup.RenderNodes[0]].Material = materialIndices.Values[iMaterial];
+				color = ::llc::bgra{scene.Renderer.Materials[materialIndices.Values[iMaterial]].Diffuse};
 			}
 		}
 		else if(command == "v") {
@@ -238,13 +249,13 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
 				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&vertex.x)[iAxis])); }
 			info_printf("Vertex found: [%f, %f, %f].", vertex.x, vertex.y, vertex.z);
-			//scene.Renderer.Vertices[scene.Renderer.Nodes[newGroup.RenderNodes[0]].Vertices].push_back(vertex);
+			if_fail_fe(positions.push_back(vertex));
 		}
 		else if(command == "vt") {
 			::llc::n2f2_t						texCoord		= {};
 			for(u2_t iAxis = 0; iAxis < 2; ++iAxis)
 				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&texCoord.x)[iAxis])); }
-			info_printf("TexCoord found: [%f, %f, %f].", texCoord.x, texCoord.y);
+			info_printf("TexCoord found: [%f, %f].", texCoord.x, texCoord.y);
 		}
 		else if(command == "vn") {
 			::llc::n3f2_t						vertex			= {};
@@ -253,16 +264,30 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 			info_printf("Normal found: [%f, %f, %f].", vertex.x, vertex.y, vertex.z);
 		}
 		else if(command == "f") {
-			::llc::n3s2_t						indices			= {};
+			if_true_fef(lineValues.size() != 4, "%s", "Only triangular OBJ faces are supported.");
+			::llc::n3u2_t						indices			= {};
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
 				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetInteger(numberReader, 0, (&indices.x)[iAxis])); }
-			info_printf("Face found: [%i, %i, %i].", indices.x, indices.y, indices.z);
+			
+            if_true_fef(indices.x <= 0 || indices.y <= 0 || indices.z <= 0 || indices.x > positions.size() || indices.y > positions.size() || indices.z > positions.size(), "%s", "OBJ face index outside vertex storage.");
+            ::llc::SSTLTriangle triangle;
+            triangle.Triangle = {positions[indices.x - 1], positions[indices.y - 1], positions[indices.z - 1]};
+            triangle.Normal = (triangle.Triangle.B - triangle.Triangle.A).Cross(triangle.Triangle.C - triangle.Triangle.A);
+            triangle.Normal.Normalize();
+            if_fail_fe(triangles.push_back(triangle));
+            if_fail_fe(colors.push_back(color));
 		}
 		else if(command == "vp") {
 
 		}
 	}
-	return 0;
+	if_true_fe(0 == triangles.size());
+    ::llc::SSTLFile mesh;
+    mesh.Triangles = triangles;
+    cnst ::llc::err_t component = ::createFromSTL(scene, mesh, filename);
+    if_fail_fe(component);
+    scene.Renderer.VertexColors[scene.Renderer.Nodes[scene.Components[component].RenderNodes[0]].VertexColor] = colors;
+    return component;
 }
 
 llc::err_t			llc::SComponentScene::CreateFromFile		(vcst_t filename)		{
