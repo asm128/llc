@@ -1,5 +1,6 @@
 #include "llc_path.h"
 #include "llc_file.h"
+#include "llc_cgi_runtime.h"
 #include "llc_string_compose.h"
 
 #include "llc_test_core.h"
@@ -76,6 +77,11 @@ GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_REUSE, 63, "SPathTree reuse retained 
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_FAILURE, 64, "SPathTree failed scan did not retain a usable accepted prefix.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_RESET, 65, "SPathTree Reset did not retain reusable character/node storage.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_ROOT, 66, "SPathTree did not own the exact caller-provided scan root.");
+GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, MEDIA_TYPE_RESULT, 67, "Media type detection failed.");
+GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, MEDIA_TYPE_VALUE, 68, "Media type detection returned the wrong enum value.");
+GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, MEDIA_TYPE_NAME, 69, "Media type detection returned the wrong text representation.");
+GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, MEDIA_TYPE_TEXT, 70, "Media type text classification was incorrect.");
+GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, MEDIA_TYPE_PARSE, 71, "Media type text representation did not parse to its enum value.");
 tydf ::llc::err_t (*TFileFromBytes)(::llc::vcst_c &, ::llc::vcu0_c &, bool);
 tydf ::llc::err_t (*TFileFromString)(::llc::vcst_c &, ::llc::vcst_c &, bool);
 tydf ::llc::err_t (*TPathCreate)(::llc::vcst_t, ::llc::sc_c);
@@ -547,6 +553,40 @@ sttc ::llc::err_t testPathListRecursive(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
+sttc ::llc::err_t testMediaType(::llc::ATestError & errors) {
+	::llc::CGI_MEDIA_TYPE parsed = ::llc::CGI_MEDIA_TYPE_INVALID;
+	cnst ::llc::err_t parsedResult = ::llc::cgiMediaTypeFromText(parsed, "application/json; charset=utf-8");
+	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_MEDIA_TYPE_PARSE, ::llc::failed(parsedResult) || parsed != ::llc::CGI_MEDIA_TYPE_APPLICATION_JSON, "Result:%i. Type:%i.", parsedResult, parsed);
+	stxp ::llc::u0_t png[] = {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+	stxp ::llc::u0_t archive[] = {'!', '<', 'a', 'r', 'c', 'h', '>', '\n'};
+	stxp ::llc::u0_t pe[] = {'M', 'Z', 0, 0};
+	stxp ::llc::u0_t zip[] = {'P', 'K', 3, 4};
+	stxp ::llc::u0_t wave[] = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E'};
+	stxp ::llc::u0_t text[] = {'p', 'l', 'a', 'i', 'n', ' ', 'w', 'o', 'r', 'd', 's'};
+	stxp ::llc::u0_t binary[] = {0, 1, 2, 3};
+	stct SMediaTypeCase { ::llc::vcst_t Path; ::llc::vcu0_t Prefix; ::llc::CGI_MEDIA_TYPE Expected; ::llc::vcst_t Name; bool Text; };
+	cnst SMediaTypeCase cases[] =
+		{ {"picture.txt", png, ::llc::CGI_MEDIA_TYPE_IMAGE_PNG, "image/png", false}
+		, {"library.LIB", archive, ::llc::CGI_MEDIA_TYPE_APPLICATION_X_ARCHIVE, "application/x-archive", false}
+		, {"renamed.bin", pe, ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_MICROSOFT_PORTABLE_EXECUTABLE, "application/vnd.microsoft.portable-executable", false}
+		, {"document.docx", zip, ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_WORDPROCESSINGML_DOCUMENT_DOCX, "application/vnd.openxmlformats-officedocument.wordprocessingml.document", false}
+		, {"sound.dat", wave, ::llc::CGI_MEDIA_TYPE_AUDIO_WAV, "audio/wav", false}
+		, {"notes.unknown", text, ::llc::CGI_MEDIA_TYPE_TEXT_PLAIN, "text/plain", true}
+		, {"blob.unknown", binary, ::llc::CGI_MEDIA_TYPE_APPLICATION_OCTET_STREAM, "application/octet-stream", false}
+		};
+	cnst ::llc::err_t tested = ::llc::view<cnst SMediaTypeCase>{cases}.for_each([&](cnst SMediaTypeCase & testCase) -> ::llc::err_t {
+		::llc::CGI_MEDIA_TYPE actual = ::llc::CGI_MEDIA_TYPE_INVALID;
+		cnst ::llc::err_t result = ::llc::cgiMediaTypeDetect(actual, testCase.Path, testCase.Prefix);
+		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_MEDIA_TYPE_RESULT, ::llc::failed(result), "Path:'%.*s'. Result:%i.", LLC_VIEW_ARGS(testCase.Path), result);
+		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_MEDIA_TYPE_VALUE, actual != testCase.Expected, "Path:'%.*s'. Actual:%i, expected:%i.", LLC_VIEW_ARGS(testCase.Path), actual, testCase.Expected);
+		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_MEDIA_TYPE_NAME, ::llc::cgiMediaTypeName(actual) != testCase.Name, "Path:'%.*s'. Actual:'%.*s', expected:'%.*s'.", LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(::llc::cgiMediaTypeName(actual)), LLC_VIEW_ARGS(testCase.Name));
+		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_MEDIA_TYPE_TEXT, ::llc::cgiMediaTypeIsText(actual) != testCase.Text, "Path:'%.*s'. Type:%.*s.", LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.Name));
+		rtrn 0;
+	});
+	if_fail_fe(tested);
+	rtrn 0;
+}
+
 ::llc::err_t test_path(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testFindLastSlash(errors));
 	if_fail_fe(testPathBegin(errors));
@@ -557,5 +597,6 @@ sttc ::llc::err_t testPathListRecursive(::llc::ATestError & errors) {
 	if_fail_fe(testPathAbsolute(errors));
 	if_fail_fe(testPathAbsoluteInvalid(errors));
 	if_fail_fe(testPathListRecursive(errors));
+	if_fail_fe(testMediaType(errors));
 	rtrn 0;
 }

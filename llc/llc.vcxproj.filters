@@ -932,6 +932,9 @@
     <ClCompile Include="llc_cgi.cpp">
       <Filter>web_cgi</Filter>
     </ClCompile>
+    <ClCompile Include="llc_cgi_media.cpp">
+      <Filter>web_cgi</Filter>
+    </ClCompile>
     <ClCompile Include="llc_cgi_main.cpp">
       <Filter>web_cgi</Filter>
     </ClCompile>

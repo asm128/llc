@@ -57,69 +57,6 @@ llc::err_t			llc::httpRequestInit			(SHTTPAPIRequest & requestReceived, cnst SCG
 	return isCGIEnviron ? 1 : 0;
 }
 
-sttc	llc::err_t cgiLoadContentType			(::llc::CGI_MEDIA_TYPE & contentType, cnst ::llc::vcst_t & strContentType)	{
-	if_true_vef(-1, 0 == strContentType.size(), "%s", "No input string");
-	sttc	::llc::vcst_t						content_types []			=
-		{ "application/javascript"
-		, "application/json"
-		, "application/x-www-form-urlencoded"
-		, "application/xml"
-		, "application/zip"
-		, "application/pdf"
-		, "application/sql"
-		, "application/graphql"
-		, "application/ld+json"
-		, "application/msword"
-		, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-		, "application/vnd.ms-excel"
-		, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-		, "application/vnd.ms-powerpoint"
-		, "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-		, "application/vnd.oasis.opendocument.text"
-		, "audio/mpeg"
-		, "audio/ogg"
-		, "multipart/form-data"
-		, "text/css"
-		, "text/html"
-		, "text/xml"
-		, "text/csv"
-		, "text/plain"
-		, "image/png"
-		, "image/jpeg"
-		, "image/gif"
-		};
-
-	::llc::CGI_MEDIA_TYPE									val;
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_JAVASCRIPT															); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_JSON																); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_X_WWW_FORM_URLENCODED												); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_XML																); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_ZIP																); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_PDF																); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_SQL																); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_GRAPHQL															); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_LD_JSON															); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_MSWORD_DOC															); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_WORDPROCESSINGML_DOCUMENT_DOCX	); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_MS_EXCEL_XLS													); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_SPREADSHEETML_SHEET_XLSX			); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_MS_POWERPOINT_PPT												); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_PRESENTATIONML_PRESENTATION_PPTX	); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_APPLICATION_VND_OASIS_OPENDOCUMENT_TEXT_ODT									); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_AUDIO_MPEG																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_AUDIO_OGG																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_MULTIPART_FORM_DATA															); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_TEXT_CSS																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_TEXT_HTML																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_TEXT_XML																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_TEXT_CSV																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_TEXT_PLAIN																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_IMAGE_PNG																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_IMAGE_JPEG																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	(val = ::llc::CGI_MEDIA_TYPE_IMAGE_GIF																		); if(0 == strncmp(strContentType.begin(), content_types[val].begin(), content_types[val].size())) { contentType = val; }
-	return 0;
-}
-
 sttc	llc::err_t cgiLoadAddr		(::llc::SIPv4End & remoteIP, ::llc::vcst_t & strRemoteIP, cnst ::llc::vcst_t& strRemotePort) {
 	remoteIP.Port			= 0;
 	::llc::parseIntegerDecimal(strRemotePort, remoteIP.Port);
@@ -188,7 +125,7 @@ llc::err_t 		llc::cgiRuntimeValuesLoad	(::llc::SCGIRuntimeValues & cgiRuntimeVal
 		::llc::vcst_t					contentype;
 		if_fail_fe(::llc::find("CONTENT_TYPE", environViews, contentype));
 		if(contentype.size())
-			if_fail_fe(::cgiLoadContentType(cgiRuntimeValues.Content.Type, contentype));
+			if_fail_fe(::llc::cgiMediaTypeFromText(cgiRuntimeValues.Content.Type, contentype));
 	}
 	{
 		::llc::vcst_t					remoteIP	;

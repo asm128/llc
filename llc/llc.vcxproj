@@ -314,6 +314,7 @@
     <ClCompile Include="llc_cgi.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="llc_cgi_media.cpp" />
     <ClCompile Include="llc_cgi_main.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
