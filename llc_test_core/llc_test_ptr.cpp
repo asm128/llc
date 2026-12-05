@@ -253,8 +253,10 @@ sttc ::llc::err_t testPointerNCO(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	SPtrObject::reset();
-	::llc::pnco<SPtrObject>	pointer;
-	SPtrObject					* instance			= ::llc::ref_create(&pointer, 0x11U);
+	::llc::gref<SPtrObject>	* pointerRef		= 0;
+	SPtrObject					* instance			= ::llc::ref_create(pointerRef, 0x11U);
+	::llc::pnco<SPtrObject>	pointer			= pointerRef;
+	pointerRef = 0;
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_INSTANCE, 0 == instance, "Created boundary instance:%p.", instance);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_REFERENCE, 0 == pointer.get_ref(), "Created boundary reference:%p.", pointer.get_ref());
 	SPtrObject					* typedInstance		= 0;
@@ -264,7 +266,7 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_BOUNDARY_AS_COUNT, pointer.get_ref()->References != 1 , "Typed boundary references:%" LLC_FMT_S2 ".", (::llc::s2_t)pointer.get_ref()->References);
 
 	::llc::gref<SPtrObject>	* replacementRef		= 0;
-	SPtrObject					* replacement			= ::llc::ref_create(&replacementRef, 0x22U);
+	SPtrObject					* replacement			= ::llc::ref_create(replacementRef, 0x22U);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_REPLACEMENT_INSTANCE, 0 == replacement , "Replacement instance:%p.", replacement);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_REPLACEMENT_REFERENCE, 0 == replacementRef , "Replacement reference:%p.", replacementRef);
 	pointer.set_ref(replacementRef);
@@ -278,7 +280,7 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_BOUNDARY_SET_DESTRUCTIONS, SPtrObject::Destructions != 1 , "set_ref() destructions:%u.", SPtrObject::Destructions);
 
 	::llc::gref<SPtrObject>	* adoptedRef			= 0;
-	SPtrObject					* adoptedInstance		= ::llc::ref_create(&adoptedRef, 0x33U);
+	SPtrObject					* adoptedInstance		= ::llc::ref_create(adoptedRef, 0x33U);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_ADOPT_INSTANCE, 0 == adoptedInstance , "Adopted instance:%p.", adoptedInstance);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_ADOPT_REFERENCE, 0 == adoptedRef , "Adopted reference:%p.", adoptedRef);
 	::llc::pnco<SPtrObject>	adopted				= adoptedRef;
@@ -295,8 +297,10 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_BOUNDARY_FINAL_DESTRUCTIONS, SPtrObject::Destructions != 3 , "Boundary lifecycle destructions:%u.", SPtrObject::Destructions);
 	stct SPtrDerived : SPtrObject {};
 	SPtrDerived sentinel;
-	::llc::pnco<SPtrObject> castSource;
-	SPtrObject * castInstance = ::llc::ref_create(&castSource, 0x44U);
+	::llc::gref<SPtrObject> * castRef = 0;
+	SPtrObject * castInstance = ::llc::ref_create(castRef, 0x44U);
+	::llc::pnco<SPtrObject> castSource = castRef;
+	castRef = 0;
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_AS_FAILURE_SOURCE_INSTANCE, 0 == castInstance, "Failed-cast source instance:%p.", castInstance);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_AS_FAILURE_SOURCE_REFERENCE, 0 == castSource.get_ref(), "Failed-cast source reference:%p.", castSource.get_ref());
 	SPtrDerived * failedOutput = &sentinel;

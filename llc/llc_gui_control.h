@@ -70,16 +70,30 @@ namespace llc
 
     GDEFINE_ENUM_TYPE(GUI_CONTROL_PALETTE, u0_t)
     GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, NORMAL				, 0);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, DISABLED			, 1);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, HOVER				, 2);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, PRESSED				, 3);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED			, 4);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_DISABLED	, 5);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_HOVER		, 6);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_PRESSED	, 7);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, ACTION				, 8);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, OUTDATED			, 9);
-    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, COUNT				, 10);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, HIDDEN				, 1);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, DISABLED			, 2);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, HOVER				, 3);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, PRESSED				, 4);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, DRAGGING			, 5);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED			, 6);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_HIDDEN		, 7);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_DISABLED	, 8);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_HOVER		, 9);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_PRESSED	, 10);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, SELECTED_DRAGGING	, 11);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, OUTDATED			, 12);
+    GDEFINE_ENUM_VALUE(GUI_CONTROL_PALETTE, COUNT				, 13);
+
+    sinx GUI_CONTROL_PALETTE paletteIndexFromState(bool disabled, cnst SControlState & controlState) {
+        return disabled					? (controlState.IsSelected() ? GUI_CONTROL_PALETTE_SELECTED_DISABLED : GUI_CONTROL_PALETTE_DISABLED)
+            : controlState.IsDragging() ? (controlState.IsSelected() ? GUI_CONTROL_PALETTE_SELECTED_DRAGGING : GUI_CONTROL_PALETTE_DRAGGING)
+            : controlState.IsPressed () ? (controlState.IsSelected() ? GUI_CONTROL_PALETTE_SELECTED_PRESSED : GUI_CONTROL_PALETTE_PRESSED)
+            : controlState.IsHovered () ? (controlState.IsSelected() ? GUI_CONTROL_PALETTE_SELECTED_HOVER : GUI_CONTROL_PALETTE_HOVER)
+            : controlState.IsSelected() ? GUI_CONTROL_PALETTE_SELECTED
+            : controlState.IsHidden  () ? GUI_CONTROL_PALETTE_HIDDEN
+            : GUI_CONTROL_PALETTE_NORMAL
+            ;
+    }
     
 
     struct SControlDraw {
@@ -92,7 +106,7 @@ namespace llc
 
         int16_t			ColorTheme			= 0;
         asts1_t<GUI_CONTROL_PALETTE_COUNT>	
-                        Palettes			= {{0, 1, 2, 3, 4, 5, 6, 7, 8, 9,}};
+                        Palettes			= {{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11,}};
     };
 
     enum CONTROL_AREA_BASE : u0_t 
@@ -205,43 +219,16 @@ namespace llc
         u0_t						    Rotation		: 2;
     };
 
-    struct SControlTable {
-        apod<SControlState			>	States		    = {};
-        aobj<apod<STextState>		>	TextState	    = {};
-        apod<SControlPlacement		>	Placement	    = {};
-        apod<SControlArea			>	Area		    = {};
-        apod<SControlConstraints	>	Constraints	    = {};
-        apod<SControlDraw			>	Draw		    = {};
-        aobj<SControlText			>	Text		    = {};
-        aobj<SControlImage			>	Images		    = {};
-        aobj<acid					>	Children	    = {};
-        //
-        apobj<SEventSystem			>	EventQueue	    = {};
+    struct SControlColors {
+        papod<bgra>			Palette					= {};
+        papod<SControlTheme>	ControlThemes			= {};
 
-        inln	bool		SetHovered		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetHovered (iControl, EventQueue, value); }
-        inln	bool		SetPressed		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetPressed (iControl, EventQueue, value); }
-        inln	bool		SetHidden		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetHidden  (iControl, EventQueue, value); }
-        inln	bool		SetFocused		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetFocused (iControl, EventQueue, value); }
-        inln	bool		SetSelected		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetSelected(iControl, EventQueue, value); }
-        inln	bool		SetDisabled		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetDisabled(iControl, EventQueue, value); }
-        inln	bool		SetUpdated		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetUpdated (iControl, EventQueue, value); }
-        inln	bool		SetAction		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetAction  (iControl, EventQueue, value); }
-        inln	bool		SetDragging		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetDragging(iControl, EventQueue, value); }
-        inln	bool		SetUnused		(cid_t iControl, bool value)	nxpt	{ return States[iControl].SetUnused  (iControl, EventQueue, value); }
+        asts1_t<GUI_CONTROL_PALETTE_COUNT>
+                            DefaultColors			= {};
 
-        inln	bool		IsHovered		(cid_t iControl)		        csnx	{ return States[iControl].IsHovered  (); }
-        inln	bool		IsPressed		(cid_t iControl)		        csnx	{ return States[iControl].IsPressed  (); }
-        inln	bool		IsHidden		(cid_t iControl)		        csnx	{ return States[iControl].IsHidden   (); }
-        inln	bool		IsFocused		(cid_t iControl)		        csnx	{ return States[iControl].IsFocused  (); }
-        inln	bool		IsSelected		(cid_t iControl)		        csnx	{ return States[iControl].IsSelected (); }
-        inln	bool		IsDisabled		(cid_t iControl)		        csnx	{ return States[iControl].IsDisabled (); }
-        inln	bool		IsUpdated		(cid_t iControl)		        csnx	{ return States[iControl].IsUpdated  (); }
-        inln	bool		IsAction		(cid_t iControl)		        csnx	{ return States[iControl].IsAction   (); }
-        inln	bool		IsDragging		(cid_t iControl)		        csnx	{ return States[iControl].IsDragging (); }
-        inln	bool		IsUnused		(cid_t iControl)		        csnx	{ return States[iControl].IsUnused   (); }
+        apod<asttc<bgra, UI_CONTROL_AREA_COUNT>>
+                            Palettes;
     };
-
-    cid_t		        controlCreate					(SControlTable & gui, vs1_t defaultColors);
 } // namespace
 
 #endif // LLC_GUI_CONTROL_H_23627
