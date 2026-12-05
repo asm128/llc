@@ -12,8 +12,6 @@
 
 nmsp llc
 {
-	enum READER_COMMAND : u0_t { READER_COMMAND_OPEN_TOKEN, READER_COMMAND_OPEN_LIST, READER_COMMAND_CLOSE_CURRENT };
-	tplt<tpnm TToken> stct SReaderRule { TToken State = {}; vcst_t Symbol = {}; READER_COMMAND Command = {}; TToken Type = {}; };
 #pragma pack(push, 1)
     tplt<tpnm TToken>
     stct SToken {
@@ -125,7 +123,6 @@ nmsp llc
         aobj    <vcst_t>        View;
         apobj   <TNode>	        Tree;
         apas2_t                 TreeMap;
-		view<cnst SReaderRule<T>> Rule; T Root = {}, Term = {};
 
         ndix    cnst TToken&    oper[]	(u2_t index)	cnst	{ rtrn Token[index]; }
         ndix    cnst TToken*    begin	()				csnx	{ rtrn Token.begin(); }
@@ -208,18 +205,6 @@ nmsp llc
         return 0;
     }
 
-	tplt<tpnm TToken> stin err_t readerRuleParseStep(SReader<TToken> & reader, vcst_t source) {
-		cnst u2_t index = reader.State.IndexCurrentChar; cnst err_t iRule = reader.Rule.find([&](cnst SReaderRule<TToken> & rule) { vcst_t symbol; rtrn reader.State.CurrentElement && (rule.State == (TToken)-1 || reader.State.CurrentElement->Type == rule.State) && (rule.Symbol.size() || index == source.size()) && 0 <= source.slice(symbol, index, rule.Symbol.size()) && symbol == rule.Symbol; });
-		if(0 > iRule) { ++reader.State.IndexCurrentChar; rtrn 0; }
-		cnst SReaderRule<TToken> & rule = reader.Rule[iRule]; cnst u2_t stop = index + rule.Symbol.size(), begin = reader.State.CurrentElement->Span.End;
-		if(begin < index) { if_fail_fe(reader.Token.push_back({reader.State.IndexCurrentElement, reader.Term, false, {begin, index}})); reader.State.CurrentElement = &reader.Token[reader.State.IndexCurrentElement]; }
-		switch(rule.Command) { case READER_COMMAND_OPEN_TOKEN: if_fail_fe(reader.Token.push_back({reader.State.IndexCurrentElement, rule.Type, false, {index, stop}})); reader.State.CurrentElement = &reader.Token[reader.State.IndexCurrentElement]; reader.State.CurrentElement->Span.End = stop; break; case READER_COMMAND_OPEN_LIST: if_fail_fe(readerOpenLevel(reader.State, reader.Token, true, rule.Type, index)); reader.State.CurrentElement->Span.End = stop; break; case READER_COMMAND_CLOSE_CURRENT: if_fail_fe(readerCloseType(reader.State, reader.Token, reader.State.CurrentElement->Type, stop)); if(reader.State.CurrentElement) reader.State.CurrentElement->Span.End = stop; break; default: rtrn -1; }
-		reader.State.IndexCurrentChar = stop; rtrn 0;
-	}
-	tplt<tpnm TToken> stin err_t readerRuleParse(SReader<TToken> & reader, vcst_t source) {
-		if_zero_fef(reader.Rule.size(), "%s", "No reader rules are installed."); if_fail_fe(reader.Reset()); if_fail_fe(readerOpenLevel(reader.State, reader.Token, true, reader.Root, 0));
-		if_fail_fe(source.for_each([&](sc_c &) { rtrn reader.State.IndexCurrentChar < source.size() ? readerRuleParseStep(reader, source) : 0; }));
-		if_fail_fe(readerRuleParseStep(reader, source)); if_true_fef(reader.State.NestLevel, "Unclosed reader levels: %i.", reader.State.NestLevel); rtrn reader.Token.size(); }
     tplT    err_t	readerTreeRebuild		(view<cnst SToken<T>> in_object, apobj<SReaderNode<T>> & out_nodes)								{
         tydf SReaderNode<T> TNode;
         apobj<TNode>    & tree					= out_nodes;
