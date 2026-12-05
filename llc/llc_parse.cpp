@@ -58,9 +58,9 @@ sttc llc::err_t stripLiteralRulesSet(::llc::SStripLiteralReader & reader) {
 		, {::llc::STRIP_LITERAL_TYPE_TOKEN  , "\\{" , ::llc::READER_COMMAND_OPEN_PAIR, ::llc::STRIP_LITERAL_TYPE_LITERAL}
 		, {::llc::STRIP_LITERAL_TYPE_TOKEN  , "\\}" , ::llc::READER_COMMAND_OPEN_PAIR, ::llc::STRIP_LITERAL_TYPE_LITERAL}
 		, {::llc::STRIP_LITERAL_TYPE_UNKNOWN, "{"   , ::llc::READER_COMMAND_OPEN_LIST, ::llc::STRIP_LITERAL_TYPE_TOKEN}
-		, {::llc::STRIP_LITERAL_TYPE_TOKEN  , "}"   , ::llc::READER_COMMAND_CLOSE_CURRENT, ::llc::STRIP_LITERAL_TYPE_COUNT}
+		, {::llc::STRIP_LITERAL_TYPE_TOKEN  , "}"   , ::llc::READER_COMMAND_CLOSE_CURRENT, ::llc::STRIP_LITERAL_TYPE_TOKEN, true}
 		, {::llc::STRIP_LITERAL_TYPE_COUNT  , {}    , ::llc::READER_COMMAND_CLOSE_CURRENT, ::llc::STRIP_LITERAL_TYPE_COUNT}
-		, {::llc::STRIP_LITERAL_TYPE_TOKEN  , {}    , ::llc::READER_COMMAND_CLOSE_CURRENT, ::llc::STRIP_LITERAL_TYPE_COUNT}
+		, {::llc::STRIP_LITERAL_TYPE_TOKEN  , {}    , ::llc::READER_COMMAND_CLOSE_CURRENT, ::llc::STRIP_LITERAL_TYPE_TOKEN}
 		};
 	reader.Reader.Rule = rules; reader.Reader.Root = ::llc::STRIP_LITERAL_TYPE_COUNT; reader.Reader.Term = ::llc::STRIP_LITERAL_TYPE_LITERAL;
 	rtrn ::llc::size(rules);

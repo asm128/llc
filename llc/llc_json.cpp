@@ -395,62 +395,38 @@ sttc	llc::err_t	jsonCloseOrDiscardEmptyKOrV	(llc::SJSONReaderState & stateReader
     rtrn errVal;
 }
 
-#define seterr_break_if(condition, format, ...)	\
-    if(condition) {								\
-        errVal					= -1;			\
-        json_error_printf(format, __VA_ARGS__);	\
-        break;									\
-    }
-
-#define seterr_if(condition, format, ...)	\
-    if(condition) {								\
-        errVal					= -1;			\
-        json_error_printf(format, __VA_ARGS__);	\
-    }
-#define seterr_break_if_failed(condition, format, ...)	seterr_break_if	(llc::failed(condition), format, __VA_ARGS__)
-#define seterr_if_failed(condition, format, ...)		seterr_if		(llc::failed(condition), format, __VA_ARGS__)
-
-sttc	llc::err_t	jsonParseStringCharacter	(llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & tokens, llc::vcst_c & jsonText, cnst llc::SJSONParseOptions & )	{
-    llc::SJSONToken			currentElement				= {};
-    llc::err_t				errVal						= 0;
-    switch(stateReader.CharCurrent) {
-    default:
-        seterr_break_if(((llc::uc_t)stateReader.CharCurrent) < 0x20 || ((llc::uc_t)stateReader.CharCurrent) > 0xFE, "Invalid character: %" LLC_FMT_S2 " (%" LLC_FMT_U2 ") '%c'.", stateReader.CharCurrent, (llc::uc_t)stateReader.CharCurrent, stateReader.CharCurrent);
-        seterr_break_if(stateReader.Flags.Escaping, "Cannot escape character: %" LLC_FMT_S2 " (%" LLC_FMT_U2 ") '%c'.", stateReader.CharCurrent, (llc::uc_t)stateReader.CharCurrent, stateReader.CharCurrent);
-        break;
-    case ' '	: case '\t'	: case '\r'	: case '\n'	: case '\f'	: case '\b'	: // Skip these characters without error.
+sttc	llc::err_t	jsonParseStringCharacter	(llc::SReader<llc::JSON_TYPE> & reader, llc::vcst_c & jsonText, cnst llc::SJSONParseOptions & )	{
+    llc::SJSONReaderState & stateReader = reader.State; llc::apod<llc::SJSONToken> & tokens = reader.Token;
+    if(::llc::is_space(stateReader.CharCurrent)) {
         llc::skipToNextCharacter(stateReader.IndexCurrentChar, jsonText);
         --stateReader.IndexCurrentChar;
-        break;
-    case 'b': case 'f': case 'n': case 'r': case 't':
-        break;	// these characters are both valid as part of the string and as escapable characters.
-    case 'u':
-        if(false == stateReader.Flags.Escaping)
-            break;
+        stateReader.Flags.Escaping = false;
+        rtrn 0;
+    }
+    if(stateReader.Flags.Escaping && 'u' == stateReader.CharCurrent) {
         stateReader.IndexCurrentChar	+= 1;	// skip the u to get the next 4 digits.
-        seterr_break_if(jsonText.size() - stateReader.IndexCurrentChar < 4, "End of stream during unicode code point parsing. JSON length: %.*s. Current index: %" LLC_FMT_U2 ".", (int)(jsonText.size() - stateReader.IndexCurrentChar), &jsonText[stateReader.IndexCurrentChar], stateReader.IndexCurrentChar);
+        if_true_fef(jsonText.size() - stateReader.IndexCurrentChar < 4, "End of stream during unicode code point parsing. JSON length: %.*s. Current index: %" LLC_FMT_U2 ".", (int)(jsonText.size() - stateReader.IndexCurrentChar), &jsonText[stateReader.IndexCurrentChar], stateReader.IndexCurrentChar);
         json_info_printf("Unicode code point found: %4.4s", &jsonText[stateReader.IndexCurrentChar]);
-        currentElement		= {stateReader.IndexCurrentElement, llc::JSON_TYPE_CODEPOINT, false, {stateReader.IndexCurrentChar, stateReader.IndexCurrentChar + 4}};
-        seterr_if_failed(tokens.push_back(currentElement), "token count: %" LLC_FMT_S2 "", tokens.size());
+        if_fail_fef(tokens.push_back({stateReader.IndexCurrentElement, llc::JSON_TYPE_CODEPOINT, false, {stateReader.IndexCurrentChar, stateReader.IndexCurrentChar + 4}}), "token count: %" LLC_FMT_S2 "", tokens.size());
         stateReader.CurrentElement		= &tokens[stateReader.IndexCurrentElement];
         stateReader.IndexCurrentChar	+= 3;	// Parse unicode code point
-        break;
-    case '\\'	:
-        if(false == stateReader.Flags.Escaping) {
-            stateReader.Flags.Escaping			= true;
-            rtrn 0;
-        }
-        break;
-    case '"'	:
-        if(false == stateReader.Flags.Escaping) {
-            seterr_if_failed(llc::readerCloseType(stateReader, tokens, llc::JSON_TYPE_STRING, stateReader.IndexCurrentChar), "Failed to close string elment at character %" LLC_FMT_S2 "", stateReader.IndexCurrentChar - 1);//llc::get_value_namep(tokens));
-            stateReader.Flags.InsideString		= false;
-            ::jsonTestAndCloseValue(stateReader, tokens);
-            stateReader.Flags.ExpectingSeparator	= true;	// actually we expect the separator AFTER calling jsonCloseElement(). However, such function doesn't care about this value, so we can simplify the code by reversing the operations.
-        }
     }
-    stateReader.Flags.Escaping	= false;
-    rtrn errVal;
+    else if(false == stateReader.Flags.Escaping && '\\' == stateReader.CharCurrent) {
+        stateReader.Flags.Escaping = true;
+        rtrn 0;
+    }
+    else if(false == stateReader.Flags.Escaping && '"' == stateReader.CharCurrent) {
+        if_fail_fef(llc::readerRulesExecute(reader, jsonText), "Failed to close string elment at character %" LLC_FMT_S2 "", stateReader.IndexCurrentChar - 1);
+        stateReader.Flags.InsideString = false;
+        if_fail_fe(::jsonTestAndCloseValue(stateReader, tokens));
+        stateReader.Flags.ExpectingSeparator = true;
+    }
+    else {
+        if_true_fef(((llc::uc_t)stateReader.CharCurrent) < 0x20 || ((llc::uc_t)stateReader.CharCurrent) > 0xFE, "Invalid character: %" LLC_FMT_S2 " (%" LLC_FMT_U2 ") '%c'.", stateReader.CharCurrent, (llc::uc_t)stateReader.CharCurrent, stateReader.CharCurrent);
+        if_true_fef(stateReader.Flags.Escaping && 0 > llc::vcst_t{"\\\"bfnrt"}.find(stateReader.CharCurrent), "Cannot escape character: %" LLC_FMT_S2 " (%" LLC_FMT_U2 ") '%c'.", stateReader.CharCurrent, (llc::uc_t)stateReader.CharCurrent, stateReader.CharCurrent);
+    }
+    stateReader.Flags.Escaping = false;
+    rtrn 0;
 }
 
 sttc	llc::err_t	jsonParseKeyword			(llc::vcst_t token, llc::JSON_TYPE jsonType, llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & object, llc::vcst_t jsonAsString)	{
@@ -516,12 +492,11 @@ sttc	llc::err_t	parseJsonNumber				(llc::SJSONReaderState & stateReader, llc::ap
     rtrn 0;
 }
 
-sttc	llc::err_t	jsonCloseContainer			(llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & tokens, llc::JSON_TYPE containerType) {
-    llc::err_t				errVal						= 0;
+sttc	llc::err_t	jsonCloseContainer			(llc::SReader<llc::JSON_TYPE> & reader, llc::vcst_t jsonText, llc::JSON_TYPE containerType) {
+    llc::SJSONReaderState & stateReader = reader.State; llc::apod<llc::SJSONToken> & tokens = reader.Token;
     cnst llc::vcst_t			labelType				= llc::get_value_label(containerType);
     if_fail_fef(::jsonCloseOrDiscardEmptyKOrV(stateReader, tokens, (llc::JSON_TYPE_ARRAY == containerType) ? llc::JSON_TYPE_VALUE : llc::JSON_TYPE_KEY), "Failed to close container at index %" LLC_FMT_S2 " (%.*s).", stateReader.IndexCurrentElement, (int)labelType.size(), labelType.begin());
-    errVal					= ::llc::readerCloseType(stateReader, tokens, containerType, stateReader.IndexCurrentChar + 1);
-    (void)errVal;
+    if_fail_fe(::llc::readerRulesExecute(reader, jsonText));
     stateReader.Flags.ExpectingSeparator	= false;
     if(stateReader.NestLevel > 0) // Root container isn't inside a value. Every other container is.
         rtrn ::jsonTestAndCloseValue(stateReader, tokens);
@@ -530,84 +505,94 @@ sttc	llc::err_t	jsonCloseContainer			(llc::SJSONReaderState & stateReader, llc::
 
 sinx	llc::err_t	jsonElementIsContainer		(llc::JSON_TYPE jsonType)	{ rtrn llc::JSON_TYPE_OBJECT == jsonType || llc::JSON_TYPE_ARRAY == jsonType; }
 
-sttc	llc::err_t	jsonParseDocumentCharacter	(llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & tokens, llc::vcst_c & jsonText, cnst llc::SJSONParseOptions & )	{
-    llc::err_t				errVal						= 0;
-    llc::err_t				nextMatch					= -1;
-#define LLC_JSON_EXPECTS_SEPARATOR()		\
-    if (stateReader.Flags.ExpectingSeparator) {	\
-        errVal					= -1; 		\
-        json_error_printf("Expected separator, found '%c'.", stateReader.CharCurrent); 	\
-        break; 								\
-    }
+sttc llc::err_t jsonRulesSet(llc::SJSONReader & reader) {
+    stxp llc::SReaderRule<llc::JSON_TYPE> rules[] =
+        { {llc::JSON_TYPE_STRING , "\"", llc::READER_COMMAND_CLOSE_CURRENT, llc::JSON_TYPE_STRING}
+        , {llc::JSON_TYPE_KEY    , "\"", llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_STRING, true}
+        , {llc::JSON_TYPE_VALUE  , "\"", llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_STRING, true}
+        , {llc::JSON_TYPE_KEY    , ":" , llc::READER_COMMAND_CLOSE_CURRENT, llc::JSON_TYPE_KEY}
+        , {llc::JSON_TYPE_KEY    , ":" , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_VALUE, true}
+        , {llc::JSON_TYPE_OBJECT , "," , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_KEY, true}
+        , {llc::JSON_TYPE_ARRAY  , "," , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_VALUE, true}
+        , {llc::JSON_TYPE_UNKNOWN, "]" , llc::READER_COMMAND_CLOSE_CURRENT, llc::JSON_TYPE_ARRAY, true}
+        , {llc::JSON_TYPE_UNKNOWN, "}" , llc::READER_COMMAND_CLOSE_CURRENT, llc::JSON_TYPE_OBJECT, true}
+        , {llc::JSON_TYPE_VALUE  , "false", llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_BOOLEAN, true}
+        , {llc::JSON_TYPE_VALUE  , "true" , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_BOOLEAN, true}
+        , {llc::JSON_TYPE_VALUE  , "null" , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_NULL, true}
+        , {llc::JSON_TYPE_UNKNOWN, "//" , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_COUNT, true}
+        , {llc::JSON_TYPE_UNKNOWN, "{" , llc::READER_COMMAND_OPEN_LIST, llc::JSON_TYPE_OBJECT}
+        , {llc::JSON_TYPE_UNKNOWN, "{" , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_KEY, true}
+        , {llc::JSON_TYPE_UNKNOWN, "[" , llc::READER_COMMAND_OPEN_LIST, llc::JSON_TYPE_ARRAY}
+        , {llc::JSON_TYPE_UNKNOWN, "[" , llc::READER_COMMAND_OPEN_TERM, llc::JSON_TYPE_VALUE, true}
+        };
+    reader.Reader.Rule = rules; rtrn ::llc::size(rules);
+}
 
-#define test_first_position()	if_true_fef(0 == stateReader.CharCurrent, "Character found at invalid position. Index: %" LLC_FMT_U2 ". Character: %c.", stateReader.IndexCurrentChar, stateReader.CharCurrent);
-
-    switch(stateReader.CharCurrent) {
-    case ' '	: case '\t'	: case '\r'	: case '\n'	: case '\f'	: case '\b'	: // Skip these characters without error.
-        break;
-    default: // Fallback error for every character that is not recognized by the parser.
-        LLC_JSON_EXPECTS_SEPARATOR();
-        errVal		= -1;
-        json_error_printf("Invalid character at index %" LLC_FMT_S2 ". '%c'", stateReader.IndexCurrentChar, stateReader.CharCurrent);
-        break;
-    case '/':
-        seterr_break_if(stateReader.IndexCurrentChar >= jsonText.size() || '/' != jsonText[stateReader.IndexCurrentChar + 1], "Invalid character at index %" LLC_FMT_S2 ". '%c'", stateReader.IndexCurrentChar, stateReader.CharCurrent);
-        if(-1 != (nextMatch = llc::find('\n', jsonText, stateReader.IndexCurrentChar)))
-            stateReader.IndexCurrentChar	= nextMatch - 1;
-        else
-            stateReader.IndexCurrentChar	= jsonText.size() - 1;
-    break;
-    case 'f': LLC_JSON_EXPECTS_SEPARATOR(); if(-1 == stateReader.IndexCurrentElement) if_fail_vef(-1, ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_VALUE), llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar), "Failed to open element at index %" LLC_FMT_S2 ".", tokens.size()); errVal = ::jsonParseKeyword(llc::VCST_FALSE, llc::JSON_TYPE_BOOLEAN, stateReader, tokens, jsonText); ::jsonTestAndCloseValue(stateReader, tokens); break;
-    case 't': LLC_JSON_EXPECTS_SEPARATOR(); if(-1 == stateReader.IndexCurrentElement) if_fail_vef(-1, ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_VALUE), llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar), "Failed to open element at index %" LLC_FMT_S2 ".", tokens.size()); errVal = ::jsonParseKeyword(llc::VCST_TRUE	, llc::JSON_TYPE_BOOLEAN, stateReader, tokens, jsonText); ::jsonTestAndCloseValue(stateReader, tokens); break;
-    case 'n': LLC_JSON_EXPECTS_SEPARATOR(); if(-1 == stateReader.IndexCurrentElement) if_fail_vef(-1, ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_VALUE), llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar), "Failed to open element at index %" LLC_FMT_S2 ".", tokens.size()); errVal = ::jsonParseKeyword(llc::VCST_NULL	, llc::JSON_TYPE_NULL   , stateReader, tokens, jsonText); ::jsonTestAndCloseValue(stateReader, tokens); break;
-    case '0': case '1'	: case '2'	: case '3'	: case '4'	: case '5'	: case '6'	: case '7'	: case '8'	: case '9'	:
-    case '.': case '-'	: case '+'	: //case 'x'	: // parse int or f2_t accordingly
-        LLC_JSON_EXPECTS_SEPARATOR();
-        if(-1 == stateReader.IndexCurrentElement) {
-            if_fail_vef(-1, ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_VALUE), llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar), "Failed to open element at index %" LLC_FMT_S2 ".", tokens.size());
-        }
-        seterr_break_if(stateReader.Flags.Escaping, "Invalid character found at index %" LLC_FMT_U2 ": %c.", stateReader.IndexCurrentChar, stateReader.CharCurrent);	// Set an error or something and skip this character.
-        seterr_break_if(llc::JSON_TYPE_VALUE != stateReader.CurrentElement->Type, "%s", "Number found outside a value.");
-        seterr_break_if_failed(::parseJsonNumber(stateReader, tokens, jsonText), "%s", "Error parsing JSON number.");
-        if_fail_w(::jsonTestAndCloseValue(stateReader, tokens));
-        break;
-    case ',':
-        test_first_position();
-        seterr_break_if(false == stateReader.Flags.ExpectingSeparator, "Separator found when not expected at index %" LLC_FMT_S2 ".", stateReader.IndexCurrentChar);
-        if(llc::JSON_TYPE_OBJECT == stateReader.CurrentElement->Type) {
-            if_fail_w(errVal = ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_KEY), llc::JSON_TYPE_KEY, stateReader.IndexCurrentChar + 1));
-        }
-        else if(llc::JSON_TYPE_ARRAY == stateReader.CurrentElement->Type) {
-            if_fail_w(errVal = ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_VALUE), llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar + 1));
-        }
-        stateReader.Flags.ExpectingSeparator	= false;
-        break;
-    case ':':
-        test_first_position();
-        seterr_break_if(false == stateReader.Flags.ExpectingSeparator && llc::JSON_TYPE_KEY != stateReader.CurrentElement->Type, "Separator found when not expected at index %" LLC_FMT_S2 ".", stateReader.IndexCurrentChar); // Test if we should be expecting this separator or not.
-        stateReader.Flags.ExpectingSeparator	= false;
-        seterr_break_if_failed(llc::readerCloseType(stateReader, tokens, llc::JSON_TYPE_KEY, stateReader.IndexCurrentChar) , "Failed to close key. %s", "Unknown error.");	// close the key before the : character
-        seterr_break_if_failed(llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_VALUE), llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar + 1), "Failed to open element at index %" LLC_FMT_S2 ".", tokens.size()); // open the value after the : character
-        break;
-    case ']': test_first_position(); errVal = ::jsonCloseContainer(stateReader, tokens, llc::JSON_TYPE_ARRAY); break;
-    case '}': test_first_position(); seterr_break_if(llc::JSON_TYPE_KEY == stateReader.CurrentElement->Type && tokens.size() - 1 != (u2_t)stateReader.IndexCurrentElement, "Invalid format: %s", "Keys cannot be left without a value."); errVal = ::jsonCloseContainer(stateReader, tokens, llc::JSON_TYPE_OBJECT); break;
-    case '{': LLC_JSON_EXPECTS_SEPARATOR(); errVal = ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_OBJECT), llc::JSON_TYPE_OBJECT, stateReader.IndexCurrentChar); if(0 <= errVal) { errVal = llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_KEY), llc::JSON_TYPE_KEY, stateReader.IndexCurrentChar + 1); } break;
-    case '[': LLC_JSON_EXPECTS_SEPARATOR(); errVal = ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_ARRAY), llc::JSON_TYPE_ARRAY, stateReader.IndexCurrentChar); if(0 <= errVal) { errVal = llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_VALUE), llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar + 1); } break;
-    case '"': LLC_JSON_EXPECTS_SEPARATOR(); errVal = ::llc::readerOpenLevel(stateReader, tokens, jsonElementIsContainer(llc::JSON_TYPE_STRING ), llc::JSON_TYPE_STRING	, stateReader.IndexCurrentChar + 1);	// skip the " character in order to set the begin the string
-        stateReader.Flags.InsideString	= true;
-        break;
+sttc	llc::err_t	jsonParseDocumentCharacter	(llc::SReader<llc::JSON_TYPE> & reader, llc::vcst_c & jsonText, cnst llc::SJSONParseOptions & )	{
+    llc::SJSONReaderState & stateReader = reader.State; llc::apod<llc::SJSONToken> & tokens = reader.Token;
+    if(::llc::is_space(stateReader.CharCurrent)) rtrn 0;
+    llc::err_t iRule = ::llc::readerRuleFind(reader, jsonText);
+    if(0 > iRule && 0 == stateReader.CurrentElement) {
+        if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, llc::JSON_TYPE_VALUE, stateReader.IndexCurrentChar), "Failed to open root value at index %" LLC_FMT_U2 ".", stateReader.IndexCurrentChar);
+        iRule = ::llc::readerRuleFind(reader, jsonText);
     }
-    stateReader.Flags.Escaping	= false;
-    rtrn errVal;
+    if(0 <= iRule) {
+        cnst llc::SReaderRule<llc::JSON_TYPE> & rule = reader.Rule[iRule];
+        if(llc::JSON_TYPE_COUNT == rule.Type) {
+            llc::err_t nextMatch = llc::find('\n', jsonText, stateReader.IndexCurrentChar);
+            stateReader.IndexCurrentChar = 0 <= nextMatch ? nextMatch - 1 : jsonText.size() - 1;
+            rtrn 0;
+        }
+        if(llc::JSON_TYPE_BOOLEAN == rule.Type || llc::JSON_TYPE_NULL == rule.Type) {
+            if_true_fef(stateReader.Flags.ExpectingSeparator, "Expected separator, found '%c'.", stateReader.CharCurrent);
+            cnst llc::err_t result = ::jsonParseKeyword(rule.Symbol, rule.Type, stateReader, tokens, jsonText);
+            if_fail_fe(::jsonTestAndCloseValue(stateReader, tokens));
+            rtrn result;
+        }
+        if(llc::READER_COMMAND_OPEN_LIST == rule.Command) {
+            if_true_fef(stateReader.Flags.ExpectingSeparator, "Expected separator, found '%c'.", stateReader.CharCurrent);
+            rtrn ::llc::readerRulesExecute(reader, jsonText);
+        }
+        if(llc::READER_COMMAND_OPEN_TERM == rule.Command) {
+            if(llc::JSON_TYPE_STRING == rule.Type) {
+                if_true_fef(stateReader.Flags.ExpectingSeparator, "Expected separator, found '%c'.", stateReader.CharCurrent);
+                if_fail_fe(::llc::readerRulesExecute(reader, jsonText));
+                stateReader.Flags.InsideString = true;
+                rtrn 0;
+            }
+            if_true_fef(false == stateReader.Flags.ExpectingSeparator, "Separator found when not expected at index %" LLC_FMT_U2 ".", stateReader.IndexCurrentChar);
+            if_fail_fe(::llc::readerRulesExecute(reader, jsonText));
+            stateReader.Flags.ExpectingSeparator = false;
+            rtrn 0;
+        }
+        if(llc::JSON_TYPE_KEY == rule.Type) {
+            if_true_fef(false == stateReader.Flags.ExpectingSeparator && llc::JSON_TYPE_KEY != stateReader.CurrentElement->Type, "Separator found when not expected at index %" LLC_FMT_U2 ".", stateReader.IndexCurrentChar);
+            stateReader.Flags.ExpectingSeparator = false;
+            rtrn ::llc::readerRulesExecute(reader, jsonText);
+        }
+        if_true_fef(0 == stateReader.CharCurrent, "Character found at invalid position. Index: %" LLC_FMT_U2 ".", stateReader.IndexCurrentChar);
+        if_true_fef(llc::JSON_TYPE_OBJECT == rule.Type && llc::JSON_TYPE_KEY == stateReader.CurrentElement->Type && tokens.size() - 1 != (u2_t)stateReader.IndexCurrentElement, "Invalid format: %s", "Keys cannot be left without a value.");
+        rtrn ::jsonCloseContainer(reader, jsonText, rule.Type);
+    }
+    if(0 <= llc::vcst_t{"0123456789.-+"}.find(stateReader.CharCurrent)) {
+        if_true_fef(stateReader.Flags.ExpectingSeparator, "Expected separator, found '%c'.", stateReader.CharCurrent);
+        if_true_fef(stateReader.Flags.Escaping, "Invalid character found at index %" LLC_FMT_U2 ": %c.", stateReader.IndexCurrentChar, stateReader.CharCurrent);
+        if_true_fef(llc::JSON_TYPE_VALUE != stateReader.CurrentElement->Type, "%s", "Number found outside a value.");
+        if_fail_fef(::parseJsonNumber(stateReader, tokens, jsonText), "%s", "Error parsing JSON number.");
+        rtrn ::jsonTestAndCloseValue(stateReader, tokens);
+    }
+    if_true_fef(stateReader.Flags.ExpectingSeparator, "Expected separator, found '%c'.", stateReader.CharCurrent);
+    rtrn -1;
 }
 
 llc::err_t			llc::jsonParseStep			(SJSONReader & reader, vcst_c & jsonText, cnst SJSONParseOptions & options)	{
-    rtrn readerParseStep<JSON_TYPE>(reader.Reader, jsonText, [&reader, &options](SReader<JSON_TYPE> & tokenReader, vcst_t text) {
+    if(0 == reader.Reader.Rule.size()) if_fail_fe(::jsonRulesSet(reader));
+    rtrn readerParseStep<JSON_TYPE>(reader.Reader, jsonText, [&options](SReader<JSON_TYPE> & tokenReader, vcst_t text) {
         if(tokenReader.State.Flags.InsideString) {
-            if_fail_fef(::jsonParseStringCharacter(tokenReader.State, tokenReader.Token, text, options), "text:%.*s", LLC_VIEW_ARGS(text));
+            if_fail_fef(::jsonParseStringCharacter(tokenReader, text, options), "text:%.*s", LLC_VIEW_ARGS(text));
         }
         else {
-            if_fail_fef(::jsonParseDocumentCharacter(tokenReader.State, tokenReader.Token, text, options), "text:%.*s", LLC_VIEW_ARGS(text));
+            if_fail_fef(::jsonParseDocumentCharacter(tokenReader, text, options), "text:%.*s", LLC_VIEW_ARGS(text));
         }
         rtn0;
     });
