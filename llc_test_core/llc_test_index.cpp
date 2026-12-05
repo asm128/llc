@@ -20,6 +20,14 @@ GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, PROJECT_CACHE	, 14, "getWordDict() d
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, REBUILD_RESULT	, 15, "getWordDict() rejected a rebuild with retained word data.");
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, REBUILD_STORAGE	, 16, "getWordDict() replaced retained workspace storage during an identical rebuild.");
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, SPANISH_ACCENT	, 17, "Spanish accent normalization did not expose the plain-word variant.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, SAVE_RESULT		, 18, "wordIndexSave() rejected a valid index.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_RESULT		, 19, "wordIndexLoad() rejected a valid index.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_LEVEL		, 20, "wordIndexLoad() returned an unexpected level.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, HIERARCHY_ROUTE	, 21, "The recursive index returned an unexpected route.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, HIERARCHY_ITEM	, 22, "The recursive index returned an unexpected source item.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_ITEM_VIEW	, 23, "wordIndexLoad() did not retain an item view into its input storage.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_TRUNCATED	, 24, "wordIndexLoad() accepted truncated input.");
+GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_TRAILING	, 25, "wordIndexLoad() accepted trailing input.");
 
 sttc cnst ::llc::SWordIndices * indexWord(cnst ::llc::aobj<::llc::SWordIndices> & wordSet, ::llc::vcst_t word) {
 	for(::llc::u2_t iWord = 0; iWord < wordSet.size(); ++iWord)
@@ -118,8 +126,119 @@ sttc ::llc::err_t testIndexBuildAndResolve(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
+sttc ::llc::err_t testIndexHierarchyPersistence(::llc::ATestError & errors) {
+	stxp ::llc::vcst_c documents[] =
+		{ "alpha orchard common", "beta river common"
+		, "gamma orchard common", "delta forge common"
+		, "epsilon lightning common", "zeta orchard common"
+		};
+	stxp ::llc::vcst_c documentPaths[] = {"page-0", "page-1", "page-2", "page-3", "page-4", "page-5"};
+	::llc::aobj<::llc::SWordIndex> leaves = {};
+	if_fail_fe(leaves.resize(3));
+	if_fail_fe(leaves.enumerate([&](::llc::u2_t iLeaf, ::llc::SWordIndex & leaf) -> ::llc::err_t {
+		leaf.Level = 0;
+		if_fail_fe(leaf.Items.resize(2));
+		if_fail_fe(leaf.Items.enumerate([iLeaf](::llc::u2_t iItem, ::llc::vcst_t & item) -> ::llc::err_t {
+			item = documentPaths[iLeaf * 2 + iItem];
+			rtrn 0;
+		}));
+		rtrn ::llc::getWordDict(leaf.Words, leaf.Items.size(), [iLeaf](::llc::u2_t iItem, ::llc::u2_t & itemIndex, ::llc::aobj<::llc::vcst_t> & views) -> ::llc::err_t {
+			itemIndex = iItem;
+			rtrn ::llc::split(documents[iLeaf * 2 + iItem], ' ', views);
+		});
+	}));
+
+	::llc::aobj<::llc::SWordIndex> routes = {};
+	if_fail_fe(routes.resize(2));
+	if_fail_fe(routes.enumerate([&](::llc::u2_t iRoute, ::llc::SWordIndex & route) -> ::llc::err_t {
+		route.Level = 1;
+		cnst ::llc::u2_t leafCount = iRoute ? 1 : 2;
+		cnst ::llc::u2_t leafBase = iRoute ? 2 : 0;
+		if_fail_fe(route.Items.resize(leafCount));
+		if_fail_fe(route.Items.enumerate([leafBase](::llc::u2_t iItem, ::llc::vcst_t & item) -> ::llc::err_t {
+			item = documentPaths[(leafBase + iItem) * 2];
+			rtrn 0;
+		}));
+		rtrn ::llc::getWordDict(route.Words, leafCount, [&](::llc::u2_t iLeaf, ::llc::u2_t & itemIndex, ::llc::aobj<::llc::vcst_t> & views) -> ::llc::err_t {
+			itemIndex = iLeaf;
+			rtrn leaves[leafBase + iLeaf].Words.for_each([&views](cnst ::llc::SWordIndices & word) -> ::llc::err_t {
+				rtrn views.push_back(word.Text);
+			});
+		});
+	}));
+
+	::llc::SWordIndex root = {};
+	root.Level = 2;
+	stxp ::llc::vcst_c routePaths[] = {"route-0.lli", "route-1.lli"};
+	if_fail_fe(root.Items.append(routePaths));
+	if_fail_fe(::llc::getWordDict(root.Words, routes.size(), [&](::llc::u2_t iRoute, ::llc::u2_t & itemIndex, ::llc::aobj<::llc::vcst_t> & views) -> ::llc::err_t {
+		itemIndex = iRoute;
+		rtrn routes[iRoute].Words.for_each([&views](cnst ::llc::SWordIndices & word) -> ::llc::err_t {
+			rtrn views.push_back(word.Text);
+		});
+	}));
+
+	::llc::aobj<::llc::SWordIndex> restoredLeaves = {}, restoredRoutes = {};
+	::llc::aobj<::llc::au0_t> savedLeaves = {}, savedRoutes = {};
+	if_fail_fe(restoredLeaves.resize(leaves.size()));
+	if_fail_fe(restoredRoutes.resize(routes.size()));
+	if_fail_fe(savedLeaves.resize(leaves.size()));
+	if_fail_fe(savedRoutes.resize(routes.size()));
+	if_fail_fe(leaves.enumerate([&](::llc::u2_t iLeaf, cnst ::llc::SWordIndex & leaf) -> ::llc::err_t {
+		LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_SAVE_RESULT, ::llc::failed(::llc::wordIndexSave(savedLeaves[iLeaf], leaf)), "Leaf:%u.", iLeaf);
+		::llc::vcu0_t input = savedLeaves[iLeaf];
+		LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_LOAD_RESULT, ::llc::failed(::llc::wordIndexLoad(input, restoredLeaves[iLeaf])), "Leaf:%u.", iLeaf);
+		rtrn 0;
+	}));
+	if_fail_fe(routes.enumerate([&](::llc::u2_t iRoute, cnst ::llc::SWordIndex & route) -> ::llc::err_t {
+		LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_SAVE_RESULT, ::llc::failed(::llc::wordIndexSave(savedRoutes[iRoute], route)), "Route:%u.", iRoute);
+		::llc::vcu0_t input = savedRoutes[iRoute];
+		LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_LOAD_RESULT, ::llc::failed(::llc::wordIndexLoad(input, restoredRoutes[iRoute])), "Route:%u.", iRoute);
+		rtrn 0;
+	}));
+	::llc::au0_t savedRoot = {};
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_SAVE_RESULT, ::llc::failed(::llc::wordIndexSave(savedRoot, root)), "Root bytes:%u.", savedRoot.size());
+	::llc::SWordIndex restoredRoot = {};
+	::llc::vcu0_t rootInput = savedRoot;
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_LOAD_RESULT, ::llc::failed(::llc::wordIndexLoad(rootInput, restoredRoot)), "Root bytes:%u.", savedRoot.size());
+	LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_LOAD_LEVEL, restoredRoot.Level != 2, "Level:%u.", restoredRoot.Level);
+	cnst ::llc::err_t rootItemOffset = savedRoot.find(root.Items[0].as<::llc::u0_c>());
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_LOAD_ITEM_VIEW, rootItemOffset < 0, "Offset:%i.", rootItemOffset);
+	LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_LOAD_ITEM_VIEW, restoredRoot.Items[0] != root.Items[0] || restoredRoot.Items[0].begin() != (::llc::sc_c*)&savedRoot[rootItemOffset], "Offset:%i.", rootItemOffset);
+
+	::llc::au2_t matchedRoutes = {}, matchedLeaves = {}, matchedItems = {}, matchedDocuments = {};
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_HIERARCHY_ROUTE, 2 != ::llc::wordDictResolve(restoredRoot.Words, "orchard", restoredRoot.Items.size(), matchedRoutes), "Routes:%u.", matchedRoutes.size());
+	if_fail_fe(matchedRoutes.for_each([&](cnst ::llc::u2_t & iRoute) -> ::llc::err_t {
+		cnst ::llc::SWordIndex & route = restoredRoutes[iRoute];
+		if_fail_fe(::llc::wordDictResolve(route.Words, "orchard", route.Items.size(), matchedLeaves));
+		rtrn matchedLeaves.for_each([&](cnst ::llc::u2_t & iLeafInRoute) -> ::llc::err_t {
+			cnst ::llc::u2_t iLeaf = iRoute ? 2 : iLeafInRoute;
+			cnst ::llc::SWordIndex & leaf = restoredLeaves[iLeaf];
+			if_fail_fe(::llc::wordDictResolve(leaf.Words, "orchard", leaf.Items.size(), matchedItems));
+			rtrn matchedItems.for_each([&](cnst ::llc::u2_t & iItem) -> ::llc::err_t {
+				rtrn matchedDocuments.push_back(iLeaf * 2 + iItem);
+			});
+		});
+	}));
+	stxp ::llc::u2_c expectedDocuments[] = {0, 2, 5};
+	LLC_TEST_REQUIREF(errors, INDEX_CORE_TEST_RESULT_HIERARCHY_ITEM, matchedDocuments.size() != ::llc::size(expectedDocuments), "Documents:%u.", matchedDocuments.size());
+	if_fail_fe(matchedDocuments.enumerate([&](::llc::u2_t iDocument, cnst ::llc::u2_t & document) -> ::llc::err_t {
+		LLC_TEST_CHECKF(errors, INDEX_CORE_TEST_RESULT_HIERARCHY_ITEM, document != expectedDocuments[iDocument], "Position:%u. Document:%u.", iDocument, document);
+		rtrn 0;
+	}));
+
+	::llc::vcu0_t truncatedInput = {savedRoot.begin(), savedRoot.size() - 1};
+	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_LOAD_TRUNCATED, !::llc::failed(::llc::wordIndexLoad(truncatedInput, restoredRoot)));
+	::llc::au0_t trailing = savedRoot;
+	if_fail_fe(trailing.push_back(0));
+	::llc::vcu0_t trailingInput = trailing;
+	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_LOAD_TRAILING, !::llc::failed(::llc::wordIndexLoad(trailingInput, restoredRoot)));
+	rtrn 0;
+}
+
 ::llc::err_t test_index(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testIndexNormalizeAndAppend(errors));
 	if_fail_fe(::testIndexBuildAndResolve(errors));
+	if_fail_fe(::testIndexHierarchyPersistence(errors));
 	rtrn 0;
 }

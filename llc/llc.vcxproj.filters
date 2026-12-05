@@ -684,6 +684,9 @@
     <ClInclude Include="llc_minmax.h">
       <Filter>math</Filter>
     </ClInclude>
+    <ClInclude Include="llc_weight.h">
+      <Filter>math</Filter>
+    </ClInclude>
     <ClInclude Include="llc_gauge.h">
       <Filter>math</Filter>
     </ClInclude>
@@ -939,6 +942,9 @@
       <Filter>cdn</Filter>
     </ClCompile>
     <ClCompile Include="llc_cgi.cpp">
+      <Filter>web_cgi</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_cgi_media.cpp">
       <Filter>web_cgi</Filter>
     </ClCompile>
     <ClCompile Include="llc_cgi_main.cpp">
@@ -1198,6 +1204,9 @@
     </ClCompile>
     <ClCompile Include="llc_index.cpp">
       <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_weight.cpp">
+      <Filter>math</Filter>
     </ClCompile>
     <ClCompile Include="llc_reader.cpp">
       <Filter>script</Filter>

@@ -84,7 +84,29 @@ nmsp llc
 		, CGI_MEDIA_TYPE_IMAGE_PNG																		// image/png
 		, CGI_MEDIA_TYPE_IMAGE_JPEG																		// image/jpeg
 		, CGI_MEDIA_TYPE_IMAGE_GIF																		// image/gif
+		, CGI_MEDIA_TYPE_APPLICATION_OCTET_STREAM
+		, CGI_MEDIA_TYPE_APPLICATION_VND_MICROSOFT_PORTABLE_EXECUTABLE
+		, CGI_MEDIA_TYPE_APPLICATION_X_ARCHIVE
+		, CGI_MEDIA_TYPE_APPLICATION_X_OBJECT
+		, CGI_MEDIA_TYPE_APPLICATION_X_EXECUTABLE
+		, CGI_MEDIA_TYPE_APPLICATION_GZIP
+		, CGI_MEDIA_TYPE_APPLICATION_X_BZIP2
+		, CGI_MEDIA_TYPE_APPLICATION_X_7Z_COMPRESSED
+		, CGI_MEDIA_TYPE_APPLICATION_VND_RAR
+		, CGI_MEDIA_TYPE_AUDIO_WAV
+		, CGI_MEDIA_TYPE_IMAGE_BMP
+		, CGI_MEDIA_TYPE_IMAGE_TIFF
+		, CGI_MEDIA_TYPE_IMAGE_WEBP
+		, CGI_MEDIA_TYPE_VIDEO_MP4
+		, CGI_MEDIA_TYPE_COUNT
+		, CGI_MEDIA_TYPE_INVALID = -1
 		};
+
+	vcst_t				cgiMediaTypeName			(CGI_MEDIA_TYPE mediaType);
+	err_t				cgiMediaTypeFromText		(CGI_MEDIA_TYPE & mediaType, vcst_t text);
+	err_t				cgiMediaTypeFromFilename	(CGI_MEDIA_TYPE & mediaType, vcst_t filename);
+	err_t				cgiMediaTypeDetect			(CGI_MEDIA_TYPE & mediaType, vcst_t filename, vcu0_t prefix);
+	bool				cgiMediaTypeIsText			(CGI_MEDIA_TYPE mediaType);
 
 	struct SCGIRequestContent {
 		u2_t				Length						= {};
