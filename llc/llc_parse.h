@@ -1,7 +1,6 @@
 #include "llc_enum.h"
 #include "llc_reader.h"
 #include "llc_datatype.h"
-#include "llc_math.h"
 
 #ifndef LLC_PARSE_H_23627
 #define LLC_PARSE_H_23627
@@ -47,35 +46,6 @@ namespace llc
 		return countDigits; 
 	}
 
-	tplt<tpnm _tDecimal>
-	inline	err_t	parseDecimal				(vcst_t sourceChars, _tDecimal & number_) {
-		vcst_t			number						= sourceChars;
-		b8_t			isNegative					= false, leadingPoint = false;
-		err_t			signLength;
-		if_fail_fe(signLength = ::llc::parseSign(number, isNegative, leadingPoint));
-		if_fail_fe(number.slice(number, signLength));
-		u3_t			absolute						= 0;
-		err_t			integerDigits;
-		if_fail_fe(integerDigits = ::llc::parseIntegerDecimal(number, absolute));
-		f3_t			result						= (f3_t)absolute;
-		if(leadingPoint) {
-			if_true_fef((u2_t)integerDigits != number.size(), "Invalid decimal: '%.*s'.", LLC_VIEW_ARGS(sourceChars));
-			result /= ::llc::powui(10, number.size());
-		}
-		else if((u2_t)integerDigits < number.size()) {
-			if_true_fef(number[integerDigits] != '.', "Invalid decimal: '%.*s'.", LLC_VIEW_ARGS(sourceChars));
-			vcst_t			fractionText;
-			if_fail_fe(number.slice(fractionText, integerDigits + 1));
-			u3_t			fraction						= 0;
-			err_t			fractionDigits;
-			if_fail_fe(fractionDigits = ::llc::parseIntegerDecimal(fractionText, fraction));
-			if_true_fef((u2_t)fractionDigits != fractionText.size(), "Invalid decimal: '%.*s'.", LLC_VIEW_ARGS(sourceChars));
-			result += fraction / f3_t(::llc::powui(10, fractionDigits));
-		}
-		number_ = (_tDecimal)(isNegative ? -result : result);
-		rtrn sourceChars.size();
-	}
-
 	tplt<tpnm _tInt>	
 	inline	err_t	parseIntegerHexadecimal		(vcst_t sourceChars, _tInt & number_)	{
 		u3_t				number						= 0; 
@@ -90,16 +60,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, TOKEN	, 1);
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, COUNT	, 2);
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, UNKNOWN	, -1);
-#pragma pack(push, 1)
-    struct SStripLiteralState {
-        sc_t					BracketsToSkip		= {};
-		bool					InsideToken			= {};
-    };
-#pragma pack(pop)
-
-    struct SStripLiteralReader : STokenizerBase <STRIP_LITERAL_TYPE> {
-        SStripLiteralState		State;
-    };
+	tydf STokenizerBase<STRIP_LITERAL_TYPE> SStripLiteralReader;
 
 	tydf SToken<STRIP_LITERAL_TYPE> SStripLiteralType;
 

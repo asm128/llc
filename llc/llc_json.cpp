@@ -285,7 +285,26 @@ tplTstin    llc::err_t	jsonObjectGetInteger	(cnst ::llc::SJSONReader & reader, u
     rtrn iNode;
 }
 tplTstin    llc::err_t  jsonObjectGetDecimal	(cnst ::llc::SJSONReader & reader, u2_t iNode, T & value)	{
-    if_fail_fe(::llc::parseDecimal(reader.Reader.View[iNode], value));
+    vcst_t          number          = reader.Reader.View[iNode];
+    b8_t            isNegative      = false, leadingPoint = false;
+    ::llc::err_t      signLength     ;
+    if_fail_fe(signLength = ::llc::parseSign(number, isNegative, leadingPoint));
+    if_fail_fe(number.slice(number, signLength));
+    u3_t            absolute        = 0;
+    ::llc::err_t      integerDigits  ;
+    if_fail_fe(integerDigits = ::llc::parseIntegerDecimal(number, absolute));
+    f3_t            result          = (f3_t)absolute;
+    if(leadingPoint)
+        result      /= ::llc::powui(10, number.size());
+    else if((u2_t)integerDigits + 1 < number.size()) {
+        vcst_t          decimal;
+        if_fail_fe(number.slice(decimal, integerDigits + 1));
+        u3_t            fraction        = 0;
+        ::llc::err_t      decimalDigits  ;
+        if_fail_fe(decimalDigits = ::llc::parseIntegerDecimal(decimal, fraction));
+        result += fraction / f3_t(::llc::powui(10, decimalDigits));
+    }
+    value = (T)(isNegative ? -result : result);
     rtrn iNode;
 }
 llc::err_t	llc::jsonObjectGetCString	(cnst SJSONReader & reader, u2_t iNode, vcst_t 	& value)	{ value = reader.Reader.View[iNode]; rtrn iNode; }
