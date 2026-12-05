@@ -152,41 +152,6 @@ llc::err_t	llc::wordDictAppend				(aobj<SWordIndices> & wordSet, u2_t iItem, vie
 	return 0;
 }
 
-llc::err_t	llc::wordDictBuild				(SWordDictData & wordData, aobj<SWordIndices> & wordSet, u2_t sourceCount, cnst FWordDictProject & funcGetItemViews, view<vcst_c> exceptions) {
-	SWordIndices * currentWord = {};
-	u2_t iSource = 0;
-	while(iSource < sourceCount) {
-		u2_t itemIndex = iSource;
-		if_fail_fe(wordData.ItemViews.clear());
-		if_fail_fe(funcGetItemViews(iSource, itemIndex, wordData.ItemViews));
-		if_fail_fe(getWordList(wordData.ItemWords, wordData.ItemViews, exceptions));
-		cnst view<cnst string> words = {wordData.ItemWords.begin(), wordData.ItemWords.size()};
-		cnst err_t wordsAppended = words.for_each([&](cnst string & normalized) -> err_t {
-			vcst_t word = normalized;
-			if(!word.size())
-				rtrn 0;
-			if(word[word.size() - 1] == ',' || word[word.size() - 1] == '.')
-				if_fail_fe(word.slice(word, 0, word.size() - 1));
-			if(!word.size())
-				rtrn 0;
-			cnst err_t found = wordSet.find([word](cnst SWordIndices & indexed) { rtrn word == indexed.Text; });
-			if(0 <= found)
-				currentWord = &wordSet[found];
-			else {
-				cnst err_t iWord = wordSet.push_back({word});
-				if_fail_fe(iWord);
-				currentWord = &wordSet[iWord];
-			}
-			if(0 > find(itemIndex, {currentWord->Indices.begin(), currentWord->Indices.size()}))
-				rtrn currentWord->Indices.push_back(itemIndex);
-			rtrn 0;
-		});
-		if_fail_fe(wordsAppended);
-		++iSource;
-	}
-	rtrn 0;
-}
-
 llc::err_t	llc::wordDictResolve	(view<cnst SWordIndices> wordSet, vcst_t input, u2_t itemCount, au2_t & itemIndices, view<vcst_c> exceptions) {
 	if_fail_fe(itemIndices.clear());
 	aobj<vcst_t>		inputWords						= {};
