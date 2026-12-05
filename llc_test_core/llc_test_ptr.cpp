@@ -1,7 +1,12 @@
 #include "llc_test_core.h"
 #include "llc_ptr_pod.h"
 #include "llc_ptr_obj.h"
+#include "llc_ref_pool.h"
+#include "llc_ref_pool_quick.h"
 
+#include <chrono>
+#include <atomic>
+#include <thread>
 #include <utility>
 
 GDEFINE_ENUM_TYPE(PTR_TEST_RESULT, ::llc::u0_t);
@@ -317,11 +322,281 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
+GDEFINE_ENUM_TYPE(POOL_TEST_RESULT, ::llc::u0_t);
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, FIRST_PAGE, 1, "The first page did not fill exactly.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, SECOND_PAGE, 2, "The allocation after a full page did not open a second page.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, REUSE, 3, "A released reference slot was not reused.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, SHARED, 4, "A shared reference was destroyed before its last release.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, DESTRUCTION, 5, "Reference destruction count is wrong.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, EMPTY, 6, "References remained after all releases.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, THIRD_PAGE, 7, "Crossing the next page boundary did not create exactly one page.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, LIFO, 8, "Released slots were not reused in last-in-first-out order.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, ONE_SLOT, 9, "A single-slot page did not cross and recycle correctly.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, ALIGNMENT, 10, "The pooled object storage did not retain object alignment.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, THROW_RECYCLE, 11, "A failed constructor did not return its slot to the pool.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, REPEAT, 12, "Repeated whole-page recycling changed pool capacity or live count.");
+GDEFINE_ENUM_VALUED(POOL_TEST_RESULT, SCOPE_DESTRUCTION, 13, "Pool shutdown did not destroy a live object.");
+
+static ::llc::err_t testReferencePool(::llc::ATestError & errors) {
+    struct probe {
+        ::llc::u2_t Value;
+        ::llc::u2_t * Destructions;
+        probe(::llc::u2_t value, ::llc::u2_t * destructions) : Value(value), Destructions(destructions) {}
+        ~probe() { ++*Destructions; }
+    };
+    ::llc::u2_t destructions = 0;
+    ::llc::ref_pool<probe, 4> pool;
+    using ref = ::llc::ref_pool<probe, 4>::reference;
+    ref * refs[5] = {};
+    for(::llc::u2_t i = 0; i < 4; ++i)
+        refs[i] = pool.create(i, &destructions);
+    LLC_TEST_REQUIRE(errors, POOL_TEST_RESULT_FIRST_PAGE, pool.page_count() != 1 || pool.live_count() != 4);
+    refs[4] = pool.create(4, &destructions);
+    LLC_TEST_REQUIRE(errors, POOL_TEST_RESULT_SECOND_PAGE, pool.page_count() != 2 || pool.live_count() != 5 || refs[4]->Column != 0);
+    ref * recycled = refs[2];
+    pool.release(refs[2]);
+    refs[2] = pool.create(9, &destructions);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_REUSE, refs[2] != recycled || refs[2]->Instance->Value != 9);
+    ref * shared = pool.acquire(refs[0]);
+    pool.release(refs[0]);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_SHARED, destructions != 1 || shared->References != 1);
+    pool.release(shared);
+    for(::llc::u2_t i = 1; i < 5; ++i)
+        pool.release(refs[i]);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_DESTRUCTION, destructions != 6);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_EMPTY, pool.live_count() != 0 || pool.page_count() != 2);
+    pool.release(refs[0]);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_EMPTY, pool.live_count() != 0);
+
+    ref * many[12] = {};
+    for(::llc::u2_t i = 0; i < 12; ++i)
+        many[i] = pool.create(i, &destructions);
+    LLC_TEST_REQUIRE(errors, POOL_TEST_RESULT_THIRD_PAGE, pool.page_count() != 3 || pool.live_count() != 12);
+    ref * firstReleased = many[1];
+    ref * lastReleased = many[2];
+    pool.release(many[1]);
+    pool.release(many[2]);
+    many[2] = pool.create(20, &destructions);
+    many[1] = pool.create(21, &destructions);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_LIFO, many[2] != lastReleased || many[1] != firstReleased);
+    for(ref * & item : many)
+        pool.release(item);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_EMPTY, pool.live_count() != 0 || pool.page_count() != 3);
+    for(::llc::u2_t cycle = 0; cycle < 16; ++cycle) {
+        for(::llc::u2_t i = 0; i < 12; ++i)
+            many[i] = pool.create(i, &destructions);
+        LLC_TEST_CHECK(errors, POOL_TEST_RESULT_REPEAT, pool.page_count() != 3 || pool.live_count() != 12);
+        for(ref * & item : many)
+            pool.release(item);
+        LLC_TEST_CHECK(errors, POOL_TEST_RESULT_REPEAT, pool.page_count() != 3 || pool.live_count() != 0);
+    }
+
+    ::llc::ref_pool<probe, 1> single;
+    auto * singleFirst = single.create(1, &destructions);
+    auto * singleSecond = single.create(2, &destructions);
+    auto * singleIdentity = singleFirst;
+    single.release(singleFirst);
+    auto * singleRecycled = single.create(3, &destructions);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_ONE_SLOT, single.page_count() != 2 || singleRecycled != singleIdentity || single.live_count() != 2);
+    single.release(singleSecond);
+    single.release(singleRecycled);
+
+    struct alignas(64) aligned_probe { ::llc::u0_t Value[64] = {7}; };
+    ::llc::ref_pool<aligned_probe, 2> aligned;
+    auto * alignedRef = aligned.create();
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_ALIGNMENT, !alignedRef || (::llc::u3_t)alignedRef->Instance % alignof(aligned_probe));
+    aligned.release(alignedRef);
+
+    const ::llc::u2_t beforeScope = destructions;
+    {
+        ::llc::ref_pool<probe, 1> scoped;
+        scoped.create(1, &destructions);
+    }
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_SCOPE_DESTRUCTION, destructions != beforeScope + 1);
+
+#if defined(_CPPUNWIND) || defined(__EXCEPTIONS)
+    struct throwing_probe {
+        throwing_probe(bool fail) { if(fail) throw 7; }
+    };
+    ::llc::ref_pool<throwing_probe, 1> throwing;
+    bool didThrow = false;
+    try { throwing.create(true); }
+    catch(...) { didThrow = true; }
+    auto * afterThrow = throwing.create(false);
+    LLC_TEST_CHECK(errors, POOL_TEST_RESULT_THROW_RECYCLE, !didThrow || !afterThrow || throwing.page_count() != 1 || throwing.live_count() != 1);
+    throwing.release(afterThrow);
+#endif
+
+    constexpr ::llc::u2_t iterations = 10000;
+    const auto poolStart = ::std::chrono::steady_clock::now();
+    for(::llc::u2_t i = 0; i < iterations; ++i) {
+        ref * current = pool.create(i, &destructions);
+        pool.release(current);
+    }
+    const auto poolStop = ::std::chrono::steady_clock::now();
+    const auto simpleStart = poolStop;
+    for(::llc::u2_t i = 0; i < iterations; ++i) {
+        ::llc::gref<probe> * current = {};
+        ::llc::ref_create(current, i, &destructions);
+        ::llc::ref_release(current);
+    }
+    const auto simpleStop = ::std::chrono::steady_clock::now();
+    info_printf("Reference benchmark (%u create/release pairs): pool=%lld us; llc_ref=%lld us."
+        , iterations
+        , (long long)::std::chrono::duration_cast<::std::chrono::microseconds>(poolStop - poolStart).count()
+        , (long long)::std::chrono::duration_cast<::std::chrono::microseconds>(simpleStop - simpleStart).count());
+    return 0;
+}
+
+GDEFINE_ENUM_TYPE(QUICK_POOL_TEST_RESULT, ::llc::u0_t);
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, FILL, 1, "The quick stack did not fill at page capacity.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, FLUSH, 2, "A full quick stack did not flush to its pages.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, QUICK_REUSE, 3, "The newest quick stack reference was not reused first.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, PAGE_REUSE, 4, "A flushed page reference was not reused.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, SHARED, 5, "Shared quick-stack reference was destroyed early.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, EMPTY, 6, "Quick-stack manager retained live references.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, WHOLE_PAGES, 7, "Whole-page recycling lost, duplicated, or reallocated a reference.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, CONCURRENT, 8, "Concurrent create and release changed the live or destruction count.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, ONE_SLOT, 9, "A single-slot quick stack did not flush and recycle correctly.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, THROW_RECYCLE, 10, "A throwing constructor did not recycle a quick or page slot.");
+GDEFINE_ENUM_VALUED(QUICK_POOL_TEST_RESULT, SCOPE_DESTRUCTION, 11, "Quick pool shutdown did not destroy a live object.");
+
+static ::llc::err_t testReferencePoolQuick(::llc::ATestError & errors) {
+    struct probe {
+        ::llc::u2_t * Destructions;
+        probe(::llc::u2_t * destructions) : Destructions(destructions) {}
+        ~probe() { ++*Destructions; }
+    };
+    ::llc::u2_t destructions = 0;
+    ::llc::ref_pool_quick<probe, 4> pool;
+    using ref = ::llc::ref_pool_quick<probe, 4>::reference;
+    ref * refs[5] = {};
+    for(::llc::u2_t i = 0; i < 5; ++i)
+        refs[i] = pool.create(&destructions);
+    ref * firstPageLast = refs[3];
+    ref * secondPageFirst = refs[4];
+    for(::llc::u2_t i = 0; i < 4; ++i)
+        pool.release(refs[i]);
+    LLC_TEST_REQUIRE(errors, QUICK_POOL_TEST_RESULT_FILL, pool.quick_count() != 4 || pool.page_count() != 2);
+    pool.release(refs[4]);
+    LLC_TEST_REQUIRE(errors, QUICK_POOL_TEST_RESULT_FLUSH, pool.quick_count() != 1 || pool.live_count() != 0 || pool.page_count() != 2);
+    refs[4] = pool.create(&destructions);
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_QUICK_REUSE, refs[4] != secondPageFirst || pool.quick_count() != 0);
+    refs[3] = pool.create(&destructions);
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_PAGE_REUSE, refs[3] != firstPageLast || pool.page_count() != 2);
+    ref * shared = pool.acquire(refs[4]);
+    pool.release(refs[4]);
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_SHARED, destructions != 5 || pool.live_count() != 2);
+    pool.release(shared);
+    pool.release(refs[3]);
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_EMPTY, pool.live_count() != 0 || destructions != 7);
+
+    ::llc::ref_pool_quick<probe, 4> stress;
+    ref * all[16] = {};
+    ref * identities[16] = {};
+    for(::llc::u2_t i = 0; i < 16; ++i)
+        identities[i] = all[i] = stress.create(&destructions);
+    for(::llc::u2_t cycle = 0; cycle < 16; ++cycle) {
+        for(::llc::u2_t i = 16; i; --i)
+            stress.release(all[i - 1]);
+        LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_WHOLE_PAGES, stress.page_count() != 4 || stress.live_count() != 0);
+        for(::llc::u2_t i = 0; i < 16; ++i)
+            all[i] = stress.create(&destructions);
+        bool identityError = stress.page_count() != 4 || stress.live_count() != 16;
+        for(::llc::u2_t i = 0; i < 16; ++i) {
+            bool found = false;
+            for(::llc::u2_t j = 0; j < 16; ++j) {
+                found |= all[i] == identities[j];
+                if(j < i)
+                    identityError |= all[i] == all[j];
+            }
+            identityError |= !found;
+        }
+        LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_WHOLE_PAGES, identityError);
+    }
+    for(ref * & item : all)
+        stress.release(item);
+
+    ::llc::ref_pool_quick<probe, 1> single;
+    auto * first = single.create(&destructions);
+    auto * second = single.create(&destructions);
+    auto * firstIdentity = first;
+    auto * secondIdentity = second;
+    single.release(first);
+    single.release(second);
+    second = single.create(&destructions);
+    first = single.create(&destructions);
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_ONE_SLOT, single.page_count() != 2 || second != secondIdentity || first != firstIdentity);
+    single.release(first);
+    single.release(second);
+
+    const ::llc::u2_t beforeScope = destructions;
+    {
+        ::llc::ref_pool_quick<probe, 1> scoped;
+        scoped.create(&destructions);
+    }
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_SCOPE_DESTRUCTION, destructions != beforeScope + 1);
+
+#if defined(_CPPUNWIND) || defined(__EXCEPTIONS)
+    struct throwing_probe {
+        throwing_probe(bool fail) { if(fail) throw 7; }
+    };
+    ::llc::ref_pool_quick<throwing_probe, 1> throwing;
+    bool pageThrow = false;
+    bool quickThrow = false;
+    try { throwing.create(true); } catch(...) { pageThrow = true; }
+    auto * afterPageThrow = throwing.create(false);
+    throwing.release(afterPageThrow);
+    try { throwing.create(true); } catch(...) { quickThrow = true; }
+    auto * afterQuickThrow = throwing.create(false);
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_THROW_RECYCLE, !pageThrow || !quickThrow || !afterQuickThrow || throwing.page_count() != 1 || throwing.live_count() != 1);
+    throwing.release(afterQuickThrow);
+#endif
+
+    struct concurrent_probe {
+        ::std::atomic<::llc::u2_t> * Destructions;
+        concurrent_probe(::std::atomic<::llc::u2_t> * destructions) : Destructions(destructions) {}
+        ~concurrent_probe() { ++*Destructions; }
+    };
+    ::std::atomic<::llc::u2_t> concurrentDestructions = 0;
+    auto exercise = [&](auto & manager) {
+        auto worker = [&]() {
+            for(::llc::u2_t i = 0; i < 1000; ++i) {
+                auto * current = manager.create(&concurrentDestructions);
+                manager.release(current);
+            }
+        };
+        ::std::thread workers[4] = {::std::thread(worker), ::std::thread(worker), ::std::thread(worker), ::std::thread(worker)};
+        for(auto & workerThread : workers)
+            workerThread.join();
+        return manager.live_count() == 0;
+    };
+    ::llc::ref_pool<concurrent_probe, 8> concurrentPage;
+    ::llc::ref_pool_quick<concurrent_probe, 8> concurrentQuick;
+    const bool concurrentPageClean = exercise(concurrentPage);
+    const bool concurrentQuickClean = exercise(concurrentQuick);
+    LLC_TEST_CHECK(errors, QUICK_POOL_TEST_RESULT_CONCURRENT, !concurrentPageClean || !concurrentQuickClean || concurrentDestructions != 8000);
+
+    constexpr ::llc::u2_t iterations = 10000;
+    const auto begin = ::std::chrono::steady_clock::now();
+    for(::llc::u2_t i = 0; i < iterations; ++i) {
+        ref * current = pool.create(&destructions);
+        pool.release(current);
+    }
+    const auto end = ::std::chrono::steady_clock::now();
+    info_printf("Quick reference benchmark (%u create/release pairs): %lld us."
+        , iterations
+        , (long long)::std::chrono::duration_cast<::std::chrono::microseconds>(end - begin).count());
+    return 0;
+}
+
 ::llc::err_t test_ptr(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testPointerDefaultState(errors));
 	if_fail_fe(testPointerPOD(errors));
 	if_fail_fe(testPointerObject(errors));
 	if_fail_fe(testPointerNCO(errors));
 	if_fail_fe(testPointerReferenceBoundary(errors));
+	if_fail_fe(testReferencePool(errors));
+	if_fail_fe(testReferencePoolQuick(errors));
 	rtrn 0;
 }

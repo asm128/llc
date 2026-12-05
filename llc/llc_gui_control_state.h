@@ -70,7 +70,7 @@ namespace llc
 		GUI_CONTROL_FLAG	Set		= {};
 	};
 
-	stainli	::llc::error_t	eventEnqueueGuiControlStateChange(::llc::apobj<::llc::SEventSystem> & queue, ::llc::cid_t iControl, GUI_CONTROL_FLAG oldState, GUI_CONTROL_FLAG newState) {
+	stainli	::llc::err_t	eventEnqueueGuiControlStateChange(::llc::apobj<::llc::SEventSystem> & queue, ::llc::cid_t iControl, GUI_CONTROL_FLAG oldState, GUI_CONTROL_FLAG newState) {
 		SChangeControlState			stateChange				= {iControl};
 		stateChange.Clear		= ::llc::bit_clear(oldState, newState);
 		stateChange.Set			= ::llc::bit_clear(newState, oldState);
