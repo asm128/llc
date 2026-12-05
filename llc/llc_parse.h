@@ -60,16 +60,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, TOKEN	, 1);
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, COUNT	, 2);
 	GDEFINE_ENUM_VALUE(STRIP_LITERAL_TYPE, UNKNOWN	, -1);
-#pragma pack(push, 1)
-    struct SStripLiteralState {
-        sc_t					BracketsToSkip		= {};
-		bool					InsideToken			= {};
-    };
-#pragma pack(pop)
-
-    struct SStripLiteralReader : STokenizerBase <STRIP_LITERAL_TYPE> {
-        SStripLiteralState		State;
-    };
+	tydf STokenizerBase<STRIP_LITERAL_TYPE> SStripLiteralReader;
 
 	tydf SToken<STRIP_LITERAL_TYPE> SStripLiteralType;
 

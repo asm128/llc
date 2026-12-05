@@ -235,6 +235,7 @@
                     "llc/llc/llc_log.h",
                     "llc/llc/llc_log_core.h",
                     "llc/llc/llc_math.h",
+                    "llc/llc/llc_math_reader.h",
                     "llc/llc/llc_matrix.h",
                     "llc/llc/llc_matrix2.h",
                     "llc/llc/llc_matrix3.h",

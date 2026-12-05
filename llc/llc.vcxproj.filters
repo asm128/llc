@@ -876,6 +876,9 @@
     <ClInclude Include="llc_reader.h">
       <Filter>script</Filter>
     </ClInclude>
+    <ClInclude Include="llc_math_reader.h">
+      <Filter>script</Filter>
+    </ClInclude>
     <ClInclude Include="llc_index.h">
       <Filter>script</Filter>
     </ClInclude>

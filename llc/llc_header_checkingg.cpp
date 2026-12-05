@@ -44,6 +44,7 @@
 #include "llc_array_pod.h"
 #include "llc_rect.h"
 #include "llc_expression.h"
+#include "llc_math_reader.h"
 #include "llc_axis.h"
 #include "llc_ptr_obj.h"
 #include "llc_frameinfo.h"

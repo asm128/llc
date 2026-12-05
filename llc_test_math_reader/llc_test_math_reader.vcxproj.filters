@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="..\llc_test_core\llc_test_math_reader.cpp" />
+    <ClCompile Include="..\llc\llc_chrono.cpp" />
+    <ClCompile Include="..\llc\llc_expression.cpp" />
+    <ClCompile Include="..\llc\llc_log.cpp" />
+    <ClCompile Include="..\llc\llc_parse.cpp" />
+    <ClCompile Include="..\llc\llc_timer.cpp" />
+  </ItemGroup>
+</Project>

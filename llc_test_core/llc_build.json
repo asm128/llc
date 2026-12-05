@@ -51,6 +51,7 @@
                     "llc/llc_test_core/llc_test_keyval.cpp",
                     "llc/llc_test_core/llc_test_label.cpp",
                     "llc/llc_test_core/llc_test_linear_map.cpp",
+                    "llc/llc_test_core/llc_test_math_reader.cpp",
                     "llc/llc_test_core/llc_test_msbuild_xml.cpp",
                     "llc/llc_test_core/llc_test_noise.cpp",
                     "llc/llc_test_core/llc_test_packed_int.cpp",
