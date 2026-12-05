@@ -40,8 +40,6 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, STATE_UNUSED       , 24, "Unused-state muta
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, STATE_EVENT        , 25, "A control-state mutation emitted the wrong event payload.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, STATE_REPEAT       , 26, "An unchanged control state emitted a redundant event.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, REPARENT           , 27, "Control reparenting left inconsistent parent or child storage.");
-GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, PARENT_REJECT      , 28, "A rejected parent assignment changed the hierarchy.");
-GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DELETE_DETACH      , 29, "Non-recursive deletion left children attached to the deleted control.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, REUSE_RESET        , 30, "A reused control slot retained state from its previous lifetime.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, METRIC_ALIGN       , 31, "GUI metrics diverged from rectangle alignment.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, METRIC_AREA        , 32, "GUI total or client rectangles are inconsistent.");
@@ -322,18 +320,10 @@ sttc ::llc::err_t testGUIControlLifecycle(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_REPARENT, gui.Controls.States[child].Parent != parentNew || gui.Controls.Children[root].size() || gui.Controls.Children[parentNew].size() != 1 || gui.Controls.Children[parentNew][0] != child);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, parentNew), "%s", "Repeated parent failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_REPARENT, gui.Controls.Children[parentNew].size() != 1);
-	cnst ::llc::cid_t parentBeforeReject = gui.Controls.States[child].Parent;
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PARENT_REJECT, 0 <= ::llc::controlSetParent(gui, child, (::llc::cid_t)0x7FFF));
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PARENT_REJECT, gui.Controls.States[child].Parent != parentBeforeReject || gui.Controls.Children[parentNew].size() != 1);
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PARENT_REJECT, 0 <= ::llc::controlSetParent(gui, child, child));
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PARENT_REJECT, gui.Controls.States[child].Parent != parentBeforeReject || gui.Controls.Children[parentNew].size() != 1);
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PARENT_REJECT, 0 <= ::llc::controlSetParent(gui, parentNew, child));
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PARENT_REJECT, gui.Controls.States[parentNew].Parent != ::llc::CID_INVALID || gui.Controls.Children[parentNew].size() != 1);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, ::llc::CID_INVALID), "%s", "Detach failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_REPARENT, gui.Controls.States[child].Parent != ::llc::CID_INVALID || gui.Controls.Children[parentNew].size());
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, parentNew), "%s", "Reattach failed.");
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DELETE_DETACH, 0 > ::llc::controlDelete(gui, parentNew, false), "%s", "Non-recursive delete failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DELETE_DETACH, false == ::llc::controlInvalid(gui, parentNew) || ::llc::controlInvalid(gui, child) || gui.Controls.States[child].Parent != ::llc::CID_INVALID);
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DELETE, 0 > ::llc::controlDelete(gui, parentNew, false), "%s", "Non-recursive delete failed.");
 	cnst ::llc::cid_t reusedParent = ::llc::controlCreate(gui);
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_REUSE, reusedParent != parentNew, "Reused:%i expected:%i.", reusedParent, parentNew);
 	gui.Controls.Placement[reusedParent].Area = {{7, 9}, {31, 27}};

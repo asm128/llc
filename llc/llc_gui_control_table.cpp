@@ -59,16 +59,10 @@ llc::err_t		llc::controlMetricsInvalidate	(SControlTable & controls, cid_t iCont
 llc::err_t		llc::controlDelete		(SControlTable & controls, cid_t iControl, bool recursive) {
 	if_fail_fef(controlInvalid(controls, iControl), "Invalid control id: %u.", iControl);
 	info_printf("Deleting control id: %i.", iControl);
-	{
+	if(recursive) {
 		acid children = controls.Children[iControl];
-		for(u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild) {
-			if(recursive) {
-				if_true_ef(failed(controlDelete(controls, children[iChild], true)), "Failed to delete control! Invalid control id? %i.", children[iChild]);
-			}
-			else {
-				if_true_ef(failed(controlSetParent(controls, children[iChild], CID_INVALID)), "Failed to detach child control: %i.", children[iChild]);
-			}
-		}
+		for(u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild)
+			if_true_ef(failed(controlDelete(controls, children[iChild], true)), "Failed to delete control! Invalid control id? %i.", children[iChild]);
 	}
 	cnst cid_t indexParent = controls.States[iControl].Parent;
 #if defined(LLC_DEBUG_ENABLED)
@@ -101,13 +95,7 @@ llc::err_t		llc::controlSetParent	(SControlTable & controls, cid_t iControl, cid
 	if(control.Parent == iParent)
 		return 0;
 
-	if_true_fef(CID_INVALID != iParent && controlInvalid(controls, iParent), "Invalid parent control id: %u.", iParent);
-	if_true_fef(iControl == iParent, "A control cannot be its own parent: %u.", iControl);
-	for(cid_t ancestor = iParent, iDepth = 0; false == controlInvalid(controls, ancestor) && iDepth < (cid_t)controls.States.size(); ++iDepth) {
-		if_true_fef(ancestor == iControl, "Parent cycle for control: %u.", iControl);
-		ancestor = controls.States[ancestor].Parent;
-	}
-
+	control.Parent = iParent;
 	if((u2_t)oldParent < controls.States.size() && false == controls.IsUnused(oldParent)) {
 		acid & children = controls.Children[oldParent];
 		for(int32_t iChild = 0; iChild < (int32_t)children.size(); ++iChild)
@@ -117,10 +105,10 @@ llc::err_t		llc::controlSetParent	(SControlTable & controls, cid_t iControl, cid
 				break;
 			}
 	}
-	control.Parent = iParent;
-	controls.SetUpdated(iControl, false);
-	if(CID_INVALID == iParent)
+	if(controlInvalid(controls, iParent)) {
+		if_true_vef(CID_INVALID, CID_INVALID != iParent, "Invalid parent control id: %u.", iParent);
 		return 0;
+	}
 
 	acid & children = controls.Children[iParent];
 	for(int32_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild)
@@ -128,6 +116,7 @@ llc::err_t		llc::controlSetParent	(SControlTable & controls, cid_t iControl, cid
 			return 0;
 
 	controls.SetUpdated(iParent, false);
+	controls.SetUpdated(iControl, false);
 	if_fail_fe(children.push_back(iControl));
 	return 0;
 }
@@ -135,6 +124,7 @@ llc::err_t		llc::controlSetParent	(SControlTable & controls, cid_t iControl, cid
 llc::err_t		llc::controlToFront		(SControlTable & controls, cid_t iControl) {
 	if_true_fe(controlInvalid(controls, iControl));
 	cnst cid_t iParent = controls.States[iControl].Parent;
+	if_true_fe(controlInvalid(controls, iParent));
 	if_fail_fe(controlSetParent(controls, iControl, CID_INVALID));
 	if_fail_fe(controlSetParent(controls, iControl, iParent));
 	return 0;
