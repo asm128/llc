@@ -888,6 +888,9 @@
     <ClInclude Include="llc_gui_control_table.h">
       <Filter>gui</Filter>
     </ClInclude>
+    <ClInclude Include="llc_gui_control_theme.h">
+      <Filter>gui</Filter>
+    </ClInclude>
     <ClInclude Include="llc_gui_control_script.h">
       <Filter>gui</Filter>
     </ClInclude>
@@ -984,9 +987,6 @@
       <Filter>geometry</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_control.cpp">
       <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_checkbox.cpp">
@@ -1212,6 +1212,9 @@
       <Filter>script</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_control_table.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_control_theme.cpp">
       <Filter>gui</Filter>
     </ClCompile>
   </ItemGroup>
