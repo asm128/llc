@@ -29,6 +29,7 @@ namespace llc {
 		err_t					ErrorResult			= 0;
 		refcount_t				Done				= 0;
 		err_t					Result				= 0;
+		u2_t					ExitCode			= 0;
 	};
 
 	struct SProcessBrokerState {
@@ -85,7 +86,7 @@ sttc ::llc::err_t	closeOnExec				(int descriptor) {
 	stxp	u2_t 				creationFlags			= CREATE_SUSPENDED | (isUnicodeEnv ? CREATE_UNICODE_ENVIRONMENT : 0);
 
 	if(INVALID_HANDLE_VALUE != process.ProcessInfo.hProcess	){ CloseHandle(process.ProcessInfo.hProcess	); }
-	bSuccess				= CreateProcessA(szCmdlineApp
+	bSuccess				= CreateProcessA(nullptr
 		, szCmdlineFinal.begin()
 		, nullptr
 		, nullptr
@@ -279,7 +280,8 @@ sttc ::llc::err_t	readFromPipeHandle		(HANDLE pipe, ::llc::au0_t & readBytes) {
 		DWORD						bytesRead					= 0;
 		if(false == (b8_t)::ReadFile(pipe, buffer.begin(), buffer.size(), &bytesRead, 0)) {
 			cnst DWORD				lastError					= ::GetLastError();
-			if_true_bw(ERROR_BROKEN_PIPE == lastError);
+			if(ERROR_BROKEN_PIPE == lastError)
+				break;
 			if_true_fef(true, "Failed to read child process pipe. Windows error: %lu.", lastError);
 		}
 		if_zero_bi(bytesRead);
@@ -378,8 +380,13 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 		cnst ::llc::err_t	responseReadResult			= ::readFromPipeHandle(job->IOHandles.ChildStd_OUT_Read, job->Response);
 		while(false == llc_sync_compare_exchange(job->ErrorDone, 1, 1))
 			::llc::sleep(1);
+		if_true_fef(WAIT_OBJECT_0 != ::WaitForSingleObject(job->Process.ProcessInfo.hProcess, INFINITE), "Failed waiting for process %lu.", job->Process.ProcessInfo.dwProcessId);
+		DWORD exitCode = {};
+		if_zero_fef(::GetExitCodeProcess(job->Process.ProcessInfo.hProcess, &exitCode), "Failed reading exit code for process %lu.", job->Process.ProcessInfo.dwProcessId);
+		job->ExitCode = (::llc::u2_t)exitCode;
 #elif defined(LLC_LINUX)
 		cnst ::llc::err_t	responseReadResult			= ::readFromPipes(job->Process, job->IOHandles, job->Response, &job->ErrorOutput);
+		job->ExitCode								= job->Process.ExitCode;
 		job->ErrorResult						= 0;
 		llc_sync_increment(job->ErrorDone);
 #endif
@@ -408,10 +415,10 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	if_true_fef(1 != llc_sync_compare_exchange(job->Done, 1, 1), "Process broker handle has not completed: %i.", handle);
 #if defined(LLC_WINDOWS)
 	processId								= job->Process.ProcessInfo.dwProcessId;
-	exitCode								= 0;
+	exitCode								= job->ExitCode;
 #elif defined(LLC_LINUX)
 	processId								= 0;
-	exitCode								= job->Process.ExitCode;
+	exitCode								= job->ExitCode;
 #else
 	processId								= 0;
 	exitCode								= 0;

@@ -102,7 +102,7 @@ nmsp llc
 			//dialogCreate(createdControl);
 			//Controls[index]	= createdControl;
 			gref<_TDialogControl>		* newRef			= 0;
-			if_true_ve(-1, 0 == ref_create(newRef));
+			if_true_ve(-1, 0 == ref_create(&newRef));
 			Controls[index].set_ref((gref<IDialogControl>*)newRef);
 			Controls[index]->Dialog	= this;
 			u2_c			idGUIControl		= Controls[index]->IdGUIControl = controlCreate(*GUI);

@@ -1,0 +1,38 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "llc_engine"
+                ],
+    "sources":  [
+                    "llc/llc_test_engine/llc_test_d3d.cpp",
+                    "llc/llc_test_engine/llc_test_engine.cpp",
+                    "llc/llc_test_engine/llc_test_engine_managers.cpp",
+                    "llc/llc_test_engine/llc_test_engine_ragnarok.cpp",
+                    "llc/llc_test_engine/llc_test_engine_serialization.cpp"
+                ],
+    "headers":  [
+                    "llc/llc_test_engine/llc_test_engine_fixture.h",
+                    "llc/llc_test_engine/llc_test_engine_suites.h"
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "LLC_DISABLE_DEBUG_BREAK_ON_ERROR_LOG"
+                ],
+    "include_dirs":  [
+                         "llc/llc",
+                         "llc/llc_engine"
+                     ],
+    "libraries":  [
+                      "d2d1",
+                      "d3d11",
+                      "dwrite",
+                      "dxgi",
+                      "ole32",
+                      "user32",
+                      "windowscodecs"
+                  ],
+    "interface":  "window"
+}

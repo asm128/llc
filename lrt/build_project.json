@@ -1,0 +1,26 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "llc_engine"
+                ],
+    "sources":  [
+                    "llc/lrt/lrt_main.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "libraries":  [
+
+                  ],
+    "interface":  "window"
+}

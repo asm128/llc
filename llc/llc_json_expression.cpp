@@ -50,7 +50,7 @@ llc::err_t			llc::jsonStringPatch
     return indexTarget;
 }
 
-#define llc_jexpr_info_printf info_printf
+#define llc_jexpr_info_printf(...) // info_printf
 
 llc::err_t			llc::jsonExpressionResolve				(cnst SExpressionReader & reader, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, vcst_t & output, cnst SExpressionParseOptions & options){
     SJSONExpressionSolver	results;
@@ -112,7 +112,7 @@ nmsp llc
 {
     tydf    SReaderNode <EXPRESSION_READER_TYPE> SExpressionNode;
 }
-#define LLC_JSON_EXPRESSION_DEBUG
+// #define LLC_JSON_EXPRESSION_DEBUG
 
 #if defined(LLC_JSON_EXPRESSION_DEBUG)
 sttc	llc::err_t	printNode		(cnst ::llc::SExpressionNode * node, ::llc::vcst_c & expressionText)			{
@@ -303,6 +303,7 @@ sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results
     return lastResult.IndexJSONResult;
 }
 llc::err_t		llc::jsonExpressionResolve	(cnst SExpressionReader & reader, cnst STokenizerBase<JSON_TYPE>& inputJSON, u2_t indexNodeJSON, SJSONExpressionSolver & results, vcst_t & output, cnst SExpressionParseOptions & options) {
+#if defined(LLC_JSON_EXPRESSION_DEBUG)
     if_fail_fe(reader.Reader.Token.enumerate([&reader](u2_t iView, cnst SToken<EXPRESSION_READER_TYPE> & token) {
         vcst_c              expressionView              = reader.Reader.View[iView];
         if(expressionView.size()) {
@@ -310,6 +311,7 @@ llc::err_t		llc::jsonExpressionResolve	(cnst SExpressionReader & reader, cnst ST
         }
         rtn0;
     }));
+#endif
     vcst_t					evaluated								= {};
     SJSONExpressionSolver	pendingResults							= {};
     s2_t					jsonNodeResultOfEvaluation				= -1;

@@ -27,10 +27,15 @@ stxp ::llc::vcst_c input_json = R"jenjson(
 stxp ::llc::vcst_c input_expression = "{people['2'].name}'s {properties[selection.index].name}: {people['2'].property.(properties[selection.index].name)}";
 
 static ::llc::err_t jenStringFormat(::llc::vcst_t format, const ::llc::SJSONReader & reader, ::llc::asc_t & output) {
+	::llc::string decoded = {};
 	return ::llc::expressionStringFormat(format, [&](::llc::vcst_c & expression, ::llc::vcst_t & resolved) {
 		::llc::SExpressionReader parsed = {};
 		if_fail_fe(::llc::expressionReaderParse(parsed, expression, ::llc::EXPRESSION_PARSE_LLC));
 		const ::llc::err_t result = ::llc::jsonExpressionResolve(parsed, reader, 0, resolved);
+		if(0 <= result && (::llc::u2_t)result < reader.Reader.Token.size() && ::llc::JSON_TYPE_STRING == reader.Reader.Token[result].Type) {
+			if_fail_fe(::llc::jsonObjectGetString(reader, (::llc::u2_t)result, decoded));
+			resolved = decoded;
+		}
 		return result == -1 ? -1 : 0;
 	}, output);
 }

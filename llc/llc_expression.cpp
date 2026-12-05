@@ -125,7 +125,7 @@ sttc    llc::err_t      expressionReaderProcessStringCharacter  (::llc::SReaderS
             break;
         stateReader.IndexCurrentChar								+= 1;	// skip the u to get the next 4 digits.
         seterr_break_if(expression.size() - stateReader.IndexCurrentChar < 4, "End of stream during unicode code point parsing. JSON length: %u. Current index: %u.", expression.size(), stateReader.IndexCurrentChar);
-        info_printf("Unicode code point found: %4.4s", &expression[stateReader.IndexCurrentChar]);
+        llc_expression_info_printf("Unicode code point found: %4.4s", &expression[stateReader.IndexCurrentChar]);
         currentElement										= {stateReader.IndexCurrentElement, ::llc::EXPRESSION_READER_TYPE_CODEPOINT, false, {stateReader.IndexCurrentChar, stateReader.IndexCurrentChar + 4}};
         seterr_if(llc::failed(tokens.push_back(currentElement)), "%s", "");
         stateReader.CurrentElement									= &tokens[stateReader.IndexCurrentElement];

@@ -49,6 +49,11 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "script", "script\script.vcx
 		{830AB681-B788-47D4-9767-BA4E0792F682} = {830AB681-B788-47D4-9767-BA4E0792F682}
 	EndProjectSection
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "jpj", "jpj\jpj.vcxproj", "{F26D9A90-9B79-4DF4-8A9E-8E5B719D2526}"
+	ProjectSection(ProjectDependencies) = postProject
+		{830AB681-B788-47D4-9767-BA4E0792F682} = {830AB681-B788-47D4-9767-BA4E0792F682}
+	EndProjectSection
+EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "llc_json_reference", "llc_json_reference\llc_json_reference.vcxproj", "{648F73FE-8BA3-43B3-BD2D-F00707B1D356}"
 	ProjectSection(ProjectDependencies) = postProject
 		{830AB681-B788-47D4-9767-BA4E0792F682} = {830AB681-B788-47D4-9767-BA4E0792F682}
@@ -266,6 +271,10 @@ Global
 		{2814BFE8-B532-47EF-9DB2-C121984539E4}.ReleaseWithoutAsm|x64.Build.0 = Release|x64
 		{2814BFE8-B532-47EF-9DB2-C121984539E4}.ReleaseWithoutAsm|x86.ActiveCfg = Release|Win32
 		{2814BFE8-B532-47EF-9DB2-C121984539E4}.ReleaseWithoutAsm|x86.Build.0 = Release|Win32
+		{F26D9A90-9B79-4DF4-8A9E-8E5B719D2526}.Debug|x64.ActiveCfg = Debug|x64
+		{F26D9A90-9B79-4DF4-8A9E-8E5B719D2526}.Debug|x64.Build.0 = Debug|x64
+		{F26D9A90-9B79-4DF4-8A9E-8E5B719D2526}.Release|x64.ActiveCfg = Release|x64
+		{F26D9A90-9B79-4DF4-8A9E-8E5B719D2526}.Release|x64.Build.0 = Release|x64
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

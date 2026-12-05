@@ -13,10 +13,10 @@ static void printSection(const char* title) {
 
 static llc::err_t demoJSONSteps(const llc::vcst_t json) {
     llc::SJSONReader reader = {};
-    for(reader.StateRead.IndexCurrentChar = 0; reader.StateRead.IndexCurrentChar < json.size(); ++reader.StateRead.IndexCurrentChar)
+    for(reader.Reader.State.IndexCurrentChar = 0; reader.Reader.State.IndexCurrentChar < json.size(); ++reader.Reader.State.IndexCurrentChar)
         if_fail_fe(llc::jsonParseStep(reader, json));
-    if_true_fef(reader.StateRead.NestLevel, "If nesting level is not zero, it means there is still document to parse. In this case, the nesting level is:%i.",reader.StateRead.NestLevel);
-    printf("  jsonParseStep       : %u tokens\n", reader.Token.size());
+    if_true_fef(reader.Reader.State.NestLevel, "If nesting level is not zero, it means there is still document to parse. In this case, the nesting level is:%i.",reader.Reader.State.NestLevel);
+    printf("  jsonParseStep       : %u tokens\n", reader.Reader.Token.size());
     return 0;
 }
 
@@ -35,9 +35,9 @@ static llc::err_t demoJSONAccess(const llc::SJSONReader& reader) {
     printf("  array size          : %i\n", count);
     llc::err_t second = {};
     if_fail_fe(second = llc::jsonArrayValueGet(reader, items, 1));
-    printf("  array[1]            : %.*s\n", LLC_VIEW_ARGS(reader.View[second]));
+    printf("  array[1]            : %.*s\n", LLC_VIEW_ARGS(reader.Reader.View[second]));
     llc::string written = {};
-    if_fail_fe(llc::jsonWrite(reader.Tree[0], reader.View, written));
+    if_fail_fe(llc::jsonWrite(reader.Reader.Tree[0], reader.Reader.View, written));
     printf("  jsonWrite           : %.*s\n", LLC_VIEW_ARGS(written));
     return 0;
 }
@@ -58,11 +58,11 @@ static llc::err_t demoJSONNavigation(const llc::SJSONReader& reader) {
     printf("  key index overloads : %u, %u\n", keyIndices.size(), bothIndices.size());
     llc::as2_t nodeIndices = {};
     llc::aobj<vcst_t> nodeNames = {};
-    if_fail_fe(llc::jsonObjectKeyList(*reader.Tree[0], nodeIndices));
-    if_fail_fe(llc::jsonObjectKeyList(*reader.Tree[0], reader.View, nodeNames));
+    if_fail_fe(llc::jsonObjectKeyList(*reader.Reader.Tree[0], nodeIndices));
+    if_fail_fe(llc::jsonObjectKeyList(*reader.Reader.Tree[0], reader.Reader.View, nodeNames));
     llc::as2_t nodeBothIndices = {};
     llc::aobj<vcst_t> nodeBothNames = {};
-    if_fail_fe(llc::jsonObjectKeyList(*reader.Tree[0], reader.View, nodeBothIndices, nodeBothNames));
+    if_fail_fe(llc::jsonObjectKeyList(*reader.Reader.Tree[0], reader.Reader.View, nodeBothIndices, nodeBothNames));
     printf("  node key overloads  : %u, %u, %u\n", nodeIndices.size(), nodeNames.size(), nodeBothNames.size());
     llc::err_t nameIndex = {};
     if_fail_fe(nameIndex = llc::jsonObjectValueGet(reader, 0, "name"));
@@ -75,10 +75,10 @@ static llc::err_t demoJSONNavigation(const llc::SJSONReader& reader) {
     if_fail_fe(ratioIndex = llc::jsonObjectValueGet(reader, 0, "ratio"));
     if_fail_fe(activeIndex = llc::jsonObjectValueGet(reader, 0, "active"));
     if_fail_fe(itemsIndex = llc::jsonObjectValueGet(reader, 0, "items"));
-    if_fail_fe(llc::jsonObjectKeyCount(*reader.Tree[0]));
-    if_fail_fe(llc::jsonArraySize(*reader.Tree[itemsIndex]));
-    if_fail_fe(llc::jsonArrayValueGet(*reader.Tree[itemsIndex], 1));
-    if_fail_fe(llc::jsonObjectValueGet(*reader.Tree[0], reader.View, "name"));
+    if_fail_fe(llc::jsonObjectKeyCount(*reader.Reader.Tree[0]));
+    if_fail_fe(llc::jsonArraySize(*reader.Reader.Tree[itemsIndex]));
+    if_fail_fe(llc::jsonArrayValueGet(*reader.Reader.Tree[itemsIndex], 1));
+    if_fail_fe(llc::jsonObjectValueGet(*reader.Reader.Tree[0], reader.Reader.View, "name"));
     llc::f3_t decimal = {};
     llc::b8_t truth = {};
     llc::s3_t integer = {};
@@ -87,18 +87,18 @@ static llc::err_t demoJSONNavigation(const llc::SJSONReader& reader) {
     if_fail_fe(llc::jsonObjectGetBoolean(reader, activeIndex, truth));
     printf("  scalar nodes        : decimal=%g  integer=%lld  boolean=%u\n", decimal, (long long)integer, (unsigned)truth);
     llc::aobj<llc::string> parts = {};
-    if_fail_fe(llc::jsonArraySplit(*reader.Tree[itemsIndex], reader.View, 1, parts));
+    if_fail_fe(llc::jsonArraySplit(*reader.Reader.Tree[itemsIndex], reader.Reader.View, 1, parts));
     printf("  jsonArraySplit      : %u parts\n", parts.size());
     for(llc::u2_t i = 0; i < parts.size(); ++i)
         printf("    part[%u]           : %.*s\n", i, LLC_VIEW_ARGS(parts[i]));
     printSection("JSON comparisons (library diagnostics follow)");
     fflush(stdout);
-    if_true_fef(1 != llc::jsonCompareNumber	(*reader.Tree[ageIndex]     , *reader.Tree[ageIndex]    , reader.View)			            		, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareArray	(*reader.Tree[itemsIndex]   , *reader.Tree[itemsIndex]  , reader.View)			                	, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareObject	(*reader.Tree[0]            , *reader.Tree[0]           , reader.View)						    	, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareNumber	(*reader.Tree[ageIndex]	    , reader.View               , *reader.Tree[ageIndex], reader.View)		, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareArray	(*reader.Tree[itemsIndex]	, reader.View               , *reader.Tree[itemsIndex], reader.View)	, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareObject	(*reader.Tree[0]			, reader.View               , *reader.Tree[0], reader.View)		    	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareNumber	(*reader.Reader.Tree[ageIndex]     , *reader.Reader.Tree[ageIndex]    , reader.Reader.View)			            		, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareArray	(*reader.Reader.Tree[itemsIndex]   , *reader.Reader.Tree[itemsIndex]  , reader.Reader.View)			                	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareObject	(*reader.Reader.Tree[0]            , *reader.Reader.Tree[0]           , reader.Reader.View)						    	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareNumber	(*reader.Reader.Tree[ageIndex]	    , reader.Reader.View               , *reader.Reader.Tree[ageIndex], reader.Reader.View)		, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareArray	(*reader.Reader.Tree[itemsIndex]	, reader.Reader.View               , *reader.Reader.Tree[itemsIndex], reader.Reader.View)	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareObject	(*reader.Reader.Tree[0]			, reader.Reader.View               , *reader.Reader.Tree[0], reader.Reader.View)		    	, "%s", "JSON comparison failed.");
     printf("  comparisons        : 6 passed\n");
     return 0;
 }
@@ -118,7 +118,7 @@ static llc::err_t demoNumericHelpers() {
      llc::vcst_c spaces = " \tname";
     llc::u2_t cursor = 0;
     if_fail_fe(llc::skipToNextCharacter(cursor, spaces));
-    printf("  first nonspace      : offset=%u  space classified=%u\n", cursor, (unsigned)llc::isSpaceCharacter(' '));
+    printf("  first nonspace      : offset=%u  space classified=%u\n", cursor, (unsigned)llc::is_space(' '));
     return 0;
 }
 
@@ -170,7 +170,7 @@ static llc::err_t demoScalarOverloads(const llc::SJSONReader& reader) {
 
 static llc::err_t demoJSONParse(llc::SJSONReader& reader, const llc::vcst_t json) {
     if_fail_fe(llc::jsonParse(reader, json));
-    printf("  jsonParse           : %u tokens, %u nodes\n", reader.Token.size(), reader.Tree.size());
+    printf("  jsonParse           : %u tokens, %u nodes\n", reader.Reader.Token.size(), reader.Reader.Tree.size());
     if_fail_fe(demoJSONAccess(reader));
     return 0;
 }
@@ -178,10 +178,10 @@ static llc::err_t demoJSONParse(llc::SJSONReader& reader, const llc::vcst_t json
 static llc::err_t demoTreeRebuild(const llc::vcst_t jsonText) {
     llc::SJSONReader reader = {};
     if_fail_fe(llc::jsonParse(reader, jsonText, false, true));
-    if_fail_fe(llc::jsonTreeRebuild(reader.Token, reader.Data, reader.Tree));
-    printf("  jsonTreeRebuild     : %u nodes\n", reader.Tree.size());
+    if_fail_fe(llc::readerTreeRebuild<llc::JSON_TYPE>(reader.Reader.Token, reader.Reader.Tree));
+    printf("  readerTreeRebuild   : %u nodes\n", reader.Reader.Tree.size());
     if_fail_fe(reader.Reset());
-    printf("  Reset               : %u tokens, %u views\n", reader.Token.size(), reader.View.size());
+    printf("  Reset               : %u tokens, %u views\n", reader.Reader.Token.size(), reader.Reader.View.size());
     return 0;
 }
 
@@ -201,16 +201,16 @@ static llc::err_t demoFieldMapping() {
 
 static llc::err_t demoExpressionSteps(const llc::vcst_t expression) {
     llc::SExpressionReader reader = {};
-    for(reader.StateRead.IndexCurrentChar = 0; reader.StateRead.IndexCurrentChar < expression.size(); ++reader.StateRead.IndexCurrentChar)
-        if_fail_fe(llc::expressionReaderParseStep(reader, expression));
-    if_true_fef(reader.StateRead.NestLevel, "Expression nesting did not close. Nest level: %u", reader.StateRead.NestLevel);
-    printf("  expressionReaderParseStep : %u tokens\n", reader.Token.size());
+    for(reader.Reader.State.IndexCurrentChar = 0; reader.Reader.State.IndexCurrentChar < expression.size(); ++reader.Reader.State.IndexCurrentChar)
+        if_fail_fe(llc::expressionReaderParseStep(reader, expression, llc::EXPRESSION_PARSE_LLC));
+    if_true_fef(reader.Reader.State.NestLevel, "Expression nesting did not close. Nest level: %u", reader.Reader.State.NestLevel);
+    printf("  expressionReaderParseStep : %u tokens\n", reader.Reader.Token.size());
     return 0;
 }
 
 static llc::err_t demoResolve(const llc::SJSONReader& json, const llc::vcst_t expression) {
     llc::SExpressionReader reader = {};
-    if_fail_fe(llc::expressionReaderParse(reader, expression));
+    if_fail_fe(llc::expressionReaderParse(reader, expression, llc::EXPRESSION_PARSE_LLC));
     llc::SJSONExpressionSolver solver = {};
     llc::vcst_t result = {};
     if_true_fef(-1 == llc::jsonExpressionResolve(reader, json, 0, solver, result), "Expression resolution failed: %.*s", LLC_VIEW_ARGS(expression));
@@ -221,7 +221,7 @@ static llc::err_t demoResolve(const llc::SJSONReader& json, const llc::vcst_t ex
 static llc::err_t demoResolveOverloads(const llc::SJSONReader& json) {
     llc::vcst_c expression = "name";
     llc::SExpressionReader reader = {};
-    if_fail_fe(llc::expressionReaderParse(reader, expression));
+    if_fail_fe(llc::expressionReaderParse(reader, expression, llc::EXPRESSION_PARSE_LLC));
     llc::vcst_t result = {};
     if_fail_fe(llc::jsonExpressionResolve(reader, json, 0, result));
     if_fail_fe(llc::jsonExpressionResolve(reader, json, 0));
@@ -234,21 +234,21 @@ static llc::err_t demoResolveOverloads(const llc::SJSONReader& json) {
 }
 
 static llc::err_t demoTypes(const llc::SJSONReader& json) {
-    const llc::SJSONToken       & jsonToken    = json.Token[0];
+    const llc::SJSONToken       & jsonToken    = json.Reader.Token[0];
     const llc::SJSONNode        & jsonNode     = *json[0];
-    const llc::SJSONReaderState & jsonState    = json.StateRead;
+    const llc::SJSONReaderState & jsonState    = json.Reader.State;
     const llc::JSON_TYPE        jsonType       = jsonToken.Type;
-    const llc::json_id_t        jsonId         = jsonNode.ObjectIndex;
+    const llc::tid_t            jsonId         = jsonNode.ObjectIndex;
     printf("  reader range        : %td nodes\n", json.end() - json.begin());
     llc::SJSONFile file = {};
     llc::TKeyValJSONFile keyedFile = {};
     (void)file; (void)keyedFile;
     printf("  JSON types          : id=%i  type=%i  cursor=%u\n", (int)jsonId, (int)jsonType, jsonState.IndexCurrentChar);
     llc::SExpressionReader expression = {};
-    if_fail_fe(llc::expressionReaderParse(expression, "name"));
-    const llc::SExpressionToken       & expressionToken = expression.Token[0];
-    const llc::SExpressionNode        & expressionNode = *expression.Tree[0];
-    const llc::SExpressionReaderState & expressionState = expression.StateRead;
+    if_fail_fe(llc::expressionReaderParse(expression, "name", llc::EXPRESSION_PARSE_LLC));
+    const llc::SToken<llc::EXPRESSION_READER_TYPE>       & expressionToken = expression.Reader.Token[0];
+    const llc::SReaderNode<llc::EXPRESSION_READER_TYPE>  & expressionNode = *expression.Reader.Tree[0];
+    const llc::SReaderState<llc::EXPRESSION_READER_TYPE> & expressionState = expression.Reader.State;
     const llc::EXPRESSION_READER_TYPE expressionType = expressionToken.Type;
     printf("  expression types    : type=%i  children=%u  cursor=%u\n", (int)expressionType, expressionNode.Children.size(), expressionState.IndexCurrentChar);
     llc::SJSONExpressionSolver solver = {};
@@ -257,18 +257,18 @@ static llc::err_t demoTypes(const llc::SJSONReader& json) {
     if_zero_fef(solver.Results.size(), "%s", "No evaluation steps were recorded.");
     const llc::SEvaluationStepResult& evaluation = solver.Results[0];
     printf("  evaluation step     : root=%u  result=%i\n", evaluation.IndexRootJSONNode, evaluation.IndexJSONResult);
-    llc::SStripLiteralState stripState = {};
+    llc::SStripLiteralReader stripReader = {};
     llc::apod<llc::SStripLiteralType> strips = {};
-    if_fail_fe(llc::stripLiteralParse(stripState, strips, "Hello, {name}!"));
+    if_fail_fe(llc::stripLiteralParse(stripReader, strips, "Hello, {name}!"));
     const llc::STRIP_LITERAL_TYPE stripType = strips[0].Type;
-    printf("  strip types         : type=%i  spans=%u  cursor=%u\n", (int)stripType, strips.size(), stripState.IndexCurrentChar);
+    printf("  strip types         : type=%i  spans=%u  cursor=%u\n", (int)stripType, strips.size(), stripReader.Reader.State.IndexCurrentChar);
     return 0;
 }
 
 static llc::err_t demoLiteralSplit(const llc::vcst_t format) {
-    llc::SStripLiteralState state = {};
+    llc::SStripLiteralReader reader = {};
     llc::apod<llc::SStripLiteralType> types = {};
-    if_fail_fef(llc::stripLiteralParse(state, types, format), "%.+s", LLC_VIEW_ARGS(format));
+    if_fail_fef(llc::stripLiteralParse(reader, types, format), "%.+s", LLC_VIEW_ARGS(format));
     llc::aobj<llc::vcst_t> views = {};
     if_fail_fef(llc::stripLiteralGetViews(views, types, format), "%.+s", LLC_VIEW_ARGS(format));
     for(llc::u2_t i = 0; i < views.size(); ++i)
@@ -277,11 +277,10 @@ static llc::err_t demoLiteralSplit(const llc::vcst_t format) {
 }
 
 static llc::err_t demoLiteralSteps(const llc::vcst_t format) {
-    llc::SStripLiteralState state = {};
+    llc::SStripLiteralReader reader = {};
     llc::apod<llc::SStripLiteralType> spans = {};
-    for(state.IndexCurrentChar = 0; state.IndexCurrentChar < format.size(); ++state.IndexCurrentChar) {
-        state.CharCurrent = format[state.IndexCurrentChar];
-        if_fail_fe(llc::stripLiteralParseStep(state, spans, format));
+    for(reader.Reader.State.IndexCurrentChar = 0; reader.Reader.State.IndexCurrentChar < format.size(); ++reader.Reader.State.IndexCurrentChar) {
+        if_fail_fe(llc::stripLiteralParseStep(reader, spans, format));
     }
     printf("  stripLiteralParseStep : %u spans\n", spans.size());
     return 0;
@@ -343,7 +342,7 @@ int main(int argc, char** argv) {
         printSection("JSON file input");
         llc::SJSONFile file = {};
         if_fail_fe(llc::jsonFileRead(file, llc::vcst_t{argv[1], (llc::u2_t)-1}));
-        printf("  jsonFileRead        : %u tokens\n", file.Reader.Token.size());
+        printf("  jsonFileRead        : %u tokens\n", file.Reader.Reader.Token.size());
     }
     printf("\n  All examples completed.\n\n");
     return 0;
