@@ -172,7 +172,7 @@ nmsp llc {
 		}
 	};
 
-	struct SRenderNode {
+	struct SComponentRenderNode {
 		s2_t					BoundingVolume					= -1;
 		s2_t					TexCoords						= -1;
 		s2_t					BlendIndices					= -1;
@@ -272,7 +272,7 @@ nmsp llc {
 		SKeyedArrayPOD<SRenderNodeTransform	>	Transforms				= {};
 		SKeyedArrayPOD<SBodyVolumeOld		>	BoundingVolumes			= {};
 		//
-		SKeyedArrayOBJ<SRenderNode>				Nodes					= {};
+		SKeyedArrayOBJ<SComponentRenderNode>				Nodes					= {};
 		//
 		SRendererCache							RenderCache				= {};
 	};

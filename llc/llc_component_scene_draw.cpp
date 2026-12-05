@@ -9,7 +9,7 @@ LLC_USING_N3();
 
 sttc	llc::err_t drawOrderedVertices
 	( ::llc::SNodeRenderer					& renderer
-	, cnst ::llc::SRenderNode				& nodeToDraw
+	, cnst ::llc::SComponentRenderNode				& nodeToDraw
 	, ::llc::m4f2_t				matrixWVP
 	, ::llc::g8bgra	target_image
 	, ::llc::gu2_t				target_depth
@@ -68,7 +68,7 @@ llc::err_t 		llc::nodeRendererDrawNode
 	) {
 	if(0 == target_image.size())
 		return 1;
-	cnst ::llc::SRenderNode					& nodeToDraw			= renderer.Nodes[iNode];
+	cnst ::llc::SComponentRenderNode					& nodeToDraw			= renderer.Nodes[iNode];
 	if_true_vwf(2, -1 == nodeToDraw.Vertices, "No vertices to draw for node %i. Better skip this call for invisible nodes.", iNode);
 
 	cnst ::llc::m4f2_t				& matrixWorld			= (-1 == nodeToDraw.Transform) ? ::llc::m4f2_t::GetIdentity() : renderer.Transforms[nodeToDraw.Transform].Matrix;
@@ -110,7 +110,7 @@ llc::err_t 		llc::nodeRendererDraw
 	matrixVP								= matrixView * matrixProjection;
 
 	for(u2_t iNode = 0; iNode < renderer.Nodes.size(); ++iNode) {
-		cnst ::llc::SRenderNode					& nodeToRender			= renderer.Nodes[iNode];
+		cnst ::llc::SComponentRenderNode					& nodeToRender			= renderer.Nodes[iNode];
 		if(drawHidden || false == nodeToRender.Hidden) {
 			renderer.RenderCache.NodesToRender.push_back(iNode);
 			::llc::au2_t						& nodeLights			= renderer.RenderCache.NodeLights[renderer.RenderCache.NodeLights.push_back({})];
