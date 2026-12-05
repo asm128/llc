@@ -12,15 +12,8 @@ LLC_USING_APOD();
 
 usng nmsp llc;
 
-stxp llc::u2_c WORD_INDEX_MAGIC = 0x31494C4C;
-stxp llc::u2_c WORD_INDEX_MAX_ITEMS = 1000000;
-stxp llc::u2_c WORD_INDEX_MAX_WORDS = 10000000;
-
 llc::err_t	llc::wordIndexSave				(au0_t & output, cnst SWordIndex & index) {
-	if_true_fef(index.Items.size() > WORD_INDEX_MAX_ITEMS, "Index items:%u.", index.Items.size());
-	if_true_fef(index.Words.size() > WORD_INDEX_MAX_WORDS, "Index words:%u.", index.Words.size());
 	if_fail_fe(output.clear());
-	if_fail_fe(savePOD(output, WORD_INDEX_MAGIC));
 	if_fail_fe(savePOD(output, index.Level));
 	if_fail_fe(savePOD(output, index.Items.size()));
 	if_fail_fe(index.Items.for_each([&output](cnst string & item) -> err_t {
@@ -43,12 +36,10 @@ llc::err_t	llc::wordIndexSave				(au0_t & output, cnst SWordIndex & index) {
 
 llc::err_t	llc::wordIndexLoad				(vcu0_t & input, SWordIndex & index) {
 	SWordIndex loaded = {};
-	u2_t magic = 0, itemCount = 0, wordCount = 0;
-	if_fail_fe(loadPOD(input, magic));
-	if_true_fef(magic != WORD_INDEX_MAGIC, "Index magic:%u.", magic);
+	u2_t itemCount = 0, wordCount = 0;
 	if_fail_fe(loadPOD(input, loaded.Level));
 	if_fail_fe(loadPOD(input, itemCount));
-	if_true_fef(itemCount > WORD_INDEX_MAX_ITEMS || itemCount > input.size(), "Index items:%u. Bytes:%u.", itemCount, input.size());
+	if_true_fef(itemCount > input.size(), "Index items:%u. Bytes:%u.", itemCount, input.size());
 	if_fail_fe(loaded.Items.resize(itemCount));
 	if_fail_fe(loaded.Items.for_each([&input](string & item) -> err_t {
 		vcst_t itemView = {};
@@ -57,7 +48,7 @@ llc::err_t	llc::wordIndexLoad				(vcu0_t & input, SWordIndex & index) {
 		rtrn 0;
 	}));
 	if_fail_fe(loadPOD(input, wordCount));
-	if_true_fef(wordCount > WORD_INDEX_MAX_WORDS || wordCount > input.size(), "Index words:%u. Bytes:%u.", wordCount, input.size());
+	if_true_fef(wordCount > input.size(), "Index words:%u. Bytes:%u.", wordCount, input.size());
 	if_fail_fe(loaded.Words.resize(wordCount));
 	cnst err_t wordsLoaded = loaded.Words.for_each([&input, itemCount](SWordIndices & word) -> err_t {
 		vcst_t text = {};

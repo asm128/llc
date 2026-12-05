@@ -118,7 +118,7 @@ llc::vcst_t llc::cgiMediaTypeName(CGI_MEDIA_TYPE mediaType) {
 llc::err_t llc::cgiMediaTypeFromText(CGI_MEDIA_TYPE & mediaType, vcst_t text) {
 	mediaType = CGI_MEDIA_TYPE_INVALID;
 	if_true_vef(-1, !text.size(), "%s", "No input string");
-	cnst ::llc::err_t found = ::llc::view<cnst ::llc::vcst_t>{CGI_MEDIA_TYPE_NAMES}.find([&](cnst ::llc::vcst_t & name) { rtrn text.size() >= name.size() && 0 == memcmp(text.begin(), name.begin(), name.size()); });
+	cnst ::llc::err_t found = ::llc::view<cnst ::llc::vcst_t>{CGI_MEDIA_TYPE_NAMES}.find([&](cnst ::llc::vcst_t & name) { rtrn 0 == text.find(name); });
 	if_fail_fe(found);
 	mediaType = (::llc::CGI_MEDIA_TYPE)found;
 	rtrn mediaType;
@@ -143,26 +143,26 @@ llc::err_t llc::cgiMediaTypeFromFilename(CGI_MEDIA_TYPE & mediaType, vcst_t file
 
 llc::err_t llc::cgiMediaTypeDetect(CGI_MEDIA_TYPE & mediaType, vcst_t filename, vcu0_t prefix) {
 	if_fail_fe(::llc::cgiMediaTypeFromFilename(mediaType, filename));
-	cnst ::llc::u0_t * bytes = prefix.begin();
-	if(prefix.size() >= 8 && 0 == memcmp(bytes, "\x89PNG\r\n\x1A\n", 8)) mediaType = CGI_MEDIA_TYPE_IMAGE_PNG;
-	else if(prefix.size() >= 3 && 0xFF == bytes[0] && 0xD8 == bytes[1] && 0xFF == bytes[2]) mediaType = CGI_MEDIA_TYPE_IMAGE_JPEG;
-	else if(prefix.size() >= 6 && (0 == memcmp(bytes, "GIF87a", 6) || 0 == memcmp(bytes, "GIF89a", 6))) mediaType = CGI_MEDIA_TYPE_IMAGE_GIF;
-	else if(prefix.size() >= 12 && 0 == memcmp(bytes, "RIFF", 4) && 0 == memcmp(bytes + 8, "WAVE", 4)) mediaType = CGI_MEDIA_TYPE_AUDIO_WAV;
-	else if(prefix.size() >= 12 && 0 == memcmp(bytes, "RIFF", 4) && 0 == memcmp(bytes + 8, "WEBP", 4)) mediaType = CGI_MEDIA_TYPE_IMAGE_WEBP;
-	else if(prefix.size() >= 4 && 0 == memcmp(bytes, "%PDF", 4)) mediaType = CGI_MEDIA_TYPE_APPLICATION_PDF;
-	else if(prefix.size() >= 2 && 'M' == bytes[0] && 'Z' == bytes[1]) mediaType = CGI_MEDIA_TYPE_APPLICATION_VND_MICROSOFT_PORTABLE_EXECUTABLE;
-	else if(prefix.size() >= 8 && 0 == memcmp(bytes, "!<arch>\n", 8)) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_ARCHIVE;
-	else if(prefix.size() >= 4 && 0x7F == bytes[0] && 'E' == bytes[1] && 'L' == bytes[2] && 'F' == bytes[3]) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_EXECUTABLE;
-	else if(prefix.size() >= 4 && 0 == memcmp(bytes, "OggS", 4)) mediaType = CGI_MEDIA_TYPE_AUDIO_OGG;
-	else if(prefix.size() >= 3 && 0 == memcmp(bytes, "ID3", 3)) mediaType = CGI_MEDIA_TYPE_AUDIO_MPEG;
-	else if(prefix.size() >= 2 && 0x1F == bytes[0] && 0x8B == bytes[1]) mediaType = CGI_MEDIA_TYPE_APPLICATION_GZIP;
-	else if(prefix.size() >= 3 && 0 == memcmp(bytes, "BZh", 3)) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_BZIP2;
-	else if(prefix.size() >= 6 && 0 == memcmp(bytes, "7z\xBC\xAF\x27\x1C", 6)) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_7Z_COMPRESSED;
-	else if(prefix.size() >= 7 && (0 == memcmp(bytes, "Rar!\x1A\x07\x00", 7) || (prefix.size() >= 8 && 0 == memcmp(bytes, "Rar!\x1A\x07\x01\x00", 8)))) mediaType = CGI_MEDIA_TYPE_APPLICATION_VND_RAR;
-	else if(prefix.size() >= 2 && 'B' == bytes[0] && 'M' == bytes[1]) mediaType = CGI_MEDIA_TYPE_IMAGE_BMP;
-	else if(prefix.size() >= 4 && (0 == memcmp(bytes, "II*\0", 4) || 0 == memcmp(bytes, "MM\0*", 4))) mediaType = CGI_MEDIA_TYPE_IMAGE_TIFF;
-	else if(prefix.size() >= 8 && 0 == memcmp(bytes + 4, "ftyp", 4)) mediaType = CGI_MEDIA_TYPE_VIDEO_MP4;
-	else if(prefix.size() >= 4 && 'P' == bytes[0] && 'K' == bytes[1] && (3 == bytes[2] || 5 == bytes[2] || 7 == bytes[2]) && (4 == bytes[3] || 6 == bytes[3] || 8 == bytes[3])) {
+	cnst ::llc::vcst_c bytes = prefix.as<::llc::sc_c>();
+	if(0 == bytes.find(::llc::str("\x89PNG\r\n\x1A\n"))) mediaType = CGI_MEDIA_TYPE_IMAGE_PNG;
+	else if(bytes.size() >= 3 && 0xFF == (::llc::u0_t)bytes[0] && 0xD8 == (::llc::u0_t)bytes[1] && 0xFF == (::llc::u0_t)bytes[2]) mediaType = CGI_MEDIA_TYPE_IMAGE_JPEG;
+	else if(0 == bytes.find(::llc::str("GIF87a")) || 0 == bytes.find(::llc::str("GIF89a"))) mediaType = CGI_MEDIA_TYPE_IMAGE_GIF;
+	else if(0 == bytes.find(::llc::str("RIFF")) && 8 == bytes.find(::llc::str("WAVE"), 8)) mediaType = CGI_MEDIA_TYPE_AUDIO_WAV;
+	else if(0 == bytes.find(::llc::str("RIFF")) && 8 == bytes.find(::llc::str("WEBP"), 8)) mediaType = CGI_MEDIA_TYPE_IMAGE_WEBP;
+	else if(0 == bytes.find(::llc::str("%PDF"))) mediaType = CGI_MEDIA_TYPE_APPLICATION_PDF;
+	else if(bytes.size() >= 2 && 'M' == bytes[0] && 'Z' == bytes[1]) mediaType = CGI_MEDIA_TYPE_APPLICATION_VND_MICROSOFT_PORTABLE_EXECUTABLE;
+	else if(0 == bytes.find(::llc::str("!<arch>\n"))) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_ARCHIVE;
+	else if(bytes.size() >= 4 && 0x7F == bytes[0] && 'E' == bytes[1] && 'L' == bytes[2] && 'F' == bytes[3]) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_EXECUTABLE;
+	else if(0 == bytes.find(::llc::str("OggS"))) mediaType = CGI_MEDIA_TYPE_AUDIO_OGG;
+	else if(0 == bytes.find(::llc::str("ID3"))) mediaType = CGI_MEDIA_TYPE_AUDIO_MPEG;
+	else if(bytes.size() >= 2 && 0x1F == bytes[0] && 0x8B == (::llc::u0_t)bytes[1]) mediaType = CGI_MEDIA_TYPE_APPLICATION_GZIP;
+	else if(0 == bytes.find(::llc::str("BZh"))) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_BZIP2;
+	else if(0 == bytes.find(::llc::str("7z\xBC\xAF\x27\x1C"))) mediaType = CGI_MEDIA_TYPE_APPLICATION_X_7Z_COMPRESSED;
+	else if(bytes.size() >= 7 && 0 == bytes.find(::llc::str("Rar!\x1A\x07")) && (0 == bytes[6] || (bytes.size() >= 8 && 1 == bytes[6] && 0 == bytes[7]))) mediaType = CGI_MEDIA_TYPE_APPLICATION_VND_RAR;
+	else if(bytes.size() >= 2 && 'B' == bytes[0] && 'M' == bytes[1]) mediaType = CGI_MEDIA_TYPE_IMAGE_BMP;
+	else if(bytes.size() >= 4 && (0 == bytes.find(::llc::str("II*")) && 0 == bytes[3] || 'M' == bytes[0] && 'M' == bytes[1] && 0 == bytes[2] && '*' == bytes[3])) mediaType = CGI_MEDIA_TYPE_IMAGE_TIFF;
+	else if(4 == bytes.find(::llc::str("ftyp"), 4)) mediaType = CGI_MEDIA_TYPE_VIDEO_MP4;
+	else if(bytes.size() >= 4 && 'P' == bytes[0] && 'K' == bytes[1] && (3 == bytes[2] || 5 == bytes[2] || 7 == bytes[2]) && (4 == bytes[3] || 6 == bytes[3] || 8 == bytes[3])) {
 		if(mediaType != CGI_MEDIA_TYPE_APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_WORDPROCESSINGML_DOCUMENT_DOCX
 		&& mediaType != CGI_MEDIA_TYPE_APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_SPREADSHEETML_SHEET_XLSX
 		&& mediaType != CGI_MEDIA_TYPE_APPLICATION_VND_OPENXMLFORMATS_OFFICEDOCUMENT_PRESENTATIONML_PRESENTATION_PPTX

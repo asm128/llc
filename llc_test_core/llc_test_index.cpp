@@ -25,7 +25,6 @@ GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_RESULT		, 19, "wordIndexLoad() 
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_LEVEL		, 20, "wordIndexLoad() returned an unexpected level.");
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, HIERARCHY_ROUTE	, 21, "The recursive index returned an unexpected route.");
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, HIERARCHY_ITEM	, 22, "The recursive index returned an unexpected source item.");
-GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_MAGIC		, 23, "wordIndexLoad() accepted an invalid magic value.");
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_TRUNCATED	, 24, "wordIndexLoad() accepted truncated input.");
 GDEFINE_ENUM_VALUED(INDEX_CORE_TEST_RESULT, LOAD_TRAILING	, 25, "wordIndexLoad() accepted trailing input.");
 
@@ -221,10 +220,6 @@ sttc ::llc::err_t testIndexHierarchyPersistence(::llc::ATestError & errors) {
 		rtrn 0;
 	}));
 
-	::llc::au0_t invalidMagic = savedRoot;
-	invalidMagic[0] ^= 0xFF;
-	::llc::vcu0_t invalidMagicInput = invalidMagic;
-	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_LOAD_MAGIC, !::llc::failed(::llc::wordIndexLoad(invalidMagicInput, restoredRoot)));
 	::llc::vcu0_t truncatedInput = {savedRoot.begin(), savedRoot.size() - 1};
 	LLC_TEST_CHECK(errors, INDEX_CORE_TEST_RESULT_LOAD_TRUNCATED, !::llc::failed(::llc::wordIndexLoad(truncatedInput, restoredRoot)));
 	::llc::au0_t trailing = savedRoot;
