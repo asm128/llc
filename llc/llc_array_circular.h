@@ -97,7 +97,7 @@ namespace llc
 	tplt<::llc::u2_t _maxCount>	using aciru8 	= ::llc::acir<u0_t  , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciru16	= ::llc::acir<::llc::u1_t , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciru32	= ::llc::acir<::llc::u2_t , _maxCount>; 
-	tplt<::llc::u2_t _maxCount>	using aciru64	= ::llc::acir<uint64_t , _maxCount>; 
+	tplt<::llc::u2_t _maxCount>	using aciru64	= ::llc::acir<u3_t , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciri8 	= ::llc::acir<int8_t   , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciri16	= ::llc::acir<int16_t  , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciri32	= ::llc::acir<int32_t  , _maxCount>; 

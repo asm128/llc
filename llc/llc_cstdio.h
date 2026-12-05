@@ -27,7 +27,7 @@ namespace llc
 #else
 	stin err_t		fseek		(FILE * fp, int64_t offset, FSEEK origin) { if_true_vef(-1, ::fseek(fp, offset, origin), "%p, %" LLC_FMT_S3 ", %X'%s'.", fp, offset, origin, get_value_namep(origin)); return 0; }
 #endif
-	ndsi err_t		fopen_s		(FILE* & out_fp, vcst_t filename, vcst_t mode, uint64_t offset = 0)	{
+	ndsi err_t		fopen_s		(FILE* & out_fp, vcst_t filename, vcst_t mode, u3_t offset = 0)	{
 		if_true_fe(0 == filename.size());
 		if_true_fef(0 == mode.size()		, "'%.*s'", LLC_VIEW_ARGS(filename));
 #ifndef LLC_WINDOWS

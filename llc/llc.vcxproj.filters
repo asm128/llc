@@ -1220,6 +1220,9 @@
     <ClCompile Include="llc_gui_control_theme.cpp">
       <Filter>gui</Filter>
     </ClCompile>
+    <ClCompile Include="llc_debug.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="cpp.hint" />

@@ -331,6 +331,7 @@
     <ClCompile Include="llc_component_scene_draw.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="llc_debug.cpp" />
     <ClCompile Include="llc_gui_control_table.cpp" />
     <ClCompile Include="llc_gui_control_theme.cpp" />
     <ClCompile Include="llc_crc.cpp" />

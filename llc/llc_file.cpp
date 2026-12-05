@@ -48,7 +48,7 @@ stxp llc::vcst_t	LLC_OPEN_MODE_READ		= "rb";
 stxp llc::vcst_t	LLC_OPEN_MODE_WRITE		= "wb";
 stxp llc::vcst_t	LLC_OPEN_MODE_APPEND	= "ab+";
 
-llc::err_t	llc::fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & fileBytes, u2_t maxSize, uint64_t offset) {
+llc::err_t	llc::fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & fileBytes, u2_t maxSize, u3_t offset) {
 	string			filePath			= {};
 	if_fail_fef(pathNameCompose(folderPath, fileName, filePath), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
 	if_fail_fef(fileToMemory(filePath, fileBytes, maxSize, offset), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
@@ -231,7 +231,7 @@ llc::err_t	llc::fileToMemory			(vcst_c & usfileName, au0_t & fileInMemory, u2_t 
 	llc_fail_if_ne(LLC_FMT_NE_S3, 0, fseek(fp, offset, FSEEK_SET));
 	err_t	result				= 0;
 	if_failed(fileInMemory.resize(maxRead)) {
-		error_printf("File too large? : %llu.", (uint64_t)fileSize);
+		error_printf("File too large? : %llu.", (u3_t)fileSize);
 		result					= -1;
 	}
 	else {
