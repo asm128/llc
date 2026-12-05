@@ -117,6 +117,9 @@
     <ClCompile Include="llc_test_linear_map.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="llc_test_math_reader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="llc_test_msbuild_xml.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>

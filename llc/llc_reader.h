@@ -12,6 +12,14 @@
 
 nmsp llc
 {
+    GDEFINE_ENUM_TYPE (READER_COMMAND, u0_t);
+    GDEFINE_ENUM_VALUE(READER_COMMAND, OPEN_LEVEL , 0);
+    GDEFINE_ENUM_VALUE(READER_COMMAND, CLOSE_LEVEL, 1);
+    GDEFINE_ENUM_VALUE(READER_COMMAND, OPEN_PAIR  , 2);
+    GDEFINE_ENUM_VALUE(READER_COMMAND, CLOSE_PAIR , 3);
+    GDEFINE_ENUM_VALUE(READER_COMMAND, OPEN_TERM  , 4);
+    GDEFINE_ENUM_VALUE(READER_COMMAND, CLOSE_TERM , 5);
+
 #pragma pack(push, 1)
     tplt<tpnm TToken>
     stct SToken {
@@ -94,6 +102,27 @@ nmsp llc
 #pragma pack(pop)
 
     tplt<tpnm TToken>
+    stct SReaderRuleCondition {
+        TToken  Current     = {};
+        TToken  Parent      = {};
+        b8_t    MatchParent = false;
+    };
+
+    tplt<tpnm TToken>
+    stct SReaderCommand {
+        READER_COMMAND  Command     = {};
+        TToken          Type        = {};
+        b8_t            Container   = false;
+    };
+
+    tplt<tpnm TToken>
+    stct SReaderRule {
+        SReaderRuleCondition<TToken>        Condition   = {};
+        vcst_t                              Symbol      = {};
+        view<cnst SReaderCommand<TToken>>   Command     = {};
+    };
+
+    tplt<tpnm TToken>
     sinx err_t      readerStateParseStep	    (SReaderState<TToken> & readerState, vcst_t documentCharacters)	{
         if_true_fef(readerState.IndexCurrentChar >= documentCharacters.size(), "state.IndexCurrentChar:%u text.size():%u.", readerState.IndexCurrentChar, documentCharacters.size());
         readerState.CharCurrent	= documentCharacters[readerState.IndexCurrentChar];
@@ -123,6 +152,7 @@ nmsp llc
         aobj    <vcst_t>        View;
         apobj   <TNode>	        Tree;
         apas2_t                 TreeMap;
+        view<cnst SReaderRule<T>> Rule;
 
         ndix    cnst TToken&    oper[]	(u2_t index)	cnst	{ rtrn Token[index]; }
         ndix    cnst TToken*    begin	()				csnx	{ rtrn Token.begin(); }
@@ -137,6 +167,96 @@ nmsp llc
             rtrn clear(Token);
         }
     };
+
+	tplt<tpnm TToken>
+	stin err_t		readerTokenPush			(SReader<TToken> & reader, s2_t parent, TToken type, b8_t container, sliceu2_t span, vcst_t viewText) {
+		cnst err_t index = reader.Token.push_back({parent, type, container, span});
+		if_fail_fe(index);
+		if_fail_fe(reader.View.push_back(viewText));
+		rtrn index;
+	}
+
+	tplt<tpnm TToken>
+	stin err_t		readerTokenPush			(SReader<TToken> & reader, s2_t parent, TToken type, b8_t container, sliceu2_t span, vcst_t source, s2_t & output) {
+		vcst_t viewText;
+		if_fail_fe(source.slice(viewText, span));
+		cnst err_t index = readerTokenPush(reader, parent, type, container, span, viewText);
+		if_fail_fe(index);
+		output = (s2_t)index;
+		rtrn index;
+	}
+
+	tplt<tpnm TToken>
+	stin err_t		readerLevelPush			(SReader<TToken> & reader, s2_t child, TToken levelType, sliceu2_t span, vcst_t source, s2_t & output) {
+		if_true_fef((u2_t)child >= reader.Token.size(), "Invalid level child: %i. Token count: %u.", child, reader.Token.size());
+		cnst s2_t parent = reader.Token[child].ParentIndex;
+		if_fail_fe(readerTokenPush(reader, parent, levelType, true, span, source, output));
+		reader.Token[child].ParentIndex = output;
+		rtrn output;
+	}
+
+	tplt<tpnm TToken>
+	stin err_t		readerPairPush			(SReader<TToken> & reader, s2_t left, s2_t right, TToken pairType, TToken leftType, TToken rightType, vcst_t symbol, vcst_t source, s2_t & output) {
+		if_true_fef((u2_t)left >= reader.Token.size() || (u2_t)right >= reader.Token.size(), "Invalid pair children: %i, %i. Token count: %u.", left, right, reader.Token.size());
+		cnst s2_t parent = reader.Token[left].ParentIndex;
+		if_true_fef(parent != reader.Token[right].ParentIndex, "Pair children have different parents: %i, %i.", parent, reader.Token[right].ParentIndex);
+		cnst sliceu2_t pairSpan = {reader.Token[left].Span.Begin, reader.Token[right].Span.End};
+		cnst err_t pair = readerTokenPush(reader, parent, pairType, true, pairSpan, symbol);
+		if_fail_fe(pair);
+		s2_t leftSide;
+		if_fail_fe(readerTokenPush(reader, (s2_t)pair, leftType, true, reader.Token[left].Span, source, leftSide));
+		s2_t rightSide;
+		if_fail_fe(readerTokenPush(reader, (s2_t)pair, rightType, true, reader.Token[right].Span, source, rightSide));
+		reader.Token[left ].ParentIndex = leftSide;
+		reader.Token[right].ParentIndex = rightSide;
+		output = (s2_t)pair;
+		rtrn pair;
+	}
+
+    tplt<tpnm TToken>
+    stin err_t      readerRulesSet          (SReader<TToken> & reader, view<cnst SReaderRule<TToken>> rules) {
+        reader.Rule = rules;
+        rtrn rules.size();
+    }
+
+	tplt<tpnm TToken>
+	sttc err_t		readerCloseType			(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, TToken type, s2_t indexCurrentChar);
+	tplt<tpnm TToken>
+	sttc err_t		readerOpenLevel			(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, b8_t isContainer, TToken type, u2_t iChar);
+
+    tplt<tpnm TToken>
+    stin err_t      readerRuleFind          (cnst SReader<TToken> & reader, vcst_t symbol) {
+        cnst SToken<TToken> * current = reader.State.CurrentElement;
+        if(0 == current)
+            rtrn -1;
+        cnst SToken<TToken> * parent = (u2_t)current->ParentIndex < reader.Token.size() ? &reader.Token[current->ParentIndex] : 0;
+        rtrn reader.Rule.find([current, parent, symbol](cnst SReaderRule<TToken> & rule) {
+            rtrn rule.Condition.Current == current->Type
+                && (false == rule.Condition.MatchParent || (parent && rule.Condition.Parent == parent->Type))
+                && rule.Symbol == symbol;
+        });
+    }
+
+	tplt<tpnm TToken>
+	stin err_t		readerCommandExecute		(SReader<TToken> & reader, cnst SReaderCommand<TToken> & command, u2_t indexOpen) {
+		switch(command.Command) {
+		case READER_COMMAND_OPEN_LEVEL :
+		case READER_COMMAND_OPEN_PAIR  :
+		case READER_COMMAND_OPEN_TERM  : rtrn readerOpenLevel(reader.State, reader.Token, command.Container, command.Type, indexOpen);
+		case READER_COMMAND_CLOSE_LEVEL:
+		case READER_COMMAND_CLOSE_PAIR :
+		case READER_COMMAND_CLOSE_TERM : rtrn readerCloseType(reader.State, reader.Token, command.Type, reader.State.IndexCurrentChar);
+		default: rtrn -1;
+		}
+	}
+
+	tplt<tpnm TToken>
+	stin err_t		readerRuleExecute		(SReader<TToken> & reader, u2_t indexRule) {
+		if_true_fef(indexRule >= reader.Rule.size(), "Invalid reader rule index: %u. Rule count: %u.", indexRule, reader.Rule.size());
+		cnst SReaderRule<TToken> & rule = reader.Rule[indexRule];
+		cnst u2_t indexOpen = reader.State.IndexCurrentChar + rule.Symbol.size();
+		rtrn rule.Command.for_each([&reader, indexOpen](cnst SReaderCommand<TToken> & command) { rtrn readerCommandExecute(reader, command, indexOpen); });
+	}
 
     tplt<tpnm TToken>
     stin err_t      readerParseStep		    (SReader<TToken> & reader, vcst_t documentCharacters, const FError<SReader<TToken>&, vcst_c&> & funcProcessCharacter)	{

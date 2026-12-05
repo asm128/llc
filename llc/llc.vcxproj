@@ -210,6 +210,7 @@
     <ClInclude Include="llc_gui_control_list.h" />
     <ClInclude Include="llc_raster_lh.h" />
     <ClInclude Include="llc_reader.h" />
+    <ClInclude Include="llc_math_reader.h" />
     <ClInclude Include="llc_encoding.h" />
     <ClInclude Include="llc_enum.h" />
     <ClInclude Include="llc_error.h" />

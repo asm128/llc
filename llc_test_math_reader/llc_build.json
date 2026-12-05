@@ -1,0 +1,17 @@
+{
+    "project_type": "Application",
+    "depends": [],
+    "sources": [
+        "llc/llc_test_core/llc_test_math_reader.cpp",
+        "llc/llc/llc_chrono.cpp",
+        "llc/llc/llc_expression.cpp",
+        "llc/llc/llc_log.cpp",
+        "llc/llc/llc_parse.cpp",
+        "llc/llc/llc_timer.cpp"
+    ],
+    "headers": [],
+    "inputs": [],
+    "defines": ["LLC_MATH_READER_STANDALONE"],
+    "include_dirs": ["llc/llc"],
+    "interface": "console"
+}

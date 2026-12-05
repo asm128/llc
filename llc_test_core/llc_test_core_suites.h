@@ -51,6 +51,7 @@ llc::err_t test_json			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outp
 llc::err_t test_keyval			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_label			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_linear_map		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+llc::err_t test_math_reader		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_msbuild_xml		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_xml				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_path			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
