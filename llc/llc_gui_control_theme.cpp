@@ -237,12 +237,6 @@ llc::err_t llc::controlColorsDefault (SControlColors & guiColors) {
 	guiColors.DefaultColors[GUI_CONTROL_PALETTE_SELECTED_PRESSED] = (u1_t)guiColors.Palettes.push_back(shaded);
 	if_fail_fe(controlColorsShade(shaded, guiColors.Palettes[guiColors.DefaultColors[GUI_CONTROL_PALETTE_DRAGGING]], 8, shades));
 	guiColors.DefaultColors[GUI_CONTROL_PALETTE_SELECTED_DRAGGING] = (u1_t)guiColors.Palettes.push_back(shaded);
-	guiColors.DefaultColors[GUI_CONTROL_PALETTE_ACTION] = (u1_t)guiColors.Palettes.push_back({{
-		BLUE, ORANGE, YELLOW, MAGENTA, CYAN, {},
-		WHITE, WHITE,
-		WHITE, WHITE, WHITE, WHITE,
-		WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE, WHITE,
-	}});
 	guiColors.DefaultColors[GUI_CONTROL_PALETTE_OUTDATED] = (u1_t)guiColors.Palettes.push_back({{
 		BLUE, ORANGE, YELLOW, MAGENTA, CYAN, {},
 		WHITE, WHITE,
