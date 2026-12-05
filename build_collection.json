@@ -3,6 +3,7 @@
     "llc_test_engine",
     "llc_test_circuit",
     "jen",
+    "img",
     "script",
     "jpj",
     "llc_json_reference"
