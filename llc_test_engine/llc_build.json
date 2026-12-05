@@ -25,14 +25,5 @@
                          "llc/llc",
                          "llc/llc_engine"
                      ],
-    "libraries":  [
-                      "d2d1",
-                      "d3d11",
-                      "dwrite",
-                      "dxgi",
-                      "ole32",
-                      "user32",
-                      "windowscodecs"
-                  ],
     "interface":  "window"
 }

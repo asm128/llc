@@ -349,8 +349,5 @@
     "include_dirs":  [
 
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "window"
 }
