@@ -58,6 +58,7 @@ llc::err_t test_path			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outp
 llc::err_t test_ptr				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_png				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_process_broker	(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+llc::err_t test_reader_rule		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_noise			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_stl				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_str				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
