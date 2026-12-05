@@ -79,6 +79,7 @@
     <ClCompile Include="llc_test_keyval.cpp" />
     <ClCompile Include="llc_test_label.cpp" />
     <ClCompile Include="llc_test_linear_map.cpp" />
+    <ClCompile Include="llc_test_weight.cpp" />
     <ClCompile Include="llc_test_msbuild_xml.cpp" />
     <ClCompile Include="llc_test_noise.cpp" />
     <ClCompile Include="llc_test_packed_int.cpp" />

@@ -151,6 +151,7 @@
     <ClInclude Include="llc_minmax.h" />
     <ClInclude Include="llc_minmax_n2.h" />
     <ClInclude Include="llc_minmax_n3.h" />
+    <ClInclude Include="llc_weight.h" />
     <ClInclude Include="llc_mutex.h" />
     <ClInclude Include="llc_n3.h" />
     <ClInclude Include="llc_pack.h" />
@@ -420,6 +421,7 @@
     <ClCompile Include="llc_string_compose.cpp" />
     <ClCompile Include="llc_view_color.cpp" />
     <ClCompile Include="llc_virtual_keyboard.cpp" />
+    <ClCompile Include="llc_weight.cpp" />
     <ClCompile Include="llc_voxel_geometry.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
