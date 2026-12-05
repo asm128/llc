@@ -16,8 +16,8 @@ llc::err_t	llc::wordIndexSave				(au0_t & output, cnst SWordIndex & index) {
 	if_fail_fe(output.clear());
 	if_fail_fe(savePOD(output, index.Level));
 	if_fail_fe(savePOD(output, index.Items.size()));
-	if_fail_fe(index.Items.for_each([&output](cnst string & item) -> err_t {
-		rtrn saveView(output, vcst_t{item.begin(), item.size()});
+	if_fail_fe(index.Items.for_each([&output](cnst vcst_t & item) -> err_t {
+		rtrn saveView(output, item);
 	}));
 	if_fail_fe(savePOD(output, index.Words.size()));
 	cnst err_t wordsSaved = index.Words.for_each([&output, &index](cnst SWordIndices & word) -> err_t {
@@ -41,12 +41,7 @@ llc::err_t	llc::wordIndexLoad				(vcu0_t & input, SWordIndex & index) {
 	if_fail_fe(loadPOD(input, itemCount));
 	if_true_fef(itemCount > input.size(), "Index items:%u. Bytes:%u.", itemCount, input.size());
 	if_fail_fe(loaded.Items.resize(itemCount));
-	if_fail_fe(loaded.Items.for_each([&input](string & item) -> err_t {
-		vcst_t itemView = {};
-		if_fail_fe(loadView(input, itemView));
-		item = itemView;
-		rtrn 0;
-	}));
+	if_fail_fe(loaded.Items.for_each([&input](vcst_t & item) -> err_t { rtrn loadView(input, item); }));
 	if_fail_fe(loadPOD(input, wordCount));
 	if_true_fef(wordCount > input.size(), "Index words:%u. Bytes:%u.", wordCount, input.size());
 	if_fail_fe(loaded.Words.resize(wordCount));
@@ -77,8 +72,7 @@ llc::err_t	llc::wordIndexFileSave			(vcst_t path, cnst SWordIndex & index) {
 	rtrn fileFromMemory(path, output);
 }
 
-llc::err_t	llc::wordIndexFileLoad			(vcst_t path, SWordIndex & index) {
-	au0_t inputStorage = {};
+llc::err_t	llc::wordIndexFileLoad			(vcst_t path, au0_t & inputStorage, SWordIndex & index) {
 	if_fail_fef(fileToMemory(path, inputStorage), "Index:%.*s.", LLC_VIEW_ARGS(path));
 	vcu0_t input = inputStorage;
 	rtrn wordIndexLoad(input, index);
