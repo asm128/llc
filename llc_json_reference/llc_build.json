@@ -3,19 +3,5 @@
     "depends":  [
                     "llc"
                 ],
-    "sources":  [
-                    "llc/llc_json_reference/llc_json_reference.cpp"
-                ],
-    "headers":  [
-
-                ],
-    "inputs":  [
-
-               ],
-    "defines":  [
-                ],
-    "include_dirs":  [
-                         "llc/llc"
-                     ],
     "interface":  "console"
 }
