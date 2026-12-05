@@ -1,6 +1,87 @@
 #include "llc_gui_viewport.h"
 #include "llc_label.h"
 
+::llc::cid_t llc::viewportControl(cnst ::llc::SGUI & gui, ::llc::cid_t idViewport, ::llc::VIEWPORT_CONTROL control) {
+	if_true_vef(::llc::CID_INVALID, ::llc::controlInvalid(gui, idViewport), "Invalid viewport control: %i.", idViewport);
+	if_true_vef(::llc::CID_INVALID, control < 0 || control >= ::llc::VIEWPORT_CONTROL_COUNT, "Invalid viewport part: %i.", control);
+	if_true_vef(::llc::CID_INVALID, gui.Controls.Children[idViewport].size() < ::llc::VIEWPORT_CONTROL_COUNT, "Control %i is not a viewport.", idViewport);
+	rtrn gui.Controls.Children[idViewport][control];
+}
+
+::llc::cid_t llc::viewportCreate(::llc::SGUI & gui, ::llc::cid_t idParent) {
+	if_true_vef(::llc::CID_INVALID, gui.Fonts.size() <= gui.SelectedFont, "Invalid GUI font index: %u.", gui.SelectedFont);
+	cnst ::llc::n2u0_t fontCharSize = gui.Fonts[gui.SelectedFont]->CharSize;
+	cnst ::llc::s1_t heightTitleBar = fontCharSize.y + 4;
+	cnst ::llc::n2f3_t targetSize = {800.0, 800 * (9 / 16.0)};
+	::llc::cid_t idViewport = ::llc::CID_INVALID;
+	if_fail_fe(idViewport = ::llc::controlCreate(gui));
+	if(idParent != ::llc::CID_INVALID)
+		if_fail_fe(::llc::controlSetParent(gui, idViewport, idParent));
+	::llc::SControlPlacement & viewport = gui.Controls.Placement[idViewport];
+	viewport.Align = ::llc::ALIGN_TOP_LEFT;
+	viewport.Border = {1, 1, 1, 1};
+	viewport.Margin = {1, (::llc::u0_t)(heightTitleBar + 1), 1, 1};
+	viewport.Area.Size =
+		{ (::llc::s1_t)(targetSize.x + ::llc::controlNCSpacing(viewport).x)
+		, (::llc::s1_t)(targetSize.y + ::llc::controlNCSpacing(viewport).y)
+		};
+	::llc::astcid<::llc::VIEWPORT_CONTROL_COUNT> parts = {};
+	if_fail_fe((::llc::view<::llc::cid_t>{parts}).for_each([&](::llc::cid_t & idControl) -> ::llc::err_t {
+		if_fail_fe(idControl = ::llc::controlCreateChild(gui, idViewport));
+		rtrn 0;
+	}));
+	::llc::view<::llc::cid_t> resizeControls = gui.Controls.Children[idViewport];
+	if_fail_fe(resizeControls.slice(resizeControls, 0, ::llc::VIEWPORT_CONTROL_TITLE));
+	if_fail_fe(resizeControls.for_each([&](::llc::cid_t & idControl) -> ::llc::err_t {
+		gui.Controls.Placement[idControl].Area.Size = {16, 16};
+		gui.Controls.Placement[idControl].Area.Offset = {-2, -2};
+		rtrn 0;
+	}));
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_LEFT        )].Align = ::llc::ALIGN_CENTER_LEFT;
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_TOP         )].Align = ::llc::ALIGN_CENTER_TOP;
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_RIGHT       )].Align = ::llc::ALIGN_CENTER_RIGHT;
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_BOTTOM      )].Align = ::llc::ALIGN_CENTER_BOTTOM;
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_TOP_LEFT    )].Align = ::llc::ALIGN_TOP_LEFT;
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_TOP_RIGHT   )].Align = ::llc::ALIGN_TOP_RIGHT;
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_LEFT )].Align = ::llc::ALIGN_BOTTOM_LEFT;
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_BOTTOM_RIGHT)].Align = ::llc::ALIGN_BOTTOM_RIGHT;
+	cnst ::llc::cid_t idClose = ::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_CLOSE);
+	gui.Controls.Placement[idClose].Area.Size = {heightTitleBar, heightTitleBar};
+	gui.Controls.Placement[idClose].Align = ::llc::ALIGN_TOP_RIGHT;
+	gui.Controls.Text[idClose].Text = "X";
+	gui.Controls.Text[idClose].Align = ::llc::ALIGN_CENTER;
+	gui.Controls.Placement[idClose].Area.Offset.y = (::llc::s1_t)-(heightTitleBar + 1);
+	cnst ::llc::cid_t idTitle = ::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_TITLE);
+	gui.Controls.Placement[idTitle].Area.Size.y = heightTitleBar;
+	gui.Controls.Placement[idTitle].Area.Offset.y = (::llc::s1_t)-(heightTitleBar + 1);
+	gui.Controls.Text[idTitle].Align = ::llc::ALIGN_CENTER;
+	gui.Controls.Placement[idTitle].Area.Offset.x = heightTitleBar;
+	gui.Controls.Placement[idTitle].Align = ::llc::ALIGN_TOP_RIGHT;
+	gui.Controls.Constraints[idTitle].AttachSizeToControl.x = idTitle;
+	gui.Controls.Constraints[idTitle].DockToControl = {-1, -1, idClose, -1};
+	cnst ::llc::cid_t idTarget = ::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_TARGET);
+	gui.Controls.Text[idTarget].Align = ::llc::ALIGN_CENTER_TOP;
+	gui.Controls.Placement[idTarget].Border = {};
+	gui.Controls.Placement[idTarget].Margin = {};
+	gui.Controls.Placement[idTarget].Area.Size = targetSize.s1();
+	gui.Controls.Draw[idTarget].ColorTheme = 60;
+	gui.Controls.Constraints[idTarget].AttachSizeToControl = {idTarget, idTarget};
+	cnst ::llc::rectcid locks[] =
+		{ {idViewport, -1, -1, -1}, {-1, idViewport, -1, -1}, {-1, -1, idViewport, -1}, {-1, -1, -1, idViewport}
+		, {idViewport, idViewport, -1, -1}, {-1, idViewport, idViewport, -1}, {idViewport, -1, -1, idViewport}, {-1, -1, idViewport, idViewport}
+		, {idViewport, idViewport, idViewport, idViewport}
+		};
+	if_fail_fe((::llc::view<cnst ::llc::rectcid>{locks}).enumerate([&](::llc::u2_t i, cnst ::llc::rectcid & lock) -> ::llc::err_t {
+		gui.Controls.Constraints[gui.Controls.Children[idViewport][i]].LockToControl = lock;
+		rtrn 0;
+	}));
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_TOP      )].Area.Offset.y = (::llc::s1_t)-(heightTitleBar + 4);
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_TOP_LEFT )].Area.Offset.y = (::llc::s1_t)-(heightTitleBar + 4);
+	gui.Controls.Placement[::llc::viewportControl(gui, idViewport, ::llc::VIEWPORT_CONTROL_RESIZE_TOP_RIGHT)].Area.Offset.y = (::llc::s1_t)-(heightTitleBar + 4);
+	gui.Controls.Constraints[idViewport].SizeMinMax.Min = viewport.Area.Size - gui.Controls.Placement[idTarget].Area.Size;
+	rtrn idViewport;
+}
+
 bool					llc::viewportIsPressed	(cnst ::llc::SGUI & gui, cnst ::llc::SViewport & viewport)											nxpt	{
 	rtrn gui.Controls.IsPressed(viewport.IdControl)
 		|| gui.Controls.IsPressed(viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE])
