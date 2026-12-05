@@ -45,7 +45,7 @@ sttc llc::err_t themeSetupDefault	(cnst view<cnst bgra> & palette, s2_t iColor, 
 
 	//cnst s2_t														colorBase												= iColor / iShades;
 	s2_c			colorShade												= iColor % iShades;
-	s2_c			colorText												= (ASCII_COLOR_White * iShades);
+	s2_c			colorText												= (ASCII_COLOR_WHITE * iShades);
 	s2_c			halfShades												= (s2_t)iShades / 2;
 	s2_c			selectedShades										= (s2_t)iShades / 8;
 	s2_c			colorSelected											= iColor + ((colorShade < halfShades) ? selectedShades : -selectedShades);

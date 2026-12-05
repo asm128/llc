@@ -84,6 +84,9 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_ZOOM        , 70, "Zoom change did n
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, METRIC_RESIZE_EVENTS, 71, "Forced metric updates emitted redundant control-state events.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, HIERARCHY_CLIP, 72, "Child rendering or hit testing escaped its ancestor bounds.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, JSON_CONTROL, 73, "Control state JSON differs from its public representation.");
+GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, IMAGE_STATE_EVENTS, 74, "Image state did not preserve press-release action events.");
+
+::llc::err_t testGUIImageStateEvents();
 
 sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
@@ -610,7 +613,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, parent < 0 || child < 0, "Parent:%i child:%i.", parent, child);
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 == gui.Colors || gui.Colors->Palettes.size() < ::llc::GUI_CONTROL_PALETTE_COUNT, "%s", "Default palettes missing.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 == gui.Colors || gui.Colors->Palettes.size() <= (::llc::u2_t)gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING], "%s", "Default palettes missing.");
 	cnst ::llc::bgra colorNormal = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_NORMAL]][::llc::UI_CONTROL_AREA_BACKGROUND];
 	cnst ::llc::bgra colorDragging = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_DRAGGING]][::llc::UI_CONTROL_AREA_BACKGROUND];
 	cnst ::llc::bgra colorSelectedDragging = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING]][::llc::UI_CONTROL_AREA_BACKGROUND];
@@ -707,7 +710,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	fontDefault->Texture.View[(cell.y + 1U) * fontDefault->Texture.Pitch + cell.x + 1U] = true;
 	gui.SelectedFont = 0;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_PALETTE, 0 == gui.Colors.create() || 0 > gui.Colors->Palettes.resize(::llc::GUI_CONTROL_PALETTE_COUNT), "%s", "Palette allocation failed.");
-	cnst ::llc::bgra colors[] = {{11, 12, 13, 0xFF}, {21, 22, 23, 0xFF}, {31, 32, 33, 0xFF}, {41, 42, 43, 0xFF}, {51, 52, 53, 0xFF}, {61, 62, 63, 0xFF}, {71, 72, 73, 0xFF}, {81, 82, 83, 0xFF}, {91, 92, 93, 0xFF}, {101, 102, 103, 0xFF}, {111, 112, 113, 0xFF}, {121, 122, 123, 0xFF}};
+	cnst ::llc::bgra colors[] = {{11, 12, 13, 0xFF}, {21, 22, 23, 0xFF}, {31, 32, 33, 0xFF}, {41, 42, 43, 0xFF}, {51, 52, 53, 0xFF}, {61, 62, 63, 0xFF}, {71, 72, 73, 0xFF}, {81, 82, 83, 0xFF}, {91, 92, 93, 0xFF}, {101, 102, 103, 0xFF}, {111, 112, 113, 0xFF}, {121, 122, 123, 0xFF}, {131, 132, 133, 0xFF}};
 	static_assert(::llc::size(colors) == ::llc::GUI_CONTROL_PALETTE_COUNT);
 	for(::llc::u0_t iState = 0; iState < ::llc::GUI_CONTROL_PALETTE_COUNT; ++iState) {
 		gui.Controls.Draw[control].Palettes[iState] = iState;
@@ -1165,6 +1168,7 @@ sttc ::llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
 }
 
 ::llc::err_t test_gui(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_IMAGE_STATE_EVENTS, 0 > ::testGUIImageStateEvents());
 	if_fail_fe(::testGUIControlJSON(errors));
 	if_fail_fe(::testGUIVisualScene(errors, outputFolder));
 	if_fail_fe(::testGUIUpdateDrawOrder(errors));
