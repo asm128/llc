@@ -17,19 +17,10 @@ nmsp llc
 		string	Text				= {};
 		au2_t	Indices				= {};
 	};
-	struct SWordIndex {
-		u0_t			Level				= 0;
-		aobj<vcst_t>	Items				= {};
-		aobj<SWordIndices> Words				= {};
-	};
 	struct SWordDictData {
 		aobj<vcst_t>	ItemViews			= {};
 		aobj<string>	ItemWords			= {};
 	};
-	err_t	wordIndexSave		(au0_t & output, cnst SWordIndex & index);
-	err_t	wordIndexLoad		(vcu0_t & input, SWordIndex & index);
-	err_t	wordIndexFileSave	(vcst_t path, cnst SWordIndex & index);
-	err_t	wordIndexFileLoad	(vcst_t path, au0_t & inputStorage, SWordIndex & index);
 	err_t	wordListNormalize	(aobj<string> & itemWords, view<vcst_c> upper, view<vcst_c> indexExceptions = INDEX_EXCLUSION_DEFAULTS);
 	err_t	getWordList			(aobj<string> & itemWords, view<vcst_c> upper, view<vcst_c> indexExceptions = INDEX_EXCLUSION_DEFAULTS);
 	err_t	wordDictAppend		(aobj<SWordIndices> & wordSet, u2_t iItem, view<cnst string> itemWords);

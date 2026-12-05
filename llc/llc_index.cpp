@@ -1,6 +1,4 @@
 #include "llc_index.h"
-#include "llc_apod_serialize.h"
-#include "llc_file.h"
 #include "llc_parse.h"
 #include "llc_keyval_view.h"
 #include "llc_stdstring.h"
@@ -11,72 +9,6 @@ LLC_USING_VIEW();
 LLC_USING_APOD();
 
 usng nmsp llc;
-
-llc::err_t	llc::wordIndexSave				(au0_t & output, cnst SWordIndex & index) {
-	if_fail_fe(output.clear());
-	if_fail_fe(savePOD(output, index.Level));
-	if_fail_fe(savePOD(output, index.Items.size()));
-	if_fail_fe(index.Items.for_each([&output](cnst vcst_t & item) -> err_t {
-		rtrn saveView(output, item);
-	}));
-	if_fail_fe(savePOD(output, index.Words.size()));
-	cnst err_t wordsSaved = index.Words.for_each([&output, &index](cnst SWordIndices & word) -> err_t {
-		if_true_fef(word.Indices.size() > index.Items.size(), "Word:%.*s. Postings:%u. Items:%u.", LLC_VIEW_ARGS(word.Text), word.Indices.size(), index.Items.size());
-		cnst err_t postingsValid = word.Indices.for_each([&index, &word](cnst u2_t & iItem) -> err_t {
-			if_true_fef(iItem >= index.Items.size(), "Word:%.*s. Posting:%u. Items:%u.", LLC_VIEW_ARGS(word.Text), iItem, index.Items.size());
-			rtrn 0;
-		});
-		if_fail_fe(postingsValid);
-		if_fail_fe(saveView(output, vcst_t{word.Text.begin(), word.Text.size()}));
-		rtrn saveView(output, vcu2_t{word.Indices.begin(), word.Indices.size()});
-	});
-	if_fail_fe(wordsSaved);
-	rtrn 0;
-}
-
-llc::err_t	llc::wordIndexLoad				(vcu0_t & input, SWordIndex & index) {
-	SWordIndex loaded = {};
-	u2_t itemCount = 0, wordCount = 0;
-	if_fail_fe(loadPOD(input, loaded.Level));
-	if_fail_fe(loadPOD(input, itemCount));
-	if_true_fef(itemCount > input.size(), "Index items:%u. Bytes:%u.", itemCount, input.size());
-	if_fail_fe(loaded.Items.resize(itemCount));
-	if_fail_fe(loaded.Items.for_each([&input](vcst_t & item) -> err_t { rtrn loadView(input, item); }));
-	if_fail_fe(loadPOD(input, wordCount));
-	if_true_fef(wordCount > input.size(), "Index words:%u. Bytes:%u.", wordCount, input.size());
-	if_fail_fe(loaded.Words.resize(wordCount));
-	cnst err_t wordsLoaded = loaded.Words.for_each([&input, itemCount](SWordIndices & word) -> err_t {
-		vcst_t text = {};
-		vcu2_t postings = {};
-		if_fail_fe(loadView(input, text));
-		if_fail_fe(loadView(input, postings));
-		if_true_fef(postings.size() > itemCount, "Word:%.*s. Postings:%u. Items:%u.", LLC_VIEW_ARGS(text), postings.size(), itemCount);
-		cnst err_t postingsValid = postings.for_each([itemCount, text](cnst u2_t & iItem) -> err_t {
-			if_true_fef(iItem >= itemCount, "Word:%.*s. Posting:%u. Items:%u.", LLC_VIEW_ARGS(text), iItem, itemCount);
-			rtrn 0;
-		});
-		if_fail_fe(postingsValid);
-		word.Text = text;
-		word.Indices = postings;
-		rtrn 0;
-	});
-	if_fail_fe(wordsLoaded);
-	if_true_fef(input.size(), "Index trailing bytes:%u.", input.size());
-	index = ::std::move(loaded);
-	rtrn 0;
-}
-
-llc::err_t	llc::wordIndexFileSave			(vcst_t path, cnst SWordIndex & index) {
-	au0_t output = {};
-	if_fail_fef(wordIndexSave(output, index), "Index:%.*s.", LLC_VIEW_ARGS(path));
-	rtrn fileFromMemory(path, output);
-}
-
-llc::err_t	llc::wordIndexFileLoad			(vcst_t path, au0_t & inputStorage, SWordIndex & index) {
-	if_fail_fef(fileToMemory(path, inputStorage), "Index:%.*s.", LLC_VIEW_ARGS(path));
-	vcu0_t input = inputStorage;
-	rtrn wordIndexLoad(input, index);
-}
 
 llc::err_t	llc::wordListNormalize			(aobj<string> & itemWords, view<vcst_c> upper, view<vcst_c> exceptions) {
 	if_fail_fe(itemWords.resize(upper.size()));
@@ -97,6 +29,7 @@ llc::err_t	llc::wordListNormalize			(aobj<string> & itemWords, view<vcst_c> uppe
 			finalWord.clear();
 			continue;
 		}
+		info_printf("finalWord: %.*s.", LLC_VIEW_ARGS(finalWord));
 		fixedWord.clear();
 		b8_t					replaced		= false;
 		for(u2_t iChar = 0; iChar < finalWord.size(); ++iChar) {
@@ -118,6 +51,7 @@ llc::err_t	llc::wordListNormalize			(aobj<string> & itemWords, view<vcst_c> uppe
 		}
 		if(replaced) {
 			if_fail_fe(itemWords.push_back(fixedWord));
+			info_printf("fixedWord: %.*s.", LLC_VIEW_ARGS(fixedWord));
 		}
 	}
 	return 0;
@@ -130,6 +64,7 @@ llc::err_t	llc::getWordList				(aobj<string> & itemWords, view<vcst_c> upper, vi
 llc::err_t	llc::wordDictAppend				(aobj<SWordIndices> & wordSet, u2_t iItem, view<cnst string> itemWords) {
 	for(u2_t iItemWord = 0; iItemWord < itemWords.size(); ++iItemWord) {
 		vcst_t			itemWord			= itemWords[iItemWord];
+		info_printf("itemWord: %.*s.", LLC_VIEW_ARGS(itemWord));
 		if(1 >= itemWord.size())
 			continue;
 		b8_t			bFound				= false;
