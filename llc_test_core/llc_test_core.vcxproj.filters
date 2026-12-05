@@ -117,6 +117,9 @@
     <ClCompile Include="llc_test_linear_map.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="llc_test_weight.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="llc_test_msbuild_xml.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -133,6 +136,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="llc_test_process_broker.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_test_reader_rule.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="llc_test_ptr.cpp">

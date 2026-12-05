@@ -416,6 +416,7 @@ nmsp llc
 	tplT		T	sum						(view<cnst T> elements)	{ T result	{}; for(T element : elements) result += element; rtrn result; }
 	tplTstin	T&	be2le					(T & number)			{ reverse<u0_t>({(u0_t*)&number, sizeof(T)}); rtrn number; }
 	struct view_const_string : vcsc_t {
+		tplN2undix	b8_t	starts_with			(sc_c (&other)[N], u2_t offset = 0)	csnx	{ rtrn (err_t)offset == view<sc_c>::find(vcsc_t{other, N - 1}, offset); }
 		inxp		view_const_string		()										nxpt	= dflt;
 		inxp		view_const_string		(vcsc_c & other)						nxpt	: view(other)			{}
 		inxp		view_const_string		(sc_c * storage, u2_t length)					: view(storage, length)	{

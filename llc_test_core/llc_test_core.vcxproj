@@ -80,12 +80,14 @@
     <ClCompile Include="llc_test_keyval.cpp" />
     <ClCompile Include="llc_test_label.cpp" />
     <ClCompile Include="llc_test_linear_map.cpp" />
+    <ClCompile Include="llc_test_weight.cpp" />
     <ClCompile Include="llc_test_msbuild_xml.cpp" />
     <ClCompile Include="llc_test_noise.cpp" />
     <ClCompile Include="llc_test_packed_int.cpp" />
     <ClCompile Include="llc_test_path.cpp" />
     <ClCompile Include="llc_test_png.cpp" />
     <ClCompile Include="llc_test_process_broker.cpp" />
+    <ClCompile Include="llc_test_reader_rule.cpp" />
     <ClCompile Include="llc_test_ptr.cpp" />
     <ClCompile Include="llc_test_runtime_module.cpp" />
     <ClCompile Include="llc_test_stl.cpp" />
