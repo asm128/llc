@@ -207,6 +207,9 @@
     <ClInclude Include="llc_bit.h">
       <Filter>base</Filter>
     </ClInclude>
+    <ClInclude Include="llc_bitmap_file.h">
+      <Filter>image</Filter>
+    </ClInclude>
     <ClInclude Include="llc_bitmap_target.h">
       <Filter>raster</Filter>
     </ClInclude>
@@ -340,6 +343,9 @@
       <Filter>gui</Filter>
     </ClInclude>
     <ClInclude Include="llc_gui_control_state.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_json_control.h">
       <Filter>gui</Filter>
     </ClInclude>
     <ClInclude Include="llc_gui_text_flag.h">
@@ -1013,6 +1019,9 @@
     <ClCompile Include="llc_gui_viewport.cpp">
       <Filter>gui</Filter>
     </ClCompile>
+    <ClCompile Include="llc_gui_json_control.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
     <ClCompile Include="llc_http_client.cpp">
       <Filter>http</Filter>
     </ClCompile>
@@ -1045,6 +1054,9 @@
     </ClCompile>
     <ClCompile Include="llc_path.cpp">
       <Filter>file</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_bitmap_file.cpp">
+      <Filter>image</Filter>
     </ClCompile>
     <ClCompile Include="llc_png.cpp">
       <Filter>image</Filter>

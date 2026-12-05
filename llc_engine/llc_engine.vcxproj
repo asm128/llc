@@ -609,6 +609,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug-MT|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">true</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="llc_gnd_geometry.cpp" />
     <ClCompile Include="llc_ro_gnd.cpp" />
     <ClCompile Include="llc_ro_map.cpp" />
     <ClCompile Include="llc_ro_model.cpp">
@@ -672,6 +673,7 @@
     <ClInclude Include="llc_ro.h" />
     <ClInclude Include="llc_ro_actor.h" />
     <ClInclude Include="llc_ro_defines.h" />
+    <ClInclude Include="llc_gnd_geometry.h" />
     <ClInclude Include="llc_ro_map.h" />
     <ClInclude Include="llc_ro_model.h" />
     <ClInclude Include="llc_spaceship.h" />

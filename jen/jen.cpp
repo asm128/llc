@@ -29,7 +29,7 @@ stxp ::llc::vcst_c input_expression = "{people['2'].name}'s {properties[selectio
 static ::llc::err_t jenStringFormat(::llc::vcst_t format, const ::llc::SJSONReader & reader, ::llc::asc_t & output) {
 	return ::llc::expressionStringFormat(format, [&](::llc::vcst_c & expression, ::llc::vcst_t & resolved) {
 		::llc::SExpressionReader parsed = {};
-		if_fail_fe(::llc::expressionReaderParse(parsed, expression));
+		if_fail_fe(::llc::expressionReaderParse(parsed, expression, ::llc::EXPRESSION_PARSE_LLC));
 		const ::llc::err_t result = ::llc::jsonExpressionResolve(parsed, reader, 0, resolved);
 		return result == -1 ? -1 : 0;
 	}, output);
@@ -47,7 +47,7 @@ sttc ::llc::err_t jen_entry_point(::llc::SRuntimeValues & runtimeValues) {
 		::llc::err_t demoRoot = {};
 		if_fail_fe(demoRoot = llc::jsonArrayValueGet(file.Reader, 0, 0));
 		::llc::SJSONReader demoReader = {};
-		if_fail_fe(llc::jsonParse(demoReader, file.Reader.View[demoRoot]));
+		if_fail_fe(llc::jsonParse(demoReader, file.Reader.Reader.View[demoRoot]));
 		::llc::asc_t demoResult = {};
 		if_fail_fe(::jenStringFormat(input_expression, demoReader, demoResult));
 		printf("result:\n%.*s\n", LLC_VIEW_ARGS(demoResult));

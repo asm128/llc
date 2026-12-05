@@ -247,10 +247,10 @@ sttc	::llc::err_t	initCloud				(::llc::SEngine & engine, int32_t iEntity, bool i
 }
 
 sttc	::llc::err_t	textureNumber			(::llc::g8bgra view, uint32_t number, const ::llc::SRasterFont & font) { 
-	sc_t						strNumber[4]			= {};
-	sprintf_s(strNumber, "%i", number);
+	::llc::string strNumber = {};
+	if_fail_fe(::llc::append_strings(strNumber, number));
 	const ::llc::rect2s1_t		targetRect				=
-		{ {int16_t(view.metrics().x / 2 - (font.CharSize.x * strlen(strNumber)) / 2), int16_t(view.metrics().y / 2 - font.CharSize.y / 2)}
+		{ {int16_t(view.metrics().x / 2 - (font.CharSize.x * strNumber.size()) / 2), int16_t(view.metrics().y / 2 - font.CharSize.y / 2)}
 		, font.CharSize.s1()
 		};
 	::llc::apod<::llc::n2u1_t>	coords;

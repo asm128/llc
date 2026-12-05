@@ -1,0 +1,76 @@
+{
+    "project_type":  "StaticLibrary",
+    "depends":  [
+
+                ],
+    "sources":  [
+                    "llc/llc_engine/llc_celestial_body.cpp",
+                    "llc/llc_engine/llc_d3d.cpp",
+                    "llc/llc_engine/llc_engine.cpp",
+                    "llc/llc_engine/llc_engine_collision.cpp",
+                    "llc/llc_engine/llc_engine_d3d.cpp",
+                    "llc/llc_engine/llc_engine_d3d_app.cpp",
+                    "llc/llc_engine/llc_engine_orbit.cpp",
+                    "llc/llc_engine/llc_engine_planetary_system.cpp",
+                    "llc/llc_engine/llc_engine_renderbuffer.cpp",
+                    "llc/llc_engine/llc_engine_scene.cpp",
+                    "llc/llc_engine/llc_engine_shader.cpp",
+                    "llc/llc_engine/llc_gnd_geometry.cpp",
+                    "llc/llc_engine/llc_planetary_system.cpp",
+                    "llc/llc_engine/llc_rigid_body.cpp",
+                    "llc/llc_engine/llc_ro_gnd.cpp",
+                    "llc/llc_engine/llc_ro_map.cpp",
+                    "llc/llc_engine/llc_sun.cpp",
+                    "llc/llc_engine/llc_xaudio2.cpp",
+                    "llc/llc_engine/WaveBankReader.cpp",
+                    "llc/llc_engine/WAVFileReader.cpp"
+                ],
+    "headers":  [
+                    "llc/llc_engine/llc_celestial_body.h",
+                    "llc/llc_engine/llc_d3d.h",
+                    "llc/llc_engine/llc_d3d_device_resources.h",
+                    "llc/llc_engine/llc_engine.h",
+                    "llc/llc_engine/llc_engine_d3d.h",
+                    "llc/llc_engine/llc_engine_d3d_app.h",
+                    "llc/llc_engine/llc_engine_entity.h",
+                    "llc/llc_engine/llc_engine_geometry.h",
+                    "llc/llc_engine/llc_engine_orbit.h",
+                    "llc/llc_engine/llc_engine_planetary_system.h",
+                    "llc/llc_engine/llc_engine_renderbuffer.h",
+                    "llc/llc_engine/llc_engine_rendercolor.h",
+                    "llc/llc_engine/llc_engine_rendermesh.h",
+                    "llc/llc_engine/llc_engine_rendernode.h",
+                    "llc/llc_engine/llc_engine_rendersurface.h",
+                    "llc/llc_engine/llc_engine_scene.h",
+                    "llc/llc_engine/llc_engine_shader.h",
+                    "llc/llc_engine/llc_gnd_geometry.h",
+                    "llc/llc_engine/llc_game.h",
+                    "llc/llc_engine/llc_game_stage.h",
+                    "llc/llc_engine/llc_orbit.h",
+                    "llc/llc_engine/llc_planetary_system.h",
+                    "llc/llc_engine/llc_rigid_body.h",
+                    "llc/llc_engine/llc_ro.h",
+                    "llc/llc_engine/llc_ro_actor.h",
+                    "llc/llc_engine/llc_ro_defines.h",
+                    "llc/llc_engine/llc_ro_map.h",
+                    "llc/llc_engine/llc_ro_model.h",
+                    "llc/llc_engine/llc_spaceship.h",
+                    "llc/llc_engine/llc_weapon.h",
+                    "llc/llc_engine/WaveBankReader.h",
+                    "llc/llc_engine/WAVFileReader.h",
+                    "llc/llc_engine/XAudio2Versions.h"
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                    "_LIB"
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "libraries":  [
+
+                  ],
+    "interface":  "window"
+}
