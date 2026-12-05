@@ -189,6 +189,8 @@
     <ClInclude Include="llc_rect3.h" />
     <ClInclude Include="llc_rect_align.h" />
     <ClInclude Include="llc_ref.h" />
+    <ClInclude Include="llc_ref_pool.h" />
+    <ClInclude Include="llc_ref_pool_quick.h" />
     <ClInclude Include="llc_tri.h" />
     <ClInclude Include="llc_tri2.h" />
     <ClInclude Include="llc_tri3.h" />
@@ -398,7 +400,6 @@
     <ClCompile Include="llc_particle.cpp" />
     <ClCompile Include="llc_path.cpp" />
     <ClCompile Include="llc_process_broker.cpp" />
-    <ClCompile Include="llc_typeint.cpp" />
     <ClCompile Include="llc_spi.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">

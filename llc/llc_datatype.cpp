@@ -4,6 +4,9 @@
 #include "llc_string_compose.h"
 #include "llc_size.h"
 
+#define GDEFINE_ENUM_CASE_DEFAULT(TEnum, TValue) default: rtrn #TValue
+#define GDEFINE_ENUM_CASE(TEnum, TValue) case TEnum##_##TValue: rtrn #TValue
+
 //
 llc::err_t	llc::getStringFromDataType	(DATA_TYPE dataType, asc_t & output) {
 	stxp	vcst_c	typeUINT					= "UINT";

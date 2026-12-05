@@ -507,6 +507,12 @@
     <ClInclude Include="llc_ref.h">
       <Filter>pointer</Filter>
     </ClInclude>
+    <ClInclude Include="llc_ref_pool.h">
+      <Filter>pointer</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_ref_pool_quick.h">
+      <Filter>pointer</Filter>
+    </ClInclude>
     <ClInclude Include="llc_rsa.h">
       <Filter>encoding</Filter>
     </ClInclude>
@@ -1129,9 +1135,6 @@
     </ClCompile>
     <ClCompile Include="llc_append_xml.cpp">
       <Filter>string</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_typeint.cpp">
-      <Filter>base</Filter>
     </ClCompile>
     <ClCompile Include="llc_connection.cpp">
       <Filter>inet</Filter>

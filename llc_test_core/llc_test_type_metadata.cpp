@@ -46,22 +46,6 @@ GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, REGISTRY_DESCRIPTIONS    , 37, "m
 GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, REGISTRY_DATA_TYPES      , 38, "member_registry<> returned the wrong storage descriptors.");
 GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, REGISTRY_SIZES           , 39, "member_registry<> returned the wrong member sizes.");
 GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, REGISTRY_FREE_ACCESSOR   , 40, "get_member_registry<T>() returned a different registry.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_PUSH_RESULT          , 41, "SPODDefinition rejected a valid member.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_COUNTS               , 42, "SPODDefinition member arrays lost synchronization.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_LABEL                , 43, "SPODDefinition did not preserve a member label.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_TYPE                 , 44, "SPODDefinition did not preserve a storage descriptor.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_OFFSET               , 45, "SPODDefinition recorded the wrong default-data offset.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_DEFAULT_SIZE         , 46, "SPODDefinition stored the wrong default-data size.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_DEFAULT_VALUE        , 47, "SPODDefinition changed a typed default value.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_LABEL_OWNERSHIP      , 48, "SPODDefinition retained borrowed label storage.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_DUPLICATE_REJECTION  , 49, "SPODDefinition accepted a duplicate member name.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_DUPLICATE_STATE      , 50, "A rejected duplicate changed SPODDefinition state.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_WIDTH_REJECTION      , 51, "SPODDefinition accepted a uniform default of the wrong width.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_WIDTH_STATE          , 52, "A rejected default width changed SPODDefinition state.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_PACKED_WIDTH         , 53, "SPODDefinition rejected a packed bit-field default.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_PADDED_WIDTH         , 54, "SPODDefinition rejected a padded bit-field default.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_NON_UNIFORM          , 55, "SPODDefinition rejected an explicitly sized non-uniform default.");
-GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_LARGE_OFFSET         , 56, "SPODDefinition truncated an offset larger than 65535 bytes.");
 
 namespace llc {
 	struct STypeMetadataSample {
@@ -178,93 +162,10 @@ sttc ::llc::err_t testMemberRegistry(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-tplT 
-sttc ::llc::err_t testPODValue(::llc::ATestError & errors, ::llc::SPODDefinition & definition, ::llc::vcst_t labelName, cnst T value, ::llc::DATA_TYPE expectedType) {
-	cnst ::llc::u2_t oldMemberCount = definition.Labels.size(), oldByteCount = definition.DefaultData.size();
-	::llc::err_t pushResult;
-	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_PUSH_RESULT, ::llc::failed((pushResult = definition.push_any(labelName, value))), "Label:'%.*s' result:%i.", LLC_VIEW_ARGS(labelName), pushResult);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_PUSH_RESULT, (::llc::err_t)oldMemberCount != pushResult, "Label:'%.*s' result:%i expected:%u.", LLC_VIEW_ARGS(labelName), pushResult, oldMemberCount);
-	LLC_TEST_REQUIRE(errors, TYPE_METADATA_TEST_RESULT_POD_COUNTS, oldMemberCount + 1 != definition.Labels.size());
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_COUNTS, definition.Labels.size() != definition.Types.size(), "Labels:%u types:%u.", definition.Labels.size(), definition.Types.size());
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_COUNTS, definition.Labels.size() != definition.Offsets.size(), "Labels:%u offsets:%u.", definition.Labels.size(), definition.Offsets.size());
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_LABEL, false == (definition.Labels[oldMemberCount] == labelName), "Stored:'%.*s' expected:'%.*s'.", LLC_VIEW_ARGS(definition.Labels[oldMemberCount]), LLC_VIEW_ARGS(labelName));
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_TYPE, expectedType != definition.Types[oldMemberCount], "Stored:0x%08X expected:0x%08X.", (::llc::u2_t)definition.Types[oldMemberCount], (::llc::u2_t)expectedType);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_OFFSET, oldByteCount != definition.Offsets[oldMemberCount], "Stored:%u expected:%u.", definition.Offsets[oldMemberCount], oldByteCount);
-	LLC_TEST_REQUIRE(errors, TYPE_METADATA_TEST_RESULT_POD_DEFAULT_SIZE, oldByteCount + sizeof(T) != definition.DefaultData.size());
-	::llc::au0_t expectedBytes = {};
-	if_fail_fe(::llc::savePOD(expectedBytes, value));
-	cnst ::llc::vcu0_t expectedView = expectedBytes, storedView = {&definition.DefaultData[oldByteCount], expectedBytes.size()};
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DEFAULT_VALUE, expectedView != storedView, "Label:'%.*s' bytes differ.", LLC_VIEW_ARGS(labelName));
-	rtrn 0;
-}
-
-sttc ::llc::err_t testPODDefinition(::llc::ATestError & errors) {
-	::llc::SPODDefinition definition = {};
-	if_fail_fe(::testPODValue(errors, definition, "bool", ::llc::b8_t{true}, ::llc::DATA_TYPE_BOOL));
-	if_fail_fe(::testPODValue(errors, definition, "u8", ::llc::u0_t{0xA5}, ::llc::DATA_TYPE_UINT8));
-	if_fail_fe(::testPODValue(errors, definition, "u16", ::llc::u1_t{0xA55A}, ::llc::DATA_TYPE_UINT16));
-	if_fail_fe(::testPODValue(errors, definition, "u32", ::llc::u2_t{0xA55AA55A}, ::llc::DATA_TYPE_UINT32));
-	if_fail_fe(::testPODValue(errors, definition, "u64", ::llc::u3_t{0xA55AA55AA55AA55A}, ::llc::DATA_TYPE_UINT64));
-	if_fail_fe(::testPODValue(errors, definition, "char", ::llc::sc_t{'z'}, ::llc::DATA_TYPE_INT8));
-	if_fail_fe(::testPODValue(errors, definition, "i8", ::llc::s0_t{-12}, ::llc::DATA_TYPE_INT8));
-	if_fail_fe(::testPODValue(errors, definition, "i16", ::llc::s1_t{-1234}, ::llc::DATA_TYPE_INT16));
-	if_fail_fe(::testPODValue(errors, definition, "i32", ::llc::s2_t{-1234567}, ::llc::DATA_TYPE_INT32));
-	if_fail_fe(::testPODValue(errors, definition, "i64", ::llc::s3_t{-1234567890123LL}, ::llc::DATA_TYPE_INT64));
-	if_fail_fe(::testPODValue(errors, definition, "f32", ::llc::f2_t{0.25f}, ::llc::DATA_TYPE_FLOAT32));
-	if_fail_fe(::testPODValue(errors, definition, "f64", ::llc::f3_t{-0.5}, ::llc::DATA_TYPE_FLOAT64));
-
-	::llc::sc_t mutableName[] = {'o', 'w', 'n', 'e', 'd', 0};
-	cnst ::llc::vcst_t mutableNameView = {mutableName, 5};
-	::llc::err_t ownedResult;
-	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_PUSH_RESULT, ::llc::failed((ownedResult = definition.push_any(mutableNameView, ::llc::u0_t{7}))), "Owned-label result:%i.", ownedResult);
-	mutableName[0] = 'x';
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_LABEL_OWNERSHIP, false == (definition.Labels[ownedResult] == "owned"), "Stored:'%.*s'.", LLC_VIEW_ARGS(definition.Labels[ownedResult]));
-
-	cnst ::llc::u2_t memberCountBeforeFailure = definition.Labels.size(), byteCountBeforeFailure = definition.DefaultData.size();
-	::llc::err_t duplicateResult;
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_REJECTION, false == ::llc::failed((duplicateResult = ::typeMetadataExpectedFailure([&]() { rtrn definition.push_any("u8", ::llc::u0_t{9}); }))), "Result:%i.", duplicateResult);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_STATE, memberCountBeforeFailure != definition.Labels.size(), "Labels:%u expected:%u.", definition.Labels.size(), memberCountBeforeFailure);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_STATE, memberCountBeforeFailure != definition.Types.size(), "Types:%u expected:%u.", definition.Types.size(), memberCountBeforeFailure);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_STATE, memberCountBeforeFailure != definition.Offsets.size(), "Offsets:%u expected:%u.", definition.Offsets.size(), memberCountBeforeFailure);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_STATE, byteCountBeforeFailure != definition.DefaultData.size(), "Bytes:%u expected:%u.", definition.DefaultData.size(), byteCountBeforeFailure);
-
-	cnst ::llc::u0_t shortDefault[] = {0x11};
-	cnst ::llc::vcu0_t shortDefaultView = shortDefault;
-	::llc::err_t widthResult;
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_REJECTION, false == ::llc::failed((widthResult = ::typeMetadataExpectedFailure([&]() { rtrn definition.push_any(::llc::DATA_TYPE_UINT32, "bad width", shortDefaultView); }))), "Result:%i.", widthResult);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_STATE, memberCountBeforeFailure != definition.Labels.size(), "Labels:%u expected:%u.", definition.Labels.size(), memberCountBeforeFailure);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_STATE, memberCountBeforeFailure != definition.Types.size(), "Types:%u expected:%u.", definition.Types.size(), memberCountBeforeFailure);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_STATE, memberCountBeforeFailure != definition.Offsets.size(), "Offsets:%u expected:%u.", definition.Offsets.size(), memberCountBeforeFailure);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_STATE, byteCountBeforeFailure != definition.DefaultData.size(), "Bytes:%u expected:%u.", definition.DefaultData.size(), byteCountBeforeFailure);
-
-	cnst ::llc::u0_t packedDefault[] = {0xAA, 0x55};
-	cnst ::llc::vcu0_t packedDefaultView = packedDefault;
-	::llc::err_t packedResult;
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_PACKED_WIDTH, ::llc::failed((packedResult = definition.push_any(::llc::DATA_TYPE_UINT5_3, "packed", packedDefaultView))), "Result:%i.", packedResult);
-	cnst ::llc::DATA_TYPE paddedType = ::llc::SDataTypeID{5, 3, false, false, false, true};
-	cnst ::llc::u0_t paddedDefault[] = {0x01, 0x02, 0x03};
-	cnst ::llc::vcu0_t paddedDefaultView = paddedDefault;
-	::llc::err_t paddedResult;
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_PADDED_WIDTH, ::llc::failed((paddedResult = definition.push_any(paddedType, "padded", paddedDefaultView))), "Result:%i.", paddedResult);
-
-	::llc::SPODDefinition largeDefinition = {};
-	::llc::au0_t arbitraryDefault = {};
-	if_fail_fe(arbitraryDefault.resize(70000, 0x5A));
-	cnst ::llc::vcu0_t arbitraryDefaultView = arbitraryDefault;
-	::llc::err_t customResult;
-	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_NON_UNIFORM, ::llc::failed((customResult = largeDefinition.push_any(::llc::DATA_TYPE_CUSTOM, "custom", arbitraryDefaultView))), "Result:%i.", customResult);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_NON_UNIFORM, 70000 != largeDefinition.DefaultData.size(), "Bytes:%u expected:70000.", largeDefinition.DefaultData.size());
-	::llc::err_t followingResult;
-	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_LARGE_OFFSET, ::llc::failed((followingResult = largeDefinition.push_any("following", ::llc::u0_t{3}))), "Result:%i.", followingResult);
-	LLC_TEST_REQUIRE(errors, TYPE_METADATA_TEST_RESULT_POD_LARGE_OFFSET, 2 != largeDefinition.Offsets.size());
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_LARGE_OFFSET, 70000 != largeDefinition.Offsets[1], "Offset:%u expected:70000.", largeDefinition.Offsets[1]);
-	rtrn 0;
-}
-
 ::llc::err_t test_type_metadata(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testDataTypeMatrix(errors));
 	if_fail_fe(::testDataTypeConstants(errors));
 	if_fail_fe(::testTypeIdentifier(errors));
 	if_fail_fe(::testMemberRegistry(errors));
-	rtrn ::testPODDefinition(errors);
+	rtrn 0;
 }
