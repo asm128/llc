@@ -66,7 +66,7 @@ sttc ::llc::err_t testControlTableEmpty(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testControlDefaults(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
-	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
+	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 20, 21};
 	cnst ::llc::cid_t first = ::llc::controlCreate(controls, defaultColors);
 	LLC_TEST_REQUIREF(errors, CONTROL_TABLE_TEST_RESULT_CREATE_INDEX, first != 0, "First index:%i expected:0.", first);
 
@@ -222,7 +222,7 @@ sttc ::llc::err_t testControlChildrenDefaults(::llc::ATestError & errors, cnst S
 
 sttc ::llc::err_t testControlTableGrowth(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
-	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
+	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 20, 21};
 	if_fail_fe(::llc::controlCreate(controls, defaultColors));
 	cnst ::llc::cid_t second = ::llc::controlCreate(controls, defaultColors);
 	cnst ::llc::cid_t third = ::llc::controlCreate(controls, defaultColors);
@@ -243,7 +243,7 @@ sttc ::llc::err_t testControlTableGrowth(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testControlSlotReuse(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
-	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
+	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 20, 21};
 	cnst ::llc::cid_t first = ::llc::controlCreate(controls, defaultColors);
 	cnst ::llc::cid_t second = ::llc::controlCreate(controls, defaultColors);
 	cnst ::llc::cid_t third = ::llc::controlCreate(controls, defaultColors);
@@ -267,7 +267,7 @@ sttc ::llc::err_t testControlSlotReuse(::llc::ATestError & errors) {
 	if_fail_fe(controls.Children[third].push_back(first));
 	controls.SetUnused(third, true);
 
-	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> reuseColors = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19};
+	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> reuseColors = {10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 22, 23};
 	cnst ::llc::cid_t reusedIndex = ::llc::controlCreate(controls, reuseColors);
 	LLC_TEST_REQUIREF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_INDEX, reusedIndex != third, "Reused index:%i, expected:%i.", reusedIndex, third);
 

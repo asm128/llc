@@ -86,15 +86,5 @@
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-                      "d2d1",
-                      "d3d11",
-                      "dwrite",
-                      "dxgi",
-                      "ole32",
-                      "user32",
-                      "windowscodecs",
-                      "ws2_32"
-                  ],
     "interface":  "window"
 }

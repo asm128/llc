@@ -1,10 +1,11 @@
 {
     "project_type":  "Application",
     "depends":  [
-                    "llc"
+                    "llc",
+                    "llc_engine"
                 ],
     "sources":  [
-                    "llc/script/script.cpp"
+                    "llc/llc_test_circuit/llc_test_circuit.cpp"
                 ],
     "headers":  [
 
@@ -13,13 +14,9 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

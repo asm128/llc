@@ -4,7 +4,7 @@
                     "llc"
                 ],
     "sources":  [
-                    "llc/llc_json_reference/llc_json_reference.cpp"
+                    "llc/script/script.cpp"
                 ],
     "headers":  [
 
@@ -13,13 +13,9 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

@@ -7,6 +7,198 @@ llc::err_t		llc::controlInvalid		(cnst SControlTable & controls, cid_t iControl)
 		return -1;
 	return 0;
 }
+
+llc::err_t		llc::controlTextSet		(SControlTable & controls, cid_t iControl, vcst_t text) {
+	vcst_t			& oldText		= controls.Text[iControl].Text;
+	if(text != oldText) {
+		oldText = text;
+		controls.SetUpdated(iControl, false);
+	}
+	return 0;
+}
+
+llc::err_t		llc::controlFontSet		(SControlTable & controls, cid_t iControl, int16_t iFont) {
+	int16_t			& oldFont		= controls.Text[iControl].FontSelected;
+	if(iFont != oldFont) {
+		oldFont = iFont;
+		controls.SetUpdated(iControl, false);
+	}
+	return 0;
+}
+
+llc::err_t		llc::controlDeselect		(SControlTable & controls) {
+	for(u2_t iControl = 0; iControl < controls.States.size(); ++iControl)
+		controls.SetSelected((cid_t)iControl, false);
+	return 0;
+}
+
+llc::err_t		llc::controlSelect		(SControlTable & controls, cid_t controlToSelect) {
+	for(u2_t iControl = 0; iControl < controls.States.size(); ++iControl)
+		controls.SetSelected((cid_t)iControl, controlToSelect == (cid_t)iControl);
+	return 0;
+}
+
+llc::err_t		llc::controlHidden		(cnst SControlTable & controls, cid_t iControl) {
+	cnst bool imHidden = controlInvalid(controls, iControl) || controls.States[iControl].IsHidden();
+	return imHidden ? imHidden : (0 == controlInvalid(controls, controls.States[iControl].Parent) && controlHidden(controls, controls.States[iControl].Parent));
+}
+
+llc::err_t		llc::controlDisabled	(cnst SControlTable & controls, cid_t iControl) {
+	cnst bool imDisabled = controlInvalid(controls, iControl) || controls.States[iControl].IsDisabled();
+	return imDisabled ? imDisabled : (false == controlInvalid(controls, controls.States[iControl].Parent) && controlDisabled(controls, controls.States[iControl].Parent));
+}
+
+llc::err_t		llc::controlMetricsInvalidate	(SControlTable & controls, cid_t iControl) {
+	controls.SetUpdated(iControl, false);
+	cnst vcid & controlChildren = controls.Children[iControl];
+	for(u2_t iChild = 0, countChild = controlChildren.size(); iChild < countChild; ++iChild)
+		if_fail_fef(controlMetricsInvalidate(controls, controlChildren[iChild]), "%s", "Invalid child?");
+	return 0;
+}
+
+llc::err_t		llc::controlDelete		(SControlTable & controls, cid_t iControl, bool recursive) {
+	if_fail_fef(controlInvalid(controls, iControl), "Invalid control id: %u.", iControl);
+	info_printf("Deleting control id: %i.", iControl);
+	if(recursive) {
+		acid children = controls.Children[iControl];
+		for(u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild)
+			if_true_ef(failed(controlDelete(controls, children[iChild], true)), "Failed to delete control! Invalid control id? %i.", children[iChild]);
+	}
+	cnst cid_t indexParent = controls.States[iControl].Parent;
+#if defined(LLC_DEBUG_ENABLED)
+	u2_t childrenRemoved = 0;
+#endif
+	if((u2_t)indexParent < controls.States.size() && false == controls.IsUnused(indexParent)) {
+		acid & children = controls.Children[indexParent];
+		for(u2_t iChild = 0; iChild < children.size(); ++iChild)
+			if(children[iChild] == iControl) {
+				if_fail_fef(children.remove_unordered(iChild), "Failed to remove child at index: %u.", iChild);
+#if defined(LLC_DEBUG_ENABLED)
+				--iChild;
+				++childrenRemoved;
+#else
+				break;
+#endif
+			}
+	}
+#if defined(LLC_DEBUG_ENABLED)
+	if_true_ef(childrenRemoved > 1, "Parent should not reference a child control more than once. References found: %i.", childrenRemoved);
+#endif
+	controls.SetUnused(iControl, true);
+	return 0;
+}
+
+llc::err_t		llc::controlSetParent	(SControlTable & controls, cid_t iControl, cid_t iParent) {
+	if_fail_fef(controlInvalid(controls, iControl), "Invalid control id: %u.", iControl);
+	cnst cid_t oldParent = controls.States[iControl].Parent;
+	SControlState & control = controls.States[iControl];
+	if(control.Parent == iParent)
+		return 0;
+
+	control.Parent = iParent;
+	if((u2_t)oldParent < controls.States.size() && false == controls.IsUnused(oldParent)) {
+		acid & children = controls.Children[oldParent];
+		for(int32_t iChild = 0; iChild < (int32_t)children.size(); ++iChild)
+			if(children[iChild] == iControl) {
+				controls.SetUpdated(oldParent, false);
+				if_fail_fef(children.remove(iChild), "Failed to remove child at index: %u.", iChild);
+				break;
+			}
+	}
+	if(controlInvalid(controls, iParent)) {
+		if_true_vef(CID_INVALID, CID_INVALID != iParent, "Invalid parent control id: %u.", iParent);
+		return 0;
+	}
+
+	acid & children = controls.Children[iParent];
+	for(int32_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild)
+		if(children[iChild] == iControl)
+			return 0;
+
+	controls.SetUpdated(iParent, false);
+	controls.SetUpdated(iControl, false);
+	if_fail_fe(children.push_back(iControl));
+	return 0;
+}
+
+llc::err_t		llc::controlToFront		(SControlTable & controls, cid_t iControl) {
+	if_true_fe(controlInvalid(controls, iControl));
+	cnst cid_t iParent = controls.States[iControl].Parent;
+	if_true_fe(controlInvalid(controls, iParent));
+	if_fail_fe(controlSetParent(controls, iControl, CID_INVALID));
+	if_fail_fe(controlSetParent(controls, iControl, iParent));
+	return 0;
+}
+
+llc::err_t		llc::controlActions		(cnst SControlTable & controls, acid & controlIndices) {
+	for(u2_t iControl = 0, countControls = controls.States.size(); iControl < countControls; ++iControl) {
+		cnst SControlState & controlState = controls.States[iControl];
+		if(controlState.IsUnused() || controlDisabled(controls, (cid_t)iControl) || controlHidden(controls, (cid_t)iControl))
+			continue;
+		if_fail_fe(controlIndices.push_back((cid_t)iControl));
+	}
+	return controlIndices.size();
+}
+
+llc::err_t		llc::controlHandle		(cnst SControlTable & controls, cnst function<err_t(cid_t iControl)> & funcOnExecute) {
+	acid controlsToProcess = {};
+	if_fail_fe(controlActions(controls, controlsToProcess));
+	return controlHandle(controls, controlsToProcess, funcOnExecute);
+}
+
+llc::err_t		llc::controlHandle		(cnst SControlTable & controls, vcid controlsToProcess, cnst function<err_t(cid_t iControl)> & funcOnExecute) {
+	for(u2_t iControl = 0, countControls = controlsToProcess.size(); iControl < countControls; ++iControl) {
+		cnst cid_t idControl = controlsToProcess[iControl];
+		cnst SControlState & controlState = controls.States[idControl];
+		if(controlState.IsAction()) {
+			info_printf("Executed control %i (0x%x).", idControl, idControl);
+			return funcOnExecute(idControl);
+		}
+	}
+	return 0;
+}
+
+llc::err_t		llc::controlInstanceReset	(SControlTable & controls, cid_t iControl, vs1_t defaultColors) {
+	controls.States		[iControl] = {};
+	controls.TextState	[iControl].clear();
+	controls.Placement	[iControl] = {};
+	controls.Area		[iControl] = {};
+	controls.Constraints[iControl] = {};
+	controls.Draw		[iControl] = {};
+	controls.Text		[iControl] = {};
+	controls.Children	[iControl] = vcid{};
+	controls.Images		[iControl] = {};
+
+	SControlDraw & controlDraw = controls.Draw[iControl];
+	for(u2_t iColor = 0, countColors = min(controlDraw.Palettes.size(), defaultColors.size()); iColor < countColors; ++iColor)
+		controlDraw.Palettes[iColor] = defaultColors[iColor];
+	return 0;
+}
+
+llc::cid_t		llc::controlCreate		(SControlTable & controls, vs1_t defaultColors) {
+	for(u2_t iControl = 0; iControl < controls.States.size(); ++iControl) {
+		if(controls.IsUnused((cid_t)iControl)) {
+			if_fail_fef(controlInstanceReset(controls, (cid_t)iControl, defaultColors), "iControl: %i", iControl);
+			return (cid_t)iControl;
+		}
+	}
+
+	cid_t iControl = -1;
+	if_fail_fe(iControl = (cid_t)resize(controls.States.size() + 1
+		, controls.States
+		, controls.TextState
+		, controls.Placement
+		, controls.Area
+		, controls.Constraints
+		, controls.Draw
+		, controls.Text
+		, controls.Images
+		, controls.Children
+		) - 1);
+	if_fail_fe(controlInstanceReset(controls, iControl, defaultColors));
+	return iControl;
+}
+
 llc::err_t		llc::controlTableSave	(cnst SControlTable & controls, au0_t & output) {
 	u2_c				controlCount			= controls.States.size();
 	if_fail_fe(save(output, controls.States, controls.Constraints, controls.Placement, controls.Area, controls.Draw));
