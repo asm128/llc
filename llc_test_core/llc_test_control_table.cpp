@@ -321,7 +321,40 @@ sttc ::llc::err_t testControlReuseDefaults(::llc::ATestError & errors, cnst SCon
 	rtrn 0;
 }
 
+GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, ROOT_ORDER, 23, "Root membership and ordering preserve child hierarchy behavior.");
+
+sttc ::llc::err_t testControlRootOrder(::llc::ATestError & errors) {
+	::llc::SGUI gui = {};
+	cnst auto first = ::llc::controlCreate(gui);
+	cnst auto second = ::llc::controlCreate(gui);
+	cnst auto third = ::llc::controlCreate(gui);
+	if_fail_fe(first); if_fail_fe(second); if_fail_fe(third);
+	LLC_TEST_REQUIREF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls.size() != 4, "Expected cursor and three roots.");
+	if_fail_fe(::llc::controlToFront(gui, first));
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls[3] != first, "Root fronting must append its ID.");
+	if_fail_fe(::llc::controlToFront(gui, first));
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls.size() != 4, "Repeated fronting must not duplicate a root.");
+	if_fail_fe(::llc::controlSetParent(gui, second, first));
+	if_fail_fe(::llc::controlSetParent(gui, third, first));
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls.size() != 2, "Parented controls must leave roots.");
+	if_fail_fe(::llc::controlToFront(gui, second));
+	LLC_TEST_REQUIREF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.Controls.Children[first].size() != 2, "Child fronting must preserve both children.");
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.Controls.Children[first][0] != third || gui.Controls.Children[first][1] != second, "Existing child fronting order must remain unchanged.");
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls.find(second) >= 0, "Child fronting must not leave a temporary root.");
+	if_fail_fe(::llc::controlSetParent(gui, second, ::llc::CID_INVALID));
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls[2] != second || gui.Controls.Children[first].size() != 1, "Detaching must append one root and remove one child.");
+	if_fail_fe(::llc::controlDelete(gui, first, false));
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls.find(first) >= 0 || gui.RootControls.find(third) < 0, "Nonrecursive deletion must remove the root and retain its detached child.");
+	cnst auto reused = ::llc::controlCreate(gui);
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_INDEX, reused != first || gui.RootControls[gui.RootControls.size() - 1] != reused, "Reused control must rejoin roots at the front.");
+	if_fail_fe(::llc::controlSetParent(gui, third, reused));
+	if_fail_fe(::llc::controlDelete(gui, reused, true));
+	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_ROOT_ORDER, gui.RootControls.find(reused) >= 0 || gui.RootControls.find(third) >= 0, "Recursive deletion must leave no deleted root IDs.");
+	return 0;
+}
+
 ::llc::err_t test_control_table(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+	if_fail_fe(::testControlRootOrder(errors));
 	if_fail_fe(::testControlTableEmpty(errors));
 	if_fail_fe(::testControlDefaults(errors));
 	if_fail_fe(::testControlTableGrowth(errors));

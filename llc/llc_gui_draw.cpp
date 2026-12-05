@@ -230,8 +230,10 @@ sttc	::llc::err_t	actualControlDraw				(::llc::SGUI & gui, ::llc::cid_t iControl
 	return 0;
 }
 ::llc::err_t			llc::guiDraw					(::llc::SGUI & gui, ::llc::g8bgra target)													{
-	for(::llc::u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl)
-		if(false == ::llc::controlInvalid(gui, (::llc::cid_t)iControl) && ::llc::controlInvalid(gui, gui.Controls.States[iControl].Parent))
-			if_true_e(::llc::failed(::llc::controlDrawHierarchy(gui, (::llc::cid_t)iControl, target)));
+	if_fail_fe(gui.RootControls.for_each([&](::llc::cid_t iControl) -> ::llc::err_t {
+		if(false == ::llc::controlInvalid(gui, iControl) && ::llc::controlInvalid(gui, gui.Controls.States[iControl].Parent))
+			if_true_e(::llc::failed(::llc::controlDrawHierarchy(gui, iControl, target)));
+		return 0;
+	}));
 	return 0;
 }

@@ -205,7 +205,12 @@ namespace llc
         u0_t						    Rotation		: 2;
     };
 
+    struct SCursor {
+        n2s1_t DragOrigin = {};
+    };
+
     struct SControlTable {
+        apod<SCursor> Cursors = {};
         apod<SControlState			>	States		    = {};
         aobj<apod<STextState>		>	TextState	    = {};
         apod<SControlPlacement		>	Placement	    = {};
