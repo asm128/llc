@@ -13,9 +13,9 @@ namespace llc
 		usng		TNCOPtr	::Reference;
 
 					inln	TCnst*	oper->		()								csnx	{ rtrn Reference->Instance;														}
-					inln	T*		oper->		()								nxpt	{ rtrn (0 == Reference) ? ::llc::ref_allocate(&Reference) : Reference->Instance;	}
-		tpl_vtArgs	inln	T*		create		(_tArgs &&... constructorArgs)	nxpt	{ rtrn ::llc::ref_create(&Reference, constructorArgs...);							}
-					inln	T*		allocate	()								nxpt	{ rtrn ::llc::ref_allocate(&Reference);											}
+					inln	T*		oper->		()								nxpt	{ rtrn (0 == Reference) ? ::llc::ref_allocate(Reference) : Reference->Instance;	}
+		tpl_vtArgs	inln	T*		create		(_tArgs &&... constructorArgs)	nxpt	{ rtrn ::llc::ref_create(Reference, constructorArgs...);							}
+					inln	T*		allocate	()								nxpt	{ rtrn ::llc::ref_allocate(Reference);											}
 	};
 	tplT using pp	= ::llc::ppod<T>;
 #pragma pack(pop)

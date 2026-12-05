@@ -12,24 +12,6 @@ LLC_USING_APOD();
 LLC_USING_N2();
 LLC_USING_N3();
 
-tplt<tpnm _tNumber>
-sttc	llc::err_t jsonNumberLoad			(::llc::SJSONReader & readerCache, ::llc::vcst_t in_string, _tNumber & out_value){
-	readerCache								= {};
-	if_fail_fe(llc::jsonParse(readerCache, in_string));
-	cnst ::llc::SJSONToken						& jsonValue				= *readerCache[1]->Token;
-	if(readerCache[1]->Token->Type == ::llc::JSON_TYPE_INTEGER) {
-		out_value								= (_tNumber)jsonValue.Value; }
-	else {
-		f3_t										temp					= 0;
-		memcpy(&temp, (cnst f3_t*)&jsonValue.Value, sizeof(f3_t));
-		out_value								= (_tNumber)temp;
-	}
-	return 0;
-}
-
-stin	llc::err_t 		floatRead				(::llc::SJSONReader & readerCache, ::llc::vcst_t in_string, f2_t	 & out_value) { return ::jsonNumberLoad(readerCache, in_string, out_value); }
-stin	llc::err_t 		integerRead				(::llc::SJSONReader & readerCache, ::llc::vcst_t in_string, s2_t & out_value) { return ::jsonNumberLoad(readerCache, in_string, out_value); }
-
 sttc	llc::err_t 		createFromSTL			(::llc::SComponentScene & scene, ::llc::SSTLFile & stlFile, ::llc::vcst_t componentName)  {
 	::llc::SNodeRenderer						& renderer				= scene.Renderer;
 	s2_t										indexNewNode			= renderer.Nodes.push_back(componentName, {});
@@ -95,7 +77,7 @@ sttc	llc::err_t createFromMTL			(::llc::SComponentScene & scene, ::llc::vcst_t f
 	::llc::SMaterial			newMaterial				= {};
 	for(u2_t iLine = 0; iLine < matFileLines.size(); ++iLine) {
 		::llc::vcst_t & line = matFileLines[iLine];
-		::llc::trim(line, line);
+		::llc::trim(line);
 		if(0 == line.size() || line[0] == '#')
 			continue;
 		info_printf("Line %u: '%.*s'.", iLine, LLC_VIEW_ARGS(line));
@@ -104,7 +86,7 @@ sttc	llc::err_t createFromMTL			(::llc::SComponentScene & scene, ::llc::vcst_t f
 		::llc::split(line, vcst_t{" \t"}, lineValues);
 		for(u2_t iValue = 0; iValue < lineValues.size(); ++iValue) {
 			::llc::vcst_t						& value					= lineValues[iValue];
-			::llc::trim(value, value);
+			::llc::trim(value);
 			if(0 == value.size())
 				lineValues.remove(iValue--);
 		}
@@ -121,25 +103,25 @@ sttc	llc::err_t createFromMTL			(::llc::SComponentScene & scene, ::llc::vcst_t f
 			 }
 		else if(command == "Ka") {
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
-				if_fail_e(::floatRead(numberReader, lineValues[1 + iAxis], (&newMaterial.Ambient.r)[iAxis]));
+				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&newMaterial.Ambient.r)[iAxis])); }
 			info_printf("Material Ambient: [%f, %f, %f].", newMaterial.Ambient.r, newMaterial.Ambient.g, newMaterial.Ambient.b);
 		}
 		else if(command == "Kd") {
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
-				if_fail_e(::floatRead(numberReader, lineValues[1 + iAxis], (&newMaterial.Diffuse.r)[iAxis]));
+				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&newMaterial.Diffuse.r)[iAxis])); }
 			info_printf("Material Diffuse: [%f, %f, %f].", newMaterial.Diffuse.r, newMaterial.Diffuse.g, newMaterial.Diffuse.b);
 		}
 		else if(command == "Ks") {
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
-				if_fail_e(::floatRead(numberReader, lineValues[1 + iAxis], (&newMaterial.Diffuse.r)[iAxis]));
+				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&newMaterial.Diffuse.r)[iAxis])); }
 			info_printf("Material Diffuse: [%f, %f, %f].", newMaterial.Diffuse.r, newMaterial.Diffuse.g, newMaterial.Diffuse.b);
 		}
 		else if(command == "d") {
-			if_fail_e(::floatRead(numberReader, lineValues[1], newMaterial.Transparency));
+			{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, newMaterial.Transparency)); }
 			info_printf("Material Transparency: %f.", newMaterial.Transparency);
 		}
 		else if(command == "Ns") {
-			if_fail_e(::floatRead(numberReader, lineValues[1], newMaterial.Transparency));
+			{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, newMaterial.Transparency)); }
 			info_printf("Material Specular factor: %f.", newMaterial.SpecularFactor);
 		}
 		else if(command == "illum") { }
@@ -175,7 +157,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 	info_printf("%s", "Preloading materials...");
 	for(u2_t iLine = 0; iLine < objFileLines.size(); ++iLine) {
 		::llc::vcst_t						& line					= objFileLines[iLine];
-		::llc::trim(line, line);
+		::llc::trim(line);
 		if(0 == line.size() || line[0] == '#')
 			continue;
 		info_printf("Line %u: '%s'.", iLine, LLC_VIEW_ARGS(line));
@@ -184,7 +166,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 
 		for(u2_t iValue = 0; iValue < lineValues.size(); ++iValue) {
 			::llc::vcst_t						& value					= lineValues[iValue];
-			::llc::trim(value, value);
+			::llc::trim(value);
 			if(0 == value.size())
 				lineValues.remove(iValue--);
 		}
@@ -207,7 +189,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 	info_printf("%s", "Loading geometries...");
 	for(u2_t iLine = 0; iLine < objFileLines.size(); ++iLine) {
 		::llc::vcst_t						& line					= objFileLines[iLine];
-		::llc::trim(line, line);
+		::llc::trim(line);
 		if(0 == line.size() || line[0] == '#')
 			continue;
 		info_printf("Line %u: '%s'.", iLine, LLC_VIEW_ARGS(line));
@@ -216,7 +198,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 		::llc::split(line, ::llc::vcst_t{" \t"}, lineValues);
 		for(u2_t iValue = 0; iValue < lineValues.size(); ++iValue) {
 			::llc::vcst_t						& value					= lineValues[iValue];
-			::llc::trim(value, value);
+			::llc::trim(value);
 			if(0 == value.size())
 				lineValues.remove(iValue--);
 		}
@@ -254,26 +236,26 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 		else if(command == "v") {
 			::llc::n3f2_t						vertex			= {};
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
-				if_fail_e(::floatRead(numberReader, lineValues[1 + iAxis], (&vertex.x)[iAxis]));
+				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&vertex.x)[iAxis])); }
 			info_printf("Vertex found: [%f, %f, %f].", vertex.x, vertex.y, vertex.z);
 			//scene.Renderer.Vertices[scene.Renderer.Nodes[newGroup.RenderNodes[0]].Vertices].push_back(vertex);
 		}
 		else if(command == "vt") {
 			::llc::n2f2_t						texCoord		= {};
 			for(u2_t iAxis = 0; iAxis < 2; ++iAxis)
-				if_fail_e(::floatRead(numberReader, lineValues[1 + iAxis], (&texCoord.x)[iAxis]));
+				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&texCoord.x)[iAxis])); }
 			info_printf("TexCoord found: [%f, %f, %f].", texCoord.x, texCoord.y);
 		}
 		else if(command == "vn") {
 			::llc::n3f2_t						vertex			= {};
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
-				if_fail_e(::floatRead(numberReader, lineValues[1 + iAxis], (&vertex.x)[iAxis]));
+				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetDecimal(numberReader, 0, (&vertex.x)[iAxis])); }
 			info_printf("Normal found: [%f, %f, %f].", vertex.x, vertex.y, vertex.z);
 		}
 		else if(command == "f") {
 			::llc::n3s2_t						indices			= {};
 			for(u2_t iAxis = 0; iAxis < 3; ++iAxis)
-				if_fail_e(::integerRead(numberReader, lineValues[1 + iAxis], (&indices.x)[iAxis]));
+				{ numberReader = {}; if_fail_e(::llc::jsonParse(numberReader, lineValues[1 + iAxis])); if_fail_e(::llc::jsonObjectGetInteger(numberReader, 0, (&indices.x)[iAxis])); }
 			info_printf("Face found: [%i, %i, %i].", indices.x, indices.y, indices.z);
 		}
 		else if(command == "vp") {

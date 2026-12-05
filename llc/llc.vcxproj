@@ -44,6 +44,7 @@
     <ClInclude Include="llc_circuit.h" />
     <ClInclude Include="llc_gui_control_script.h" />
     <ClInclude Include="llc_gui_control_table.h" />
+    <ClInclude Include="llc_gui_control_theme.h" />
     <ClInclude Include="llc_crc.h" />
     <ClInclude Include="llc_file_pack.h" />
     <ClInclude Include="llc_gauge_n2.h" />
@@ -90,6 +91,7 @@
     <ClInclude Include="llc_axis.h" />
     <ClInclude Include="llc_base64.h" />
     <ClInclude Include="llc_bit.h" />
+    <ClInclude Include="llc_bitmap_file.h" />
     <ClInclude Include="llc_bitmap_target.h" />
     <ClInclude Include="llc_block.h" />
     <ClInclude Include="llc_block_container_nts.h" />
@@ -325,13 +327,12 @@
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_chrono.cpp" />
-    <ClCompile Include="llc_component_scene.cpp">
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
+    <ClCompile Include="llc_component_scene.cpp" />
     <ClCompile Include="llc_component_scene_draw.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_gui_control_table.cpp" />
+    <ClCompile Include="llc_gui_control_theme.cpp" />
     <ClCompile Include="llc_crc.cpp" />
     <ClCompile Include="llc_datatype.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
@@ -351,9 +352,6 @@
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_gltf.cpp">
-      <ExcludedFromBuild>true</ExcludedFromBuild>
-    </ClCompile>
-    <ClCompile Include="llc_gui_control.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_gui_checkbox.cpp">
@@ -457,6 +455,7 @@
     </ClCompile>
     <ClCompile Include="llc_noise.cpp" />
     <ClCompile Include="llc_parse.cpp" />
+    <ClCompile Include="llc_bitmap_file.cpp" />
     <ClCompile Include="llc_png.cpp" />
     <ClCompile Include="llc_png_write.cpp" />
     <ClCompile Include="llc_rsa.cpp">

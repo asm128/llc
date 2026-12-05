@@ -1,252 +1,8 @@
 #include "llc_gui.h"
-#include "llc_apod_serialize.h"
+#include "llc_gui_control_theme.h"
 #include "llc_gui_text.h"
-#include "llc_base64.h"
 #include "llc_rect_align.h"
-#include "llc_apod_color.h"
 
-
-sttc	::llc::err_t	paletteSetupDefault			(::llc::a8bgra & palette, const ::llc::view<const ::llc::bgra> & colors, ::llc::u2_t iShades)	{
-	const ::llc::u2_t				newPaletteSize				= colors.size() * iShades;
-	if(palette.size() < newPaletteSize) {
-		if_fail_fe(palette.resize(newPaletteSize));
-	}
-
-	for(::llc::u2_t iTone = 0; iTone < colors.size(); ++iTone)
-		palette[iTone * iShades]	= colors[iTone];
-
-	for(::llc::u2_t iShade = 0; iShade < iShades; ++iShade) {
-		const ::llc::bgra			& baseColor					= palette[iShade * iShades];
-		::llc::bgra					& paletteItem				= palette[iShade];
-		paletteItem				= baseColor;
-	}
-
-	for(::llc::u2_t iTone = 1; iTone < colors.size(); ++iTone)
-		for(::llc::u2_t iShade = 0; iShade < iShades; ++iShade) {
-			if(0 == (iShade % iShades))
-				continue;
-
-			const int32_t				toneIndex					= iTone * iShades;
-			const ::llc::bgra			& baseColor					= colors[iTone];
-			::llc::bgra					& paletteItem				= palette[toneIndex + iShade];
-			paletteItem				= ::llc::rgbaf(baseColor) / (float)iShades * (iShades - (float)iShade);
-			paletteItem.a			= 0xFF;
-			verbose_printf("Original color: {r: 0x%X, g: 0x%X, b: 0x%X}.", baseColor	.r, baseColor	.g, baseColor	.b);
-			verbose_printf("Shaded color  : {r: 0x%X, g: 0x%X, b: 0x%X}.", paletteItem	.r, paletteItem	.g, paletteItem	.b);
-		}
-
-	return 0;
-}
-
-sttc	::llc::err_t	themeSetupDefault						(const ::llc::view<const ::llc::bgra> & palette, int32_t iColor, ::llc::SControlTheme & theme, ::llc::u2_t iShades)	{
-	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboDisabled									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_DISABLED	]	= {};
-	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboPressed 									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_PRESSED	]	= {};
-	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboDragging									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_DRAGGING	]	= {};
-	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboSelectedDragging							= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING] = {};
-	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboSelected									= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_SELECTED	]	= {};
-	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboHover 										= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_HOVER	]	= {};
-	::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>		& colorComboNormal										= theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_NORMAL	]	= {};
-
-	//const int32_t														colorBase												= iColor / iShades;
-	const int32_t														colorShade												= iColor % iShades;
-	const int32_t														colorText												= (::llc::ASCII_COLOR_WHITE * iShades);
-	const int32_t														colorDragging											= iColor + ((colorShade < (int32_t)iShades / 2) ? 1 : -1);
-	const int32_t														draggingShade											= colorDragging % iShades;
-
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= iColor;//(colorShade > 7) ? iColor : iColor;
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (colorShade > 7) ? iColor - 1 : iColor + 1;
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_BORDER_TOP	]	= (colorShade > 7) ? iColor - 1 : iColor + 1;
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= (colorShade > 7) ? iColor - 1 : iColor + 1;
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= (colorShade > 7) ? iColor - 1 : iColor + 1;
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_TEXT_FACE		]	= (colorShade > 7) ? iColor - 3 : iColor + 3;
-//
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= iColor;//(colorShade > 7) ? iColor : iColor;
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (colorShade > 7) ? iColor - 3 : iColor + 3;
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_BORDER_TOP	]	= (colorShade > 7) ? iColor - 3 : iColor + 3;
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= (colorShade > 7) ? iColor - 3 : iColor + 3;
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= (colorShade > 7) ? iColor - 3 : iColor + 3;
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_TEXT_FACE		]	= (colorShade > 7) ? colorText + 7 : colorText + 9;
-	colorComboDragging	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= colorDragging;
-	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (draggingShade > 7) ? colorDragging - 3 : colorDragging + 3;
-	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_TOP	]	= colorComboDragging[::llc::UI_CONTROL_AREA_BORDER_LEFT];
-	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= colorComboDragging[::llc::UI_CONTROL_AREA_BORDER_LEFT];
-	colorComboDragging	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= colorComboDragging[::llc::UI_CONTROL_AREA_BORDER_LEFT];
-	colorComboDragging	[::llc::UI_CONTROL_AREA_TEXT_FACE	]	= colorComboPressed[::llc::UI_CONTROL_AREA_TEXT_FACE];
-//
-	colorComboSelected	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= (colorShade > 7) ? colorText - 7 : colorText + 9;
-	colorComboSelected	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (colorShade > 7) ? colorText - 7 : colorText + 9;
-	colorComboSelected	[::llc::UI_CONTROL_AREA_BORDER_TOP	]	= (colorShade > 7) ? colorText - 7 : colorText + 9;
-	colorComboSelected	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= (colorShade > 7) ? colorText - 7 : colorText + 9;
-	colorComboSelected	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= (colorShade > 7) ? colorText - 7 : colorText + 9;
-	colorComboSelected	[::llc::UI_CONTROL_AREA_TEXT_FACE		]	= (colorShade > 7) ? colorText : colorText + 8;
-//
-	colorComboHover 	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= iColor;//(colorShade > 7) ? iColor : iColor;
-	colorComboHover 	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (colorShade > 7) ? iColor - 7: iColor + 7;
-	colorComboHover 	[::llc::UI_CONTROL_AREA_BORDER_TOP	]	= (colorShade > 7) ? iColor - 7: iColor + 7;
-	colorComboHover 	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= (colorShade > 7) ? iColor - 7: iColor + 7;
-	colorComboHover 	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= (colorShade > 7) ? iColor - 7: iColor + 7;
-	colorComboHover 	[::llc::UI_CONTROL_AREA_TEXT_FACE		]	= (colorShade > 7) ? colorText + 4: colorText + 12;
-//
-	colorComboNormal	[::llc::UI_CONTROL_AREA_BACKGROUND	]	= iColor;//(colorShade > 7) ? iColor : iColor;
-	colorComboNormal	[::llc::UI_CONTROL_AREA_BORDER_LEFT	]	= (colorShade > 7) ? iColor - 5: iColor + 5;
-	colorComboNormal	[::llc::UI_CONTROL_AREA_BORDER_TOP	]	= (colorShade > 7) ? iColor - 5: iColor + 5;
-	colorComboNormal	[::llc::UI_CONTROL_AREA_BORDER_RIGHT	]	= (colorShade > 7) ? iColor - 5: iColor + 5;
-	colorComboNormal	[::llc::UI_CONTROL_AREA_BORDER_BOTTOM	]	= (colorShade > 7) ? iColor - 5: iColor + 5;
-	colorComboNormal	[::llc::UI_CONTROL_AREA_TEXT_FACE		]	= (colorShade > 7) ? colorText : colorText + 15;
-
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboDisabled	[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboDisabled	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboDisabled	[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboPressed		[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboPressed 	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboPressed 	[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboDragging	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND]	= colorComboDragging[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboDragging	[::llc::UI_CONTROL_AREA_CLIENT]		= colorComboDragging[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboSelected	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboSelected	[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboSelected	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboSelected	[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboSelectedDragging = colorComboDragging;
-	colorComboSelectedDragging[::llc::UI_CONTROL_AREA_TEXT_FACE] = colorComboSelected[::llc::UI_CONTROL_AREA_TEXT_FACE];
-	colorComboHover 	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboHover		[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboHover 	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboHover 		[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboNormal	[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboNormal		[::llc::UI_CONTROL_AREA_BACKGROUND];
-	colorComboNormal	[::llc::UI_CONTROL_AREA_CLIENT			]	= colorComboNormal		[::llc::UI_CONTROL_AREA_BACKGROUND];
-
-	for(::llc::u2_t iState = 0; iState < theme.ColorCombos.size(); ++iState)
-		for(::llc::u2_t iArea = 0; iArea < ::llc::UI_CONTROL_AREA_COUNT; ++iArea) {
-			theme.ColorCombos[iState][iArea]	= ::llc::min((::llc::u2_t)theme.ColorCombos[iState][iArea], palette.size() - 1);
-		}
-	return 0;
-}
-
-sttc	::llc::err_t	themeSetupDefault	(const ::llc::a8bgra & palette, ::llc::apod<::llc::SControlTheme>& themes, ::llc::u2_t iShades)	{
-	for(::llc::u2_t iColor = 0; iColor < palette.size(); ++iColor) {
-		const int32_t				indexTheme			= themes.push_back({});
-		::llc::SControlTheme		& theme				= themes[indexTheme];
-		::themeSetupDefault(palette, iColor, theme, iShades);
-	}
-	return 0;
-}
-
-sttc	::llc::err_t	initDefaults		(::llc::pobj<::llc::a8bgra> & palette, ::llc::pobj<::llc::apod<::llc::SControlTheme>> & controlThemes) {
-	stxp	::llc::u2_t			iShades				= 16;
-	sttc	::llc::bgra			paletteColors []	=
-		// 16 Base colors
-		{ ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_0	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_1	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_2	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_3	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_4	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_5	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_6	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_7	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_8	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_9	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_10	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_11	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_12	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_13	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_14	}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_15	}
-		// 16 Extended colors
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_14	+ ::llc::ASCII_COLOR_INDEX_1}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_13	+ ::llc::ASCII_COLOR_INDEX_2}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_12	+ ::llc::ASCII_COLOR_INDEX_3}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_11	+ ::llc::ASCII_COLOR_INDEX_4}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_10	+ ::llc::ASCII_COLOR_INDEX_5}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_9 	+ ::llc::ASCII_COLOR_INDEX_6}
-		, ::llc::SColorRGBA{::llc::ASCII_COLOR_INDEX_8 	+ ::llc::ASCII_COLOR_INDEX_7}
-		, ::llc::SColorRGBA{0xFFFFFFFFU & (::llc::ASCII_COLOR_INDEX_4 * (uint64_t)::llc::ASCII_COLOR_INDEX_11)}
-		, ::llc::SColorRGBA{0xFFFFFFFFU & (::llc::ASCII_COLOR_INDEX_5 * (uint64_t)::llc::ASCII_COLOR_INDEX_10)}
-		, ::llc::SColorRGBA{0xFFFFFFFFU & (::llc::ASCII_COLOR_INDEX_7 * (uint64_t)::llc::ASCII_COLOR_INDEX_8 )}
-		, ::llc::SColorRGBA{(::llc::u2_t)(::llc::ASCII_COLOR_INDEX_1 + ::llc::ASCII_COLOR_INDEX_4)}
-		, ::llc::SColorRGBA{(::llc::u2_t)(::llc::ASCII_COLOR_INDEX_3 + ::llc::ASCII_COLOR_INDEX_7)}
-		, ::llc::SColorRGBA{(::llc::u2_t)(::llc::ASCII_COLOR_INDEX_1 + ::llc::ASCII_COLOR_INDEX_8)}
-		, ::llc::SColorRGBA{(::llc::u2_t)(::llc::ASCII_COLOR_INDEX_4 + ::llc::ASCII_COLOR_INDEX_7)}
-
-		, ::llc::BROWN
-		, ::llc::LIGHTORANGE
-	};
-	for(::llc::u2_t iColor = 0; iColor < ::llc::size(paletteColors); ++iColor) 
-		paletteColors[iColor].a = 255;
-
-	if(palette && 0 == palette->size()) {
-		if_fail_fe(::paletteSetupDefault(*palette, paletteColors, iShades));
-	}
-	else if(!palette) {
-		if_fail_fe(::paletteSetupDefault(*palette.create(), paletteColors, iShades));
-	}
-
-	if(controlThemes && 0 == controlThemes->size()) {
-		if_fail_fe(::themeSetupDefault(*palette, *controlThemes, iShades));
-	}
-	else if(!controlThemes) {
-		if_fail_fe(::themeSetupDefault(*palette, *controlThemes.create(), iShades));
-	}
-	return 0;
-}
-
-sttc	::llc::err_t	paletteSetupDefaultColors	(::llc::pobj<::llc::a8bgra> & palette, ::llc::pobj<::llc::apod<::llc::SControlTheme>> & controlThemes)	{
-	sttc ::llc::papod<::llc::bgra>			globalDefaultPalette		= {};
-	sttc ::llc::papod<::llc::SControlTheme>	globalDefaultTheme			= {};
-	
-	if(!globalDefaultPalette || 0 == globalDefaultPalette->size()) 
-		::initDefaults(globalDefaultPalette, globalDefaultTheme);
-
-	palette			= globalDefaultPalette;
-	controlThemes	= globalDefaultTheme;
-	return 0;
-}
-
-sttc	::llc::err_t	uiColorsSetupDefault (::llc::SGUIColors & guiColors) {
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_NORMAL				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::GRAY	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_DISABLED				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::LIGHTGRAY	, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::LIGHTGRAY * 1.1	,::llc::LIGHTGRAY * 1.1	,}});::llc::LIGHTGRAY * 1.1	,	 ::llc::LIGHTGRAY * 1.1	,	 ::llc::LIGHTGRAY * 1.1	,	 ::llc::LIGHTGRAY * 1.1	,	 ::llc::LIGHTGRAY * 1.1	,	 ::llc::LIGHTGRAY * 1.1	,	 ::llc::LIGHTGRAY * 1.1	,
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_HOVER				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::CYAN		, ::llc::YELLOW	, ::llc::MAGENTA, ::llc::GREEN, ::llc::ORANGE, {}, ::llc::DARKCYAN / 2.0	, ::llc::DARKCYAN / 2.0	,}}); ::llc::DARKCYAN / 2.0	,	  ::llc::DARKCYAN / 2.0	,	  ::llc::DARKCYAN / 2.0	,	  ::llc::DARKCYAN / 2.0	,	  ::llc::DARKCYAN / 2.0	,	  ::llc::DARKCYAN / 2.0	,	  ::llc::DARKCYAN / 2.0	,
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_PRESSED				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::RED		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::ORANGE	, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_DISABLED	]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_HOVER		]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_PRESSED		]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_ACTION				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	guiColors.DefaultColors[::llc::GUI_CONTROL_PALETTE_OUTDATED				]	= (::llc::u1_t)guiColors.Palettes.push_back({{::llc::BLUE		, ::llc::ORANGE	, ::llc::YELLOW, ::llc::MAGENTA, ::llc::CYAN, {}, ::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,::llc::WHITE				,}});
-	const auto shadeFrom = [&](::llc::GUI_CONTROL_PALETTE source, ::llc::u2_t shade, ::llc::GUI_CONTROL_PALETTE target) -> ::llc::err_t {
-		::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT> shaded = {};
-		::llc::u2_t iArea = 0;
-		const auto & base = guiColors.Palettes[guiColors.DefaultColors[source]];
-		::llc::view<::llc::bgra> shadedView = shaded;
-		if_fail_fe(shadedView.for_each([&](::llc::bgra & output) -> ::llc::err_t {
-			output = ::llc::rgbaf(base[iArea]) / 16.0f * (16.0f - shade);
-			output.a = base[iArea++].a;
-			return 0;
-		}));
-		guiColors.DefaultColors[target] = (::llc::u1_t)guiColors.Palettes.push_back(shaded);
-		return 0;
-	};
-	if_fail_fe(shadeFrom(::llc::GUI_CONTROL_PALETTE_NORMAL, 1, ::llc::GUI_CONTROL_PALETTE_DRAGGING));
-	if_fail_fe(shadeFrom(::llc::GUI_CONTROL_PALETTE_DRAGGING, 8, ::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING));
-	return 0;
-}
-
-sttc	::llc::err_t	uiColorsSetupDefault (::llc::pobj<::llc::SGUIColors> & guiColors) {
-	if(!guiColors) {
-		sttc ::llc::pobj<::llc::SGUIColors>	globalDefaultColors			= {};
-		if(!globalDefaultColors) {
-			if_fail_fe(::uiColorsSetupDefault(*globalDefaultColors.create()));
-			if_fail_fe(::paletteSetupDefaultColors(globalDefaultColors->Palette, globalDefaultColors->ControlThemes));
-		}
-		guiColors	= globalDefaultColors;
-	}
-	return 0;
-}
-
-sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
-	sttc ::llc::SRasterFontManager	g_managedFonts;
-	sttc const ::llc::u2_t				g_resultFontsLoaded	= ::llc::rasterFontDefaults(g_managedFonts);
-	(void)g_resultFontsLoaded;
-	gui.Fonts.resize(g_managedFonts.Fonts.size());
-	for(::llc::u2_t iFont = 0; iFont < g_managedFonts.Fonts.size(); ++iFont)
-		gui.Fonts[iFont] = g_managedFonts.Fonts[iFont];
-
-	if_fail_fe(llc::guiUpdateMetrics(gui, gui.LastSize, true));
-	return 0;
-}
 
 ::llc::cid_t			llc::controlCreateChild	(::llc::SGUI & gui, cid_t iParent)						{
 	::llc::cid_t				idControl				= ::llc::controlCreate(gui);
@@ -255,10 +11,11 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 }
 
 ::llc::cid_t			llc::controlCreate		(::llc::SGUI & gui)							{
-	if_fail_fe(::uiColorsSetupDefault(gui.Colors));
+	if_fail_fe(::llc::controlColorsDefault(gui.Colors));
 
 	if(0 == gui.Fonts.size()) {
-		if_fail_fe(::setupDefaultFontTexture(gui));
+		if_fail_fe(::llc::controlFontsDefault(gui.Fonts));
+		if_fail_fe(::llc::guiUpdateMetrics(gui, gui.LastSize, true));
 	}
 
 	if(gui.Fonts.size() <= gui.SelectedFont)
@@ -268,90 +25,15 @@ sttc	::llc::err_t	setupDefaultFontTexture	(::llc::SGUI & gui)			{
 }
 
 ::llc::err_t			llc::controlDelete		(::llc::SGUI & gui, cid_t iControl, bool recursive)			{
-	if_fail_fef(llc::controlInvalid(gui, iControl), "Invalid control id: %u.", iControl);
-	info_printf("Deleting control id: %i.", iControl);
-	{
-		::llc::acid					children				= gui.Controls.Children[iControl];
-		for(::llc::u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild) {
-			if(recursive) {
-				if_true_ef(failed(::llc::controlDelete(gui, children[iChild], true)), "Failed to delete control! Invalid control id? %i.", children[iChild]);
-			}
-			else {
-				if_true_ef(failed(::llc::controlSetParent(gui, children[iChild], ::llc::CID_INVALID)), "Failed to detach child control: %i.", children[iChild]);
-			}
-		}
-	}
-	// Remove from parent list
-	const ::llc::cid_t			indexParent				= gui.Controls.States[iControl].Parent;
-#if defined(LLC_DEBUG_ENABLED)
-	::llc::u2_t					childrenRemoved			= 0;
-#endif
-	if((::llc::u2_t)indexParent < gui.Controls.States.size() && false == gui.Controls.IsUnused(indexParent)) {
-		::llc::acid					& children				= gui.Controls.Children[indexParent];
-		for(::llc::u2_t iChild = 0; iChild < children.size(); ++iChild)
-			if(children[iChild] == iControl) {
-				if_fail_fef(children.remove_unordered(iChild), "Failed to remove child at index: %u.", iChild);
-#if defined(LLC_DEBUG_ENABLED)
-				--iChild;
-				++childrenRemoved;
-#else
-				break;
-#endif
-			}
-	}
-#if defined(LLC_DEBUG_ENABLED)
-	if_true_ef(childrenRemoved > 1, "Parent should not reference a child control more than once. References found: %i.", childrenRemoved);
-#endif
-	gui.Controls.SetUnused(iControl, true);
-	return 0;
+	return ::llc::controlDelete(gui.Controls, iControl, recursive);
 }
 
 ::llc::err_t			llc::controlSetParent	(::llc::SGUI & gui, cid_t iControl, cid_t iParent)	{
-	if_fail_fef(llc::controlInvalid(gui, iControl), "Invalid control id: %u.", iControl);
-	const ::llc::cid_t			oldParent				= gui.Controls.States[iControl].Parent;
-	::llc::SControlState		& control				= gui.Controls.States[iControl];
-	if(control.Parent == iParent)	// Exit early if there is nothing to do here.
-		return 0;
-
-	if_true_fef(::llc::CID_INVALID != iParent && ::llc::controlInvalid(gui, iParent), "Invalid parent control id: %u.", iParent);
-	if_true_fef(iControl == iParent, "A control cannot be its own parent: %u.", iControl);
-	for(::llc::cid_t ancestor = iParent, iDepth = 0; false == ::llc::controlInvalid(gui, ancestor) && iDepth < (::llc::cid_t)gui.Controls.States.size(); ++iDepth) {
-		if_true_fef(ancestor == iControl, "Parent cycle for control: %u.", iControl);
-		ancestor = gui.Controls.States[ancestor].Parent;
-	}
-
-	control.Parent			= iParent;
-	if((::llc::u2_t)oldParent < gui.Controls.States.size() && false == gui.Controls.IsUnused(oldParent)) {
-		::llc::acid					& children				= gui.Controls.Children[oldParent];
-		for(int32_t iChild = 0; iChild < (int32_t)children.size(); ++iChild)
-			if(children[iChild] == iControl) {
-				gui.Controls.SetUpdated(oldParent, false);
-				if_fail_fef(children.remove(iChild), "Failed to remove child at index: %u.", iChild);
-				break;
-			}
-	}
-	gui.Controls.SetUpdated(iControl, false);
-	if(::llc::CID_INVALID == iParent)
-		return 0;
-
-	// Set iControl to parent's children array.
-	::llc::acid					& children				= gui.Controls.Children[iParent];
-	for(int32_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild)
-		if(children[iChild] == iControl)
-			return 0;
-
-	gui.Controls.SetUpdated(iParent , false);
-	if_fail_fe(children.push_back(iControl));
-	return 0;
+	return ::llc::controlSetParent(gui.Controls, iControl, iParent);
 }
 
 ::llc::err_t			llc::controlToFront	(::llc::SGUI & gui, cid_t iControl) {
-	if_true_fe(::llc::controlInvalid(gui, iControl));
-	cnst ::llc::cid_t iParent = gui.Controls.States[iControl].Parent;
-	if_true_fe(::llc::controlInvalid(gui, iParent));
-	if_fail_fe(::llc::controlSetParent(gui, iControl, ::llc::CID_INVALID));
-	if_fail_fe(::llc::controlSetParent(gui, iControl, iParent));
-	return 0;
+	return ::llc::controlToFront(gui.Controls, iControl);
 }
 
 sttc	::llc::err_t	buildControlGeometry	(const ::llc::SControlPlacement & control, const ::llc::SControlArea & controlMetrics, const ::llc::SGUIZoom & zoom, ::llc::view<::llc::rect2s1_t> finalRects, ::llc::view<::llc::tri2s1_t> triangles)					{
@@ -678,123 +360,41 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 }
 
 ::llc::err_t			llc::guiDeselect		(::llc::SGUI & gui)	{
-	for(::llc::u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl)
-		gui.Controls.SetSelected((::llc::cid_t)iControl, false);
-
-	return 0;
+	return ::llc::controlDeselect(gui.Controls);
 }
 
 ::llc::err_t			llc::guiSelect			(::llc::SGUI & gui, ::llc::cid_t controlToSelect)	{
-	for(::llc::u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl) 
-		gui.Controls.SetSelected((::llc::cid_t)iControl, controlToSelect == (::llc::cid_t)iControl);
-
-	return 0;
+	return ::llc::controlSelect(gui.Controls, controlToSelect);
 }
 
 ::llc::err_t			llc::controlHidden		(const ::llc::SGUI & gui, ::llc::cid_t iControl)	{
-	bool						imHidden				= ::llc::controlInvalid(gui, iControl) || gui.Controls.States[iControl].IsHidden();
-	return imHidden ? imHidden : (0 == ::llc::controlInvalid(gui, gui.Controls.States[iControl].Parent) && ::llc::controlHidden(gui, gui.Controls.States[iControl].Parent));
+	return ::llc::controlHidden(gui.Controls, iControl);
 }
 
 ::llc::err_t			llc::controlDisabled	(const ::llc::SGUI & gui, ::llc::cid_t iControl)	{
-	bool						imDisabled				= ::llc::controlInvalid(gui, iControl) || gui.Controls.States[iControl].IsDisabled();
-	return imDisabled ? imDisabled : (false == ::llc::controlInvalid(gui, gui.Controls.States[iControl].Parent) && ::llc::controlDisabled(gui, gui.Controls.States[iControl].Parent));
+	return ::llc::controlDisabled(gui.Controls, iControl);
 }
 
 ::llc::err_t			llc::controlMetricsInvalidate	(::llc::SGUI & gui, ::llc::cid_t iControl)	{
-	gui.Controls.SetUpdated(iControl, false);
-	const ::llc::vcid			& controlChildren		= gui.Controls.Children[iControl];
-	for(::llc::u2_t iChild = 0, countChild = controlChildren.size(); iChild < countChild; ++iChild)
-		if_fail_fef(llc::controlMetricsInvalidate(gui, controlChildren[iChild]), "%s", "Invalid child?");
-
-	return 0;
+	return ::llc::controlMetricsInvalidate(gui.Controls, iControl);
 }
 
-::llc::err_t			llc::guiGetProcessableControls	(const ::llc::SGUI & gui, ::llc::acid & controlIndices)													{
-	for(::llc::u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {	// Only process root parents
-		const ::llc::SControlState	& controlState					= gui.Controls.States[iControl];
-		if(controlState.IsUnused() || ::llc::controlDisabled(gui, (::llc::cid_t)iControl) || ::llc::controlHidden(gui, (::llc::cid_t)iControl))
-			continue;
-		if_fail_fe(controlIndices.push_back((::llc::cid_t)iControl));
-	}
-	return controlIndices.size();
+::llc::err_t			llc::guiGetProcessableControls	(const ::llc::SGUI & gui, ::llc::acid & controlIndices) {
+	return ::llc::controlActions(gui.Controls, controlIndices);
 }
 
 ::llc::err_t			llc::guiProcessControls		(const ::llc::SGUI & gui, const ::llc::function<::llc::err_t(::llc::cid_t iControl)> & funcOnExecute) {
-	::llc::acid					controlsToProcess			= {};
-	if_fail_fe(llc::guiGetProcessableControls(gui, controlsToProcess));
-	return guiProcessControls(gui, controlsToProcess, funcOnExecute);
+	return ::llc::controlHandle(gui.Controls, funcOnExecute);
 }
 
 ::llc::err_t			llc::guiProcessControls		(const ::llc::SGUI & gui, ::llc::vcid controlsToProcess, const ::llc::function<::llc::err_t(::llc::cid_t iControl)> & funcOnExecute) {
-	for(::llc::u2_t iControl = 0, countControls = controlsToProcess.size(); iControl < countControls; ++iControl) {
-		const ::llc::cid_t			idControl					= controlsToProcess[iControl];
-		const ::llc::SControlState	& controlState				= gui.Controls.States[idControl];
-		if(controlState.IsAction()) {
-			info_printf("Executed control %i (0x%x).", idControl, idControl);
-			return funcOnExecute(idControl);
-		}
-	}
-	return 0;
+	return ::llc::controlHandle(gui.Controls, controlsToProcess, funcOnExecute);
 }
 
-::llc::err_t			llc::controlTextSet		(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::vcst_t text)				{
-	::llc::vcst_t					& oldText				= gui.Controls.Text[iControl].Text;
-	if(text != oldText) {
-		oldText					= text;
-		gui.Controls.SetUpdated(iControl, false);
-	}
-	return 0;
+::llc::err_t			llc::controlTextSet		(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::vcst_t text) {
+	return ::llc::controlTextSet(gui.Controls, iControl, text);
 }
 
-::llc::err_t			llc::controlFontSet		(::llc::SGUI & gui, ::llc::cid_t iControl, int16_t iFont)				{
-	int16_t						& oldText				= gui.Controls.Text[iControl].FontSelected;
-	if(iFont != oldText) {
-		oldText					= iFont;
-		gui.Controls.SetUpdated(iControl, false);
-	}
-	return 0;
-}
-
-sttc	::llc::err_t	controlInstanceReset	(::llc::SControlTable & controlTable, ::llc::cid_t iControl, ::llc::vs1_t defaultColors)										{
-	controlTable.States		[iControl]	= {};
-	controlTable.TextState	[iControl].clear();
-	controlTable.Placement	[iControl]	= {};
-	controlTable.Area		[iControl]	= {};
-	controlTable.Constraints[iControl]	= {};
-	controlTable.Draw		[iControl]	= {};
-	controlTable.Text		[iControl]	= {};
-	controlTable.Children	[iControl]	= ::llc::vcid{};
-	controlTable.Images		[iControl]	= {};
-	
-	::llc::SControlDraw			& controlDraw			= controlTable.Draw[iControl];
-	for(::llc::u2_t iColor = 0, countColors = ::llc::min(controlDraw.Palettes.size(), defaultColors.size()); iColor < countColors; ++iColor)
-		controlDraw.Palettes[iColor] = defaultColors[iColor];
-
-	return 0;
-}
-
-
-::llc::cid_t			llc::controlCreate		(::llc::SControlTable & controlTable, ::llc::vs1_t defaultColors)	{
-	for(::llc::u2_t iControl = 0; iControl < controlTable.States.size(); ++iControl) {
-		if(controlTable.IsUnused((::llc::cid_t)iControl)) {
-			if_fail_fef(::controlInstanceReset(controlTable, (::llc::cid_t)iControl, defaultColors), "iControl: %i", iControl);
-			return (::llc::cid_t)iControl;
-		}
-	}
-
-	::llc::cid_t				iControl				= -1;
-	if_fail_fe(iControl = (::llc::cid_t)::llc::resize(controlTable.States.size() + 1
-		, controlTable.States
-		, controlTable.TextState
-		, controlTable.Placement
-		, controlTable.Area
-		, controlTable.Constraints
-		, controlTable.Draw
-		, controlTable.Text
-		, controlTable.Images
-		, controlTable.Children
-		) - 1);
-	if_fail_fe(::controlInstanceReset(controlTable, iControl, defaultColors));
-	return iControl;
+::llc::err_t			llc::controlFontSet		(::llc::SGUI & gui, ::llc::cid_t iControl, int16_t iFont) {
+	return ::llc::controlFontSet(gui.Controls, iControl, iFont);
 }

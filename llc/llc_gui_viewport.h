@@ -28,6 +28,9 @@ namespace llc
 		, GUI_CONTROL_TYPE_COUNT
 		};
 
+	cid_t				viewportControl		(cnst SGUI & gui, cid_t idViewport, VIEWPORT_CONTROL control);
+	cid_t				viewportCreate		(SGUI & gui, cid_t idParent = CID_INVALID);
+
 	struct SViewport {
 		cid_t					IdControl			= (int32_t)-1;
 		::llc::astcid<::llc::VIEWPORT_CONTROL_COUNT>	IdControls		= {};

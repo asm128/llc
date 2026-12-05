@@ -38,13 +38,14 @@ sttc llc::err_t themeSetupDefault	(cnst view<cnst bgra> & palette, s2_t iColor, 
 	astu2_t<UI_CONTROL_AREA_COUNT>		& colorComboDisabled									= theme.ColorCombos[GUI_CONTROL_PALETTE_DISABLED	]	= {};
 	astu2_t<UI_CONTROL_AREA_COUNT>		& colorComboPressed 									= theme.ColorCombos[GUI_CONTROL_PALETTE_PRESSED	]	= {};
 	astu2_t<UI_CONTROL_AREA_COUNT>		& colorComboDragging									= theme.ColorCombos[GUI_CONTROL_PALETTE_DRAGGING	]	= {};
+	astu2_t<UI_CONTROL_AREA_COUNT>		& colorComboSelectedDragging						= theme.ColorCombos[GUI_CONTROL_PALETTE_SELECTED_DRAGGING] = {};
 	astu2_t<UI_CONTROL_AREA_COUNT>		& colorComboSelected									= theme.ColorCombos[GUI_CONTROL_PALETTE_SELECTED	]	= {};
 	astu2_t<UI_CONTROL_AREA_COUNT>		& colorComboHover 										= theme.ColorCombos[GUI_CONTROL_PALETTE_HOVER	]	= {};
 	astu2_t<UI_CONTROL_AREA_COUNT>		& colorComboNormal										= theme.ColorCombos[GUI_CONTROL_PALETTE_NORMAL	]	= {};
 
 	//cnst s2_t														colorBase												= iColor / iShades;
 	s2_c			colorShade												= iColor % iShades;
-	s2_c			colorText												= (ASCII_COLOR_White * iShades);
+	s2_c			colorText												= (ASCII_COLOR_WHITE * iShades);
 	s2_c			halfShades												= (s2_t)iShades / 2;
 	s2_c			selectedShades										= (s2_t)iShades / 8;
 	s2_c			colorSelected											= iColor + ((colorShade < halfShades) ? selectedShades : -selectedShades);
@@ -101,6 +102,8 @@ sttc llc::err_t themeSetupDefault	(cnst view<cnst bgra> & palette, s2_t iColor, 
 	colorComboDragging	[UI_CONTROL_AREA_CLIENT			]	= colorComboDragging	[UI_CONTROL_AREA_BACKGROUND];
 	colorComboSelected	[UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboSelected	[UI_CONTROL_AREA_BACKGROUND];
 	colorComboSelected	[UI_CONTROL_AREA_CLIENT			]	= colorComboSelected	[UI_CONTROL_AREA_BACKGROUND];
+	colorComboSelectedDragging = colorComboDragging;
+	colorComboSelectedDragging[UI_CONTROL_AREA_TEXT_FACE] = colorComboSelected[UI_CONTROL_AREA_TEXT_FACE];
 	colorComboHover 	[UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboHover		[UI_CONTROL_AREA_BACKGROUND];
 	colorComboHover 	[UI_CONTROL_AREA_CLIENT			]	= colorComboHover 		[UI_CONTROL_AREA_BACKGROUND];
 	colorComboNormal	[UI_CONTROL_AREA_TEXT_BACKGROUND	]	= colorComboNormal		[UI_CONTROL_AREA_BACKGROUND];
@@ -172,7 +175,7 @@ sttc	llc::err_t paletteSetupDefaultColors	(pobj<a8bgra> & palette, pobj<apod<::l
 	sttc papod<bgra>					globalDefaultPalette		= {};
 	sttc papod<::llc::SControlTheme>	globalDefaultTheme			= {};
 	
-	if(0 == globalDefaultPalette->size()) 
+	if(!globalDefaultPalette || 0 == globalDefaultPalette->size())
 		::initDefaults(globalDefaultPalette, globalDefaultTheme);
 
 	palette			= globalDefaultPalette;

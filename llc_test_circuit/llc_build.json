@@ -1,0 +1,22 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc",
+                    "llc_engine"
+                ],
+    "sources":  [
+                    "llc/llc_test_circuit/llc_test_circuit.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "interface":  "console"
+}

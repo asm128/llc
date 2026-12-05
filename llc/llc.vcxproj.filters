@@ -207,6 +207,9 @@
     <ClInclude Include="llc_bit.h">
       <Filter>base</Filter>
     </ClInclude>
+    <ClInclude Include="llc_bitmap_file.h">
+      <Filter>image</Filter>
+    </ClInclude>
     <ClInclude Include="llc_bitmap_target.h">
       <Filter>raster</Filter>
     </ClInclude>
@@ -888,6 +891,9 @@
     <ClInclude Include="llc_gui_control_table.h">
       <Filter>gui</Filter>
     </ClInclude>
+    <ClInclude Include="llc_gui_control_theme.h">
+      <Filter>gui</Filter>
+    </ClInclude>
     <ClInclude Include="llc_gui_control_script.h">
       <Filter>gui</Filter>
     </ClInclude>
@@ -986,9 +992,6 @@
     <ClCompile Include="llc_gui.cpp">
       <Filter>gui</Filter>
     </ClCompile>
-    <ClCompile Include="llc_gui_control.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
     <ClCompile Include="llc_gui_checkbox.cpp">
       <Filter>gui</Filter>
     </ClCompile>
@@ -1054,6 +1057,9 @@
     </ClCompile>
     <ClCompile Include="llc_path.cpp">
       <Filter>file</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_bitmap_file.cpp">
+      <Filter>image</Filter>
     </ClCompile>
     <ClCompile Include="llc_png.cpp">
       <Filter>image</Filter>
@@ -1209,6 +1215,9 @@
       <Filter>script</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_control_table.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_control_theme.cpp">
       <Filter>gui</Filter>
     </ClCompile>
   </ItemGroup>

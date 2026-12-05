@@ -1,0 +1,21 @@
+{
+    "project_type":  "Application",
+    "depends":  [
+                    "llc"
+                ],
+    "sources":  [
+                    "llc/script/script.cpp"
+                ],
+    "headers":  [
+
+                ],
+    "inputs":  [
+
+               ],
+    "defines":  [
+                ],
+    "include_dirs":  [
+                         "llc/llc"
+                     ],
+    "interface":  "console"
+}
