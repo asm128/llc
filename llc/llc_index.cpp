@@ -5,7 +5,6 @@
 #include "llc_keyval_view.h"
 #include "llc_stdstring.h"
 #include "llc_string_compose.h"
-#include <unordered_map>
 
 LLC_USING_TYPEINT();
 LLC_USING_VIEW();
@@ -169,12 +168,6 @@ llc::err_t	llc::wordDictAppend				(aobj<SWordIndices> & wordSet, u2_t iItem, vie
 }
 
 llc::err_t	llc::wordDictBuild				(SWordDictData & wordData, aobj<SWordIndices> & wordSet, u2_t sourceCount, cnst FWordDictProject & funcGetItemViews, view<vcst_c> exceptions) {
-	::std::unordered_map<::std::string, u2_t> lookup = {};
-	cnst err_t lookupBuilt = wordSet.enumerate([&lookup](u2_t iWord, cnst SWordIndices & word) -> err_t {
-		lookup.emplace(::std::string{word.Text.begin(), word.Text.size()}, iWord);
-		rtrn 0;
-	});
-	if_fail_fe(lookupBuilt);
 	SWordIndices * currentWord = {};
 	u2_t iSource = 0;
 	while(iSource < sourceCount) {
@@ -191,14 +184,12 @@ llc::err_t	llc::wordDictBuild				(SWordDictData & wordData, aobj<SWordIndices> &
 				if_fail_fe(word.slice(word, 0, word.size() - 1));
 			if(!word.size())
 				rtrn 0;
-			::std::string key{word.begin(), word.size()};
-			cnst auto found = lookup.find(key);
-			if(found != lookup.end())
-				currentWord = &wordSet[found->second];
+			cnst err_t found = wordSet.find([word](cnst SWordIndices & indexed) { rtrn word == indexed.Text; });
+			if(0 <= found)
+				currentWord = &wordSet[found];
 			else {
 				cnst err_t iWord = wordSet.push_back({word});
 				if_fail_fe(iWord);
-				lookup.emplace(::std::move(key), (u2_t)iWord);
 				currentWord = &wordSet[iWord];
 			}
 			if(0 > find(itemIndex, {currentWord->Indices.begin(), currentWord->Indices.size()}))
