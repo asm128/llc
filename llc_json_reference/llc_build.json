@@ -1,11 +1,10 @@
 {
     "project_type":  "Application",
     "depends":  [
-                    "llc",
-                    "llc_engine"
+                    "llc"
                 ],
     "sources":  [
-                    "llc/llc_test_circuit/llc_test_circuit.cpp"
+                    "llc/llc_json_reference/llc_json_reference.cpp"
                 ],
     "headers":  [
 
@@ -14,13 +13,9 @@
 
                ],
     "defines":  [
-                    "_CONSOLE"
                 ],
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "console"
 }

@@ -69,8 +69,5 @@
     "include_dirs":  [
                          "llc/llc"
                      ],
-    "libraries":  [
-
-                  ],
     "interface":  "window"
 }
