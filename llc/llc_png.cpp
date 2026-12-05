@@ -798,7 +798,7 @@ sttc	::llc::err_t	scanlineBitDecodeOrder
 }
 
 sttc	::llc::err_t	pngActualFileLoad		(const ::llc::vcu0_t & source, ::llc::SPNGData & pngData, ::llc::au2_t & indicesIDAT)	{
-	pngData.Feature			= {};
+	::llc::view<::llc::s2_t>{pngData.Feature.begin(), pngData.Feature.size()}.fill(-1);
 	memset(pngData.Signature, 0, ::llc::size(pngData.Signature));
 	::llc::clear
 		( pngData.Deflated
@@ -812,7 +812,8 @@ sttc	::llc::err_t	pngActualFileLoad		(const ::llc::vcu0_t & source, ::llc::SPNGD
 
 	::llc::vcu0_t pngStream = source;
 	if_fail_fef(::llc::loadPOD(pngStream, pngData.Signature), "%s", "Failed to read PNG signature.");
-	if_true_fef(0 != memcmp(pngData.Signature, "\x89PNG\r\n\x1A\n", ::llc::size(pngData.Signature)), "%s", "Invalid PNG signature.");
+	cnst ::llc::vcst_t signature = {pngData.Signature, ::llc::size(pngData.Signature)};
+	if_true_fef(signature != "\x89PNG\r\n\x1A\n", "%s", "Invalid PNG signature.");
 	while(pngStream.size()) {
 		::llc::SPNGChunk			chunkRead				= {};
 		u2_t					sizeChunk				= 0;
@@ -822,75 +823,54 @@ sttc	::llc::err_t	pngActualFileLoad		(const ::llc::vcu0_t & source, ::llc::SPNGD
 		be2le(sizeChunk);
 		if_true_fef(sizeChunk > (0x7FFFFFFF >> 2), "%s", "Chunk too large! Corrupt file?");
 		if_true_fef(pngStream.size() < sizeChunk + 4U, "Chunk size:%u, remaining bytes:%u.", sizeChunk, pngStream.size());
-		if_fail_fef(chunkRead.Data.resize(sizeChunk), "Out of memory? Chunk size: %u.", sizeChunk);
-		if(sizeChunk)
-			memcpy(chunkRead.Data.begin(), pngStream.begin(), sizeChunk);
+		if_fail_fef(chunkRead.Data.append({pngStream.begin(), sizeChunk}), "Out of memory? Chunk size: %u.", sizeChunk);
 		if_fail_fe(pngStream.slice(pngStream, sizeChunk));
 		if_fail_fef(::llc::loadPOD(pngStream, chunkRead.CRC), "%s", "Failed to read PNG chunk CRC.");
 		be2le(chunkRead.CRC);
 		u2_t					crcGenerated			= ::llc::get_crc({crcData.begin(), sizeChunk + 4});
 		if_true_ef(crcGenerated != chunkRead.CRC, "Invalid CRC: File: %X, Generated: %X.", chunkRead.CRC, crcGenerated);
 		if_fail_fe(pngData.Chunks.push_back(chunkRead));
-		if_null_bef(memcmp(chunkRead.Type, "IEND", 4), "%s", "Found IEND chunk (image end).");
+		cnst ::llc::vcst_t chunkType = {(sc_c*)chunkRead.Type, ::llc::size(chunkRead.Type)};
+		if_true_bef(chunkType == "IEND", "%s", "Found IEND chunk (image end).");
 	}
 
 	::llc::SPNGIHDR						& imageHeader	= pngData.Header;
 	::llc::a8bgr						& palette		= pngData.Palette;
-	for(u2_t iChunk = 0; iChunk < pngData.Chunks.size(); ++iChunk) {
-		const ::llc::SPNGChunk				& newChunk		= pngData.Chunks[iChunk];
+	cnst ::llc::enum_definition<::llc::PNG_TAG> & tags = ::llc::get_enum<::llc::PNG_TAG>();
+	if_fail_fe(pngData.Chunks.enumerate([&](u2_t iChunk, cnst ::llc::SPNGChunk & newChunk) -> ::llc::err_t {
+		cnst ::llc::vcst_t chunkType = {(sc_c*)newChunk.Type, ::llc::size(newChunk.Type)};
 		verbose_printf("Found chunk of type: %c%c%c%c. Data size: %u.", newChunk.Type[0], newChunk.Type[1], newChunk.Type[2], newChunk.Type[3], (u2_t)newChunk.Data.size());
-			 if(0 == memcmp(newChunk.Type, "IDAT", 4)) { indicesIDAT.push_back(iChunk); }
-		else if(0 == memcmp(newChunk.Type, "IHDR", 4)) {
-			imageHeader						= *(const ::llc::SPNGIHDR*)newChunk.Data.begin();
+			 if(chunkType == "IDAT") { if_fail_fe(indicesIDAT.push_back(iChunk)); }
+		else if(chunkType == "IHDR") {
+			::llc::vcu0_t chunkData = newChunk.Data;
+			if_fail_fe(::llc::loadPOD(chunkData, imageHeader));
 			be2le(imageHeader.Size.x);
 			be2le(imageHeader.Size.y);
 		}
-		else if(0 == memcmp(newChunk.Type, "PLTE", 4)) {
-			u2_t							colorCount		= newChunk.Data.size() / 3;
-			if(colorCount) {
-				verbose_printf("Loading palette of %u colors.", colorCount);
-				if_fail_fe(palette.resize(colorCount));
-				const ::llc::rgb					* pngPalette	= (::llc::rgb*)newChunk.Data.begin();
-				for(u2_t iColor = 0; iColor < colorCount; ++iColor) {
-					palette[iColor].b				= pngPalette[iColor].b;
-					palette[iColor].g				= pngPalette[iColor].g;
-					palette[iColor].r				= pngPalette[iColor].r;
-				}
+		else if(chunkType == "PLTE") {
+			cnst ::llc::view<cnst ::llc::rgb> pngPalette = newChunk.Data.as<cnst ::llc::rgb>();
+			verbose_printf("Loading palette of %u colors.", pngPalette.size());
+			if_fail_fe(palette.resize(pngPalette.size()));
+			if_fail_fe(pngPalette.enumerate([&](u2_t iColor, cnst ::llc::rgb & color) -> ::llc::err_t { palette[iColor] = {color.b, color.g, color.r}; rtrn 0; }));
+		}
+		else {
+			cnst ::llc::err_t iTag = tags.Names.find(chunkType);
+			if(0 <= iTag && tags.Values[iTag] < ::llc::PNG_TAG_COUNT && -1 == pngData.Feature[tags.Values[iTag]])
+				pngData.Feature[tags.Values[iTag]] = iChunk;
+			if(chunkType == "tEXt") {
+				cnst ::llc::vcu0_t text = newChunk.Data;
+				cnst ::llc::err_t separator = text.find((u0_t)0);
+				if_fail_fef(separator, "%s", "PNG tEXt chunk has no key/value separator.");
+				cnst ::llc::vcst_t key = {(sc_c*)text.begin(), (u2_t)separator};
+				cnst ::llc::vcst_t value = {(sc_c*)text.begin() + (u2_t)separator + 1, text.size() - (u2_t)separator - 1};
+				verbose_printf("Text Key: %.*s.", LLC_VIEW_ARGS(key));
+				verbose_printf("Text: %.*s.", LLC_VIEW_ARGS(value));
 			}
+			else if(chunkType == "acTL")
+				verbose_printf("%s", "This is an animated PNG.");
 		}
-		else if(0 == memcmp(newChunk.Type, "tEXt", 4)) { 	// Can store text that can be represented in ISO/IEC 8859-1, with one key-value pair for each chunk. The "key" must be between 1 and 79 characters long. Separator is a null character. The "value" can be any length, including zero up to the maximum permissible chunk size minus the length of the keyword and separator. Neither "key" nor "value" can contain null character. Leading or trailing spaces are also disallowed.
-			verbose_printf("Text Key: %s.", newChunk.Data.begin());
-			u2_t							keyLength										= (u2_t)strlen((const sc_t*)newChunk.Data.begin());
-			u2_t							valueLength										= newChunk.Data.size() - (keyLength + 1);
-			::llc::apod<sc_t>					value;
-			if_fail_fe(value.resize(valueLength + 1));
-			value[valueLength]				= 0;
-			memcpy(&value[0], &newChunk.Data[keyLength + 1], valueLength);
-			verbose_printf("Text: %s.", value.begin());
-			if(-1 == pngData.Feature[::llc::PNG_TAG_tEXt])
-				pngData.Feature[::llc::PNG_TAG_tEXt] = iChunk;
-
-		}
-		else if(0 == memcmp(newChunk.Type, "zTXt", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_zTXt]) pngData.Feature[::llc::PNG_TAG_zTXt] = iChunk; }	// Contains compressed text (and a compression method marker) with the same limits as tEXt.
-		else if(0 == memcmp(newChunk.Type, "bKGD", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_bKGD]) pngData.Feature[::llc::PNG_TAG_bKGD] = iChunk; }	// Gives the default background color. It is intended for use when there is no better choice available, such as in standalone image viewers (but not web browsers; see below for more details).
-		else if(0 == memcmp(newChunk.Type, "cHRM", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_cHRM]) pngData.Feature[::llc::PNG_TAG_cHRM] = iChunk; }	// Gives the chromaticity coordinates of the display primaries and white point.
-		else if(0 == memcmp(newChunk.Type, "dSIG", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_dSIG]) pngData.Feature[::llc::PNG_TAG_dSIG] = iChunk; }	// Is for storing digital signatures.[13]
-		else if(0 == memcmp(newChunk.Type, "eXIf", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_eXIf]) pngData.Feature[::llc::PNG_TAG_eXIf] = iChunk; }	// Stores Exif metadata.[14]
-		else if(0 == memcmp(newChunk.Type, "gAMA", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_gAMA]) pngData.Feature[::llc::PNG_TAG_gAMA] = iChunk; }	// Specifies gamma.
-		else if(0 == memcmp(newChunk.Type, "hIST", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_hIST]) pngData.Feature[::llc::PNG_TAG_hIST] = iChunk; }	// Can store the histogram, or total amount of each color in the image.
-		else if(0 == memcmp(newChunk.Type, "iCCP", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_iCCP]) pngData.Feature[::llc::PNG_TAG_iCCP] = iChunk; }	// Is an ICC color profile.
-		else if(0 == memcmp(newChunk.Type, "iTXt", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_iTXt]) pngData.Feature[::llc::PNG_TAG_iTXt] = iChunk; }	// Contains a keyword and UTF-8 text, with encodings for possible compression and translations marked with language tag. The Extensible Metadata Platform (XMP) uses this chunk with a keyword 'XML:com.adobe.xmp'
-		else if(0 == memcmp(newChunk.Type, "pHYs", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_pHYs]) pngData.Feature[::llc::PNG_TAG_pHYs] = iChunk; }	// Holds the intended pixel size and/or aspect ratio of the image.
-		else if(0 == memcmp(newChunk.Type, "sBIT", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_sBIT]) pngData.Feature[::llc::PNG_TAG_sBIT] = iChunk; }	// (significant bits) indicates the color-accuracy of the source data.
-		else if(0 == memcmp(newChunk.Type, "sPLT", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_sPLT]) pngData.Feature[::llc::PNG_TAG_sPLT] = iChunk; }	// Suggests a palette to use if the full range of colors is unavailable.
-		else if(0 == memcmp(newChunk.Type, "sRGB", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_sRGB]) pngData.Feature[::llc::PNG_TAG_sRGB] = iChunk; }	// Indicates that the standard sRGB color space is used.
-		else if(0 == memcmp(newChunk.Type, "sTER", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_sTER]) pngData.Feature[::llc::PNG_TAG_sTER] = iChunk; }	// Stereo-image indicator chunk for stereoscopic images.[15]
-		else if(0 == memcmp(newChunk.Type, "tIME", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_tIME]) pngData.Feature[::llc::PNG_TAG_tIME] = iChunk; }	// Stores the time that the image was last changed.
-		else if(0 == memcmp(newChunk.Type, "tRNS", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_tRNS]) pngData.Feature[::llc::PNG_TAG_tRNS] = iChunk; }	// Contains transparency information. For indexed images, it stores alpha channel values for one or more palette entries. For truecolor and grayscale images, it stores a single pixel value that is to be regarded as fully transparent.
-		else if(0 == memcmp(newChunk.Type, "fcTL", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_fcTL]) pngData.Feature[::llc::PNG_TAG_fcTL] = iChunk; }	// The frame control chunk contains several bits of information, the most important of which is the display time of the following frame.
-		else if(0 == memcmp(newChunk.Type, "fdAT", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_fdAT]) pngData.Feature[::llc::PNG_TAG_fdAT] = iChunk; }	// The frame data chunks have the same structure as the IDAT chunks, except preceded by a sequence number.
-		else if(0 == memcmp(newChunk.Type, "acTL", 4)) { if(-1 == pngData.Feature[::llc::PNG_TAG_acTL]) pngData.Feature[::llc::PNG_TAG_acTL] = iChunk; verbose_printf("%s", "This is an animated PNG."); }	// The animation control chunk is a kind of "marker" chunk, telling the parser that this is an animated png.
-	}
+		rtrn 0;
+	}));
 	return 0;
 }
 
@@ -1171,14 +1151,7 @@ stxp	u2_t		INFLATE_CHUNK_SIZE			= DEFLATE_CHUNK_SIZE;
 	::llc::au2_t					indicesIDAT;
 	if_fail_fef(::pngActualFileLoad(source, pngData, indicesIDAT), "%s", "Failed to read png stream! Corrupt file?");
 	::llc::au0_t					& imageDeflated				= pngData.Deflated;
-	for(u2_t iChunk = 0; iChunk < indicesIDAT.size(); ++iChunk) {
-		const ::llc::SPNGChunk		& loadedChunk				= pngData.Chunks[indicesIDAT[iChunk]];
-		if(loadedChunk.Data.size()) {
-			u2_t					dataOffset					= imageDeflated.size();
-			if_fail_fef(imageDeflated.resize(imageDeflated.size() + loadedChunk.Data.size()), "Out of memory? Requested size: %u.", imageDeflated.size() + loadedChunk.Data.size());
-			memcpy(&imageDeflated[dataOffset], loadedChunk.Data.begin(), loadedChunk.Data.size());
-		}
-	}
+	if_fail_fe(indicesIDAT.for_each([&](cnst u2_t & iChunk) -> ::llc::err_t { rtrn imageDeflated.append(pngData.Chunks[iChunk].Data); }));
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	pngData.Inflated.clear();
 	if_fail_fe(llc::arrayInflate(pngData.Deflated.as<u0_c>(), pngData.Inflated, ::INFLATE_CHUNK_SIZE));

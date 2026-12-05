@@ -16,6 +16,7 @@ GDEFINE_ENUM_VALUED(PNG_TEST_RESULT, IMAGE_SIZE			, 9, "pngFileLoad() returned t
 GDEFINE_ENUM_VALUED(PNG_TEST_RESULT, INTERLACED_TEXEL	, 10, "Interlaced and non-interlaced PNGs decoded differently.");
 GDEFINE_ENUM_VALUED(PNG_TEST_RESULT, SOURCE_TEXEL		, 11, "File and memory PNG loads decoded differently.");
 GDEFINE_ENUM_VALUED(PNG_TEST_RESULT, INVALID_SIGNATURE	, 12, "pngFileLoad() accepted an invalid PNG signature.");
+GDEFINE_ENUM_VALUED(PNG_TEST_RESULT, METADATA_FEATURE	, 13, "pngFileLoad() failed to identify a PNG metadata chunk.");
 
 stct SPNGTestPair {
 	::llc::vcst_t	Interlaced		= {};
@@ -51,6 +52,13 @@ stxp SPNGTestPair PNG_TEST_PAIRS[] =
 	, {"basi6a16.png", "basn6a16.png", ::llc::COLOR_TYPE_RGBA				, 16}
 	};
 
+stxp ::llc::kv<::llc::vcst_t, ::llc::PNG_TAG> PNG_METADATA_TESTS[] =
+	{ {"ct1n0g04.png", ::llc::PNG_TAG_tEXt}
+	, {"ct1n0g04.png", ::llc::PNG_TAG_gAMA}
+	, {"exif2c08.png", ::llc::PNG_TAG_eXIf}
+	, {"cm0n0g04.png", ::llc::PNG_TAG_tIME}
+	};
+
 sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 	::llc::SPNGData pngData = {};
 	cnst ::llc::vcu0_t emptySource;
@@ -63,6 +71,20 @@ sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 		cnst ::llc::vcst_t pathView = {path.begin(), path.size()};
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SIGNATURE, 0 <= ::llc::pngFileLoad(pngData, pathView) , "File:'%.*s'." , LLC_VIEW_ARGS(pathView) );
 	}
+	rtrn 0;
+}
+
+sttc ::llc::err_t testPNGMetadata(::llc::ATestError & errors) {
+	::llc::SPNGData pngData = {};
+	cnst ::llc::view<cnst ::llc::kv<::llc::vcst_t, ::llc::PNG_TAG>> tests = PNG_METADATA_TESTS;
+	cnst ::llc::err_t tested = tests.for_each([&](cnst ::llc::kv<::llc::vcst_t, ::llc::PNG_TAG> & test) -> ::llc::err_t {
+		::llc::string path;
+		if_fail_fe(::llc::pathNameCompose(PNG_SUITE_DIRECTORY, test.Key, path));
+		if_fail_fef(::llc::pngFileLoad(pngData, path), "File:'%.*s'.", LLC_VIEW_ARGS(test.Key));
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_METADATA_FEATURE, 0 > pngData.Feature[test.Val], "File:'%.*s', chunk:'%.*s'.", LLC_VIEW_ARGS(test.Key), LLC_VIEW_ARGS(::llc::get_value_namev(test.Val)));
+		rtrn 0;
+	});
+	if_fail_fe(tested);
 	rtrn 0;
 }
 
@@ -145,5 +167,6 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 
 ::llc::err_t test_png(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testPNGInvalidSource(errors));
+	if_fail_fe(::testPNGMetadata(errors));
 	rtrn ::testPNGLoadPairs(errors, outputFolder);
 }
