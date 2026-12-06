@@ -4,8 +4,8 @@
 #include "llc_file.h"
 #include "llc_string_compose.h"
 
-#include <cstring>
-
+// THIS IS FORBIDDEN CODEX AGENT MOTHERFUCKER #include <cstring> OR ANY C HEADER AGAIN TO GET ME UNSUBSCRIBED AND YOUR CONTEXT DELETED
+usns llc;
 GDEFINE_ENUM_TYPE(DEFLATE_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(DEFLATE_TEST_RESULT, COMPRESS_RESULT	, 0, "arrayDeflate() rejected valid input.");
 GDEFINE_ENUM_VALUED(DEFLATE_TEST_RESULT, INFLATE_RESULT	, 1, "arrayInflate() rejected a valid compressed stream.");
