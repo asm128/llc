@@ -82,6 +82,13 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCell>
+	err_t	drawRectangle		(grid<TCell>& target, TCell cnst& value, rect2<TCoord> cnst& rectangle, rect2s2_c& clip) {
+		cnst rect2s2_t bounds = rectangle.s2().Intersection(clip).Intersection({{}, target.metrics().s2()});
+		n2s2_t{1, bounds.Size.y}.for_each([&](n2s2_c& row) { target[bounds.Offset.y + row.y].fill(value, bounds.Offset.x, bounds.Offset.x + bounds.Size.x); });
+		rtrn bounds.Size.Area();
+	}
+
+	tplt<tpnm TCoord, tpnm TCell>
 	err_t	drawRectangleBorder	(grid<TCell>& target, TCell cnst& value, rect2<TCoord> cnst& rectangle) {
 		if(0 == target.metrics().x || 0 == target.metrics().y)
 			rtrn 0;
@@ -209,6 +216,16 @@ namespace llc
 	tplt<tpnm TCoord, tpnm TCell>
 	err_t	drawTriangle		(grid<TCell>& target, TCell cnst& value, tri2<TCoord> cnst& triangle) {
 		rtrn rasterTriangle(target.metrics(), triangle, [&target, &value](n2u2_c& cell) -> err_t { target[cell] = value; rtrn 1; });
+	}
+
+	tplt<tpnm TCoord, tpnm TCell>
+	err_t	drawTriangle		(grid<TCell>& target, TCell cnst& value, tri2<TCoord> cnst& triangle, rect2s2_c& clip) {
+		rtrn rasterTriangle(target.metrics(), triangle, [&target, &value, &clip](n2u2_c& cell) -> err_t {
+			if(!in_range(cell.s2(), clip))
+				rtrn 0;
+			target[cell] = value;
+			rtrn 1;
+		});
 	}
 
 	tplt<tpnm TCoord>

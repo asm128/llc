@@ -17,12 +17,15 @@ llc::cid_t		llc::controlCreateChild	(SGUI & gui, cid_t iParent)						{
 	if_fail_e(controlSetParent(gui.Controls, idControl, iParent));
 	return idControl;
 }
-llc::err_t			llc::controlDrawHierarchy			(SGUI & gui, cid_t iControl, g8bgra target) {
+llc::err_t			llc::controlDrawHierarchy			(SGUI & gui, cid_t iControl, g8bgra target, cnst rect2s2_t & clip) {
 	if(false == controlHidden(gui.Controls, iControl)) {
-		if_fail_fe(controlDraw(gui, iControl, target));
+		cnst rect2s2_t bounds = clip.Intersection(gui.Controls.Area[iControl].Total.Global.s2()).Intersection({{}, target.metrics().s2()});
+		if(!bounds.Size.Area())
+			rtrn 0;
+		if_fail_fe(controlDraw(gui, iControl, target, bounds));
 		vccid				children						= gui.Controls.Children[iControl];
 		for(u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild)
-			if_fail_fe(controlDrawHierarchy(gui, children[iChild], target));
+			if_fail_fe(controlDrawHierarchy(gui, children[iChild], target, bounds));
 	}
 	return 0;
 }
@@ -76,7 +79,6 @@ sttc llc::err_t	buildControlGeometry	(cnst SControlPlacement & control, cnst SCo
 	finalRects[GUI_CONTROL_AREA_OLD_BORDER_TOP		]	= {rectTotal.Offset , n2s1_t{rectTotal.Size.x, (s1_t)control.Border.Top}};
 	finalRects[GUI_CONTROL_AREA_OLD_BORDER_RIGHT	]	= {rectTotal.Offset + n2s1_t{s1_t(rectTotal.Size.x - control.Border.Right), 0} , n2s1_t{(s1_t)control.Border.Right, controlMetrics.Total.Global.Size.y}};
 	finalRects[GUI_CONTROL_AREA_OLD_BORDER_BOTTOM	]	= {rectTotal.Offset + n2s1_t{0, s1_t(rectTotal.Size.y - control.Border.Bottom)}, n2s1_t{rectTotal.Size.x, (s1_t)control.Border.Bottom}};
-	//finalRects[GUI_CONTROL_AREA_OLD_BACKGROUND	]	= rectTotal;
 	finalRects[GUI_CONTROL_AREA_OLD_CLIENT			].Offset.x	-= control.Margin.Left	;
 	finalRects[GUI_CONTROL_AREA_OLD_CLIENT			].Offset.y	-= control.Margin.Top	;
 	finalRects[GUI_CONTROL_AREA_OLD_CLIENT			].Size	.x	+= control.Margin.Left	+ control.Margin.Right	;
@@ -266,6 +268,15 @@ llc::err_t 		llc::controlUpdateMetricsTopToDown							(SGUI & gui, cid_t iContro
 	return 0;
 }
 
+llc::err_t		llc::guiUpdateMetrics									(SGUI & gui, cnst n2u1_t & targetSize, b8_t forceUpdate)								{
+	for(u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl)
+		if(controlInvalid(gui.Controls, gui.Controls.States[iControl].Parent) && false == controlInvalid(gui.Controls, (cid_t)iControl))
+			if_fail_fef(controlUpdateMetricsTopToDown(gui, (cid_t)iControl, targetSize, forceUpdate), "Failed to update metrics for control %i", iControl);
+	gui.Controls.LastSize = targetSize;
+	gui.LastZoom = gui.Zoom;
+	return 0;
+}
+
 sttc	cid_t	updateGUIControlHovered	(SGUI & gui, cid_t iControl, SControlState & controlState, cnst SInput & inputSystem, b8_t disabled)	nxpt	{
 	if(controlState.IsHovered()) {
 		if(inputSystem.ButtonDown(0) && false == controlState.IsPressed())
@@ -283,11 +294,12 @@ sttc	cid_t	updateGUIControlHovered	(SGUI & gui, cid_t iControl, SControlState & 
 	return controlState.IsHovered() ? iControl : -1;
 }
 
-sttc	cid_t	controlProcessInput		(SGUI & gui, cnst SInput & input, cid_t iControl)														{
+sttc	cid_t	controlProcessInput		(SGUI & gui, cnst SInput & input, cid_t iControl, cnst rect2s2_t & clip)														{
 	//--------------------
 	SControlState		& controlState			= gui.Controls.States[iControl];
 	cid_t				controlHovered			= -1;
 	cid_t				controlBranch			= -1;
+	cnst rect2s2_t bounds = clip.Intersection(gui.Controls.Area[iControl].Total.Global.s2());
 	if(controlState.IsPressed() && input.MouseCurrent.ButtonState[0]) {
 		if(input.MouseCurrent.Position != input.MousePrevious.Position)
 			gui.Controls.SetDragging(iControl, true);
@@ -298,7 +310,7 @@ sttc	cid_t	controlProcessInput		(SGUI & gui, cnst SInput & input, cid_t iControl
 		for(u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild) {
 			if(controlHidden(gui.Controls, children[iChild]))
 				continue;
-			cid_t				controlPressed			= ::controlProcessInput(gui, input, children[iChild]);
+			cid_t				controlPressed			= ::controlProcessInput(gui, input, children[iChild], bounds);
 			if(gui.Controls.States.size() > (u2_t)controlPressed) {
 				//controlState.Hover		= false;
 				gui.Controls.SetPressed(iControl, false);
@@ -309,7 +321,7 @@ sttc	cid_t	controlProcessInput		(SGUI & gui, cnst SInput & input, cid_t iControl
 	}
 	if(input.ButtonDown(0) && controlInvalid(gui.Controls, controlState.Parent) && false == controlInvalid(gui.Controls, controlBranch))
 		if_fail_e(controlToFront(gui.Controls, controlBranch));
-	if(controlHovered == -1 && in_range(gui.CursorPos.s1(), gui.Controls.Area[iControl].Total.Global)) {
+	if(controlHovered == -1 && in_range(gui.CursorPos.s2(), bounds)) {
 		if(controlState.IsPressed() && input.MouseCurrent.ButtonState[0] && input.MouseCurrent.Position != input.MousePrevious.Position)
 			gui.Controls.SetDragging(iControl, true);
 		controlHovered			= ::updateGUIControlHovered(gui, iControl, controlState, input, controlDisabled(gui.Controls, iControl) || controlHidden(gui.Controls, iControl));
@@ -325,23 +337,24 @@ sttc	cid_t	controlProcessInput		(SGUI & gui, cnst SInput & input, cid_t iControl
 	return controlHovered;
 }
 
-llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEventSystem> sysEvents)	{
+sttc llc::err_t 	guiProcessInputState	(SGUI & gui, cnst SInput & input, b8_t firstEvent)	{
 	if(0 == gui.Controls.LastSize.LengthSquared()) 
 		return 0;
 
-	gui.Controls.EventQueue.clear();
+	if(firstEvent)
+		gui.Controls.EventQueue.clear();
 	// shouldn't this be somewhere else? gui.Controls.StatesPrevious = gui.Controls.States;
 	if_fail_e(guiUpdateMetrics(gui, gui.Controls.LastSize, false));
 	cid_t				controlHovered			= -1;
 	acid					rootControlsToProcess	= {};
 	rootControlsToProcess.reserve(1000);
-	(void)sysEvents;
 	for(u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {	// Only process root parents
 		cnst SControlState	& controlState			= gui.Controls.States[iControl];
 		if(controlState.IsUnused())
 			continue;
 
-		gui.Controls.SetAction((cid_t)iControl, false);
+		if(firstEvent)
+			gui.Controls.SetAction((cid_t)iControl, false);
 
 		if(controlState.IsDisabled())
 			continue;
@@ -359,7 +372,7 @@ llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEvent
 		if(controlHidden(gui.Controls, rootControlsToProcess[iControl]))
 			continue;
 
-		cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl]);
+		cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl], {{}, gui.Controls.LastSize.s2()});
 		if(gui.Controls.States.size() > (u2_t)controlPressed)
 			controlHovered			= controlPressed;
 	}
@@ -374,15 +387,33 @@ llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEvent
 			}
 		}
 		SControlState & controlState = gui.Controls.States[iControl];
-		if(controlState.IsDragging() && controlInvalid(gui.Controls, controlState.Parent)) {
+		if(controlState.IsDragging()) {
 			n2s1_t mouseDeltas = (input.MouseCurrent.Position - input.MousePrevious.Position).s1();
 			mouseDeltas.InPlaceScale(1 / gui.Zoom.DPI.x, 1 / gui.Zoom.DPI.y);
 			mouseDeltas.InPlaceScale(1 / gui.Zoom.ZoomLevel);
 			if(mouseDeltas.x || mouseDeltas.y) {
-				SControlPlacement & controlPlacement = gui.Controls.Placement[iControl];
-				controlPlacement.Area.Offset.x += ((controlPlacement.Align & ALIGN_HCENTER) == ALIGN_RIGHT ) ? -mouseDeltas.x : mouseDeltas.x;
-				controlPlacement.Area.Offset.y += ((controlPlacement.Align & ALIGN_VCENTER) == ALIGN_BOTTOM) ? -mouseDeltas.y : mouseDeltas.y;
-				if_fail_fe(controlMetricsInvalidate(gui.Controls, (cid_t)iControl));
+				rectcid locks = gui.Controls.Constraints[iControl].LockToControl;
+				if(locks == rectcid{-1, -1, -1, -1} && controlInvalid(gui.Controls, controlState.Parent))
+					locks = {(cid_t)iControl, (cid_t)iControl, (cid_t)iControl, (cid_t)iControl};
+				cnst cid_t targets[] = {locks.Left, locks.Top, locks.Right, locks.Bottom};
+				if_fail_fe((view<cnst cid_t>{targets}).enumerate([&](u2_t iTarget, cnst cid_t & id) {
+					if(controlInvalid(gui.Controls, id) || (view<cnst cid_t>{targets}).find(id) != (err_t)iTarget)
+						rtrn 0;
+					SControlPlacement & placement = gui.Controls.Placement[id];
+					cnst minmax2s1_t & limits = gui.Controls.Constraints[id].SizeMinMax;
+					n2s2_t first = {locks.Left == id ? mouseDeltas.x : 0, locks.Top == id ? mouseDeltas.y : 0};
+					n2s2_t last = {locks.Right == id ? mouseDeltas.x : 0, locks.Bottom == id ? mouseDeltas.y : 0};
+					cnst n2s2_t oldSize = placement.Area.Size.s2();
+					cnst n2s2_t size = {first.x == last.x ? oldSize.x : clamped(oldSize.x + last.x - first.x, (s2_t)limits.Min.x, (s2_t)limits.Max.x), first.y == last.y ? oldSize.y : clamped(oldSize.y + last.y - first.y, (s2_t)limits.Min.y, (s2_t)limits.Max.y)};
+					if(locks.Left == id && locks.Right != id) first.x = oldSize.x - size.x;
+					if(locks.Right == id && locks.Left != id) last.x = size.x - oldSize.x;
+					if(locks.Top == id && locks.Bottom != id) first.y = oldSize.y - size.y;
+					if(locks.Bottom == id && locks.Top != id) last.y = size.y - oldSize.y;
+					placement.Area.Offset.x += (s1_t)(((placement.Align & ALIGN_HCENTER) == ALIGN_RIGHT) ? -last.x : ((placement.Align & ALIGN_HCENTER) == ALIGN_HCENTER) ? first.x + (size.x >> 1) - (oldSize.x >> 1) : first.x);
+					placement.Area.Offset.y += (s1_t)(((placement.Align & ALIGN_VCENTER) == ALIGN_BOTTOM) ? -last.y : ((placement.Align & ALIGN_VCENTER) == ALIGN_VCENTER) ? first.y + (size.y >> 1) - (oldSize.y >> 1) : first.y);
+					placement.Area.Size = size.s1();
+					rtrn controlMetricsInvalidate(gui.Controls, id);
+				}));
 			}
 		}
 	}
@@ -393,4 +424,35 @@ llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEvent
 	//		if_fail_fe(eventEnqueueGuiControlStateChange(gui.Controls.EventQueue, (cid_t)iControl, statePrevious, stateCurrent));
 	//}
 	return controlHovered;
+}
+
+llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEventSystem> sysEvents)	{
+	SInput				eventInput	= {};
+	eventInput.MouseCurrent = eventInput.MousePrevious = input.MousePrevious;
+	b8_t				firstEvent	= true;
+	if_fail_fe(sysEvents.for_each([&](cnst auto & event) -> err_t {
+		if(!event || event->Type != EVENT_SYSTEM_Mouse)
+			rtrn 0;
+		if_fail_fe(eventExtractAndHandle<EVENT_MOUSE>(*event, [&](cnst auto & mouseEvent) -> err_t {
+			if(mouseEvent.Type == EVENT_MOUSE_Position) {
+				eventInput.MousePrevious = eventInput.MouseCurrent;
+				vcu0_t			data	= mouseEvent.Data;
+				if_fail_fe(loadPOD(data, eventInput.MouseCurrent.Position));
+			}
+			else if(mouseEvent.Type == EVENT_MOUSE_Down || mouseEvent.Type == EVENT_MOUSE_Up || mouseEvent.Type == EVENT_MOUSE_DoubleClick) {
+				if_true_fef(mouseEvent.Data.size() != 1 || mouseEvent.Data[0] >= eventInput.MouseCurrent.ButtonState.size(), "%s", "Invalid mouse button event.");
+				eventInput.MousePrevious = eventInput.MouseCurrent;
+				eventInput.MouseCurrent.ButtonState[mouseEvent.Data[0]] = mouseEvent.Type != EVENT_MOUSE_Up;
+			}
+			else
+				rtrn 0;
+			if_fail_fe(::guiProcessInputState(gui, eventInput, firstEvent));
+			firstEvent = false;
+			rtrn 0;
+		}));
+		rtrn 0;
+	}));
+	eventInput.MousePrevious = eventInput.MouseCurrent;
+	eventInput.MouseCurrent = input.MouseCurrent;
+	return ::guiProcessInputState(gui, eventInput, firstEvent);
 }
