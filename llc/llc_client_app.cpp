@@ -3,7 +3,7 @@
 #include "llc_json_expression.h"
 #include "llc_chrono.h"
 
-llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t parentNode, ::llc::vcst_t & remote_ip, ::llc::vcst_t & remote_port, ::llc::vcst_t & adapter) {
+llc::err_t	llc::loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & remote_ip, vcst_t & remote_port, vcst_t & adapter) {
 	if_fail_w(jsonExpressionResolve("remote_ip"  , jsonConfig, parentNode, remote_ip));
 	if_fail_w(jsonExpressionResolve("remote_port", jsonConfig, parentNode, remote_port));
 	if_fail_w(jsonExpressionResolve("adapter"    , jsonConfig, parentNode, adapter));
@@ -11,20 +11,20 @@ llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t par
 	return 0;
 }
 
-llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t parentNode, ::llc::SClient & client) {
-	return ::llc::loadClientConfig(jsonConfig, parentNode, client.RemoteIp, client.RemotePort, client.Adapter);
+llc::err_t	llc::loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SClient & client) {
+	return loadClientConfig(jsonConfig, parentNode, client.RemoteIp, client.RemotePort, client.Adapter);
 }
 
-llc::err_t  llc::setupGUI			(::llc::SClientUI & clientUI, ::llc::SGUI & gui)		{
-	if_fail_fe(clientUI.Root = ::llc::controlCreateLayout(gui));
+llc::err_t  llc::setupGUI			(SClientUI & clientUI, SGUI & gui)		{
+	if_fail_fe(clientUI.Root = controlCreateLayout(gui));
 
-	stxp	::llc::n2u1_t	CONTROL_SIZE			= {192, 20};
-	if_fail_fe(setupControlListWithRoot<::llc::UI_CLIENT_INPUT>(gui, clientUI.Input, clientUI.Root, CONTROL_SIZE, ::llc::ALIGN_BOTTOM_RIGHT));
-	if_fail_fe(setupControlListWithRoot<::llc::UI_CLIENT_INFO> (gui, clientUI.Info , clientUI.Root, CONTROL_SIZE, ::llc::ALIGN_TOP_LEFT));
+	stxp	n2u1_t	CONTROL_SIZE			= {192, 20};
+	if_fail_fe(setupControlListWithRoot<UI_CLIENT_INPUT>(gui, clientUI.Input, clientUI.Root, CONTROL_SIZE, ALIGN_BOTTOM_RIGHT));
+	if_fail_fe(setupControlListWithRoot<UI_CLIENT_INFO> (gui, clientUI.Info , clientUI.Root, CONTROL_SIZE, ALIGN_TOP_LEFT));
 	return 0;
 }
 
-llc::err_t  llc::clientConnect		(::llc::SClient & client, ::llc::SGUI & gui) {
+llc::err_t  llc::clientConnect		(SClient & client, SGUI & gui) {
 	if_fail_fe(tcpipAddress(client.RemoteIp, client.RemotePort, client.SocketClient.AddressConnect));
 	if_fail_fe(parseIntegerDecimal(client.Adapter, client.SocketClient.AdapterIndex));
 	if_fail_fe(clientConnect(client.SocketClient)); 
