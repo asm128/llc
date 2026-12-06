@@ -13,10 +13,10 @@
 //    std::cout << nanosec.count()/(1000000000.0 *60.0 *60.0) << " hours since epoch" "\n";
 namespace llc 
 {
-#if defined(LLC_ATMEL)
-	int64_t		timeCurrent		()	{ return time(0); }
-	int64_t		timeCurrentInMs	()	{ return time(0) * 1000; }
-	int64_t		timeCurrentInUs	()	{ return time(0) * 1000000; }
+#ifdef LLC_ATMEL
+	s3_t		timeCurrent		()	{ return time(0); }
+	s3_t		timeCurrentInMs	()	{ return time(0) * 1000; }
+	s3_t		timeCurrentInUs	()	{ return time(0) * 1000000; }
 #else
 	using ::std::chrono::time_point;
 	using ::std::chrono::system_clock;
@@ -24,23 +24,24 @@ namespace llc
 	using ::std::chrono::milliseconds;
 	using ::std::chrono::duration_cast;
 
-#	if defined(LLC_ANDROID) || defined(LLC_LINUX)
-	long long	timeCurrent		()	{ time_point<system_clock> nowclock = system_clock::now(); return system_clock::to_time_t(nowclock); }
-	long long	timeCurrentInUs	()	{ time_point<system_clock> nowclock = system_clock::now(); return duration_cast<microseconds>(nowclock.time_since_epoch()).count(); }
-	long long	timeCurrentInMs	()	{ time_point<system_clock> nowclock = system_clock::now(); return duration_cast<milliseconds>(nowclock.time_since_epoch()).count(); }
-#	else
-	int64_t		timeCurrent		()	{ time_point<system_clock> nowclock = system_clock::now(); return system_clock::to_time_t(nowclock); }
-	int64_t		timeCurrentInUs	()	{ time_point<system_clock> nowclock = system_clock::now(); return duration_cast<microseconds>(nowclock.time_since_epoch()).count(); }
-	int64_t		timeCurrentInMs	()	{ time_point<system_clock> nowclock = system_clock::now(); return duration_cast<milliseconds>(nowclock.time_since_epoch()).count(); }
-#	endif
+	s3_t		timeCurrent		()	{ time_point<system_clock> nowclock = system_clock::now(); return system_clock::to_time_t(nowclock); }
+	s3_t		timeCurrentInUs	()	{ time_point<system_clock> nowclock = system_clock::now(); return duration_cast<microseconds>(nowclock.time_since_epoch()).count(); }
+	s3_t		timeCurrentInMs	()	{ time_point<system_clock> nowclock = system_clock::now(); return duration_cast<milliseconds>(nowclock.time_since_epoch()).count(); }
 #endif
 } // namespace
 
-::llc::err_t llc::timeStringFormat(::llc::vcst_t format, ::llc::view<cnst ::llc::SStripLiteralType> tokens, ::llc::s3_t timeInMs, ::llc::asc_t & output) {
-	::llc::s3_t seconds = timeInMs / 1000, milliseconds = timeInMs % 1000;
+llc::err_t llc::timeStringFormat(vcst_t format, s3_t timeInMs, asc_t & output) {
+	apod<SStripLiteralType> tokens;
+	SStripLiteralReader literalReader;
+	if_fail_fe(stripLiteralParse(literalReader, tokens, format));
+	rtrn timeStringFormat(format, tokens, timeInMs, output);
+}
+
+llc::err_t llc::timeStringFormat(vcst_t format, view<cnst SStripLiteralType> tokens, s3_t timeInMs, asc_t & output) {
+	s3_t seconds = timeInMs / 1000, milliseconds = timeInMs % 1000;
 	if(milliseconds < 0) { --seconds; milliseconds += 1000; }
 	cnst ::time_t time = (::time_t)seconds;
-	if_true_fef((::llc::s3_t)time != seconds, "Time is outside the platform range: %" LLC_FMT_S3 ".", seconds);
+	if_true_fef((s3_t)time != seconds, "Time is outside the platform range: %" LLC_FMT_S3 ".", seconds);
 	::tm local = {};
 #if defined(LLC_WINDOWS)
 	if_true_fe(localtime_s(&local, &time));
@@ -51,27 +52,20 @@ namespace llc
 #else
 	if_null_fe(::localtime_r(&time, &local));
 #endif
-	cnst ::llc::u2_t values[] = {
-		(::llc::u2_t)((local.tm_year + 1900) % 100), (::llc::u2_t)(local.tm_mon + 1), (::llc::u2_t)local.tm_mday,
-		(::llc::u2_t)local.tm_hour, (::llc::u2_t)local.tm_min, (::llc::u2_t)local.tm_sec, (::llc::u2_t)(milliseconds / 10)
+	cnst u2_t values[] = {
+		(u2_t)((local.tm_year + 1900) % 100), (u2_t)(local.tm_mon + 1), (u2_t)local.tm_mday,
+		(u2_t)local.tm_hour, (u2_t)local.tm_min, (u2_t)local.tm_sec, (u2_t)(milliseconds / 10)
 	};
-	::llc::sc_t digits[7][2] = {};
-	for(::llc::u2_t i = 0; i < ::llc::size(values); ++i) {
-		digits[i][0] = (::llc::sc_t)('0' + values[i] / 10);
-		digits[i][1] = (::llc::sc_t)('0' + values[i] % 10);
+	sc_t digits[7][2] = {};
+	for(u2_t i = 0; i < size(values); ++i) {
+		digits[i][0] = (sc_t)('0' + values[i] / 10);
+		digits[i][1] = (sc_t)('0' + values[i] % 10);
 	}
-	cnst ::llc::keyval<::llc::vcst_t> bindings[] = {
+	cnst keyval<vcst_t> bindings[] = {
 		{"yy", {digits[0], 2}}, {"MM", {digits[1], 2}}, {"dd", {digits[2], 2}}, {"hh", {digits[3], 2}},
 		{"mm", {digits[4], 2}}, {"ss", {digits[5], 2}}, {"ff", {digits[6], 2}}
 	};
-	rtrn ::llc::expressionStringFormat(format, tokens, [&](::llc::vcst_c & key, ::llc::vcst_t & resolved) {
-		rtrn ::llc::find(key, ::llc::view<cnst ::llc::keyval<::llc::vcst_t>>{bindings}, resolved);
+	rtrn expressionStringFormat(format, tokens, [&](vcst_c & key, vcst_t & resolved) {
+		rtrn find(key, view<cnst keyval<vcst_t>>{bindings}, resolved);
 	}, output);
-}
-
-::llc::err_t llc::timeStringFormat(::llc::vcst_t format, ::llc::s3_t timeInMs, ::llc::asc_t & output) {
-	::llc::apod<::llc::SStripLiteralType> tokens;
-	::llc::SStripLiteralReader literalReader;
-	if_fail_fe(::llc::stripLiteralParse(literalReader, tokens, format));
-	rtrn ::llc::timeStringFormat(format, tokens, timeInMs, output);
 }

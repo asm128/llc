@@ -84,6 +84,9 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, UPDATE_ZOOM        , 70, "Zoom change did n
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, METRIC_RESIZE_EVENTS, 71, "Forced metric updates emitted redundant control-state events.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, HIERARCHY_CLIP, 72, "Child rendering or hit testing escaped its ancestor bounds.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, JSON_CONTROL, 73, "Control state JSON differs from its public representation.");
+GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, IMAGE_STATE_EVENTS, 74, "Image state did not preserve press-release action events.");
+
+::llc::err_t testGUIImageStateEvents();
 
 sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
@@ -1165,6 +1168,7 @@ sttc ::llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
 }
 
 ::llc::err_t test_gui(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_IMAGE_STATE_EVENTS, 0 > ::testGUIImageStateEvents());
 	if_fail_fe(::testGUIControlJSON(errors));
 	if_fail_fe(::testGUIVisualScene(errors, outputFolder));
 	if_fail_fe(::testGUIUpdateDrawOrder(errors));

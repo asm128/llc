@@ -66,7 +66,7 @@ GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, LIST_TREE_FILE_EQUIVALENT, 55, "Callback a
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, LIST_TREE_FOLDER_EQUIVALENT, 56, "Callback and non-callback pathList() trees disagreed on folder count.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, LIST_EXTENSION_FOLDER_COUNT, 57, "Extension-filtered pathList() tree contained the wrong folder count.");
 
-tydf ::llc::err_t (*TFileToString)(::llc::vcst_c &, ::llc::asc_t &, ::llc::u2_t, uint64_t);
+tydf ::llc::err_t (*TFileToString)(::llc::vcst_c &, ::llc::asc_t &, ::llc::u2_t, u3_t);
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_COUNTS, 58, "SPathTree arrays have inconsistent entry counts.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_STORAGE, 59, "SPathTree names are not consecutive views into Char.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_NODE, 60, "SPathTree node does not reference its own information/index.");

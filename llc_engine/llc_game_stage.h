@@ -14,7 +14,7 @@ namespace llc
 
 #pragma pack(push, 1)
 	struct SStageSetup {
-		uint64_t		Seed					= {};
+		u3_t		Seed					= {};
 		::llc::u1_t		Players					= {};
 		MATCH_TYPE		MatchType				= {};
 		u0_t			Padding1				= {};
@@ -23,8 +23,8 @@ namespace llc
 	stxp	size_t SIZE_SSTAGESETUP = sizeof(SStageSetup);
 
 	struct SStageTime {
-		uint64_t		Started					= {};	// Timestamp
-		uint64_t		Loaded					= {};	// Timestamp
+		u3_t		Started					= {};	// Timestamp
+		u3_t		Loaded					= {};	// Timestamp
 		double			Played					= {};	// This one represents the real-world time played, incremented on every tick while not paused.
 	};
 

@@ -181,6 +181,8 @@ namespace llc
 
 		::llc::err_t				CreateImageFromFile	(const ::llc::vcst_t & fileFolder, const ::llc::vcst_t & fileName);
 
+		::llc::err_t CreateEntityFromFile(::llc::vcst_t fileName);
+
 		typedef std::function<::llc::err_t(::llc::SGeometryBuffers&)> TGeometryFunc;
 
 		tplt<tpnm _tParams>
