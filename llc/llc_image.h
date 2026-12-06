@@ -51,7 +51,7 @@ namespace llc
 		inxp	u2_t		area			()			cnst nxpt	{ rtrn View.area(); }
 		inxp	u2_t		byte_count		()			cnst nxpt	{ rtrn Texels.byte_count(); }
 
-		inln	err_t		resize			(n2s0_c & newSize) nxpt { rtrn resize(newSize.u2()); }
+		inln	err_t		resize			(n2sc_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t		resize			(n2s1_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t		resize			(n2s2_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t		resize			(n2u0_c & newSize) nxpt { rtrn resize(newSize.u2()); }
@@ -62,7 +62,7 @@ namespace llc
 			rtrn 0;
 		}
 
-		inln	err_t		resize			(n2s0_c & newSize, cnst T & value) nxpt { rtrn resize(newSize.u2(), value); }
+		inln	err_t		resize			(n2sc_c & newSize, cnst T & value) nxpt { rtrn resize(newSize.u2(), value); }
 		inln	err_t		resize			(n2s1_c & newSize, cnst T & value) nxpt { rtrn resize(newSize.u2(), value); }
 		inln	err_t		resize			(n2s2_c & newSize, cnst T & value) nxpt { rtrn resize(newSize.u2(), value); }
 		inln	err_t		resize			(n2u0_c & newSize, cnst T & value) nxpt { rtrn resize(newSize.u2(), value); }
@@ -126,11 +126,11 @@ namespace llc
 		inxp	cnst TColor*	end			() cnst nxpt	{ rtrn Color.end(); }
 		inxp	TColor*			begin		() nxpt			{ rtrn Color.begin(); }
 		inxp	TColor*			end			() nxpt			{ rtrn Color.end(); }
-		inxp	n2u2_c&		metrics		() cnst nxpt	{ rtrn Color.metrics(); }
+		inxp	n2u2_c&			metrics		() cnst nxpt	{ rtrn Color.metrics(); }
 		inxp	u2_c&			size		() cnst nxpt	{ rtrn Color.size(); }
 		inxp	u2_t			area		() cnst nxpt	{ rtrn Color.area(); }
 
-		inln	err_t			resize		(n2s0_c & newSize) nxpt { rtrn resize(newSize.u2()); }
+		inln	err_t			resize		(n2sc_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t			resize		(n2s1_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t			resize		(n2s2_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t			resize		(n2u0_c & newSize) nxpt { rtrn resize(newSize.u2()); }
@@ -141,12 +141,12 @@ namespace llc
 			rtrn 0;
 		}
 
-		inln	err_t			resize		(n2s0_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt { rtrn resize(newSize.u2(), color, depth); }
+		inln	err_t			resize		(n2sc_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt { rtrn resize(newSize.u2(), color, depth); }
 		inln	err_t			resize		(n2s1_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt { rtrn resize(newSize.u2(), color, depth); }
 		inln	err_t			resize		(n2s2_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt { rtrn resize(newSize.u2(), color, depth); }
 		inln	err_t			resize		(n2u0_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt { rtrn resize(newSize.u2(), color, depth); }
 		inln	err_t			resize		(n2u1_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt { rtrn resize(newSize.u2(), color, depth); }
-		err_t				resize		(n2u2_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt {
+		err_t					resize		(n2u2_c & newSize, cnst TColor & color, cnst TDepth & depth) nxpt {
 			if_fail_fe(Color.resize(newSize, color));
 			if_fail_fe(DepthStencil.resize(newSize, depth));
 			rtrn 0;
@@ -157,7 +157,7 @@ namespace llc
 	tydf img<u1_t>	imgu1_t;
 	tydf img<u2_t>	imgu2_t;
 	tydf img<u3_t>	imgu3_t;
-	tydf img<s0_t>	imgs0_t;
+	tydf img<sc_t>	imgsc_t;
 	tydf img<s1_t>	imgs1_t;
 	tydf img<s2_t>	imgs2_t;
 	tydf img<s3_t>	imgs3_t;

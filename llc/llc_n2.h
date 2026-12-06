@@ -154,13 +154,12 @@ namespace llc
 		}
 
 	};	// struct n2
-	tydf	n2<uc_t>	n2uc_t;	tdcs	n2uc_t	n2uc_c;
+	tydf	n2<b8_t>	n2b8_t;	tdcs	n2b8_t	n2b8_c;
 	tydf	n2<sc_t>	n2sc_t;	tdcs	n2sc_t	n2sc_c;
 	tydf	n2<u0_t>	n2u0_t;	tdcs	n2u0_t	n2u0_c;
 	tydf	n2<u1_t>	n2u1_t;	tdcs	n2u1_t	n2u1_c;
 	tydf	n2<u2_t>	n2u2_t;	tdcs	n2u2_t	n2u2_c;
 	tydf	n2<u3_t>	n2u3_t;	tdcs	n2u3_t	n2u3_c;
-	tydf	n2<s0_t>	n2s0_t;	tdcs	n2s0_t	n2s0_c;
 	tydf	n2<s1_t>	n2s1_t;	tdcs	n2s1_t	n2s1_c;
 	tydf	n2<s2_t>	n2s2_t;	tdcs	n2s2_t	n2s2_c;
 	tydf	n2<s3_t>	n2s3_t;	tdcs	n2s3_t	n2s3_c;
@@ -177,19 +176,16 @@ namespace llc
 #define LLC_USING_N2()					\
 	usng ::llc::n2						\
 		, ::llc::n2b8_t, ::llc::n2b8_c	\
-		, ::llc::n2u0_t, ::llc::n2u0_c	\
 		, ::llc::n2sc_t, ::llc::n2sc_c	\
 		, ::llc::n2u0_t, ::llc::n2u0_c	\
 		, ::llc::n2u1_t, ::llc::n2u1_c	\
 		, ::llc::n2u2_t, ::llc::n2u2_c	\
 		, ::llc::n2u3_t, ::llc::n2u3_c	\
-		, ::llc::n2s0_t, ::llc::n2s0_c	\
 		, ::llc::n2s1_t, ::llc::n2s1_c	\
 		, ::llc::n2s2_t, ::llc::n2s2_c	\
 		, ::llc::n2s3_t, ::llc::n2s3_c	\
 		, ::llc::n2f2_t, ::llc::n2f2_c	\
 		, ::llc::n2f3_t, ::llc::n2f3_c
-		
 } // namespace
 
 #define N2_F2	"%f, %f"
