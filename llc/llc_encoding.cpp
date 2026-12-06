@@ -87,7 +87,7 @@ llc::err_t			llc::hexDecode					(::llc::vcst_t in_hexed	, ::llc::as0_t & out_bin
 	return 0;
 }
 
-llc::err_t			llc::ardellEncode				(as2_t & cache, vcu0_c & input, uint64_t key, bool salt, ::llc::au0_t & output)						{
+llc::err_t			llc::ardellEncode				(as2_t & cache, vcu0_c & input, u3_t key, bool salt, ::llc::au0_t & output)						{
 	// Originally written by Gary Ardell as Visual Basic code. free from all copyright restrictions.
 	char						saltValue		[4]				= {};
 	if (salt)
@@ -129,7 +129,7 @@ llc::err_t			llc::ardellEncode				(as2_t & cache, vcu0_c & input, uint64_t key, 
 	return 0;
 }
 
-llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, uint64_t key, bool salt, ::llc::au0_t & output)		{
+llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, u3_t key, bool salt, ::llc::au0_t & output)		{
 	// Originally written by Gary Ardell as Visual Basic code. free from all copyright restrictions.
 	const int32_t				keyFinal[8]						=
 		{ (int32_t)(11 + (key % 233))

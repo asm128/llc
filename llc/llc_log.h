@@ -4,7 +4,6 @@
 #include "llc_cstring.h"
 #include "llc_memory.h"
 
-
 #ifndef LLC_LOG_H
 #define LLC_LOG_H
 
@@ -13,9 +12,140 @@
 #else
 #	define LLC_PLATFORM_LOG_FORMAT(format)	(format)
 #endif
+#include "llc_sync.h"
 
-namespace llc
+#ifdef LLC_ATMEL
+#	define LLC_LOG_ARDUINO_FLASHSTRINGHELPER
+#endif
+
+#ifdef LLC_ARDUINO
+#	ifdef LLC_LOG_ARDUINO_FLASHSTRINGHELPER
+#		include <WString.h>
+#	endif
+#endif
+
+nmsp llc
 {
+	tydf	err_t	(*log_print_t)		(cnst sc_t * text);
+	err_t			log_print			(cnst sc_t * text);
+	tydf	err_t	(*log_write_t)		(cnst sc_t * text, u2_t textLen);
+	err_t			log_write			(cnst sc_t * text, u2_t textLen);
+
+	inxp b8_t log_constant_evaluated() nxpt {
+#if defined(_MSC_VER) || defined(__clang__) || (defined(__GNUC__) && (__GNUC__ >= 9))
+		rtrn __builtin_is_constant_evaluated();
+#else
+		rtrn false;
+#endif
+	}
+
+	inxp err_t append_log(cnst sc_t * text, u2_t textLen) {
+		if(0 == text && 0 != textLen)
+			rtrn -1;
+		if(log_constant_evaluated())
+			rtrn textLen;
+		rtrn log_write(text, textLen);
+	}
+
+	inxp err_t append_log(cnst sc_t * text) {
+		if(0 == text)
+			rtrn 0;
+		u2_t textLen = 0;
+		while(text[textLen])
+			++textLen;
+		rtrn append_log(text, textLen);
+	}
+
+	tplt<u2_t _size>
+	inxp err_t append_log(cnst sc_t (&text)[_size]) {
+		u2_t textLen = 0;
+		while(textLen < _size && text[textLen])
+			++textLen;
+		rtrn append_log(text, textLen);
+	}
+
+	inxp err_t append_log(sc_c character) {
+		rtrn append_log(&character, 1);
+	}
+
+	inxp err_t append_log_unsigned(u3_t value) {
+		sc_t text[20] = {};
+		u2_t textLen = 0;
+		do {
+			text[textLen++] = sc_t('0' + value % 10);
+			value /= 10;
+		} while(value);
+		for(u2_t iChar = 0; iChar < textLen / 2; ++iChar) {
+			sc_t swap = text[iChar];
+			text[iChar] = text[textLen - 1 - iChar];
+			text[textLen - 1 - iChar] = swap;
+		}
+		rtrn append_log(text, textLen);
+	}
+
+	inxp err_t append_log_signed(s3_t value) {
+		if(0 <= value)
+			rtrn append_log_unsigned((u3_t)value);
+		cnst err_t signResult = append_log('-');
+		if(failed(signResult))
+			rtrn signResult;
+		cnst u3_t magnitude = u3_t(-(value + 1)) + 1;
+		cnst err_t valueResult = append_log_unsigned(magnitude);
+		rtrn failed(valueResult) ? valueResult : signResult + valueResult;
+	}
+
+	inxp err_t append_log(b8_c value) { rtrn append_log(value ? "true" : "false"); }
+	inxp err_t append_log(u0_c value) { rtrn append_log_unsigned(value); }
+	inxp err_t append_log(u1_c value) { rtrn append_log_unsigned(value); }
+	inxp err_t append_log(u2_c value) { rtrn append_log_unsigned(value); }
+	inxp err_t append_log(u3_c value) { rtrn append_log_unsigned(value); }
+	inxp err_t append_log(s1_c value) { rtrn append_log_signed(value); }
+	inxp err_t append_log(s2_c value) { rtrn append_log_signed(value); }
+	inxp err_t append_log(s3_c value) { rtrn append_log_signed(value); }
+
+	tplt<tpnm _tText>
+	inxp err_t append_log(cnst _tText & text) {
+		rtrn append_log((cnst sc_t*)text.begin(), (u2_t)text.size());
+	}
+
+	inxp err_t append_log() { rtrn 0; }
+
+	tplt<tpnm... _tArgs> requires (sizeof...(_tArgs) > 1)
+	inxp err_t append_log(cnst _tArgs &... args) {
+		err_t result = 0;
+		err_t total = 0;
+		((result = failed(result) ? result : append_log(args), total += failed(result) ? 0 : result), ...);
+		rtrn failed(result) ? result : total;
+	}
+
+	tplt<tpnm... _tArgs>
+	inxp err_t _llc_log(s0_t severity, cnst sc_t * path, u2_t line, cnst sc_t * function, cnst _tArgs &... args) {
+		rtrn append_log((s1_t)severity, '|', path, '(', line, "){", function, "}:", args..., '\n');
+	}
+
+#ifndef LLC_LOG_ARDUINO_FLASHSTRINGHELPER
+	stin	err_t	log_print_P			(cnst sc_t * text)	{ rtrn log_print(text); }
+	stin	err_t	log_print_F			(cnst sc_t * text)	{ rtrn log_print(text); }
+#else
+	err_t			log_print_P			(cnst __FlashStringHelper * text);
+#	define log_print_F(text) ::llc::log_print_P(F(text))
+#endif
+	err_t			setupDefaultLogCallbacks();
+	err_t			getLogCallbacks(log_print_t & funcLogPrint, log_write_t & funcLogWrite);
+	err_t			setupLogCallbacks
+		( log_print_t	funcLogPrint
+		, log_write_t	funcLogWrite
+		);
+	tpl_vtArgs	sinx	void	dummy		(_tArgs&&...)		{}
+#ifdef LLC_WINDOWS
+	tpl_vtArgs	stin	void	llc_throw	(_tArgs&&...)		{ throw(""); }
+#elif defined(LLC_ARDUINO) && defined(LLC_ESP32)
+#	define						llc_throw(...)				do { ::llc::sleep(500); throw(__VA_ARGS__); } while(0)
+#elif defined(LLC_LINUX) || defined(LLC_ANDROID)
+	tpl_vtArgs	stin	void	llc_throw	(_tArgs&&...)		{ __builtin_trap(); }
+#else
+	tpl_vtArgs	stin	void	llc_throw	(_tArgs&&...)		{ ::llc::sleep(500); sc_t * nulp = 0; unsigned int i = 0; while(++i) nulp[i] = (sc_t)i; } 
+#endif
 	err_t			debug_print_prefix				(s0_t severity, sc_c * path, u2_t line, sc_c * function);
 #ifndef LLC_ARDUINO
 	void			_llc_print_system_errors		(sc_c * prefix, u2_t prefixLen);
@@ -56,7 +186,7 @@ namespace llc
 #ifndef LLC_ATMEL
 	tplt<u2_t fmtLen, tpnm... TArgs>
 	sttc	err_t	_llc_debug_printf				(s0_t severity, sc_c * path, u2_t line, sc_c * function, sc_c (&format)[fmtLen], cnst TArgs... args)	{
-		debug_print_prefix((int8_t)severity, path, line, function);
+		debug_print_prefix((s0_t)severity, path, line, function);
 #else
 	tplt<tpnm... TArgs>
 	sttc	err_t	_llc_debug_printf				(sc_c * function, cnst __FlashStringHelper * format, cnst TArgs... args)			{
@@ -79,70 +209,50 @@ namespace llc
 
 #ifdef LLC_ATMEL
 #	define llc_debug_printf(severity, format, ...)	::llc::_llc_debug_printf(__func__, F(format), ##__VA_ARGS__)
-#elif defined(LLC_ESP32)
-#	define llc_debug_printf(severity, ...)			::llc::debug_printf(severity, __FILE__, __LINE__, __func__, __VA_ARGS__)
-#elif defined(LLC_WINDOWS)
-#	define llc_debug_printf(severity, ...)			::llc::debug_printf(severity, __FILE__, __LINE__, __FUNCTION__, __VA_ARGS__)
 #elif defined(LLC_ARDUINO)
 #	define llc_debug_printf(severity, ...)			::llc::_llc_debug_printf(severity, __FILE__, __LINE__, __func__, __VA_ARGS__)
+#elif defined(LLC_WINDOWS)
+#	define llc_debug_printf(severity, ...)			::llc::debug_printf(severity, __FILE__, __LINE__, __FUNCTION__, __VA_ARGS__)
 #else
 #	define llc_debug_printf(severity, ...)			::llc::debug_printf(severity, __FILE__, __LINE__, __func__, __VA_ARGS__)
 #endif
 
-#ifndef always_printf
-#ifndef logf_always
-#	define always_printf(...)						llc_debug_printf(3, __VA_ARGS__)
-#endif
-#endif
-
-#ifndef error_printf
-#ifndef logf_error
-#	if defined (LLC_ERROR_PRINTF_ENABLED)
-#		define error_printf(...)						do { llc_debug_printf(1, __VA_ARGS__); LLC_PLATFORM_CRT_BREAKPOINT(); } while(0)
-#	else
-#		define error_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); LLC_PLATFORM_CRT_BREAKPOINT(); } while(0)
-#	endif
-#endif
+#ifdef LLC_WINDOWS
+#	define llc_log(severity, ...)	::llc::_llc_log(severity, __FILE__, __LINE__, __FUNCTION__, ##__VA_ARGS__)
+#else
+#	define llc_log(severity, ...)	::llc::_llc_log(severity, __FILE__, __LINE__, __func__, ##__VA_ARGS__)
 #endif
 
-#ifndef warning_printf
-#ifndef logf_warning
-#	if defined (LLC_WARNING_PRINTF_ENABLED)
-#		define warning_printf(...)						llc_debug_printf(2, __VA_ARGS__)
-#	else
-#		define warning_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); } while(0)
-#	endif
-#endif
+#define always_printf(...)						llc_debug_printf(3, __VA_ARGS__)
+
+#ifdef LLC_ERROR_PRINTF_ENABLED
+#	define error_printf(...)						do { llc_debug_printf(1, __VA_ARGS__); ::llc::debugBreak(); } while(0)
+#else
+#	define error_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); ::llc::debugBreak(); } while(0)
 #endif
 
-#ifndef info_printf
-#ifndef logf_info
-#	if defined (LLC_INFO_PRINTF_ENABLED)
-#		define info_printf(...)							llc_debug_printf(3, __VA_ARGS__)
-#	else
-#		define info_printf(format, ...)						do { ::llc::dummy(__VA_ARGS__); } while(0)
-#	endif
-#endif
+#ifdef LLC_WARNING_PRINTF_ENABLED
+#	define warning_printf(...)						llc_debug_printf(2, __VA_ARGS__)
+#else
+#	define warning_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); } while(0)
 #endif
 
-#ifndef success_printf
-#ifndef logf_success
-#	if defined (LLC_SUCCESS_PRINTF_ENABLED)
-#		define success_printf(...)						llc_debug_printf(4, __VA_ARGS__)
-#	else
-#		define success_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); } while(0)
-#	endif
-#endif
+#ifdef LLC_INFO_PRINTF_ENABLED
+#	define info_printf(...)							llc_debug_printf(3, __VA_ARGS__)
+#else
+#	define info_printf(format, ...)						do { ::llc::dummy(__VA_ARGS__); } while(0)
 #endif
 
-#ifndef verbose_printf
-#ifndef logf_verbose
-#	if defined (LLC_VERBOSE_PRINTF_ENABLED)
-#		define verbose_printf(...)						llc_debug_printf(4, __VA_ARGS__)
-#	else
-#		define verbose_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); } while(0)
-#	endif
+#ifdef LLC_SUCCESS_PRINTF_ENABLED
+#	define success_printf(...)						llc_debug_printf(4, __VA_ARGS__)
+#else
+#	define success_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); } while(0)
 #endif
+
+#ifdef LLC_VERBOSE_PRINTF_ENABLED
+#	define verbose_printf(...)						llc_debug_printf(4, __VA_ARGS__)
+#else
+#	define verbose_printf(format, ...)					do { ::llc::dummy(__VA_ARGS__); } while(0)
 #endif
 
 //
@@ -152,25 +262,6 @@ namespace llc
 #define llc_hrcall(hr_call)				do { llc_rv_hrcall (-1, hr_call)				; } while(0)		// HRESULT call.
 #define llc_hrecall(hr_call, ...)		do { llc_rve_hrcall(-1, hr_call, __VA_ARGS__)	; } while(0)		// HRESULT call.
 
-#define llc_necs(llcl_call)					do { cnst auto _grr_rslt_val = llcl_call; if(0 > ::llc::err_t(_grr_rslt_val)) { error_printf("%s -> %" LLC_FMT_S2 "", #llcl_call, _grr_rslt_val); return -1; } } while(0) // Non-		propagable error call string.
-#ifdef LLC_WINDOWS
-#	define llc_necall(llcl_call, format, ...)	do { cnst auto _grr_rslt_val = llcl_call; if(0 > ::llc::err_t(_grr_rslt_val)) { error_printf("%s -> %" LLC_FMT_S2 ": " format, #llcl_call, _grr_rslt_val, __VA_ARGS__); return -1; } } while(0)		// Non-propagable error call.
-#else
-#	define llc_necall(llcl_call, format, ...)	do { cnst auto _grr_rslt_val = llcl_call; if(0 > ::llc::err_t(_grr_rslt_val)) { error_printf("%s -> %" LLC_FMT_S2 ": " format, #llcl_call, _grr_rslt_val, ##__VA_ARGS__); return -1; } } while(0)		// Non-propagable error call.
-#endif
-
-#ifndef gthrow_if
-#	define gsthrow_if(condition)	if_true_log_and_throw(error_printf, (condition))
-#	ifndef LLC_WINDOWS
-#		define gthrow_if(condition, format, ...)	if_true_logf_and_throw(error_printf, (condition), format, ##__VA_ARGS__)
-#	else
-#		ifndef LLC_ANDROID
-#			define gthrow_if(condition, format, ...)	if_true_logf_and_throw(error_printf, (condition), format, ##__VA_ARGS__)
-#		else
-#			define gthrow_if(condition, format, ...)	if_true_logf_and_throw(error_printf, (condition), format, __VA_ARGS__)
-#		endif
-#	endif
-#endif
 
 // -- Helpers for the different log levels set during build or runtime.
 
@@ -463,7 +554,6 @@ namespace llc
 #define if_true_e  if_true_log_error
 #define if_true_w  if_true_log_warning
 #define if_true_i  if_true_log_info
-#define if_true_if if_true_logf_info
 #define if_true_v  if_true_log_verbose
 #define if_fail_a  if_fail_log_always
 #define if_fail_e  if_fail_log_error
@@ -483,7 +573,7 @@ namespace llc
 #define if_true_af if_true_logf_always
 #define if_true_ef if_true_logf_error
 #define if_true_wf if_true_logf_warning
-#define if_truif_true_e if_true_logf_info
+#define if_true_if if_true_logf_info
 #define if_true_vf if_true_logf_verbose
 #define if_fail_af if_fail_logf_always
 #define if_fail_ef if_fail_logf_error

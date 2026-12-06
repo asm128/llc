@@ -14,13 +14,13 @@ namespace llc
 	err_t			fileLastWriteTime	(vcst_c & fileName, s3_t & modified);
 	err_t			fileDelete			(vcst_c & fileName);
 
-	err_t			fileToMemory		(vcst_c & fileName, au0_t & fileInMemory, u2_t maxSize = 0xFFFFFFFFU, uint64_t offset = 0);
-	err_t			fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & fileBytes, u2_t maxSize = 0xFFFFFFFFU, uint64_t offset = 0);
+	err_t			fileToMemory		(vcst_c & fileName, au0_t & fileInMemory, u2_t maxSize = 0xFFFFFFFFU, u3_t offset = 0);
+	err_t			fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & fileBytes, u2_t maxSize = 0xFFFFFFFFU, u3_t offset = 0);
 
 	err_t			fileFromMemory		(vcst_c & fileName, vcu0_c & fileInMemory, bool append = false);
 	err_t			fileFromMemory		(vcst_c & folderPath, vcst_c & fileName, vcu0_c & fileInMemory, bool append = false);
 
-	stin	err_t	fileToMemory		(vcst_c & fileName, asc_t & fileInMemory, u2_t maxSize = 0xFFFFFFFFU, uint64_t offset = 0)	{ rtrn fileToMemory		(fileName, *(au0_t*)&fileInMemory, maxSize, offset); }
+	stin	err_t	fileToMemory		(vcst_c & fileName, asc_t & fileInMemory, u2_t maxSize = 0xFFFFFFFFU, u3_t offset = 0)	{ rtrn fileToMemory		(fileName, *(au0_t*)&fileInMemory, maxSize, offset); }
 	stin	err_t	fileFromMemory		(vcst_c & fileName, vcst_c & fileInMemory, bool append = false)								{ rtrn fileFromMemory	(fileName, fileInMemory.as<u0_c>(), append); }
 
 	GDEFINE_ENUM_TYPE(OPEN_MODE, u2_t);

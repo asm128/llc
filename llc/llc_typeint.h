@@ -1,16 +1,5 @@
 #include "llc_debug.h"
-
-#ifdef LLC_WINDOWS
-#	include <cstdint>
-#else
-#	if defined(LLC_ATMEL)
-#		include <stddef.h>
-#		include <stdint.h>
-#	else
-#		include <cstddef>
-#		include <cstdint>
-#	endif
-#endif
+	
 
 #ifdef LLC_ATMEL
 //#	include "initializer_list.h"
@@ -21,24 +10,37 @@
 #ifndef LLC_TYPEINT_H_23627
 #define LLC_TYPEINT_H_23627
 
-namespace llc
+nmsp llc
 {
-	tydf	bool		b8_t; tdcs b8_t b8_c; 
-	tydf	char		sc_t; tdcs sc_t sc_c; 
-	tydf	sc_t		s0_t; tdcs s0_t s0_c; 
-	tydf	int16_t		s1_t; tdcs s1_t s1_c; 
-	tydf	int32_t		s2_t; tdcs s2_t s2_c; 
-	tydf	int64_t		s3_t; tdcs s3_t s3_c; 
-	tydf	unsd char	uc_t; tdcs uc_t uc_c; 
-	tydf	uint8_t		u0_t; tdcs u0_t u0_c; 
-	tydf	uint16_t	u1_t; tdcs u1_t u1_c; 
-	tydf	uint32_t	u2_t; tdcs u2_t u2_c; 
-	tydf	uint64_t	u3_t; tdcs u3_t u3_c; 
-	tydf	float		f2_t; tdcs f2_t f2_c; 
-	tydf	double		f3_t; tdcs f3_t f3_c; 
-	tydf	size_t		uP_t; tdcs uP_t uP_c; 
-	tydf	intptr_t	sP_t; tdcs sP_t sP_c; 
-	tydf	void*		uV_t; tdcs uV_t uV_c; 
+	tydf	bool							b8_t;
+	tydf	char							sc_t, s0_t;
+	tydf	unsd char						uc_t, u0_t;
+	tydf	short							s1_t;
+	tydf	unsd short						u1_t;
+	tydf	long long						s3_t;
+	tydf	unsd long long					u3_t;
+	tydf	decltype(sizeof(0))				uP_t;
+	tydf	decltype((sc_t*)0 - (sc_t*)0)	sP_t;
+	tydf	void*							uV_t;
+	tydf	float							f2_t;
+
+#if defined(LLC_ATMEL)
+	tydf	long							s2_t;
+	tydf	unsd long						u2_t;
+	tydf	long double						f3_t;
+#	if !defined(__SIZEOF_LONG_DOUBLE__) || (__SIZEOF_LONG_DOUBLE__ != (1 << 3))
+#		warning No native 8-byte floating-point type available; f3_t falls back to f3_t.
+#	endif
+#else
+	tydf	int								s2_t;
+	tydf	unsd int						u2_t;
+	tydf	double							f3_t;
+#endif
+
+	tplt<tpnm... T>	stct type_pack			{};
+	tplt<tpnm T>	stct type_tag			{ usng type = T; };
+	usng			type_pack_unsigned		= type_pack<u0_t, u1_t, u2_t, u3_t>;
+	usng			type_pack_integers		= type_pack<u0_t, u1_t, u2_t, u3_t, s0_t, s1_t, s2_t, s3_t>;
 
 //	tplt<size_t _size>
 //	sinx auto szof() nxpt {
@@ -53,12 +55,26 @@ namespace llc
 	: ::llc::u0_t(sizeof(type) & 0xFFU)											\
 	)
 #define bcof(type) (szof(type) * 8U)
-	
-	tplTsinx	T			printf_arg		(T value)			nxpt	{ rtrn value; }
-	tplTsinx	void*		printf_arg		(T * value)			nxpt	{ rtrn value; }
-	tplTsinx	cnst void*	printf_arg		(cnst T * value)	nxpt	{ rtrn value; }
-	sinx		sc_t*		printf_arg		(sc_t * value)		nxpt	{ rtrn value; }
-	sinx		sc_c*		printf_arg		(sc_c * value)		nxpt	{ rtrn value; }
+	tdcs		b8_t	b8_c;
+	tdcs		uc_t	uc_c;
+	tdcs		sc_t	sc_c;
+	tdcs		u0_t	u0_c;
+	tdcs		u1_t	u1_c;
+	tdcs		u2_t	u2_c;
+	tdcs		u3_t	u3_c;
+	tdcs		s0_t	s0_c;
+	tdcs		s1_t	s1_c;
+	tdcs		s2_t	s2_c;
+	tdcs		s3_t	s3_c;
+	tdcs		f2_t	f2_c;
+	tdcs		f3_t	f3_c;
+	tdcs		uP_t	uP_c;
+
+	tplTsinx	T			printf_arg	(T value)			nxpt	{ rtrn value; }
+	tplTsinx	void*		printf_arg	(T * value)			nxpt	{ rtrn value; }
+	tplTsinx	cnst void*	printf_arg	(cnst T * value)	nxpt	{ rtrn value; }
+	sinx		sc_c*		printf_arg	(sc_t * value)		nxpt	{ rtrn value; }
+	sinx		sc_c*		printf_arg	(sc_c * value)		nxpt	{ rtrn value; }
 
 #define tplN0u		tplt<::llc::u0_t N>
 #define tplN1u		tplt<::llc::u1_t N>
@@ -99,7 +115,6 @@ namespace llc
 #define tplTN2stxp	tplTN2	stxp
 #define tplTN2nsix	tplTN2	nsix
 #define tplTN2ndix	tplTN2	ndix
-
 #if defined(LLC_ANDROID) || defined(LLC_CLANG)
 #	pragma clang diagnostic push
 #	pragma clang diagnostic ignored "-Wtautological-constant-out-of-range-compare"
@@ -114,7 +129,7 @@ namespace llc
 #if defined(LLC_WINDOWS) && !defined(_WIN64) && !defined(WIN64)
 	tydf	long		refcount_t;
 #else
-	tydf	intptr_t	refcount_t;
+	tydf	sP_t		refcount_t;
 #endif
 	tdcs	refcount_t	refcount_c;
 	tdvl	refcount_t	refcount_vl;
@@ -148,76 +163,56 @@ namespace llc
 
 	tpl_tstct srcdst { tdfTTCnst(_t); T src, dst; }; 
 	tpl_tstct dstsrc { tdfTTCnst(_t); T dst, src; };
-	
-	tydf		s2_t	err_t;
-	tdcs		err_t	err_c;
 
-	tydf		s2_t	error_t;
-	tdcs		error_t	error_c;
+} // nmsp
 
-	tplTnsix	T		failed		(T errorCode)	nxpt	{ rtrn T((errorCode < 0) ? errorCode : 0);	}
-	tplTnsix	b8_t	not_failed	(T errorCode)	nxpt	{ rtrn false == failed(errorCode); }
-	tplTnsix	b8_t	succeeded	(T errorCode)	nxpt	{ rtrn false == failed(errorCode); }
-
-} // namespace
-#define LLC_USING_TYPEINT()				\
-	usng	::llc::b8_t, ::llc::b8_c 	\
-		,	::llc::uc_t, ::llc::uc_c 	\
-		,	::llc::sc_t, ::llc::sc_c 	\
-		,	::llc::u0_t, ::llc::u0_c 	\
-		,	::llc::u1_t, ::llc::u1_c 	\
-		,	::llc::u2_t, ::llc::u2_c 	\
-		,	::llc::u3_t, ::llc::u3_c 	\
-		,	::llc::s0_t, ::llc::s0_c 	\
-		,	::llc::s1_t, ::llc::s1_c 	\
-		,	::llc::s2_t, ::llc::s2_c 	\
-		,	::llc::s3_t, ::llc::s3_c 	\
-		,	::llc::f2_t, ::llc::f2_c 	\
-		,	::llc::f3_t, ::llc::f3_c 	\
-		,	::llc::uP_t, ::llc::uP_c	\
-		,	::llc::sP_t, ::llc::sP_c	\
-		,	::llc::uV_t, ::llc::uV_c
 #if !defined(LLC_ANDROID) && !defined(LLC_ESP32) && !defined(LLC_ARDUINO)
-#	define LLC_DEFAULT_OPERATOR_I(rightOperand, statement)	inln	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }
-#	define LLC_DEFAULT_OPERATOR_C(rightOperand, statement)	cxpr	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }
-#	define LLC_DEFAULT_OPERATOR_IC(rightOperand, statement)	inxp	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }
-#	define LLC_DEFAULT_OPERATOR_D(rightOperand, statement)	bool			oper==(cnst rightOperand & other) csnx { rtrn statement; }
+#	define LLC_DEFAULT_OPERATOR_I(rightOperand, statement)	inln	b8_t	oper==(cnst rightOperand & other) csnx { rtrn statement; }
+#	define LLC_DEFAULT_OPERATOR_C(rightOperand, statement)	cxpr	b8_t	oper==(cnst rightOperand & other) csnx { rtrn statement; }
+#	define LLC_DEFAULT_OPERATOR_IC(rightOperand, statement)	inxp	b8_t	oper==(cnst rightOperand & other) csnx { rtrn statement; }
+#	define LLC_DEFAULT_OPERATOR_D(rightOperand, statement)	b8_t			oper==(cnst rightOperand & other) csnx { rtrn statement; }
 #else
-#	define LLC_DEFAULT_OPERATOR_I(rightOperand, statement)	inln	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }	inln	bool	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vs doesn't support C++20
-#	define LLC_DEFAULT_OPERATOR_C(rightOperand, statement)	cxpr	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }	cxpr	bool	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vs doesn't support C++20
-#	define LLC_DEFAULT_OPERATOR_IC(rightOperand, statement)	inxp	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }	inxp	bool	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vs doesn't support C++20
-#	define LLC_DEFAULT_OPERATOR_D(rightOperand, statement)	bool			oper==(cnst rightOperand & other) csnx { rtrn statement; }			bool	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vs doesn't support C++20
+#	define LLC_DEFAULT_OPERATOR_I(rightOperand, statement)	inln	b8_t	oper==(cnst rightOperand & other) csnx { rtrn statement; }	inln	b8_t	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vstr_t doesn't support C++20
+#	define LLC_DEFAULT_OPERATOR_C(rightOperand, statement)	cxpr	b8_t	oper==(cnst rightOperand & other) csnx { rtrn statement; }	cxpr	b8_t	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vstr_t doesn't support C++20
+#	define LLC_DEFAULT_OPERATOR_IC(rightOperand, statement)	inxp	b8_t	oper==(cnst rightOperand & other) csnx { rtrn statement; }	inxp	b8_t	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vstr_t doesn't support C++20
+#	define LLC_DEFAULT_OPERATOR_D(rightOperand, statement)	b8_t			oper==(cnst rightOperand & other) csnx { rtrn statement; }			b8_t	oper!=(cnst rightOperand & other) csnx { rtrn !oper==(other); }	// I had to add this because Clang coming with vstr_t doesn't support C++20
 #endif // LLC_ANDROID
 
 #define LLC_DEFAULT_OPERATOR LLC_DEFAULT_OPERATOR_IC
 
-#ifdef LLC_ATMEL
-#	define LLC_FMT_F2		"f"
-#	define LLC_FMT_F3		"f"
-#	define LLC_FMT_S2		"li"
-#	define LLC_FMT_U2		"lu"
-#	define LLC_FMT_S3		"lli"
-#	define LLC_FMT_U3		"llu"
-#elif defined(LLC_WINDOWS) || (defined(LLC_ARDUINO) && (defined(LLC_ESP8266) || defined(LLC_ESP32)))
-#	define LLC_FMT_F2		"f"
-#	define LLC_FMT_F3		"f"
-#	define LLC_FMT_S2		"i"
-#	define LLC_FMT_U2		"u"
-#	define LLC_FMT_S3		"lli"
-#	define LLC_FMT_U3		"llu"
-#else
-#	define LLC_FMT_F2		"f"
-#	define LLC_FMT_F3		"f"
-#	define LLC_FMT_S2		"li"
-#	define LLC_FMT_U2		"lu"
-#	define LLC_FMT_S3		"lli"
-#	define LLC_FMT_U3		"llu"
-#endif
 #define LLC_FMT_SC		"c"
 #define LLC_FMT_S0		"i"
 #define LLC_FMT_U0		"u"
-#define LLC_FMT_S1		"i"
-#define LLC_FMT_U1		"u"
+#define LLC_FMT_X0		"X"
+#define LLC_FMT_S1		LLC_FMT_S0
+#define LLC_FMT_U1		LLC_FMT_U0
+#define LLC_FMT_X1		LLC_FMT_X0
+#ifdef LLC_ATMEL
+#	define LLC_FMT_F2		"f"
+#	define LLC_FMT_F3		"f"
+#	define LLC_FMT_S2		"l"		LLC_FMT_S0
+#	define LLC_FMT_U2		"l"		LLC_FMT_U0
+#	define LLC_FMT_S3		"ll"	LLC_FMT_S0
+#	define LLC_FMT_U3		"ll"	LLC_FMT_U0
+#	define LLC_FMT_X3		"ll"	LLC_FMT_X0
+#elif defined(LLC_WINDOWS) || (defined(LLC_ARDUINO) && (defined(LLC_ESP8266) || defined(LLC_ESP32)))
+#	define LLC_FMT_F2		"f"
+#	define LLC_FMT_F3		"f"
+#	define LLC_FMT_S2		LLC_FMT_S0
+#	define LLC_FMT_U2		LLC_FMT_U0
+#	define LLC_FMT_S3		"ll" LLC_FMT_S0
+#	define LLC_FMT_U3		"ll" LLC_FMT_U0
+#	define LLC_FMT_X3		"ll" LLC_FMT_X0
+#else
+#	define LLC_FMT_F2		"f"
+#	define LLC_FMT_F3		"f"
+#	define LLC_FMT_S2		"l" LLC_FMT_S0
+#	define LLC_FMT_U2		"l" LLC_FMT_U0
+#	define LLC_FMT_X2		"l" LLC_FMT_X0
+#	define LLC_FMT_S3		"ll" LLC_FMT_S0
+#	define LLC_FMT_U3		"ll" LLC_FMT_U0
+#	define LLC_FMT_X3		"ll" LLC_FMT_X0
+#endif
 //
 #define LLC_FMT_GT_F2	"%" LLC_FMT_F2 " > %" LLC_FMT_F2
 #define LLC_FMT_GT_F3	"%" LLC_FMT_F3 " > %" LLC_FMT_F3
@@ -265,4 +260,53 @@ namespace llc
 #define LLC_FMT_NE_S3	"%" LLC_FMT_S3 " != %" LLC_FMT_S3
 #define LLC_FMT_NE_U3	"%" LLC_FMT_U3 " != %" LLC_FMT_U3
 
+nmsp llc
+{
+
+	tydf		s2_t	err_t;
+	tdcs		err_t	err_c;
+
+	tplTnsix	T		failed		(T errorCode)	nxpt	{ rtrn T((errorCode < 0) ? errorCode : 0);	}
+	tplTnsix	b8_t	succeeded	(T errorCode)	nxpt	{ rtrn false == failed(errorCode); }
+} // namespace
+
+#ifndef if_fail
+#	define	if_fail(errVal)		if(::llc::failed(errVal))
+#endif
+#ifndef if_not_fail
+#	define	if_not_fail(errVal)	if_not(::llc::failed(errVal))
+#endif
+#ifndef if_zero
+#	define	if_zero(valueToTest)		if(0 == (valueToTest))
+#endif
+#ifndef if_nonzero
+#	define	if_nonzero(valueToTest)		if(0 != (valueToTest))
+#endif
+#ifndef if_failed
+#	define	if_failed			if_fail
+#endif
+#ifndef if_not_failed
+#	define	if_not_failed		if_not_fail
+#endif
+#ifndef if_sccs
+#	define	if_sccs(errVal)	if_not_failed(errVal)
+#endif
+
+#define LLC_USING_TYPEINT()				\
+	usng	::llc::b8_t, ::llc::b8_c	\
+		,	::llc::uc_t, ::llc::uc_c	\
+		,	::llc::sc_t, ::llc::sc_c	\
+		,	::llc::u0_t, ::llc::u0_c	\
+		,	::llc::u1_t, ::llc::u1_c	\
+		,	::llc::u2_t, ::llc::u2_c	\
+		,	::llc::u3_t, ::llc::u3_c	\
+		,	::llc::s0_t, ::llc::s0_c	\
+		,	::llc::s1_t, ::llc::s1_c	\
+		,	::llc::s2_t, ::llc::s2_c	\
+		,	::llc::s3_t, ::llc::s3_c	\
+		,	::llc::f2_t, ::llc::f2_c	\
+		,	::llc::f3_t, ::llc::f3_c	\
+		,	::llc::uP_t, ::llc::uP_c
+
 #endif // LLC_TYPEINT_H_23627
+

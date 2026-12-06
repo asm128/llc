@@ -135,7 +135,7 @@ sttc ::llc::err_t frameworkScaleControlsUpdate(::llc::SFramework & framework, ::
 	::llc::SFrameInfo							& frameInfo									= framework.FrameInfo;
 	::llc::STimer								& timer										= framework.Timer;
 	timer		.Frame();
-	frameInfo	.Frame(::llc::min(timer.LastTimeMicroseconds, (uint64_t)200000));
+	frameInfo	.Frame(::llc::min(timer.LastTimeMicroseconds, (u3_t)200000));
 	::llc::err_t				updateResult		= ::llc::windowUpdate(mainWindow);
 	if_true_fe(llc::failed(updateResult));
 	if_true_vi(1, mainWindow.Closed);

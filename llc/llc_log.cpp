@@ -33,25 +33,25 @@ stxp		int		LOG_PREFIX_BUFFER_SIZE	= 64;
 stxp		int		LOG_PREFIX_BUFFER_SIZE	= 256;
 #endif
 
-::llc::err_t			llc::debug_print_prefix				(s0_t severity, const char * path, ::llc::u2_t line, const char * function) {
+llc::err_t 		llc::debug_print_prefix				(s0_t severity, sc_c * path, ::llc::u2_t line, sc_c * function) {
 	stxp sc_c	STR_DEBUG_PREFIX[]					= "%i|%llu|%s(%" LLC_FMT_U2 "){%s}:";
-	char			formatted[::LOG_PREFIX_BUFFER_SIZE]	= {};
+	sc_t			formatted[::LOG_PREFIX_BUFFER_SIZE]	= {};
 	::llc::sprintf_s(formatted, STR_DEBUG_PREFIX, severity, ::llc::timeCurrentInMs(), path, line, function);
 	return log_print(formatted);
 }
 
 #if defined(LLC_WINDOWS)
-sttc	::llc::err_t	default_log_write		(const char * text, ::llc::u2_t textLen) 	{  u2_t iChar = 0; for(; iChar < textLen; ++iChar) { sc_c buf[2] = {text[iChar], 0}; OutputDebugStringA(buf); } return (::llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
-sttc	::llc::err_t	default_log_print		(const char * text)						{ OutputDebugStringA(text); return (::llc::err_t)fprintf(stderr, "%s", text); }
+sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen) 	{  u2_t iChar = 0; for(; iChar < textLen; ++iChar) { sc_c buf[2] = {text[iChar], 0}; OutputDebugStringA(buf); } return (::llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ OutputDebugStringA(text); return (::llc::err_t)fprintf(stderr, "%s", text); }
 #elif defined(LLC_ANDROID)
-sttc	::llc::err_t	default_log_write		(const char * text, ::llc::u2_t textLen)	{ LOGI("%.*s", (int)textLen, text); return textLen; }
-sttc	::llc::err_t	default_log_print		(const char * text)						{ LOGI("%s", text); return (::llc::err_t)strlen(text); }
+sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen)	{ LOGI("%.*s", (int)textLen, text); return textLen; }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ LOGI("%s", text); return (::llc::err_t)strlen(text); }
 #elif defined(LLC_ARDUINO)
-sttc	::llc::err_t	default_log_write		(const char * text, ::llc::u2_t textLen)	{ return Serial ? Serial.write(text, textLen) : textLen; }
-sttc	::llc::err_t	default_log_print		(const char * text)						{ return Serial ? Serial.print(text) : (::llc::err_t)strlen(text); }
+sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen)	{ return Serial ? Serial.write(text, textLen) : textLen; }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ return Serial ? Serial.print(text) : (::llc::err_t)strlen(text); }
 #else
-sttc	::llc::err_t	default_log_write		(const char * text, ::llc::u2_t textLen)	{ return (::llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
-sttc	::llc::err_t	default_log_print		(const char * text)						{ return (::llc::err_t)fprintf(stderr, "%s", text); }
+sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen)	{ return (::llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ return (::llc::err_t)fprintf(stderr, "%s", text); }
 #endif
 
 ::llc::log_write_t		llc_log_write					= default_log_write;
@@ -63,19 +63,15 @@ sttc	::llc::err_t	default_log_print		(const char * text)						{ return (::llc::e
 	return 0;
 }
 
-::llc::err_t			llc::log_print					(const char * text)						{ return (llc_log_print && text) ? ::llc_log_print(text) : 0; }
-::llc::err_t			llc::log_write					(const char * text, ::llc::u2_t textLen)	{ return (llc_log_write && text && textLen) ? ::llc_log_write(text, textLen) : 0; }
+llc::err_t 		llc::log_print					(sc_c * text)						{ return (llc_log_print && text) ? ::llc_log_print(text) : 0; }
+llc::err_t 		llc::log_write					(sc_c * text, ::llc::u2_t textLen)	{ return (llc_log_write && text && textLen) ? ::llc_log_write(text, textLen) : 0; }
 #ifdef LLC_LOG_ARDUINO_FLASHSTRINGHELPER
-::llc::err_t			llc::log_print_P				(const __FlashStringHelper * text)		{ return (Serial && text) ? (::llc::err_t)Serial.print(text) : 0; }
+llc::err_t 		llc::log_print_P				(cnst __FlashStringHelper * text)		{ return (Serial && text) ? (::llc::err_t)Serial.print(text) : 0; }
 #endif
 
-::llc::err_t			llc::setupDefaultLogCallbacks	()	{
-	::llc_log_print	= default_log_print;
-	::llc_log_write	= default_log_write;
-	return 0;
-}
+llc::err_t 		llc::setupDefaultLogCallbacks	()	{ return setupLogCallbacks(default_log_print, default_log_write); }
 
-::llc::err_t			llc::setupLogCallbacks
+llc::err_t 		llc::setupLogCallbacks
 	( llc::log_print_t	funcLogPrint
 	, llc::log_write_t	funcLogWrite
 	) {
@@ -138,7 +134,7 @@ sttc	::llc::err_t	default_log_print		(const char * text)						{ return (::llc::e
 
 #ifndef LLC_ARDUINO
 
-sttc	::llc::err_t	getSystemErrorAsString			(const uint64_t lastError, char* buffer, ::llc::u2_t bufferSize)			{	// Get the error message, if any.
+sttc	llc::err_t getSystemErrorAsString			(cnst u3_t lastError, sc_t* buffer, ::llc::u2_t bufferSize)			{	// Get the error message, if any.
 #ifdef LLC_WINDOWS
 	if_true_fe(0 == buffer);
 	return lastError
@@ -150,38 +146,38 @@ sttc	::llc::err_t	getSystemErrorAsString			(const uint64_t lastError, char* buff
 #endif
 }
 
-void					llc::_llc_print_system_errors	(const char* prefix, ::llc::u2_t prefixLen)								{
-	char								bufferError[256]				= {};
+void					llc::_llc_print_system_errors	(sc_c* prefix, u2_t prefixLen)								{
+	sc_t								bufferError[256]				= {};
 #ifdef LLC_WINDOWS
-	int64_t								lastSystemError					= ::GetLastError() & 0xFFFFFFFFFFFFFFFFLL;
+	s3_t								lastSystemError					= ::GetLastError() & 0xFFFFFFFFFFFFFFFFLL;
 #else
-	int64_t								lastSystemError					= -1;
+	s3_t								lastSystemError					= -1;
 #endif
 	if(lastSystemError) {
 		log_write("\n", 1);
-		::llc::err_t						stringLength					= ::getSystemErrorAsString((uint64_t)lastSystemError, bufferError, ::llc::size(bufferError));
+		err_t 					stringLength					= ::getSystemErrorAsString((u3_t)lastSystemError, bufferError, size(bufferError));
 		log_write(prefix, prefixLen);
-		log_write(bufferError, (::llc::u2_t)stringLength);
+		log_write(bufferError, (u2_t)stringLength);
 		log_write("\n", 1);
 	}
 	lastSystemError					= errno;
 	if(lastSystemError) {
 		log_write("\n", 1);
 #ifdef LLC_WINDOWS
-		::strerror_s(bufferError, (int32_t)lastSystemError);
+		::strerror_s(bufferError, (s2_t)lastSystemError);
 		{
 #else
-		const char * serr = ::strerror((int32_t)lastSystemError);
+		sc_c * serr = ::strerror((s2_t)lastSystemError);
 		if(serr) {
 			strcpy_s(bufferError, serr);
 #endif
-			char		bufferError2[256]	= {};
+			sc_t		bufferError2[256]	= {};
 #ifdef LLC_WINDOWS
-			cnst ::llc::err_t formattedLength	= ::llc::sprintf_s(bufferError2, "Last system error: 0x%llX '%s'.", lastSystemError, bufferError);
+			cnst err_t formattedLength	= ::llc::sprintf_s(bufferError2, "Last system error: 0x%llX '%s'.", lastSystemError, bufferError);
 #else
-			cnst ::llc::err_t formattedLength	= ::llc::sprintf_s(bufferError2, "Last system error: 0x%llX '%s'.", (unsigned long long)lastSystemError, bufferError);
+			cnst err_t formattedLength	= ::llc::sprintf_s(bufferError2, "Last system error: 0x%llX '%s'.", (unsigned long long)lastSystemError, bufferError);
 #endif
-			cnst u2_t	stringLength		= 0 < formattedLength ? ::llc::min((u2_t)formattedLength, ::llc::size(bufferError2) - 1) : 0;
+			u2_c	stringLength		= 0 < formattedLength ? min((u2_t)formattedLength, size(bufferError2) - 1) : 0;
 			log_write(prefix, prefixLen);
 			log_write(bufferError2, stringLength);
 			log_write("\n", 1);

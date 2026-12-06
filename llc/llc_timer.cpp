@@ -39,7 +39,7 @@ double			llc::STimer::Frame		()				noexcept				{
 	int64_t				currentTimeStamp		= osKernelGetTickCount();
 #	endif // LLC_WINDOWS
 	LastTimeSeconds			= (currentTimeStamp - PrevTimeStamp) * SecondsPerCount;
-	LastTimeMicroseconds	= uint64_t((currentTimeStamp - PrevTimeStamp) * MicrosecondsPerCount);
+	LastTimeMicroseconds	= u3_t((currentTimeStamp - PrevTimeStamp) * MicrosecondsPerCount);
 	PrevTimeStamp			= currentTimeStamp;
 	return LastTimeSeconds;
 #else // !(LLC_WINDOWS || LLC_CMSIS) 

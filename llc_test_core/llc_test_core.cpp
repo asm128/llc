@@ -80,6 +80,7 @@ sttc ::llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues) {
 		, LLC_TEST_SUITE(keyval)
 		, LLC_TEST_SUITE(label)
 		, LLC_TEST_SUITE(linear_map)
+		, LLC_TEST_SUITE(math_reader)
 		, LLC_TEST_SUITE(xml)
 		, LLC_TEST_SUITE(msbuild_xml)
 		, LLC_TEST_SUITE(path)

@@ -56,35 +56,35 @@ namespace llc
 	stxp		err_c	ESP_HW_CRYPTO_BASE             = -0xc000;
 	stxp		err_c	ESP_MEMPROT_BASE               = -0xd000;
 } // nameespace
-
-#ifndef if_fail
-#	define	if_fail(errVal)		if(::llc::failed(errVal))
-#endif
-#ifndef if_not_fail
-#	define	if_not_fail(errVal)	if_not(::llc::failed(errVal))
-#endif
-#ifndef if_zero
-#	define	if_zero(valueToTest)		if(0 == (valueToTest))
-#endif
-#ifndef if_nonzero
-#	define	if_nonzero(valueToTest)		if(0 != (valueToTest))
-#endif
-#ifndef if_failed
-#	define	if_failed			if_fail
-#endif
-#ifndef if_not_failed
-#	define	if_not_failed		if_not_fail
-#endif
-#ifndef if_sccs
-#	define	if_sccs(errVal)	if_not_failed(errVal)
-#endif
-
-#ifdef LLC_ESP32
-#	define LLC_CRASH()	do { ::llc::u3_t * _tasdas = 0; for(::llc::u2_t i = 0; i < 0xFFFFFFFF; ++i) { for(::llc::u2_t j = 0; j < 1000; ++j) delay(1); log_print("I had to do something with this.\n"); } } while(0)	// No throw? Just crash.
-#elif defined(LLC_ARDUINO) 
-#	define LLC_CRASH()	do { ::llc::u3_t * _tasdas = 0; for(::llc::u2_t i = 0; i < 0xFFFFFFFF; ++i) { for(::llc::u2_t j = 0; j < 1000; ++j) delay(1); log_print_F("I had to do something with this.\n"); } } while(0)	// No throw? Just crash.
-#else
-#	define LLC_CRASH()	do { ::llc::u3_t * _tasdas = 0; for(::llc::u2_t i = 0; i < 0xFFFFFFFF; ++i) _tasdas[i] = 0xFFFFFFFF00000000ULL; } while(0)	// No throw? Just crash.
-#endif
+//
+//#ifndef if_fail
+//#	define	if_fail(errVal)		if(::llc::failed(errVal))
+//#endif
+//#ifndef if_not_fail
+//#	define	if_not_fail(errVal)	if_not(::llc::failed(errVal))
+//#endif
+//#ifndef if_zero
+//#	define	if_zero(valueToTest)		if(0 == (valueToTest))
+//#endif
+//#ifndef if_nonzero
+//#	define	if_nonzero(valueToTest)		if(0 != (valueToTest))
+//#endif
+//#ifndef if_failed
+//#	define	if_failed			if_fail
+//#endif
+//#ifndef if_not_failed
+//#	define	if_not_failed		if_not_fail
+//#endif
+//#ifndef if_sccs
+//#	define	if_sccs(errVal)	if_not_failed(errVal)
+//#endif
+//
+//#ifdef LLC_ESP32
+//#	define LLC_CRASH()	do { ::llc::u3_t * _tasdas = 0; for(::llc::u2_t i = 0; i < 0xFFFFFFFF; ++i) { for(::llc::u2_t j = 0; j < 1000; ++j) delay(1); log_print("I had to do something with this.\n"); } } while(0)	// No throw? Just crash.
+//#elif defined(LLC_ARDUINO) 
+//#	define LLC_CRASH()	do { ::llc::u3_t * _tasdas = 0; for(::llc::u2_t i = 0; i < 0xFFFFFFFF; ++i) { for(::llc::u2_t j = 0; j < 1000; ++j) delay(1); log_print_F("I had to do something with this.\n"); } } while(0)	// No throw? Just crash.
+//#else
+//#	define LLC_CRASH()	do { ::llc::u3_t * _tasdas = 0; for(::llc::u2_t i = 0; i < 0xFFFFFFFF; ++i) _tasdas[i] = 0xFFFFFFFF00000000ULL; } while(0)	// No throw? Just crash.
+//#endif
 
 #endif // LLC_ERROR_H_23627

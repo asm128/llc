@@ -177,7 +177,7 @@ sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results
                     const int32_t			indexOfResolvedSubExpression	= ::evaluateExpression(results, readerExpression, childToSolve.ObjectIndex, inputJSON, lastResult.IndexRootJSONNode, viewOfExpressionResult, options);
                     if_true_fef(-1 == indexOfResolvedSubExpression, "Failed to solve expression: %s.", ::llc::string(currentExpressionView).begin());
                     if_true_fef(indexOfResolvedSubExpression >= 0 && inputJSON.Reader.Token[indexOfResolvedSubExpression].Type != ::llc::JSON_TYPE_INTEGER, "Arrays can only be accessed by index with a json integer. Type found: %s.",::llc::get_value_label(inputJSON.Reader.Token[indexOfResolvedSubExpression].Type).begin());
-                    uint64_t				numberRead						= 0;
+                    u3_t				numberRead						= 0;
                     if_fail_fe(llc::parseIntegerDecimal(viewOfExpressionResult, numberRead));
                     if(currentType == ::llc::JSON_TYPE_STRING) {
                         if_true_fef(numberRead >= currentView.size(), "String index out of range: %" LLC_FMT_U3 ". String size: %u.", numberRead, currentView.size());

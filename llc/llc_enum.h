@@ -122,7 +122,7 @@ namespace llc
                     index					= (int32_t)i;
                     return 0;
                 }
-            enum_printf("Enumeration value not found! Value: 0x%llX.", (uint64_t)value);
+            enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             return index					= -1;
         }
         int32_t				get_value_index			(const T & value)				const			{
@@ -130,7 +130,7 @@ namespace llc
                 if(value == Values[i])
                     return (int32_t)i;
             }
-            enum_printf("Enumeration value not found! Value: %llX.", (uint64_t)value);
+            enum_printf("Enumeration value not found! Value: %llX.", (u3_t)value);
             return -1;
         }
         err_t				get_value_label			(const T & value, vcst_t & name)	const			{
@@ -139,7 +139,7 @@ namespace llc
                     name				= Names[i];
                     return 0;
                 }
-            enum_printf("Enumeration value not found! Value: 0x%llX.", (uint64_t)value);
+            enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             name				= UNRESOLVED_ENUM_LABEL_STR;
             return -1;
         }
@@ -149,7 +149,7 @@ namespace llc
                     name				= Descriptions[i];
                     return 0;
                 }
-            enum_printf("Enumeration value not found! Value: 0x%llX.", (uint64_t)value);
+            enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             name				= UNRESOLVED_ENUM_LABEL_STR;
             return -1;
         }
@@ -158,7 +158,7 @@ namespace llc
                 if(value == Values[i])
                     return Names[i];
             }
-            enum_printf("Enumeration value not found! Value: 0x%llX.", (uint64_t)value);
+            enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             return UNRESOLVED_ENUM_LABEL_STR;
         }
         vcst_t	get_value_desc			(const T & value)				const			{
@@ -166,14 +166,14 @@ namespace llc
                 if(value == Values[i])
                     return Descriptions[i];
             }
-            enum_printf("Enumeration value not found! Value: 0x%llX.", (uint64_t)value);
+            enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             return UNRESOLVED_ENUM_LABEL_STR;
         }
         err_t				add_value				(const T & value, vcst_t name, vcst_t title, vcst_t description)	{
             for(::llc::u2_t i=0, count = Names.size(); i < count; ++i)
                 if(Names[i] == name) {
                     if_true_fef(Values[i] != value, "Enumeration name already has another value! Type:'%.*s'. Name:'%.*s'. Previous:0x%llX. New:0x%llX."
-                        , (int)Name.size(), Name.begin(), (int)name.size(), name.begin(), (uint64_t)Values[i], (uint64_t)value
+                        , (int)Name.size(), Name.begin(), (int)name.size(), name.begin(), (u3_t)Values[i], (u3_t)value
                         );
                     return -1;
                 }
@@ -185,7 +185,7 @@ namespace llc
             verbose_printf("Added new value to enumeration definition. Enum name: %.*s. Index: %.02u, Value: 0x%llX. Value name: %.*s."
                 , (int)Name.size(), Name.begin()
                 , (::llc::u2_t)newIndex
-                , (uint64_t)value
+                , (u3_t)value
                 , (int)name.size(), name.begin()
                 );
             return newIndex;
@@ -194,7 +194,7 @@ namespace llc
             for(::llc::u2_t i=0, count = Names.size(); i < count; ++i) {
                 if_true_fef(name == Names[i], "Enumeration value already defined! Type: '%.*s'. Value: 0x%llX. Previous name: %.*s. New name: %.*s. Second definition ignored..."
                     , (int)Name		.size(), Name		.begin()
-                    , (uint64_t)Values[i]
+                    , (u3_t)Values[i]
                     , (int)Names[i]	.size(), Names[i]	.begin()
                     , (int)name		.size(), name		.begin()
                     );
@@ -208,7 +208,7 @@ namespace llc
             if_fail_fe(Names.push_back(name));
             if_fail_fe(Titles.push_back(title));
             if_fail_fe(Descriptions.push_back(description));
-            verbose_printf("Added new value to enumeration definition. Enum name: %.*s. Index: %.02u, Value: 0x%llX. Value name: %.*s.", (int)Name.size(), Name.begin(), (::llc::u2_t)newIndex, (uint64_t)value, (int)name.size(), name.begin());
+            verbose_printf("Added new value to enumeration definition. Enum name: %.*s. Index: %.02u, Value: 0x%llX. Value name: %.*s.", (int)Name.size(), Name.begin(), (::llc::u2_t)newIndex, (u3_t)value, (int)name.size(), name.begin());
             return newIndex;
         }
     };
@@ -383,7 +383,7 @@ namespace llc
                 if(value == Values[i].Value)																						\
                     return Values[i].Name;																							\
             }																														\
-            enum_printf("Enumeration value not found! Value: 0x%llX.", (uint64_t)value);											\
+            enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);											\
             return ::llc::UNRESOLVED_ENUM_LABEL_STR;																				\
         }																															\
         stxp 	::llc::SLLCEnumValue<IntType> 	Values	[]	= {
