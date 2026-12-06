@@ -5,6 +5,7 @@
 #include "llc_test_core.h"
 
 #include <utility>
+usns llc;
 
 GDEFINE_ENUM_TYPE(ARRAY_POD_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ARRAY_POD_TEST_RESULT, OK						, 0, "All array_pod<> tests passed.");

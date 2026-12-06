@@ -2,6 +2,7 @@
 #include "llc_log.h"
 
 #include "llc_test_core.h"
+usns llc;
 
 GDEFINE_ENUM_TYPE(ARGS_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ARGS_TEST_RESULT, PARSE_RESULT		, 0, "argsParse() returned an unexpected argument count.");

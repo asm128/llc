@@ -1,5 +1,6 @@
 #include "llc_test_core.h"
 #include "llc_apod_serialize.h"
+usns llc;
 
 GDEFINE_ENUM_TYPE(APOD_SERIALIZE_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, PACKED_ROUNDTRIP, 1, "Packed integer save/load did not preserve the value and cursor.");

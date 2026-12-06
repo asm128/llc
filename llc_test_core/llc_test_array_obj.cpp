@@ -3,6 +3,7 @@
 #include "llc_test_core.h"
 
 #include <utility>
+usns llc;
 
 GDEFINE_ENUM_TYPE(ARRAY_OBJ_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ARRAY_OBJ_TEST_RESULT, EMPLACE_INDEX	, 0, "array_obj<>::emplace_back() did not return the appended element index.");

@@ -1,6 +1,7 @@
 #include "llc_block.h"
 
 #include "llc_test_core.h"
+usns llc;
 
 GDEFINE_ENUM_TYPE(BLOCK_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(BLOCK_TEST_RESULT, OK					,  0, "All block-address tests passed.");

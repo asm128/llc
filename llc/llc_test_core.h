@@ -227,4 +227,5 @@ sttc err_t testSuiteRun(ATestError & results, STestRunReport & run, view<cnst vc
 
 #define LLC_TEST_SUITE(funcSuite) ::llc::testSuite(test_##funcSuite, #funcSuite, #funcSuite)
 
+
 #endif // LLC_TEST_CORE_H
