@@ -4,6 +4,8 @@
 // Tip: Hold Left ALT + SHIFT while tapping or holding the arrow keys in order to select multiple columns and write on them at once.
 //		Also useful for copy & paste operations in which you need to copy a bunch of variable or function names and you can't afford the time of copying them one by one.
 #include "llc_framework.h"
+#include "llc_framework_module.h"
+#include "llc_mutex.h"
 //#include "llc_safe.h"
 #include "llc_apod_serialize.h"
 
@@ -25,31 +27,31 @@
 #	include <unistd.h>
 #endif
 
-using ::llc::sc_t;
+usns llc;
 
-sttc	::llc::err_t	updateDPI									(::llc::SFramework & framework)													{
+sttc	llc::err_t	updateDPI									(SFramework & framework)													{
 #if defined(LLC_WINDOWS)
 	if(0 != framework.RootWindow.PlatformDetail.WindowHandle) {
-		RECT			rcWindow									= {};
+		RECT			rcWindow		= {};
 		::GetWindowRect(framework.RootWindow.PlatformDetail.WindowHandle, &rcWindow);
-		POINT			point										= {rcWindow.left + 8, rcWindow.top};
-		::llc::n2<uint32_t>																	dpi											= {96, 96};
+		POINT			point			= {rcWindow.left + 8, rcWindow.top};
+		n2u2_t			dpi				= {96, 96};
 #define LLC_WINDOWS7_COMPAT
 #if defined(LLC_WINDOWS7_COMPAT)
-		cnst ::llc::n2f3_t dpiScale = {dpi.x / 96.0, dpi.y / 96.0};
+		llc::n2f3_c dpiScale = {dpi.x / 96.0, dpi.y / 96.0};
 		if(framework.PlatformDetail.DPI != dpiScale) {
-			framework.PlatformDetail.DPI = dpiScale;
+			framework.PlatformDetail.DPI	= dpiScale;
 			if(false == framework.Settings.GUIZoom)
-				framework.GUI->Zoom.DPI = dpiScale;
+				framework.GUI->Zoom.DPI			= dpiScale;
 		}
 #else
-		HMONITOR				hMonitor									= ::MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST);
-		HRESULT			hr											= ::GetDpiForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &dpi.x, &dpi.y);
-		cnst ::llc::n2f3_t dpiScale = {dpi.x / 96.0, dpi.y / 96.0};
+		HMONITOR		hMonitor		= ::MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST);
+		HRESULT			hr				= ::GetDpiForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &dpi.x, &dpi.y);
+		llc::n2f3_c		dpiScale		= {dpi.x / 96.0, dpi.y / 96.0};
 		if(0 == hr && framework.PlatformDetail.DPI != dpiScale) {
-			framework.PlatformDetail.DPI = dpiScale;
+			framework.PlatformDetail.DPI	= dpiScale;
 			if(false == framework.Settings.GUIZoom)
-				framework.GUI->Zoom.DPI = dpiScale;
+				framework.GUI->Zoom.DPI			= dpiScale;
 		}
 #endif
 	}
@@ -57,7 +59,7 @@ sttc	::llc::err_t	updateDPI									(::llc::SFramework & framework)													
 	return 0;
 }
 sttc ::llc::err_t frameworkScaleControlsSetup(::llc::SFramework & framework, ::llc::SGUI & gui) {
-	if(false == ::llc::controlInvalid(gui, framework.SliderZoom.IdRoot) && false == ::llc::controlInvalid(gui, framework.SliderDPI.IdRoot))
+	if(false == ::llc::controlInvalid(gui.Controls, framework.SliderZoom.IdRoot) && false == ::llc::controlInvalid(gui.Controls, framework.SliderDPI.IdRoot))
 		rtrn 0;
 
 	framework.SliderZoom = {};
@@ -66,8 +68,7 @@ sttc ::llc::err_t frameworkScaleControlsSetup(::llc::SFramework & framework, ::l
 	gui.Controls.Draw[framework.SliderZoom.IdRoot ].UseNewPalettes = true;
 	gui.Controls.Draw[framework.SliderZoom.IdThumb].UseNewPalettes = true;
 	gui.Controls.Placement[framework.SliderZoom.IdRoot].Align = ::llc::ALIGN_BOTTOM_RIGHT;
-	if_fail_fe(::llc::controlTextSet(gui, framework.SliderZoom.IdRoot, "ZOOM %"));
-	if_fail_fe(::llc::controlMetricsInvalidate(gui, framework.SliderZoom.IdRoot));
+	if_fail_fe(::llc::controlTextSet(gui.Controls, framework.SliderZoom.IdRoot, "ZOOM %"));
 
 	framework.SliderDPI = {};
 	framework.SliderDPI.ValueLimits = framework.SliderZoom.ValueLimits;
@@ -75,22 +76,22 @@ sttc ::llc::err_t frameworkScaleControlsSetup(::llc::SFramework & framework, ::l
 	gui.Controls.Draw[framework.SliderDPI.IdRoot ].UseNewPalettes = true;
 	gui.Controls.Draw[framework.SliderDPI.IdThumb].UseNewPalettes = true;
 	gui.Controls.Placement[framework.SliderDPI.IdRoot].Align = ::llc::ALIGN_BOTTOM_RIGHT;
-	if_fail_fe(::llc::controlTextSet(gui, framework.SliderDPI.IdRoot, "DPI %"));
-	rtrn ::llc::controlMetricsInvalidate(gui, framework.SliderDPI.IdRoot);
+	if_fail_fe(::llc::controlTextSet(gui.Controls, framework.SliderDPI.IdRoot, "DPI %"));
+	rtrn 0;
 }
 
 sttc ::llc::err_t frameworkScaleControlsUpdate(::llc::SFramework & framework, ::llc::SGUI & gui, cnst ::llc::SInput & input) {
 	if(false == framework.Settings.GUIZoom) {
 		gui.Zoom.DPI = framework.PlatformDetail.DPI;
-		if(false == ::llc::controlInvalid(gui, framework.SliderZoom.IdRoot))
+		if(false == ::llc::controlInvalid(gui.Controls, framework.SliderZoom.IdRoot))
 			gui.Controls.SetHidden(framework.SliderZoom.IdRoot, true);
-		if(false == ::llc::controlInvalid(gui, framework.SliderDPI.IdRoot))
+		if(false == ::llc::controlInvalid(gui.Controls, framework.SliderDPI.IdRoot))
 			gui.Controls.SetHidden(framework.SliderDPI.IdRoot, true);
 		rtrn 0;
 	}
 	if_fail_fe(::frameworkScaleControlsSetup(framework, gui));
-	gui.Controls.SetHidden(framework.SliderZoom.IdRoot, false);
-	gui.Controls.SetHidden(framework.SliderDPI.IdRoot, false);
+	//gui.Controls.SetHidden(framework.SliderZoom.IdRoot, false);
+	//gui.Controls.SetHidden(framework.SliderDPI.IdRoot, false);
 
 	cnst ::llc::s3_t zoomPercent = (::llc::s3_t)(gui.Zoom.ZoomLevel * 100);
 	if(zoomPercent != framework.SliderZoom.ValueCurrent)
@@ -108,15 +109,15 @@ sttc ::llc::err_t frameworkScaleControlsUpdate(::llc::SFramework & framework, ::
 	gui.Zoom.DPI = framework.PlatformDetail.DPI * (framework.SliderDPI.ValueCurrent * .01);
 	rtrn 0;
 }
-llc::err_t   llc::updateFramework						(::llc::SFramework& framework)													{
+llc::err_t 		llc::updateFramework						(SFramework& framework)													{
 	if(0 == framework.GUI.get_ref())
 		framework.GUI.create();
-	::llc::SWindow				& mainWindow								= framework.RootWindow;
-	::llc::SInput				& input										= *mainWindow.Input;
+	SWindow				& mainWindow								= framework.RootWindow;
+	SInput				& input										= *mainWindow.Input;
 	input.KeyboardPrevious	= input.KeyboardCurrent;
 	input.MousePrevious		= input.MouseCurrent;
 	input.MouseCurrent.Deltas	= {};
-	for(uint32_t iJoy = 0; iJoy < input.JoystickCurrent.size(); ++iJoy) {
+	for(u2_t iJoy = 0; iJoy < input.JoystickCurrent.size(); ++iJoy) {
 		input.JoystickCurrent[iJoy].Deltas	= {};
 		//XINPUT_STATE xistate = {};
 		//HRESULT err = XInputGetState(iJoy, &xistate);
@@ -132,39 +133,58 @@ llc::err_t   llc::updateFramework						(::llc::SFramework& framework)											
 		//}
 	}
 
-	::llc::SFrameInfo							& frameInfo									= framework.FrameInfo;
-	::llc::STimer								& timer										= framework.Timer;
+	SFrameInfo							& frameInfo									= framework.FrameInfo;
+	STimer								& timer										= framework.Timer;
 	timer		.Frame();
-	frameInfo	.Frame(::llc::min(timer.LastTimeMicroseconds, (u3_t)200000));
-	::llc::err_t				updateResult		= ::llc::windowUpdate(mainWindow);
-	if_true_fe(llc::failed(updateResult));
+	frameInfo	.Frame(min(timer.LastTimeMicroseconds, (u3_t)200000));
+	err_t 			updateResult;
+	if_true_fe(failed(updateResult = windowUpdate(mainWindow)));
 	if_true_vi(1, mainWindow.Closed);
 	if_true_vi(1, 1 == updateResult);
-	::llc::pobj<::llc::SWindow::TOffscreen>	offscreen	= framework.RootWindow.BackBuffer;
+	pobj<SWindow::TOffscreen>	offscreen	= framework.RootWindow.BackBuffer;
 #if defined(LLC_WINDOWS)
 	if(mainWindow.PlatformDetail.WindowHandle) {
 #endif
 		if(offscreen && offscreen->Color.Texels.size())
-			if_true_e(llc::failed(::llc::windowPresentTarget(mainWindow, offscreen->Color.View)));
+			if_fail_e(windowPresentTarget(mainWindow, offscreen->Color.View)));
 #if defined(LLC_WINDOWS)
 	}
 #endif
-	::llc::SGUI						& gui				= *framework.GUI;
+	SGUI						& gui				= *framework.GUI;
 	{
 		::std::lock_guard				lock										(framework.LockGUI);
-		::llc::guiProcessInput(gui, *mainWindow.Input, mainWindow.EventQueue);
+		guiProcessInput(gui, *mainWindow.Input, mainWindow.EventQueue);
+	}
+	for(u2_t iEvent = 0; iEvent < gui.Controls.EventQueue.size(); ++iEvent) {
+		cnst pobj<SEventSystem> & event = gui.Controls.EventQueue[iEvent];
+		if(0 == event.get_ref() || SYSTEM_EVENT_Framework != event->Type)
+			continue;
+		SEView<APPLICATION_STATE> state = {};
+		if_fail_fe(event->ExtractChild(state));
+		if_true_vi(state.Type, APPLICATION_STATE_NORMAL != state.Type);
 	}
 
-	if_fail_fe(::updateDPI(framework));
-	if_fail_fe(::frameworkScaleControlsUpdate(framework, gui, input));
-	if(gui.LastSize != mainWindow.Size || gui.LastZoom != gui.Zoom) {
-		for(::llc::u2_t iOutdated = 0; iOutdated < gui.Controls.States.size(); ++iOutdated)
-			gui.Controls.SetUpdated((::llc::cid_t)iOutdated, false);
+	if(framework.Settings.GUIZoom) {
+		if(mainWindow.Input->MouseCurrent.Deltas.z) {
+			lock_guard				lock										(framework.LockGUI);
+			if(mainWindow.Input->MouseCurrent.Deltas.z > 0) {
+				if(gui.Zoom.ZoomLevel > 1)
+					++gui.Zoom.ZoomLevel;
+				else
+					gui.Zoom.ZoomLevel		*= 2;
+			}
+			else {
+				if(gui.Zoom.ZoomLevel > 1)
+					--gui.Zoom.ZoomLevel;
+				else
+					gui.Zoom.ZoomLevel		*= .5;
+			}
+			guiUpdateMetrics(gui, framework.RootWindow.Size, true);
+		}
 	}
-	{
-		::std::lock_guard lock(framework.LockGUI);
-		return ::llc::guiUpdateMetrics(gui, mainWindow.Size, false);
-	}
+	if_fail_e(::updateDPI(framework));
+	if_fail_fe(guiUpdateMetrics(gui, framework.RootWindow.Size, false));
+	rtrn 0;
 }
 
 #if defined(LLC_WINDOWS)
@@ -172,53 +192,50 @@ llc::err_t   llc::updateFramework						(::llc::SFramework& framework)											
 
 sttc	::RECT			minClientRect			= {100, 100, 100 + 320, 100 + 200};
 
-sttc	::llc::u0_t	win32ScanCode			(LPARAM lParam) {
-	return (::llc::u0_t)((lParam >> 16) & 0xFF);
+sttc	u0_t		win32ScanCode			(LPARAM lParam) {
+	return (u0_t)((lParam >> 16) & 0xFF);
 }
 
-sttc	::llc::u0_t	win32SystemKey			(WPARAM wParam, LPARAM lParam) {
-	const ::llc::u0_t	scanCode				= ::win32ScanCode(lParam);
+sttc	u0_t		win32SystemKey			(WPARAM wParam, LPARAM lParam) {
+	cnst u0_t		scanCode				= ::win32ScanCode(lParam);
 	switch(wParam) {
-	default			: return (::llc::u0_t)wParam;
-	case VK_SHIFT	: return (::llc::u0_t)::MapVirtualKeyExW(scanCode, MAPVK_VSC_TO_VK_EX, ::GetKeyboardLayout(0));
+	default			: return (u0_t)wParam;
+	case VK_SHIFT	: return (u0_t)::MapVirtualKeyExW(scanCode, MAPVK_VSC_TO_VK_EX, ::GetKeyboardLayout(0));
 	case VK_CONTROL	: return lParam & (1 << 24) ? VK_RCONTROL : VK_LCONTROL;
 	case VK_MENU		: return lParam & (1 << 24) ? VK_RMENU : VK_LMENU;
 	}
 }
-
-sttc	::llc::u2_t	win32TextCodePoint		(::llc::SWindowPlatformDetail & detail, ::llc::u1_t codeUnit) {
+sttc	u2_t		win32TextCodePoint		(SWindowPlatformDetail & detail, u1_t codeUnit) {
 	if(codeUnit >= 0xD800 && codeUnit <= 0xDBFF) {
 		detail.PendingHighSurrogate = codeUnit;
 		return 0;
 	}
 	if(codeUnit >= 0xDC00 && codeUnit <= 0xDFFF) {
-		const ::llc::u1_t highSurrogate = detail.PendingHighSurrogate;
+		u1_c	highSurrogate			= detail.PendingHighSurrogate;
 		detail.PendingHighSurrogate = 0;
 		return highSurrogate >= 0xD800 && highSurrogate <= 0xDBFF
-			? 0x10000 + (((::llc::u2_t)highSurrogate - 0xD800) << 10) + ((::llc::u2_t)codeUnit - 0xDC00)
+			? 0x10000 + (((u2_t)highSurrogate - 0xD800) << 10) + ((u2_t)codeUnit - 0xDC00)
 			: 0;
 	}
 	detail.PendingHighSurrogate = 0;
 	return codeUnit;
 }
-
-sttc	::llc::err_t	win32EnqueueText		(::llc::SWindow & window, ::llc::u2_t codePoint) {
+sttc	llc::err_t	win32EnqueueText		(SWindow & window, u2_t codePoint) {
 	if(0 == codePoint)
 		return 0;
-	return ::llc::eventEnqueueTextChar(window.EventQueue, codePoint);
+	return eventEnqueueTextChar(window.EventQueue, codePoint);
 }
-
-sttc	::llc::err_t	win32EnqueueKey			(::llc::SWindow & window, UINT message, WPARAM wParam, LPARAM lParam) {
-	const ::llc::b8_t pressed = WM_KEYDOWN == message || WM_SYSKEYDOWN == message;
-	const ::llc::u0_t keyCode = ::win32SystemKey(wParam, lParam);
-	const ::llc::u2_t time = (::llc::u2_t)::GetMessageTime();
-	if_fail_fe(::llc::inputKeyboardStateSet(*window.Input, keyCode, pressed, 0, time * .001f));
+sttc	llc::err_t	win32EnqueueKey			(SWindow & window, UINT message, WPARAM wParam, LPARAM lParam) {
+	b8_c		pressed					= WM_KEYDOWN == message || WM_SYSKEYDOWN == message;
+	cnst u0_t		keyCode					= ::win32SystemKey(wParam, lParam);
+	u2_c		time						= (u2_t)::GetMessageTime();
+	if_fail_fe(inputKeyboardStateSet(*window.Input, keyCode, pressed, 0, time * .001f));
 	switch(message) {
 	default				: return -1;
-	case WM_KEYDOWN		: return ::llc::eventEnqueueKeyboardDown	(window.EventQueue, keyCode);
-	case WM_KEYUP		: return ::llc::eventEnqueueKeyboardUp		(window.EventQueue, keyCode);
-	case WM_SYSKEYDOWN	: return ::llc::eventEnqueueKeyboardSysDown(window.EventQueue, keyCode);
-	case WM_SYSKEYUP	: return ::llc::eventEnqueueKeyboardSysUp	(window.EventQueue, keyCode);
+	case WM_KEYDOWN		: return eventEnqueueKeyboardDown	(window.EventQueue, keyCode);
+	case WM_KEYUP		: return eventEnqueueKeyboardUp		(window.EventQueue, keyCode);
+	case WM_SYSKEYDOWN	: return eventEnqueueKeyboardSysDown(window.EventQueue, keyCode);
+	case WM_SYSKEYUP	: return eventEnqueueKeyboardSysUp	(window.EventQueue, keyCode);
 	}
 }
 
@@ -230,33 +247,33 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 		((::MINMAXINFO*)lParam)->ptMinTrackSize	= {minClientRect.right - minClientRect.left, minClientRect.bottom - minClientRect.top};
 		return 0;
 	case WM_NCCREATE			: {
-		const CREATESTRUCTW						& createStruct			= *(const CREATESTRUCTW*)lParam;
+		cnst CREATESTRUCTW						& createStruct			= *(cnst CREATESTRUCTW*)lParam;
 		::SetWindowLongPtrA(hWnd, GWLP_USERDATA, (LONG_PTR)createStruct.lpCreateParams);
 		return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 	}
 	}
 	//::SApplication						& app						= *g_ApplicationInstance;
-	sttc	const int						adjustedMinRect								= ::AdjustWindowRectEx(&minClientRect, WS_OVERLAPPEDWINDOW, FALSE, 0);
+	sttc	cnst int						adjustedMinRect								= ::AdjustWindowRectEx(&minClientRect, WS_OVERLAPPEDWINDOW, FALSE, 0);
 	if(0 == ::GetWindowLongPtrA(hWnd, GWLP_USERDATA))
 		return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 
-	::llc::SWindow				* pWindow		= (::llc::SWindow*)::GetWindowLongPtrA(hWnd, GWLP_USERDATA);
+	SWindow				* pWindow		= (SWindow*)::GetWindowLongPtrA(hWnd, GWLP_USERDATA);
 	if(0 == pWindow)
 		return DefWindowProcW(hWnd, uMsg, wParam, lParam);
 
-	::llc::SWindow				& mainDisplay	= *pWindow;
+	SWindow				& mainDisplay	= *pWindow;
 
 	//if(!mainDisplay.Input)
 		//mainDisplay.Input.create();
 
-	::llc::SInput						& input										= *mainDisplay.Input;
-	::llc::SWindowPlatformDetail		& displayDetail								= mainDisplay.PlatformDetail;
+	SInput						& input										= *mainDisplay.Input;
+	SWindowPlatformDetail		& displayDetail								= mainDisplay.PlatformDetail;
 
-	::llc::pobj<::llc::SEventSystem>	newSystemEvent;
+	pobj<SEventSystem>	newSystemEvent;
 	switch(uMsg) {
 	default: break;
-	case WM_CLOSE			: if_true_e(llc::failed(::llc::eventEnqueueScreenClose  (mainDisplay.EventQueue))); ::DestroyWindow(hWnd); return 0;
-	case WM_DESTROY			: if_true_e(llc::failed(::llc::eventEnqueueScreenDestroy(mainDisplay.EventQueue))); 
+	case WM_CLOSE			: if_true_e(llc::failed(eventEnqueueScreenClose  (mainDisplay.EventQueue))); ::DestroyWindow(hWnd); return 0;
+	case WM_DESTROY			: if_true_e(llc::failed(eventEnqueueScreenDestroy(mainDisplay.EventQueue))); 
 		displayDetail.WindowHandle									= 0;
 		mainDisplay.Closed											= true;
 		::PostQuitMessage(0);
@@ -264,16 +281,16 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 	case WM_CREATE			: {
 		RECT								rect					= {};
 		GetClientRect(hWnd, &rect);
-		::llc::n2u1_t						newMetrics				= {(uint16_t)(rect.right - rect.left), (uint16_t)(rect.bottom - rect.top)};
-		if_true_e(llc::failed(::llc::eventEnqueueScreenCreate(mainDisplay.EventQueue, {newMetrics, *(const CREATESTRUCTA*)lParam})));
+		n2u1_t						newMetrics				= {(u1_t)(rect.right - rect.left), (u1_t)(rect.bottom - rect.top)};
+		if_true_e(llc::failed(eventEnqueueScreenCreate(mainDisplay.EventQueue, {newMetrics, *(cnst CREATESTRUCTA*)lParam})));
 		break;
 	}
 	case WM_SHOWWINDOW		: { 
 		if(0 == wParam) {
-			if_true_e(llc::failed(::llc::eventEnqueueScreenHide(mainDisplay.EventQueue, (uint8_t)lParam))); 
+			if_true_e(llc::failed(eventEnqueueScreenHide(mainDisplay.EventQueue, (u0_t)lParam))); 
 		} 
 		else {
-			if_true_e(llc::failed(::llc::eventEnqueueScreenShow(mainDisplay.EventQueue, (uint8_t)lParam)));
+			if_true_e(llc::failed(eventEnqueueScreenShow(mainDisplay.EventQueue, (u0_t)lParam)));
 			mainDisplay.Repaint = true; 
 		}
 		break;
@@ -281,14 +298,14 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 	case WM_CHAR			:
 	case WM_SYSCHAR		: {
 		verbose_printf("WM_CHAR          '%u'.", wParam);
-		if_fail_e(::win32EnqueueText(mainDisplay, ::win32TextCodePoint(displayDetail, (::llc::u1_t)wParam)));
+		if_fail_e(::win32EnqueueText(mainDisplay, ::win32TextCodePoint(displayDetail, (u1_t)wParam)));
 		mainDisplay.Repaint = true;
 		break;
 	}
 	case WM_UNICHAR		: {
 		if(UNICODE_NOCHAR == wParam)
 			return TRUE;
-		if_fail_e(::win32EnqueueText(mainDisplay, (::llc::u2_t)wParam));
+		if_fail_e(::win32EnqueueText(mainDisplay, (u2_t)wParam));
 		mainDisplay.Repaint = true;
 		return 0;
 	}
@@ -312,23 +329,23 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 	case WM_MBUTTONDBLCLK	: verbose_printf("WM_MBUTTONDBLCLK '%u'.", wParam); if_fail_e(llc::eventEnqueueMouseDoubleClick		(mainDisplay.EventQueue, 2)); input.MouseCurrent.ButtonState[2] = 1; mainDisplay.Repaint = true; break;
 	case WM_MOUSEWHEEL		: verbose_printf("WM_MOUSEWHEEL    '%u'.", wParam); if_fail_e(llc::eventEnqueueMouseWheel			(mainDisplay.EventQueue, input.MouseCurrent.Deltas.z = GET_WHEEL_DELTA_WPARAM(wParam))); mainDisplay.Repaint = true; break;
 	case WM_MOUSEMOVE		: {
-		::llc::n2s1_t						mousePos		= {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
-		input.MouseCurrent.Position.x	= (int16_t)::llc::clamped(mousePos.x, (int16_t)0, (int16_t)(mainDisplay.Size.x - 1));
-		input.MouseCurrent.Position.y	= (int16_t)::llc::clamped(mousePos.y, (int16_t)0, (int16_t)(mainDisplay.Size.y - 1));
+		n2s1_t						mousePos		= {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+		mousePos.InPlaceClamp({}, {(s1_t)(mainDisplay.Size.x - 1), (s1_t)(mainDisplay.Size.y - 1)});
+		input.MouseCurrent.Position		= mousePos;
 		input.MouseCurrent.Deltas.x		= input.MouseCurrent.Position.x - input.MousePrevious.Position.x;
 		input.MouseCurrent.Deltas.y		= input.MouseCurrent.Position.y - input.MousePrevious.Position.y;
 		if(input.MouseCurrent.Deltas.x || input.MouseCurrent.Deltas.y)
 			mainDisplay.Repaint				= true;
 
-		if_true_e(llc::failed(::llc::eventEnqueueMousePosition(mainDisplay.EventQueue, input.MouseCurrent.Position))); 
+		if_true_e(llc::failed(eventEnqueueMousePosition(mainDisplay.EventQueue, input.MouseCurrent.Position))); 
 
 		break;
 		}
 	case WM_ACTIVATE: {
 		switch(wParam) {
-		case WA_ACTIVE		: if_true_e(llc::failed(::llc::eventEnqueueScreenActivate  (mainDisplay.EventQueue, 0))); /*XInputEnable(1); */break; // Activated by some method other than a mouse click (for example, by a call to the SetActiveWindow function or by use of the keyboard interface to select the window).
-		case WA_CLICKACTIVE	: if_true_e(llc::failed(::llc::eventEnqueueScreenActivate  (mainDisplay.EventQueue, 1))); /*XInputEnable(1); */break; // Activated by a mouse click.
-		case WA_INACTIVE	: if_true_e(llc::failed(::llc::eventEnqueueScreenDeactivate(mainDisplay.EventQueue, 0))); /*XInputEnable(0); */break; 
+		case WA_ACTIVE		: if_true_e(llc::failed(eventEnqueueScreenActivate  (mainDisplay.EventQueue, 0))); /*XInputEnable(1); */break; // Activated by some method other than a mouse click (for example, by a call to the SetActiveWindow function or by use of the keyboard interface to select the window).
+		case WA_CLICKACTIVE	: if_true_e(llc::failed(eventEnqueueScreenActivate  (mainDisplay.EventQueue, 1))); /*XInputEnable(1); */break; // Activated by a mouse click.
+		case WA_INACTIVE	: if_true_e(llc::failed(eventEnqueueScreenDeactivate(mainDisplay.EventQueue, 0))); /*XInputEnable(0); */break; 
 		}
 		break;
 	}
@@ -344,23 +361,23 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 			break;
 		}
 		if(lParam) {
-			::llc::n2<uint16_t>					newMetrics					= ::llc::n2<WORD>{LOWORD(lParam), HIWORD(lParam)}.u1();
+			n2u1_t						newMetrics					= n2<WORD>{LOWORD(lParam), HIWORD(lParam)}.u1();
 			RECT								windowrect					= {};
 			GetClientRect(hWnd, &windowrect);
-			newMetrics = {uint16_t(windowrect.right - windowrect.left), uint16_t(windowrect.bottom - windowrect.top)};
+			newMetrics = {u1_t(windowrect.right - windowrect.left), u1_t(windowrect.bottom - windowrect.top)};
 			if(newMetrics != mainDisplay.Size.u1()) {
 				mainDisplay.PreviousSize		= mainDisplay.Size;
 				mainDisplay.Size				= newMetrics;
 				mainDisplay.Resized				= true;
 				mainDisplay.Repaint				= true;
 				sc_t								buffer		[256]							= {};
-				//snprintf(buffer, ::llc::size(buffer) - 2, "[%u x %u]. Last frame seconds: %g. ", (uint32_t)newMetrics.x, (uint32_t)newMetrics.y, app.Framework.Timer.LastTimeSeconds);
-				snprintf(buffer, ::llc::size(buffer) - 2, "[%u x %u].", (uint32_t)newMetrics.x, (uint32_t)newMetrics.y);
+				//snprintf(buffer, size(buffer) - 2, "[%u x %u]. Last frame seconds: %g. ", (u2_t)newMetrics.x, (u2_t)newMetrics.y, app.Framework.Timer.LastTimeSeconds);
+				snprintf(buffer, size(buffer) - 2, "[%u x %u].", (u2_t)newMetrics.x, (u2_t)newMetrics.y);
 #if defined(UNICODE)
 #else
 				SetWindowText(mainDisplay.PlatformDetail.WindowHandle, buffer);
 #endif
-				if_true_e(llc::failed(::llc::eventEnqueueScreenResize(mainDisplay.EventQueue, newMetrics)));
+				if_true_e(llc::failed(eventEnqueueScreenResize(mainDisplay.EventQueue, newMetrics)));
 			}
 		}
 		break;
@@ -368,30 +385,30 @@ sttc	LRESULT WINAPI	mainWndProc				(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM 
 		info_printf("%s", "WM_PAINT");
 		mainDisplay.Repaint		= true;
 		break;
-	//case MM_JOY1BUTTONDOWN	: if_true_e(failed(::llc::eventEnqueueJoyPadDown		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID1 has been pressed.
-	//case MM_JOY1BUTTONUP		: if_true_e(failed(::llc::eventEnqueueJoyPadUp			(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID1 has been released.
-	//case MM_JOY1ZMOVE			: if_true_e(failed(::llc::eventEnqueueJoyPadZMove		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// Joystick JOYSTICKID1 changed position in the z-direction.
-	//case MM_JOY2BUTTONDOWN	: if_true_e(failed(::llc::eventEnqueueJoyPadDown		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID2 has been pressed.
-	//case MM_JOY2BUTTONUP		: if_true_e(failed(::llc::eventEnqueueJoyPadUp			(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID2 has been released.
-	//case MM_JOY2ZMOVE			: if_true_e(failed(::llc::eventEnqueueJoyPadZMove		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// Joystick JOYSTICKID2 changed position in the x- or y-direction
+	//case MM_JOY1BUTTONDOWN	: if_true_e(failed(eventEnqueueJoyPadDown		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID1 has been pressed.
+	//case MM_JOY1BUTTONUP		: if_true_e(failed(eventEnqueueJoyPadUp			(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID1 has been released.
+	//case MM_JOY1ZMOVE			: if_true_e(failed(eventEnqueueJoyPadZMove		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// Joystick JOYSTICKID1 changed position in the z-direction.
+	//case MM_JOY2BUTTONDOWN	: if_true_e(failed(eventEnqueueJoyPadDown		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID2 has been pressed.
+	//case MM_JOY2BUTTONUP		: if_true_e(failed(eventEnqueueJoyPadUp			(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// A button on joystick JOYSTICKID2 has been released.
+	//case MM_JOY2ZMOVE			: if_true_e(failed(eventEnqueueJoyPadZMove		(mainDisplay.EventQueue, 0))); input.MouseCurrent.ButtonState[0] = 1; *(LPARAM*)&newEvent.Data[1] = lParam; mainDisplay.EventQueueOld.push_back(newEvent); mainDisplay.Repaint = true; break;// Joystick JOYSTICKID2 changed position in the x- or y-direction
 	//case MM_JOY1MOVE		: 
 	//case MM_JOY2MOVE		: { 
-	//	const sc_t							iJoystick					= (MM_JOY2MOVE == uMsg) ? 1 : 0;
-	//	newEvent.Type					= ::llc::SYSEVENT_JOY_MOVE; 
+	//	sc_c							iJoystick					= (MM_JOY2MOVE == uMsg) ? 1 : 0;
+	//	newEvent.Type					= SYSEVENT_JOY_MOVE; 
 	//	newEvent.Data.resize(1 + sizeof(LPARAM)); 
 	//	newEvent.Data[0]				= iJoystick;
 	//	*(LPARAM*)&newEvent.Data[1]		= lParam; 
 	//	mainDisplay.EventQueueOld.push_back(newEvent); 
 	//
-	//	::llc::n2<uint16_t>										joyPos										= {LOWORD(lParam), HIWORD(lParam)};
+	//	n2<u1_t>										joyPos										= {LOWORD(lParam), HIWORD(lParam)};
 	//	if(input.JoystickCurrent.size() < 4) {
 	//		input.JoystickCurrent.resize(4, {});
 	//		input.JoystickPrevious.resize(4, {});
 	//	}
-	//	::llc::SInputJoystick											& joystickCurrent							= input.JoystickCurrent	[iJoystick];
-	//	::llc::SInputJoystick											& joystickPrevious							= input.JoystickPrevious[iJoystick];
-	//	joystickCurrent.Position.x								= ::llc::clamped(joyPos.x, (uint16_t)0, (uint16_t)mainDisplay.Size.x);
-	//	joystickCurrent.Position.y								= ::llc::clamped(joyPos.y, (uint16_t)0, (uint16_t)mainDisplay.Size.y);
+	//	SInputJoystick											& joystickCurrent							= input.JoystickCurrent	[iJoystick];
+	//	SInputJoystick											& joystickPrevious							= input.JoystickPrevious[iJoystick];
+	//	joystickCurrent.Position.x								= clamped(joyPos.x, (u1_t)0, (u1_t)mainDisplay.Size.x);
+	//	joystickCurrent.Position.y								= clamped(joyPos.y, (u1_t)0, (u1_t)mainDisplay.Size.y);
 	//	joystickCurrent.Deltas.x								= joystickCurrent.Position.x - joystickPrevious.Position.x;
 	//	joystickCurrent.Deltas.y								= joystickCurrent.Position.y - joystickPrevious.Position.y;
 	//	if(joystickCurrent.Deltas.x || joystickCurrent.Deltas.y)
@@ -414,7 +431,7 @@ sttc	void					initWndClass								(::HINSTANCE hInstance, LPCWSTR className, WND
 	wndClassToInit.style			= CS_DBLCLKS;
 }
 #elif defined(LLC_XCB)
-void		xcbInputCleanup								(::llc::SWindowPlatformDetail & detail) {
+sttc	void		xcbInputCleanup								(SWindowPlatformDetail & detail) {
 	if(detail.XKBComposeState) xkb_compose_state_unref(detail.XKBComposeState);
 	if(detail.XKBComposeTable) xkb_compose_table_unref(detail.XKBComposeTable);
 	if(detail.XKBState) xkb_state_unref(detail.XKBState);
@@ -428,7 +445,7 @@ void		xcbInputCleanup								(::llc::SWindowPlatformDetail & detail) {
 	detail.XKBDeviceId = -1;
 }
 
-::llc::err_t	xcbInputSetup								(::llc::SWindowPlatformDetail & detail) {
+sttc	llc::err_t xcbInputSetup								(SWindowPlatformDetail & detail) {
 	if(detail.XKBState)
 		return 0;
 
@@ -436,10 +453,10 @@ void		xcbInputCleanup								(::llc::SWindowPlatformDetail & detail) {
 	if(0 == detail.XKBContext)
 		return -1;
 
-	::llc::u1_t	majorVersion	= {};
-	::llc::u1_t	minorVersion	= {};
-	::llc::u0_t	eventBase		= {};
-	::llc::u0_t	errorBase		= {};
+	u1_t			majorVersion	= {};
+	u1_t			minorVersion	= {};
+	u0_t			eventBase		= {};
+	u0_t			errorBase		= {};
 	if(false == xkb_x11_setup_xkb_extension(detail.Connection
 		, XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION
 		, XKB_X11_SETUP_XKB_EXTENSION_NO_FLAGS
@@ -462,7 +479,7 @@ void		xcbInputCleanup								(::llc::SWindowPlatformDetail & detail) {
 		return -1;
 	}
 
-	const char * locale = setlocale(LC_CTYPE, "");
+	sc_c * locale = setlocale(LC_CTYPE, "");
 	if(locale) {
 		detail.XKBComposeTable = xkb_compose_table_new_from_locale(detail.XKBContext, locale, XKB_COMPOSE_COMPILE_NO_FLAGS);
 		if(detail.XKBComposeTable)
@@ -471,7 +488,7 @@ void		xcbInputCleanup								(::llc::SWindowPlatformDetail & detail) {
 	return 0;
 }
 
-sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
+sttc	llc::err_t xcbWindowCreate								(SWindow & window) {
 	if(0 == window.PlatformDetail.Connection) {
 		window.PlatformDetail.Connection														= xcb_connect(NULL, NULL);
 	}
@@ -481,17 +498,16 @@ sttc	::llc::err_t	xcbWindowCreate								(::llc::SWindow & window) {
 	xcb_create_pixmap(window.PlatformDetail.Connection, xcbScreen->root_depth, window.PlatformDetail.IdDrawableBackPixmap, xcbScreen->root, window.Size.x, window.Size.y);
 	{	// create graphics context
 		window.PlatformDetail.GC																= xcb_generate_id(window.PlatformDetail.Connection);
-		const uint32_t			mask		= XCB_GC_FOREGROUND | XCB_GC_BACKGROUND | XCB_GC_GRAPHICS_EXPOSURES;
-		const uint32_t			values[3]	= {xcbScreen->black_pixel, xcbScreen->white_pixel, 0};
+		u2_c			mask		= XCB_GC_FOREGROUND | XCB_GC_BACKGROUND | XCB_GC_GRAPHICS_EXPOSURES;
+		u2_c			values[3]	= {xcbScreen->black_pixel, xcbScreen->white_pixel, 0};
 		xcb_create_gc(window.PlatformDetail.Connection, window.PlatformDetail.GC, xcbScreen->root, mask, values);
 	}
 	{	// create the window
 		window.PlatformDetail.IdDrawable																		= xcb_generate_id(window.PlatformDetail.Connection);
-		const uint32_t			mask		= XCB_CW_BACK_PIXMAP | XCB_CW_EVENT_MASK;
-		const uint32_t			values[2]	= { window.PlatformDetail.IdDrawableBackPixmap
+		u2_c			mask		= XCB_CW_BACK_PIXMAP | XCB_CW_EVENT_MASK;
+		u2_c			values[2]	= { window.PlatformDetail.IdDrawableBackPixmap
 			, XCB_EVENT_MASK_EXPOSURE | XCB_EVENT_MASK_BUTTON_PRESS | XCB_EVENT_MASK_STRUCTURE_NOTIFY
 			| XCB_EVENT_MASK_BUTTON_RELEASE | XCB_EVENT_MASK_KEY_PRESS  | XCB_EVENT_MASK_KEY_RELEASE | XCB_EVENT_MASK_BUTTON_MOTION | XCB_EVENT_MASK_POINTER_MOTION
-			| XCB_EVENT_MASK_FOCUS_CHANGE
 		};
 		xcb_create_window
 			( window.PlatformDetail.Connection			// connection
@@ -625,12 +641,12 @@ sttc	llc::err_t framebufferWindowCreate				(SWindow & window) {
 }
 #endif
 
-llc::err_t   llc::mainWindowDestroy						(::llc::SWindow& mainWindow)				{
+llc::err_t 		llc::mainWindowDestroy						(SWindow& mainWindow)				{
 #if defined(LLC_WINDOWS)
 	::DestroyWindow(mainWindow.PlatformDetail.WindowHandle);
-	::llc::windowUpdate(mainWindow);
+	windowUpdate(mainWindow);
 #elif defined(LLC_XCB)
-	::llc::SWindowPlatformDetail & detail = mainWindow.PlatformDetail;
+	SWindowPlatformDetail & detail = mainWindow.PlatformDetail;
 	if(detail.Connection) {
 		::xcbInputCleanup(detail);
 		if(detail.IdDrawable) xcb_destroy_window(detail.Connection, detail.IdDrawable);
@@ -642,23 +658,20 @@ llc::err_t   llc::mainWindowDestroy						(::llc::SWindow& mainWindow)				{
 		detail.IdDrawable = detail.IdDrawableBackPixmap = detail.GC = detail.WMDelete = {};
 	}
 	mainWindow.Closed = true;
-#elif defined(LLC_FRAMEBUFFER)
-	::framebufferCleanup(mainWindow.PlatformDetail);
-	mainWindow.Closed = true;
 #else
 	(void)mainWindow;
 #endif
 	return 0;
 }
 
-llc::err_t   llc::mainWindowCreate	(::llc::SWindow& mainWindow, ::llc::SRuntimeValuesDetail & runtimeValues, ::llc::pobj<SInput>& displayInput)	{
+llc::err_t 		llc::mainWindowCreate	(SWindow& mainWindow, SRuntimeValuesDetail& runtimeValues, pobj<SInput>& displayInput)	{
 	if(0 == displayInput.get_ref())
 		displayInput.create();
+	SWindowPlatformDetail	& displayDetail			= mainWindow.PlatformDetail;
 
 #if defined(LLC_WINDOWS)
-	::llc::SWindowPlatformDetail	& displayDetail			= mainWindow.PlatformDetail;
 	HINSTANCE						hInstance				= runtimeValues.hInstance;
-	::initWndClass(hInstance, ::llc::SWindowPlatformDetail::DefaultRootWindowClassName.begin(), ::mainWndProc, displayDetail.WindowClass);
+	::initWndClass(hInstance, SWindowPlatformDetail::DefaultRootWindowClassName.begin(), ::mainWndProc, displayDetail.WindowClass);
 	::RegisterClassExW(&displayDetail.WindowClass);
 	::RECT							finalClientRect			= {100, 100, 100 + (LONG)mainWindow.Size.x, 100 + (LONG)mainWindow.Size.y};
 	DWORD							windowStyle				= WS_OVERLAPPEDWINDOW; //WS_POPUP;

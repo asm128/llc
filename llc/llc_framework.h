@@ -1,4 +1,4 @@
-#include "llc_gui_slider.h"
+#include "llc_gui_widgets.h"
 #include "llc_runtime.h"
 #include "llc_window.h"
 #include "llc_timer.h"
@@ -14,10 +14,9 @@
 #ifndef LLC_FRAMEWORK_H_23627
 #define LLC_FRAMEWORK_H_23627
 
-namespace llc
+nmsp llc
 {
 	struct SFrameworkDetail {
-		::llc::n2f3_t			DPI					= {1, 1};
 #if defined(LLC_WINDOWS)
 #elif defined(LLC_XCB)
 		xcb_connection_t			* XCBConnection			= {};
@@ -43,37 +42,36 @@ namespace llc
 	};
 
 	struct SFrameworkSettings {
-		bool						GUIZoom					: 1 = true;
+		b8_t						GUIZoom					: 1;
 	};
 
-	struct SFramework : llc::SFrameTimer {
-		::llc::SRuntimeValues		& RuntimeValues			;
-		::llc::vcst_t					FileNameJSONConfig		= "llc_config.json";
-		::llc::pobj<::llc::SGUI>	GUI						= {};
-		::llc::SFrameworkDetail		PlatformDetail			= {};
-		::llc::SWindow				RootWindow				= {};
-		::llc::SFrameworkSettings	Settings				= {};
-		::llc::SSlider				SliderZoom				= {};
-		::llc::SSlider				SliderDPI				= {};
-		::llc::SJSONFile			JSONConfig				= {};
+	struct SFramework : SFrameTimer {
+		SRuntimeValues		& RuntimeValues			;
+		vcst_t				FileNameJSONConfig		= "llc_config.json";
+		pobj<SGUI>			GUI						= {};
+		SFrameworkDetail	PlatformDetail			= {};
+		SWindow				RootWindow				= {};
+		SFrameworkSettings	Settings				= {};
+		SJSONFile			JSONConfig				= {};
+		SSlider				SliderZoom				= {};
+		SSlider				SliderDPI				= {};
 
 #ifndef LLC_ATMEL
-		::std::mutex				LockGUI;
+		mutex				LockGUI;
 #endif
 
-		inline						SFramework				(::llc::SRuntimeValues & runtimeValues, ::llc::vcst_t fileNameJSONConfig = "llc_config.json")
+		inln						SFramework				(SRuntimeValues & runtimeValues, vcst_t fileNameJSONConfig = "llc_config.json")
 			: RuntimeValues(runtimeValues), FileNameJSONConfig(fileNameJSONConfig) {
-			RootWindow.Input.create();
-			GUI.create();
-			if(fileNameJSONConfig.size()) { // Attempt to load config file.
-				if_fail_if(::llc::jsonFileRead(JSONConfig, fileNameJSONConfig), "File name: '%s'.", fileNameJSONConfig.begin());
-			}
+			if_null_e(RootWindow.Input.create());
+			if_null_e(GUI.create());
+			if(fileNameJSONConfig.size())	// Attempt to load config file.
+				if_fail_w(jsonFileRead(JSONConfig, fileNameJSONConfig));
 		}
 	}; // struct
 
-	::llc::err_t				updateFramework			(::llc::SFramework & framework);
-	::llc::err_t				mainWindowCreate		(::llc::SWindow & mainWindow, ::llc::SRuntimeValuesDetail & runtimeValues, ::llc::pobj<SInput> & displayInput);
-	::llc::err_t				mainWindowDestroy		(::llc::SWindow & mainWindow);
-} // namespace
+	err_t 			updateFramework			(SFramework & framework);
+	err_t 			mainWindowCreate		(SWindow & mainWindow, SRuntimeValuesDetail & runtimeValues, pobj<SInput> & displayInput);
+	err_t 			mainWindowDestroy		(SWindow & mainWindow);
+} // nmsp
 
 #endif // LLC_FRAMEWORK_H_23627

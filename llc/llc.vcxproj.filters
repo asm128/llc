@@ -888,9 +888,6 @@
     <ClInclude Include="llc_gui_control_theme.h">
       <Filter>gui</Filter>
     </ClInclude>
-    <ClInclude Include="llc_gui_control_script.h">
-      <Filter>gui</Filter>
-    </ClInclude>
     <ClInclude Include="llc_astatic_n2.h">
       <Filter>math</Filter>
     </ClInclude>
@@ -1020,21 +1017,6 @@
       <Filter>geometry</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_checkbox.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_input.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_layout.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_model.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_render.cpp">
       <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_control_list.cpp">
@@ -1235,9 +1217,6 @@
     <ClCompile Include="llc_crc.cpp">
       <Filter>encoding</Filter>
     </ClCompile>
-    <ClCompile Include="llc_gui_control_script.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
     <ClCompile Include="llc_index_catalog.cpp">
       <Filter>script</Filter>
     </ClCompile>
@@ -1254,19 +1233,19 @@
       <Filter>base</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_control_json.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_desktop.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_system.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_theme.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_widgets.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>gui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
