@@ -5,15 +5,6 @@
 
 namespace llc
 {
-	tydf		s2_t	err_t;
-	tdcs		err_t	err_c;
-
-	tydf		s2_t	error_t;
-	tdcs		error_t	error_c;
-
-	tplTnsix	T		failed		(T errorCode)	nxpt	{ rtrn T((errorCode < 0) ? errorCode : 0);	}
-	tplTnsix	bool	not_failed	(T errorCode)	nxpt	{ rtrn false == failed(errorCode); }
-	tplTnsix	bool	succeeded	(T errorCode)	nxpt	{ rtrn false == failed(errorCode); }
 
 	stxp		err_c	OS_OK                = 0;
 	stxp		err_c	OS_ERROR             = ::llc::OS_OK                - 1;

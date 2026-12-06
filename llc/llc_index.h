@@ -17,21 +17,21 @@ nmsp llc
 		string	Text				= {};
 		au2_t	Indices				= {};
 	};
-	struct SWordDictData {
-		aobj<vcst_t>	ItemViews			= {};
-		aobj<string>	ItemWords			= {};
-	};
 	err_t	wordListNormalize	(aobj<string> & itemWords, view<vcst_c> upper, view<vcst_c> indexExceptions = INDEX_EXCLUSION_DEFAULTS);
 	err_t	getWordList			(aobj<string> & itemWords, view<vcst_c> upper, view<vcst_c> indexExceptions = INDEX_EXCLUSION_DEFAULTS);
 	err_t	wordDictAppend		(aobj<SWordIndices> & wordSet, u2_t iItem, view<cnst string> itemWords);
 	err_t	wordDictResolve		(view<cnst SWordIndices> wordSet, vcst_t input, u2_t itemCount, au2_t & itemIndices, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS);
 
-	tplt<tpnm _tProject>
+	struct SWordDictData {
+		aobj<vcst_t>	ItemViews			= {};
+		aobj<string>	ItemWords			= {};
+	};
+	tplt<tpnm FGetItemViews>
 	err_t	getWordDict
-		(SWordDictData			& wordData
+		( SWordDictData			& wordData
 		, aobj<SWordIndices>	& wordSet
 		, u2_t					sourceCount
-		, _tProject				&& funcGetItemViews
+		, FGetItemViews			&& funcGetItemViews
 		, view<vcst_c>			exceptions = INDEX_EXCLUSION_DEFAULTS
 		) {
 		for(u2_t iSource = 0; iSource < sourceCount; ++iSource) {
@@ -44,15 +44,15 @@ nmsp llc
 		rtrn 0;
 	}
 
-	tplt<tpnm _tProject>
+	tplt<tpnm FGetItemViews>
 	stin err_t	getWordDict
-		(aobj<SWordIndices> & wordSet
-		, u2_t sourceCount
-		, _tProject && project
-		, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS
+		( aobj<SWordIndices>	& wordSet
+		, u2_t					sourceCount
+		, FGetItemViews			&& funcGetItemViews
+		, view<vcst_c>			exceptions = INDEX_EXCLUSION_DEFAULTS
 		) {
 		SWordDictData		tempCache			= {};
-		rtrn getWordDict(tempCache, wordSet, sourceCount, project, exceptions);
+		rtrn getWordDict(tempCache, wordSet, sourceCount, funcGetItemViews, exceptions);
 	}
 
 } // nmsp

@@ -19,9 +19,9 @@
 	}
 
 	if(gui.Fonts.size() <= gui.SelectedFont)
-		gui.SelectedFont = ::llc::u1_t(gui.Fonts.size() - 1);
+		gui.SelectedFont = u1_t(gui.Fonts.size() - 1);
 
-	return ::llc::controlCreate(gui.Controls, gui.Colors->DefaultColors);
+	return controlCreate(gui.Controls, gui.Colors->DefaultColors);
 }
 
 ::llc::err_t			llc::controlDelete		(::llc::SGUI & gui, cid_t iControl, bool recursive)			{
@@ -36,16 +36,16 @@
 	return ::llc::controlToFront(gui.Controls, iControl);
 }
 
-sttc	::llc::err_t	buildControlGeometry	(const ::llc::SControlPlacement & control, const ::llc::SControlArea & controlMetrics, const ::llc::SGUIZoom & zoom, ::llc::view<::llc::rect2s1_t> finalRects, ::llc::view<::llc::tri2s1_t> triangles)					{
+sttc	llc::err_t	buildControlGeometry	(cnst ::llc::SControlPlacement & control, cnst ::llc::SControlArea & controlMetrics, cnst ::llc::SGUIZoom & zoom, view<::llc::rect2s1_t> finalRects, view<::llc::tri2s1_t> triangles)					{
 	::llc::rects1_t				scaledBorders			= {};
-	const ::llc::n2f3_t			scaleFinal				= zoom.DPI * zoom.ZoomLevel;
+	cnst ::llc::n2f3_t			scaleFinal				= zoom.DPI * zoom.ZoomLevel;
 	scaledBorders.Left		= (int16_t)(control.Border.Left		* scaleFinal.x);
 	scaledBorders.Top		= (int16_t)(control.Border.Top		* scaleFinal.y);
 	scaledBorders.Right		= (int16_t)(control.Border.Right	* scaleFinal.x);
 	scaledBorders.Bottom	= (int16_t)(control.Border.Bottom	* scaleFinal.y);
 	(void)scaledBorders;
 
-	const ::llc::rect2s1_t		& rectTotal				= controlMetrics.Total.Global;
+	::llc::rect2s1_c		& rectTotal				= controlMetrics.Total.Global;
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND		]	= rectTotal;
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_CLIENT			]	= controlMetrics.Client.Global;
 	finalRects[::llc::GUI_CONTROL_AREA_OLD_BORDER_LEFT		]	= {rectTotal.Offset , ::llc::n2s1_t{(int16_t)control.Border.Left, rectTotal.Size.y}};
@@ -77,11 +77,11 @@ sttc	::llc::err_t	buildControlGeometry	(const ::llc::SControlPlacement & control
 	return 0;
 }
 
-sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl, const ::llc::n2<::llc::u1_t> & _targetSize)					{
+sttc	llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl, cnst ::llc::n2<::llc::u1_t> & _targetSize)					{
 	if_fail_fef(llc::controlInvalid(gui, iControl), "Invalid control id: %u.", iControl);
 
 	::llc::SControlState		& controlState			= gui.Controls.States[iControl];
-	const ::llc::SControlPlacement	& controlPlacement	= gui.Controls.Placement[iControl];
+	cnst ::llc::SControlPlacement	& controlPlacement	= gui.Controls.Placement[iControl];
 	::llc::n2f3_t				scale					= gui.Zoom.DPI * gui.Zoom.ZoomLevel;
 	if(fabs(1.0 - scale.x) < 0.001) scale.x = 1.0;
 	if(fabs(1.0 - scale.y) < 0.001) scale.y = 1.0;
@@ -93,20 +93,20 @@ sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl
 	::llc::SControlArea			& controlMetrics		= gui.Controls.Area[iControl];
 	::llc::rect2f3_t				rectText				= {};
 	::llc::SControlText			& controlText			= gui.Controls.Text[iControl];
-	const ::llc::SRasterFont	& selectedFont			= *gui.Fonts[::llc::in_range(controlText.FontSelected, (int16_t)0, (int16_t)gui.Fonts.size()) ? controlText.FontSelected : gui.SelectedFont];
+	cnst ::llc::SRasterFont	& selectedFont			= *gui.Fonts[::llc::in_range(controlText.FontSelected, (int16_t)0, (int16_t)gui.Fonts.size()) ? controlText.FontSelected : gui.SelectedFont];
 
-	const ::llc::n2u0_t			fontCharSize			= selectedFont.CharSize;
+	cnst ::llc::n2u0_t			fontCharSize			= selectedFont.CharSize;
 	rectText.Size			= {(double)(fontCharSize.x * controlText.Text.size()), (double)fontCharSize.y};
 
-	const ::llc::SControlConstraints	& controlConstraints	= gui.Controls.Constraints[iControl];
-	const ::llc::rectu1_t		ncSizes					= ::llc::controlNCRect(controlPlacement);
-	const ::llc::rectf3_t		ncSizesScaled			= {(ncSizes.Left * scale.x), (ncSizes.Top * scale.y), (ncSizes.Right * scale.x), (ncSizes.Bottom * scale.y)};
-	const ::llc::n2f3_t			ncTotalSize				= {(double)ncSizes.Left + ncSizes.Right, (double)ncSizes.Top + ncSizes.Bottom};
-	const ::llc::n2f3_t			ncTotalSizeScaled		= ncTotalSize.GetScaled(scale.x, scale.y);
+	cnst ::llc::SControlConstraints	& controlConstraints	= gui.Controls.Constraints[iControl];
+	cnst ::llc::rectu1_t		ncSizes					= ::llc::controlNCRect(controlPlacement);
+	cnst ::llc::rectf3_t		ncSizesScaled			= {(ncSizes.Left * scale.x), (ncSizes.Top * scale.y), (ncSizes.Right * scale.x), (ncSizes.Bottom * scale.y)};
+	cnst ::llc::n2f3_t			ncTotalSize				= {(double)ncSizes.Left + ncSizes.Right, (double)ncSizes.Top + ncSizes.Bottom};
+	cnst ::llc::n2f3_t			ncTotalSizeScaled		= ncTotalSize.GetScaled(scale.x, scale.y);
 	if(controlConstraints.AttachSizeToText.x) scaledSize.x	= rectText.Size.x + ncTotalSizeScaled.x;
 	if(controlConstraints.AttachSizeToText.y) scaledSize.y	= rectText.Size.y + ncTotalSizeScaled.y;
-	const bool					isValidParent			= 0 == ::llc::controlInvalid(gui, controlState.Parent);
-	const ::llc::n2u1_t			targetSize				= isValidParent ? gui.Controls.Area[controlState.Parent].Client.Global.Size.u1() : _targetSize.u1();
+	cnst bool					isValidParent			= 0 == ::llc::controlInvalid(gui, controlState.Parent);
+	cnst ::llc::n2u1_t			targetSize				= isValidParent ? gui.Controls.Area[controlState.Parent].Client.Global.Size.u1() : _targetSize.u1();
 
 	if(controlConstraints.AttachSizeToControl.x == iControl) { if(controlConstraints.DockToControl.Left	!= -1) {} else { scaledPosition.x = 0; } scaledSize.x = targetSize.x; } else if(false == ::llc::controlInvalid(gui, controlConstraints.AttachSizeToControl.x)) { if(controlConstraints.DockToControl.Left != -1) {} else { scaledPosition.x = 0;} scaledSize.x = gui.Controls.Area[controlConstraints.AttachSizeToControl.x].Total.Global.Size.x; }
 	if(controlConstraints.AttachSizeToControl.y == iControl) { if(controlConstraints.DockToControl.Top	!= -1) {} else { scaledPosition.y = 0; } scaledSize.y = targetSize.y; } else if(false == ::llc::controlInvalid(gui, controlConstraints.AttachSizeToControl.y)) { if(controlConstraints.DockToControl.Top  != -1) {} else { scaledPosition.y = 0;} scaledSize.y = gui.Controls.Area[controlConstraints.AttachSizeToControl.y].Total.Global.Size.y; }
@@ -126,12 +126,12 @@ sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl
 		controlMetrics.Total .Global.Offset	+= parentMetrics.Client.Global.Offset;
 	}
 
-	const ::llc::rectcid		& dockToControl			= controlConstraints.DockToControl;
+	cnst ::llc::rectcid		& dockToControl			= controlConstraints.DockToControl;
 	if(dockToControl.Right != -1) {
 		if_fail_fef(llc::controlInvalid(gui, dockToControl.Right), "Invalid control id: %i.", dockToControl.Right);
 		::llc::controlUpdateMetricsTopToDown(gui, dockToControl.Right, targetSize.u1(), true);
-		const ::llc::SControlPlacement	& other				= gui.Controls.Placement[dockToControl.Right];
-		const ::llc::SControlArea		& otherMetrics		= gui.Controls.Area	[dockToControl.Right];
+		cnst ::llc::SControlPlacement	& other				= gui.Controls.Placement[dockToControl.Right];
+		cnst ::llc::SControlArea		& otherMetrics		= gui.Controls.Area	[dockToControl.Right];
 		if(::llc::bit_true(other.Align, ::llc::ALIGN_RIGHT) && ::llc::bit_false(other.Align, ::llc::ALIGN_HCENTER)) {
 			controlMetrics.Total .Global.Offset.x	= otherMetrics.Total.Global.Offset.x - controlMetrics.Total.Global.Size.x;
 			controlMetrics.Client.Global.Offset.x	= (int16_t)(controlMetrics.Total.Global.Offset.x + ncSizesScaled.Left);
@@ -150,8 +150,8 @@ sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl
 	}
 	if(dockToControl.Bottom != -1) {
 		if_fail_fef(llc::controlInvalid(gui, dockToControl.Bottom), "Invalid control id: %i.", dockToControl.Bottom);
-		const ::llc::SControlPlacement	& other					= gui.Controls.Placement[dockToControl.Bottom];
-		const ::llc::SControlArea		& otherMetrics			= gui.Controls.Area[dockToControl.Bottom	];
+		cnst ::llc::SControlPlacement	& other					= gui.Controls.Placement[dockToControl.Bottom];
+		cnst ::llc::SControlArea		& otherMetrics			= gui.Controls.Area[dockToControl.Bottom	];
 		if(::llc::bit_true(other.Align, ::llc::ALIGN_BOTTOM	) && ::llc::bit_false(other.Align, ::llc::ALIGN_VCENTER)) {
 			controlMetrics.Total.Global.Offset.y	= otherMetrics.Total.Global.Offset.y - controlMetrics.Total.Global.Size.y;
 			controlMetrics.Client.Global.Offset.y	= (int16_t)(controlMetrics.Total.Global.Offset.y + ncSizesScaled.Top);
@@ -163,8 +163,8 @@ sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl
 	if(dockToControl.Left != -1) {
 		if_fail_fef(llc::controlInvalid(gui, dockToControl.Left), "Invalid control id: %i.", dockToControl.Left);
 		::llc::controlUpdateMetricsTopToDown(gui, dockToControl.Left, targetSize, true);
-		const ::llc::SControlPlacement	& other			= gui.Controls.Placement[dockToControl.Left];
-		const ::llc::SControlArea		& otherMetrics	= gui.Controls.Area	[dockToControl.Left];
+		cnst ::llc::SControlPlacement	& other			= gui.Controls.Placement[dockToControl.Left];
+		cnst ::llc::SControlArea		& otherMetrics	= gui.Controls.Area	[dockToControl.Left];
 		if(::llc::bit_true(other.Align, ::llc::ALIGN_RIGHT) && ::llc::bit_false(other.Align, ::llc::ALIGN_HCENTER)) {
 			controlMetrics.Total	.Global.Offset.x	= otherMetrics				.Total.Global.Offset.x + otherMetrics.Total.Global.Size.x - controlMetrics.Total.Global.Size.x;
 			controlMetrics.Client	.Global.Offset.x	= int16_t(controlMetrics	.Total.Global.Offset.x + ncSizesScaled.Left);
@@ -176,8 +176,8 @@ sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl
 	}
 	if(dockToControl.Top	!= -1) {
 		if_fail_fef(llc::controlInvalid(gui, dockToControl.Top), "Invalid control id: %i.", dockToControl.Top);
-		const ::llc::SControlPlacement	& other					= gui.Controls.Placement[dockToControl.Top ];
-		const ::llc::SControlArea		& otherMetrics			= gui.Controls.Area	[dockToControl.Top ];
+		cnst ::llc::SControlPlacement	& other					= gui.Controls.Placement[dockToControl.Top ];
+		cnst ::llc::SControlArea		& otherMetrics			= gui.Controls.Area	[dockToControl.Top ];
 		if(::llc::bit_true(other.Align, ::llc::ALIGN_BOTTOM	) && ::llc::bit_false(other.Align, ::llc::ALIGN_VCENTER)) {
 			controlMetrics.Total.Global.Offset.y	= otherMetrics.Total.Global.Offset.y - controlMetrics.Total.Global.Size.y;
 			controlMetrics.Client.Global.Offset.y	= controlMetrics.Total.Global.Offset.y + ncSizes.Top ;
@@ -188,7 +188,7 @@ sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl
 		}
 	}
 	{ // calculate text rectangle
-		const ::llc::rect2s1_t		& targetRect			= controlMetrics.Client.Global;
+		cnst ::llc::rect2s1_t		& targetRect			= controlMetrics.Client.Global;
 		controlMetrics.Text.Offset	= {};
 		controlMetrics.Text.Size	= rectText.Size.s1();
 		::llc::realignRectangle(targetRect.Size.u2(), controlMetrics.Text, controlMetrics.Text, controlText.Align);
@@ -200,28 +200,27 @@ sttc	::llc::err_t	controlUpdateMetrics	(::llc::SGUI & gui, ::llc::cid_t iControl
 	return 0;
 }
 
-::llc::err_t			llc::controlUpdateMetricsTopToDown							(::llc::SGUI & gui, ::llc::cid_t iControl, const ::llc::n2<::llc::u1_t> & targetSize, bool forceUpdate)				{
+llc::err_t			llc::controlUpdateMetricsTopToDown							(SGUI & gui, cid_t iControl, cnst n2<u1_t> & targetSize, bool forceUpdate)				{
 	if(false == gui.Controls.IsUpdated(iControl) || forceUpdate) {
 		if_fail_fef(::controlUpdateMetrics(gui, iControl, targetSize), "Failed to update metrics for control %i", iControl);
 	}
-
-	::llc::vcid					& children												= gui.Controls.Children[iControl];
-	for(::llc::u2_t iChild = 0; iChild < children.size(); ++iChild)
-		if_fail_fef(llc::controlUpdateMetricsTopToDown(gui, children[iChild], targetSize, forceUpdate), "Failed to update metrics for control %i", children[iChild]);
+	vcid					& children												= gui.Controls.Children[iControl];
+	for(u2_t iChild = 0; iChild < children.size(); ++iChild)
+		if_fail_fef(controlUpdateMetricsTopToDown(gui, children[iChild], targetSize, forceUpdate), "Failed to update metrics for control %i", children[iChild]);
 	return 0;
 }
 
-::llc::err_t			llc::guiUpdateMetrics									(::llc::SGUI & gui, const ::llc::n2<::llc::u1_t> & targetSize, bool forceUpdate)								{
-	for(::llc::u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl)
-		if(::llc::controlInvalid(gui, gui.Controls.States[iControl].Parent) && false == ::llc::controlInvalid(gui, (::llc::cid_t)iControl)) {
-			if_fail_fef(llc::controlUpdateMetricsTopToDown(gui, (::llc::cid_t)iControl, targetSize, forceUpdate), "Failed to update metrics for control %i", iControl);
+llc::err_t			llc::guiUpdateMetrics									(::llc::SGUI & gui, cnst n2<u1_t> & targetSize, bool forceUpdate)								{
+	for(u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl)
+		if(controlInvalid(gui, gui.Controls.States[iControl].Parent) && false == controlInvalid(gui, (cid_t)iControl)) {
+			if_fail_fef(controlUpdateMetricsTopToDown(gui, (cid_t)iControl, targetSize, forceUpdate), "Failed to update metrics for control %i", iControl);
 		}
 	gui.LastSize = targetSize;
 	gui.LastZoom = gui.Zoom;
 	return 0;
 }
 
-sttc	::llc::cid_t	updateGUIControlHovered	(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::SControlState & controlState, const ::llc::SInput & inputSystem, bool disabled)	noexcept	{
+sttc	llc::cid_t	updateGUIControlHovered	(::llc::SGUI & gui, ::llc::cid_t iControl, ::llc::SControlState & controlState, cnst ::llc::SInput & inputSystem, bool disabled)	noexcept	{
 	if(controlState.IsHovered()) {
 		if(inputSystem.ButtonDown(0) && false == controlState.IsPressed())
 			gui.Controls.SetPressed(iControl, true);
@@ -239,7 +238,7 @@ sttc	::llc::cid_t	updateGUIControlHovered	(::llc::SGUI & gui, ::llc::cid_t iCont
 	return controlState.IsHovered() ? iControl : -1;
 }
 
-sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput & input, ::llc::cid_t iControl, const ::llc::rect2s2_t & clip)														{
+sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, cnst ::llc::SInput & input, ::llc::cid_t iControl, ::llc::rect2s2_c & clip)														{
 	//--------------------
 	::llc::SControlState		& controlState			= gui.Controls.States[iControl];
 	::llc::cid_t				controlHovered			= -1;
@@ -252,7 +251,7 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 	}
 	{
 		::llc::vcid					& children				= gui.Controls.Children[iControl];
-		for(::llc::u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild) {
+		for(u2_t iChild = 0, countChild = children.size(); iChild < countChild; ++iChild) {
 			if(::llc::controlHidden(gui, children[iChild]))
 				continue;
 			::llc::cid_t				controlPressed			= ::controlProcessInput(gui, input, children[iChild], bounds);
@@ -277,80 +276,80 @@ sttc	::llc::cid_t	controlProcessInput		(::llc::SGUI & gui, const ::llc::SInput &
 	return controlHovered;
 }
 
-::llc::err_t			llc::guiProcessInput	(::llc::SGUI & gui, const ::llc::SInput & input, ::llc::vpobj<::llc::SEventSystem> sysEvents)	{
+llc::err_t			llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEventSystem> sysEvents)	{
 	if(0 == gui.LastSize.LengthSquared()) 
 		return 0;
 
 	gui.Controls.EventQueue.clear();
-	::llc::cid_t				controlHovered			= -1;
-	::llc::acid					rootControlsToProcess	= {};
+	cid_t				controlHovered			= -1;
+	acid					rootControlsToProcess	= {};
 	rootControlsToProcess.reserve(1000);
 	(void)sysEvents;
-	for(::llc::u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {	// Only process root parents
-		const ::llc::SControlState	& controlState			= gui.Controls.States[iControl];
+	for(u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {	// Only process root parents
+		cnst SControlState	& controlState			= gui.Controls.States[iControl];
 		if(controlState.IsUnused())
 			continue;
 
-		gui.Controls.SetAction((::llc::cid_t)iControl, false);
+		gui.Controls.SetAction((cid_t)iControl, false);
 
 		if(controlState.IsDisabled())
 			continue;
 
-		if(::llc::controlHidden(gui, (::llc::cid_t)iControl))
+		if(controlHidden(gui, (cid_t)iControl))
 			continue;
 
-		if(false == ::llc::controlInvalid(gui, controlState.Parent))
+		if(false == controlInvalid(gui, controlState.Parent))
 			continue;
 
-		rootControlsToProcess.push_back((::llc::cid_t)iControl);
+		rootControlsToProcess.push_back((cid_t)iControl);
 	}
 
 	gui.CursorPos			= {(float)input.MouseCurrent.Position.x, (float)input.MouseCurrent.Position.y}; //+= {(float)input.MouseCurrent.Deltas.x, (float)input.MouseCurrent.Deltas.y};
-	for(::llc::u2_t iControl = 0, countControls = rootControlsToProcess.size(); iControl < countControls; ++iControl) {
-		if(::llc::controlHidden(gui, rootControlsToProcess[iControl]))
+	for(u2_t iControl = 0, countControls = rootControlsToProcess.size(); iControl < countControls; ++iControl) {
+		if(controlHidden(gui, rootControlsToProcess[iControl]))
 			continue;
 
-		::llc::cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl], {{}, gui.LastSize.s2()});
-		if(gui.Controls.States.size() > (::llc::u2_t)controlPressed)
+		cid_t				controlPressed		= ::controlProcessInput(gui, input, rootControlsToProcess[iControl], {{}, gui.LastSize.s2()});
+		if(gui.Controls.States.size() > (u2_t)controlPressed)
 			controlHovered			= controlPressed;
 	}
-	for(::llc::u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {
+	for(u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {
 		if(input.ButtonDown(0))
-			gui.Controls.SetFocused((::llc::cid_t)iControl, (::llc::cid_t)iControl == controlHovered);
-		if(iControl != (::llc::u2_t)controlHovered) {
-			gui.Controls.SetHovered((::llc::cid_t)iControl, false);;
+			gui.Controls.SetFocused((cid_t)iControl, (cid_t)iControl == controlHovered);
+		if(iControl != (u2_t)controlHovered) {
+			gui.Controls.SetHovered((cid_t)iControl, false);;
 			if(0 == input.MouseCurrent.ButtonState[0]) {
-				gui.Controls.SetPressed((::llc::cid_t)iControl, false);
-				gui.Controls.SetDragging((::llc::cid_t)iControl, false);
+				gui.Controls.SetPressed((cid_t)iControl, false);
+				gui.Controls.SetDragging((cid_t)iControl, false);
 			}
 		}
-		::llc::SControlState & controlState = gui.Controls.States[iControl];
+		SControlState & controlState = gui.Controls.States[iControl];
 		if(controlState.IsDragging()) {
-			::llc::n2s1_t mouseDeltas = (input.MouseCurrent.Position - input.MousePrevious.Position).s1();
+			n2s1_t mouseDeltas = (input.MouseCurrent.Position - input.MousePrevious.Position).s1();
 			mouseDeltas.InPlaceScale(1 / gui.Zoom.DPI.x, 1 / gui.Zoom.DPI.y);
 			mouseDeltas.InPlaceScale(1 / gui.Zoom.ZoomLevel);
 			if(mouseDeltas.x || mouseDeltas.y) {
-				::llc::rectcid locks = gui.Controls.Constraints[iControl].LockToControl;
-				if(locks == ::llc::rectcid{-1, -1, -1, -1} && ::llc::controlInvalid(gui, controlState.Parent))
-					locks = {(::llc::cid_t)iControl, (::llc::cid_t)iControl, (::llc::cid_t)iControl, (::llc::cid_t)iControl};
-				cnst ::llc::cid_t targets[] = {locks.Left, locks.Top, locks.Right, locks.Bottom};
-				if_fail_fe((::llc::view<cnst ::llc::cid_t>{targets}).enumerate([&](::llc::u2_t iTarget, cnst ::llc::cid_t & id) {
-					if(::llc::controlInvalid(gui, id) || (::llc::view<cnst ::llc::cid_t>{targets}).find(id) != (::llc::err_t)iTarget)
+				rectcid locks = gui.Controls.Constraints[iControl].LockToControl;
+				if(locks == rectcid{-1, -1, -1, -1} && controlInvalid(gui, controlState.Parent))
+					locks = {(cid_t)iControl, (cid_t)iControl, (cid_t)iControl, (cid_t)iControl};
+				cnst cid_t targets[] = {locks.Left, locks.Top, locks.Right, locks.Bottom};
+				if_fail_fe((view<cnst cid_t>{targets}).enumerate([&](u2_t iTarget, cnst cid_t & id) {
+					if(controlInvalid(gui, id) || (view<cnst cid_t>{targets}).find(id) != (err_t)iTarget)
 						rtrn 0;
-					::llc::SControlPlacement & placement = gui.Controls.Placement[id];
-					cnst ::llc::minmax2s1_t & limits = gui.Controls.Constraints[id].SizeMinMax;
-					::llc::n2s2_t first = {locks.Left == id ? mouseDeltas.x : 0, locks.Top == id ? mouseDeltas.y : 0};
-					::llc::n2s2_t last = {locks.Right == id ? mouseDeltas.x : 0, locks.Bottom == id ? mouseDeltas.y : 0};
-					cnst ::llc::n2s2_t oldSize = placement.Area.Size.s2();
-					cnst ::llc::n2s2_t size = {first.x == last.x ? oldSize.x : ::llc::clamped(oldSize.x + last.x - first.x, (::llc::s2_t)limits.Min.x, (::llc::s2_t)limits.Max.x), first.y == last.y ? oldSize.y : ::llc::clamped(oldSize.y + last.y - first.y, (::llc::s2_t)limits.Min.y, (::llc::s2_t)limits.Max.y)};
+					SControlPlacement & placement = gui.Controls.Placement[id];
+					cnst minmax2s1_t & limits = gui.Controls.Constraints[id].SizeMinMax;
+					n2s2_t first = {locks.Left == id ? mouseDeltas.x : 0, locks.Top == id ? mouseDeltas.y : 0};
+					n2s2_t last = {locks.Right == id ? mouseDeltas.x : 0, locks.Bottom == id ? mouseDeltas.y : 0};
+					cnst n2s2_t oldSize = placement.Area.Size.s2();
+					cnst n2s2_t size = {first.x == last.x ? oldSize.x : clamped(oldSize.x + last.x - first.x, (s2_t)limits.Min.x, (s2_t)limits.Max.x), first.y == last.y ? oldSize.y : clamped(oldSize.y + last.y - first.y, (s2_t)limits.Min.y, (s2_t)limits.Max.y)};
 					if(locks.Left == id && locks.Right != id) first.x = oldSize.x - size.x;
 					if(locks.Right == id && locks.Left != id) last.x = size.x - oldSize.x;
 					if(locks.Top == id && locks.Bottom != id) first.y = oldSize.y - size.y;
 					if(locks.Bottom == id && locks.Top != id) last.y = size.y - oldSize.y;
-					placement.Area.Offset.x += (::llc::s1_t)(((placement.Align & ::llc::ALIGN_HCENTER) == ::llc::ALIGN_RIGHT) ? -last.x : ((placement.Align & ::llc::ALIGN_HCENTER) == ::llc::ALIGN_HCENTER) ? first.x + (size.x >> 1) - (oldSize.x >> 1) : first.x);
-					placement.Area.Offset.y += (::llc::s1_t)(((placement.Align & ::llc::ALIGN_VCENTER) == ::llc::ALIGN_BOTTOM) ? -last.y : ((placement.Align & ::llc::ALIGN_VCENTER) == ::llc::ALIGN_VCENTER) ? first.y + (size.y >> 1) - (oldSize.y >> 1) : first.y);
+					placement.Area.Offset.x += (s1_t)(((placement.Align & ALIGN_HCENTER) == ALIGN_RIGHT) ? -last.x : ((placement.Align & ALIGN_HCENTER) == ALIGN_HCENTER) ? first.x + (size.x >> 1) - (oldSize.x >> 1) : first.x);
+					placement.Area.Offset.y += (s1_t)(((placement.Align & ALIGN_VCENTER) == ALIGN_BOTTOM) ? -last.y : ((placement.Align & ALIGN_VCENTER) == ALIGN_VCENTER) ? first.y + (size.y >> 1) - (oldSize.y >> 1) : first.y);
 					placement.Area.Size = size.s1();
-					rtrn ::llc::controlMetricsInvalidate(gui, id);
+					rtrn controlMetricsInvalidate(gui, id);
 				}));
 			}
 		}

@@ -105,12 +105,12 @@ namespace llc
 #	pragma clang diagnostic ignored "-Wtautological-constant-out-of-range-compare"
 #endif
 	// -- Returns 0 on little-endian machines
-	ndsi	int		test_endianness		()	nxpt	{ stxp u1_c test = 0xFF00U; rtrn (0xFFU == ((sc_c*)&test)[0]) ? 1 : 0; }
+	ndsi	s2_t		test_endianness		()	nxpt	{ stxp u1_c test = 0xFF00U; rtrn (0xFFU == ((sc_c*)&test)[0]) ? 1 : 0; }
 #if defined(LLC_ANDROID) || defined(LLC_CLANG)
 #	pragma clang diagnostic pop
 #endif
-	stxp	b8_c	flse			= false;
-	stxp	u0_c	BYTE_SIZE		= 8;
+	stxp	b8_c		flse			= false;
+	stxp	u0_c		BYTE_SIZE		= 8;
 #if defined(LLC_WINDOWS) && !defined(_WIN64) && !defined(WIN64)
 	tydf	long		refcount_t;
 #else
@@ -121,8 +121,8 @@ namespace llc
 
 	tpl_tstct	rm_cnst				{ usng T = _t; };
 	tpl_tstct	rm_cnst<cnst _t>	{ usng T = _t; };
-	tpl_tstct	is_cnst				{ stxp bool Value = false; };
-	tpl_tstct	is_cnst<cnst _t>	{ stxp bool Value = true; };
+	tpl_tstct	is_cnst				{ stxp b8_t Value = false; };
+	tpl_tstct	is_cnst<cnst _t>	{ stxp b8_t Value = true; };
 	tpl_tstct	rm_vltl				{ usng T = _t; };
 	tpl_tstct	rm_vltl<vltl _t>	{ usng T = _t; };
 	tpl_tstct	rm_csvl				{ usng T = _t; };
@@ -148,8 +148,20 @@ namespace llc
 
 	tpl_tstct srcdst { tdfTTCnst(_t); T src, dst; }; 
 	tpl_tstct dstsrc { tdfTTCnst(_t); T dst, src; };
+	
+	tydf		s2_t	err_t;
+	tdcs		err_t	err_c;
+
+	tydf		s2_t	error_t;
+	tdcs		error_t	error_c;
+
+	tplTnsix	T		failed		(T errorCode)	nxpt	{ rtrn T((errorCode < 0) ? errorCode : 0);	}
+	tplTnsix	b8_t	not_failed	(T errorCode)	nxpt	{ rtrn false == failed(errorCode); }
+	tplTnsix	b8_t	succeeded	(T errorCode)	nxpt	{ rtrn false == failed(errorCode); }
+
+} // namespace
 #define LLC_USING_TYPEINT()				\
-	using	::llc::b8_t, ::llc::b8_c 	\
+	usng	::llc::b8_t, ::llc::b8_c 	\
 		,	::llc::uc_t, ::llc::uc_c 	\
 		,	::llc::sc_t, ::llc::sc_c 	\
 		,	::llc::u0_t, ::llc::u0_c 	\
@@ -165,9 +177,6 @@ namespace llc
 		,	::llc::uP_t, ::llc::uP_c	\
 		,	::llc::sP_t, ::llc::sP_c	\
 		,	::llc::uV_t, ::llc::uV_c
-
-} // namespace
-
 #if !defined(LLC_ANDROID) && !defined(LLC_ESP32) && !defined(LLC_ARDUINO)
 #	define LLC_DEFAULT_OPERATOR_I(rightOperand, statement)	inln	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }
 #	define LLC_DEFAULT_OPERATOR_C(rightOperand, statement)	cxpr	bool	oper==(cnst rightOperand & other) csnx { rtrn statement; }
@@ -255,71 +264,5 @@ namespace llc
 #define LLC_FMT_NE_U2	"%" LLC_FMT_U2 " != %" LLC_FMT_U2
 #define LLC_FMT_NE_S3	"%" LLC_FMT_S3 " != %" LLC_FMT_S3
 #define LLC_FMT_NE_U3	"%" LLC_FMT_U3 " != %" LLC_FMT_U3
-
-namespace llc
-{
-		enum OPCODE_SET : u0_t
-		{ OPCODE_SET_UNKNOWN
-		, OPCODE_SET_ARM32
-		, OPCODE_SET_ARM64
-		, OPCODE_SET_AVR
-		, OPCODE_SET_PIC16F
-		, OPCODE_SET_PIC18F
-		, OPCODE_SET_STM32
-		, OPCODE_SET_X86
-		, OPCODE_SET_X86_64
-		, OPCODE_SET_XTENSA_LX6_SINGLE
-		, OPCODE_SET_XTENSA_LX6_DUAL
-		, OPCODE_SET_XTENSA_LX7
-		, OPCODE_SET_CUSTOM		 = 0x40U
-		};
-	enum OPCODE_EXT : u0_t
-		{ OPCODE_EXT_NONE
-		, OPCODE_EXT_AVX
-		, OPCODE_EXT_MMX
-		, OPCODE_EXT_SSE
-		, OPCODE_EXT_SSE2
-		, OPCODE_EXT_SSE3
-		, OPCODE_EXT_SSE4
-		, OPCODE_EXT_CUSTOM		 = 0x40U
-		};
-	enum DEVICE_TYPE : u0_t
-		{ DEVICE_TYPE_UNKNOWN
-		, DEVICE_TYPE_ANDROID
-		, DEVICE_TYPE_IPHONE
-		, DEVICE_TYPE_PC
-		, DEVICE_TYPE_RASPBERRY_PI_3
-		, DEVICE_TYPE_RASPBERRY_PI_4
-		, DEVICE_TYPE_MAC
-		, DEVICE_TYPE_CUSTOM		= 0x40U
-		};
-	enum OS_FAMILY : u0_t
-		{ OS_FAMILY_UNKNOWN
-		, OS_FAMILY_ANDROID
-		, OS_FAMILY_ARDUINO
-		, OS_FAMILY_FREERTOS
-		, OS_FAMILY_IOS
-		, OS_FAMILY_LINUX
-		, OS_FAMILY_MACOS
-		, OS_FAMILY_NO_OS
-		, OS_FAMILY_PI
-		, OS_FAMILY_RTOS
-		, OS_FAMILY_WINDOWS
-		, OS_FAMILY_CUSTOM		  = 0x40U
-		};
-#define GDEFINE_ENUM_NAMEP(TEnum)	\
-	nsix	sc_c*		get_enum_namep	(cnst TEnum&)	nxpt	{ rtrn #TEnum; } \
-	ndsc	sc_c*		get_value_namep (TEnum value)	nxpt;
-	GDEFINE_ENUM_NAMEP(DEVICE_TYPE  );
-	GDEFINE_ENUM_NAMEP(OPCODE_SET   );
-	GDEFINE_ENUM_NAMEP(OPCODE_EXT   );
-	GDEFINE_ENUM_NAMEP(OS_FAMILY	);
-#define llc_enum_value_log(printf_fn, enumVal)	printf_fn("'%s':(0x%X)(%" LLC_FMT_S2 ")(%c)'%s'", get_enum_namep LLCREP3(enumVal) ? char(enumVal) : '?', get_value_namep(enumVal))
-#define GDEFINE_ENUM_CASE_DEFAULT(TEnum, TValue)    default                 : rtrn #TValue
-#define GDEFINE_ENUM_CASE(TEnum, TValue)            case TEnum##_##TValue   : rtrn #TValue
-} // namespace
-
-
-
 
 #endif // LLC_TYPEINT_H_23627

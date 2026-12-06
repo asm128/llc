@@ -342,9 +342,7 @@
     <ClInclude Include="llc_gui_control_list.h">
       <Filter>gui</Filter>
     </ClInclude>
-    <ClInclude Include="llc_gui_control_state.h">
-      <Filter>gui</Filter>
-    </ClInclude>
+
     <ClInclude Include="llc_gui_image_flag.h">
       <Filter>gui</Filter>
     </ClInclude>
@@ -622,9 +620,6 @@
       <Filter>event</Filter>
     </ClInclude>
     <ClInclude Include="llc_event_screen.h">
-      <Filter>event</Filter>
-    </ClInclude>
-    <ClInclude Include="llc_system_event.h">
       <Filter>event</Filter>
     </ClInclude>
     <ClInclude Include="llc_system_key.h">
@@ -914,6 +909,12 @@
     </ClInclude>
     <ClInclude Include="llc_index_path.h">
       <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_event_device.h">
+      <Filter>event</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_event_system.h">
+      <Filter>event</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

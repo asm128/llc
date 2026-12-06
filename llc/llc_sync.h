@@ -15,6 +15,7 @@
 #	include <thread>
 #	include <chrono>
 #endif
+
 namespace llc
 {
 #ifdef LLC_WINDOWS

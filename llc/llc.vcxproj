@@ -42,6 +42,8 @@
     <ClInclude Include="llc_ccsds.h" />
     <ClInclude Include="llc_cerrno.h" />
     <ClInclude Include="llc_circuit.h" />
+    <ClInclude Include="llc_event_device.h" />
+    <ClInclude Include="llc_event_system.h" />
     <ClInclude Include="llc_gui_control_script.h" />
     <ClInclude Include="llc_gui_control_table.h" />
     <ClInclude Include="llc_gui_control_theme.h" />
@@ -177,7 +179,6 @@
     <ClInclude Include="llc_std_string.h" />
     <ClInclude Include="llc_string.h" />
     <ClInclude Include="llc_string_compose.h" />
-    <ClInclude Include="llc_system_event.h" />
     <ClInclude Include="llc_system_key.h" />
     <ClInclude Include="llc_ptr_nco.h" />
     <ClInclude Include="llc_ptr_obj.h" />
