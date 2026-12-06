@@ -1,14 +1,14 @@
-#include "gpk_test_core.h"
+#include "llc_test_core.h"
 
 #ifndef TEST_BLITTER_SUITES_H
 #define TEST_BLITTER_SUITES_H
 
-usns gpk;
+usns llc;
 
-::gpk::err_t test_reason	(STestRunnerState & runner, ::gpk::ATestError & errors, ::gpk::vcst_t outputFolder);
-::gpk::err_t test_season	(STestRunnerState & runner, ::gpk::ATestError & errors, ::gpk::vcst_t outputFolder);
-::gpk::err_t test_blitter	(STestRunnerState & runner, ::gpk::ATestError & errors, ::gpk::vcst_t outputFolder);
+::llc::err_t test_reason	(STestRunnerState & runner, ::llc::ATestError & errors, ::llc::vcst_t outputFolder);
+::llc::err_t test_season	(STestRunnerState & runner, ::llc::ATestError & errors, ::llc::vcst_t outputFolder);
+::llc::err_t test_blitter	(STestRunnerState & runner, ::llc::ATestError & errors, ::llc::vcst_t outputFolder);
 
-::gpk::err_t testBlitterRunFrontend(::gpk::vcst_t executableName, ::gpk::vcst_t outputFolder, ::gpk::vcst_t arguments, int & exitCode);
+::llc::err_t testBlitterRunFrontend(::llc::vcst_t executableName, ::llc::vcst_t outputFolder, ::llc::vcst_t arguments, int & exitCode);
 
 #endif // TEST_BLITTER_SUITES_H

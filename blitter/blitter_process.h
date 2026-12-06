@@ -1,5 +1,5 @@
 #include "blitter.h"
-#include "gpk_minmax.h"
+#include "llc_minmax.h"
 
 #ifndef BLITTER_PROCESS_H_29038679283
 #define BLITTER_PROCESS_H_29038679283
@@ -7,47 +7,47 @@
 namespace blt
 {
 	struct SRangeBlockInfo {
-		::gpk::vcst_t		OutputRecords			= {};
-		::gpk::minmaxu2_t	RelativeIndices			= {};
+		::llc::vcst_t		OutputRecords			= {};
+		::llc::minmaxu2_t	RelativeIndices			= {};
 		u2_t 			BlockIndex				= 0;
 		u2_t 			BlockId					= 0;
 	};
 
-	::gpk::err_t		recordRange
-		( ::gpk::SLoadCache						& loadCache
+	::llc::err_t		recordRange
+		( ::llc::SLoadCache						& loadCache
 		, ::blt::TNamedBlitterDB				& database
-		, const ::gpk::rangeu3_t				& range
-		, const ::gpk::vcst_t					& folder
-		, ::gpk::aobj<::blt::SRangeBlockInfo>	& output_records
-		, ::gpk::rangeu2_t						& blockRange
+		, const ::llc::rangeu3_t				& range
+		, const ::llc::vcst_t					& folder
+		, ::llc::aobj<::blt::SRangeBlockInfo>	& output_records
+		, ::llc::rangeu2_t						& blockRange
 		);
 
 
-	::gpk::err_t		recordLoad
-		( ::gpk::SLoadCache			& loadCache
+	::llc::err_t		recordLoad
+		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
 		, const u3_t 			absoluteIndex
 		, u2_t 					& relativeIndex
 		, u2_t 					& blockIndex
-		, const ::gpk::vcst_t		& folder
+		, const ::llc::vcst_t		& folder
 		);
 
-	::gpk::err_t		recordGet
-		( ::gpk::SLoadCache			& loadCache
+	::llc::err_t		recordGet
+		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
 		, const u3_t 			absoluteIndex
-		, ::gpk::vcst_t				& output_record
+		, ::llc::vcst_t				& output_record
 		, u2_t 					& relativeIndex
 		, u2_t 					& blockIndex
-		, const ::gpk::vcst_t		& folder
+		, const ::llc::vcst_t		& folder
 		);
 
-	stin ::gpk::err_t	recordGet
-		( ::gpk::SLoadCache			& loadCache
+	stin ::llc::err_t	recordGet
+		( ::llc::SLoadCache			& loadCache
 		, ::blt::TNamedBlitterDB	& database
 		, const u3_t 			absoluteIndex
-		, ::gpk::vcst_t				& output_record
-		, const ::gpk::vcst_t		& folder
+		, ::llc::vcst_t				& output_record
+		, const ::llc::vcst_t		& folder
 	) {
 		u2_t 					indexRelative		= (u2_t )-1;
 		u2_t 					indexBlock			= (u2_t )-1;

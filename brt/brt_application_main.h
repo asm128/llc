@@ -1,8 +1,8 @@
-#include "gpk_socket_server.h"
+#include "llc_socket_server.h"
 
-#include "gpk_framework.h"
-#include "gpk_gui.h"
-#include "gpk_string.h"
+#include "llc_framework.h"
+#include "llc_gui.h"
+#include "llc_string.h"
 
 #include <mutex>
 
@@ -12,14 +12,14 @@
 namespace brt // I'm gonna use a different namespace in order to test a few things about the macros.
 {
 	struct SProcessHandles {
-#if defined(GPK_WINDOWS)
+#if defined(LLC_WINDOWS)
 		HANDLE				ChildStd_IN_Read		= INVALID_HANDLE_VALUE;
 		HANDLE				ChildStd_IN_Write		= INVALID_HANDLE_VALUE;
 		HANDLE				ChildStd_OUT_Read		= INVALID_HANDLE_VALUE;
 		HANDLE				ChildStd_OUT_Write		= INVALID_HANDLE_VALUE;
 		HANDLE				ChildStd_ERR_Read		= INVALID_HANDLE_VALUE;
 		HANDLE				ChildStd_ERR_Write		= INVALID_HANDLE_VALUE;
-#elif defined(GPK_LINUX)
+#elif defined(LLC_LINUX)
 		int					ChildStd_IN_Read		= -1;
 		int					ChildStd_IN_Write		= -1;
 		int					ChildStd_OUT_Read		= -1;
@@ -30,49 +30,49 @@ namespace brt // I'm gonna use a different namespace in order to test a few thin
 	};
 
 	struct SProcess {
-#if defined(GPK_WINDOWS)
+#if defined(LLC_WINDOWS)
 		PROCESS_INFORMATION	ProcessInfo				= {};
 		STARTUPINFOA		StartInfo				= {sizeof(STARTUPINFOA)};
-#elif defined(GPK_LINUX)
+#elif defined(LLC_LINUX)
 		struct {
-			::gpk::s2_t		hProcess				= -1;
-			::gpk::s2_t		hThread				= -1;
+			::llc::s2_t		hProcess				= -1;
+			::llc::s2_t		hThread				= -1;
 		} ProcessInfo;
 		struct {
 			int					hStdError				= -1;
 			int					hStdOutput				= -1;
 			int					hStdInput				= -1;
-			::gpk::u2_t		dwFlags				= {};
+			::llc::u2_t		dwFlags				= {};
 		} StartInfo;
-		::gpk::u2_t			ExitCode				= {};
+		::llc::u2_t			ExitCode				= {};
 #endif
 	};
 
 	struct SApplication {
-		::gpk::SFramework				Framework;
-		::gpk::pobj<::gpk::rtbgra8d32>	Offscreen							= {};
-		::gpk::SSocketServer				Server								= {};
-		::gpk::apobj<::gpk::apobj<::gpk::SMessage>>	ReceivedPerClient;
-		::gpk::apobj<::gpk::apobj<::gpk::au0_t>>			ClientResponses;
-		::gpk::aobj<::brt::SProcess>					ClientProcesses;
-		::gpk::aobj<::brt::SProcessHandles>				ClientIOHandles;
+		::llc::SFramework				Framework;
+		::llc::pobj<::llc::rtbgra8d32>	Offscreen							= {};
+		::llc::SSocketServer				Server								= {};
+		::llc::apobj<::llc::apobj<::llc::SMessage>>	ReceivedPerClient;
+		::llc::apobj<::llc::apobj<::llc::au0_t>>			ClientResponses;
+		::llc::aobj<::brt::SProcess>					ClientProcesses;
+		::llc::aobj<::brt::SProcessHandles>				ClientIOHandles;
 
-		::gpk::vcst_t						ProcessFileName						= "";
-		::gpk::vcst_t						ProcessMockPath						= "";
-		::gpk::vcst_t						ProcessParams						= "";
-#if defined(GPK_WINDOWS)
+		::llc::vcst_t						ProcessFileName						= "";
+		::llc::vcst_t						ProcessMockPath						= "";
+		::llc::vcst_t						ProcessParams						= "";
+#if defined(LLC_WINDOWS)
 		SECURITY_ATTRIBUTES	DefaultSecurityForPipeHandles		= {sizeof(SECURITY_ATTRIBUTES)};
 #endif
 
-		::gpk::string			szCmdlineApp						= "";
-		::gpk::string			szCmdlineFinal						= "";
+		::llc::string			szCmdlineApp						= "";
+		::llc::string			szCmdlineFinal						= "";
 
-		::gpk::cid_t		IdExit								= -1;
+		::llc::cid_t		IdExit								= -1;
 
-		::gpk::mutex		LockGUI;
-		::gpk::mutex		LockRender;
+		::llc::mutex		LockGUI;
+		::llc::mutex		LockRender;
 
-										SApplication		(::gpk::SRuntimeValues& runtimeValues)	: Framework(runtimeValues)		{}
+										SApplication		(::llc::SRuntimeValues& runtimeValues)	: Framework(runtimeValues)		{}
 	};
 } // namespace
 
