@@ -1,17 +1,18 @@
 #include "llc_args.h"
 #include "llc_keyval_view.h"
+#include "llc_string_compose.h"
 
 LLC_USING_TYPEINT();
+usns llc;
 
 llc::err_t		llc::environmentBlock		(as0_t & output)	{
-	aobj<vcst_t>		venv						= {};
+	aobj<kv<vcst_t>>	venv						= {};
 	if_fail_fe(viewsFromEnvp(venv, environ));
 	return environmentBlock(output, venv);
 }
-llc::err_t		llc::environmentBlock		(as0_t & output, view<cnst vcst_t> inputEnvp)	{
-    for (cnst auto venvValue : inputEnvp) {
-		if_fail_fe(output.append(venvValue));
-		if_fail_fe(output.push_back(0));
+llc::err_t		llc::environmentBlock		(as0_t & output, view<cnst kv<vcst_t>> inputEnvp)	{
+	for(cnst kv<vcst_t> & venvValue : inputEnvp) {
+		if_fail_fe(append_strings(output, venvValue.Key, '=', venvValue.Val, '\0'));
 	}
 	if_fail_fe(output.push_back(0));
 	return 0;
@@ -38,16 +39,19 @@ llc::err_t		llc::environmentBlockViews	(vcs0_t environmentBlock, aobj<kv<vcst_t>
 	if_fail_fe(out_Views.append(views));
 	return 0;
 }
-
-llc::err_t		llc::viewsFromEnvp		(aobj<vcst_t> & outputViews, char * envp[]) {
+llc::err_t		llc::viewsFromEnvp		(aobj<kv<vcst_t>> & outputViews, sc_t * envp[]) {
 	if_null_fe(envp);
 	u2_t				iVar					= 0;
-	for (; envp[iVar]; ++iVar) {
-		if_fail_fe(outputViews.push_back({envp[iVar], (u2_t)-1}));
+	for(; envp[iVar]; ++iVar) {
+		vcst_c		environmentEntry		= {envp[iVar], (u2_t)-1};
+		kv<vcst_t>			keyVal					= {};
+		if(-1 == keyval_split(environmentEntry, keyVal))
+			keyVal.Key								= environmentEntry;
+		if_fail_fe(outputViews.push_back(keyVal));
 	}
 	rtrn iVar;
 }
-llc::err_t		llc::viewsFromArgv		(aobj<vcst_t> & outputViews, u2_t argc, char * argv[]) {
+llc::err_t		llc::viewsFromArgv		(aobj<vcst_t> & outputViews, u2_t argc, sc_t * argv[]) {
 	if_zero_vi(0, argc);
 	if_null_fe(argv);
 	u2_t				iArg					= 0;
@@ -92,8 +96,9 @@ sttc llc::err_t	argsOptionName			(::llc::vcst_c & argument, ::llc::kvvcst_t<::ll
 }
 
 
-llc::err_t		llc::argsParse			(SCommandLineArgs & output, int argc, char ** argv, char ** envp) {
-	aobj<vcst_t> arguments, envvars;											
+llc::err_t		llc::argsParse			(SCommandLineArgs & output, int argc, sc_t ** argv, sc_t ** envp) {
+	aobj<vcst_t>		arguments;
+	aobj<kv<vcst_t>>	envvars;											
 	if_fail_fe(viewsFromArgv(arguments, argc, argv));
 	if(envp) {
 		if_fail_fe(viewsFromEnvp(envvars, envp));
@@ -101,7 +106,7 @@ llc::err_t		llc::argsParse			(SCommandLineArgs & output, int argc, char ** argv,
 	return argsParse(output, arguments, envvars);
 }
 
-llc::err_t		llc::argsParse			(SCommandLineArgs & output, view<cnst vcst_t> argv, view<cnst vcst_t> envp) {
+llc::err_t		llc::argsParse			(SCommandLineArgs & output, view<vcst_c> argv, view<cnst kv<vcst_t>> envp) {
 	output				= {};
 	output.Environment	= envp;
 	if_zero_vw(0, argv.size()); // Exit early if no argv: nothing to do
@@ -109,20 +114,17 @@ llc::err_t		llc::argsParse			(SCommandLineArgs & output, view<cnst vcst_t> argv,
 	output.ProgramName				= argv[0];
 
 	kvvcst_t<vcst_t>		option				= {};
-	bool					hasOptionValues		= false;
-	bool					positionalOnly		= false;
+	b8_t					hasOptionValues		= false;
+	b8_t					positionalOnly		= false;
 	for(u2_t iArg = 1; iArg < argv.size(); ++iArg) {
 		vcst_t					argument			= argv[iArg];
 		if(positionalOnly) {
 			if_fail_fe(output.Positionals.push_back(argument));
-			if_fail_fe(output.Order.push_back(0));
 			continue;
 		}
 		if(argument == "--") {
 			if(option.Key.size() && false == hasOptionValues) {
 				if_fail_fe(output.Options.push_back(option));
-				if_fail_fe(output.Order.push_back(1));
-				if_fail_fe(output.OptionStarts.push_back(1));
 			}
 			option				= {};
 			positionalOnly		= true;
@@ -131,20 +133,15 @@ llc::err_t		llc::argsParse			(SCommandLineArgs & output, view<cnst vcst_t> argv,
 		if(1 >= argument.size() || '-' != argument[0]) {
 			if(0 == option.Key.size()) {
 				if_fail_fe(output.Positionals.push_back(argument));
-				if_fail_fe(output.Order.push_back(0));
 			}
 			else {
 				if_fail_fe(output.Options.emplace_back(option.Key, argument));
-				if_fail_fe(output.Order.push_back(1));
-				if_fail_fe(output.OptionStarts.push_back(!hasOptionValues));
 				hasOptionValues	= true;
 			}
 			continue;
 		}
 		if(option.Key.size() && false == hasOptionValues) {
 			if_fail_fe(output.Options.push_back(option));
-			if_fail_fe(output.Order.push_back(1));
-			if_fail_fe(output.OptionStarts.push_back(1));
 		}
 		option				= {};
 		hasOptionValues		= false;
@@ -152,15 +149,10 @@ llc::err_t		llc::argsParse			(SCommandLineArgs & output, view<cnst vcst_t> argv,
 		if_fail_fe(hasValue = argsOptionName(argument, option));
 		if(hasValue) {
 			if_fail_fe(output.Options.push_back(option));
-			if_fail_fe(output.Order.push_back(1));
-			if_fail_fe(output.OptionStarts.push_back(1));
 			option				= {};
 		}
 	}
-	if(option.Key.size() && false == hasOptionValues) {
+	if(option.Key.size() && false == hasOptionValues)
 		if_fail_fe(output.Options.push_back(option));
-		if_fail_fe(output.Order.push_back(1));
-		if_fail_fe(output.OptionStarts.push_back(1));
-	}
 	rtrn output.Options.size() + output.Positionals.size();
 }
