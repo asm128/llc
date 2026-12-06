@@ -135,7 +135,7 @@ llc::err_t	    llc::controlDraw				(SGUI & gui, cid_t iControl, g8bgra & target)
              || (controlDraw.NoClient && iElement == GUI_CONTROL_AREA_OLD_CLIENT) //(iElement == GUI_CONTROL_AREA_OLD_BACKGROUND || iElement == GUI_CONTROL_AREA_OLD_CLIENT))
             )
                 continue;
-            drawRectangle(target, colors[iElement], controlMetrics.Rectangles[iElement]);
+            drawRectangle(target, controlMetrics.Rectangles[iElement], colors[iElement]);
         }
     }
     s2_t						colorIndices [8]				=

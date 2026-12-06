@@ -278,8 +278,8 @@ GDEFINE_ENUM_VALUED(TEST_REPORT_RESULT, ROOT_ERROR, 2, "Report-writing errors mu
 	if_fail_fe(::llc::fileToMemory(innerPath, innerBytes));
 	stxp ::llc::sc_c expectedOuter[] = "stdout\nstderr\nframework\nrestored\n";
 	stxp ::llc::sc_c expectedInner[] = "inner-out\ninner-err\n";
-	cnst ::llc::vcu0_c outerExpected = {(cnst ::llc::u0_t*)expectedOuter, ::llc::size(expectedOuter) - 1};
-	cnst ::llc::vcu0_c innerExpected = {(cnst ::llc::u0_t*)expectedInner, ::llc::size(expectedInner) - 1};
+	::llc::vcu0_c outerExpected = {(::llc::u0_c*)expectedOuter, ::llc::size(expectedOuter) - 1};
+	::llc::vcu0_c innerExpected = {(::llc::u0_c*)expectedInner, ::llc::size(expectedInner) - 1};
 	LLC_TEST_CHECK(errors, TEST_REPORT_RESULT_OUTER_TEXT, outerBytes != outerExpected);
 	LLC_TEST_CHECK(errors, TEST_REPORT_RESULT_INNER_TEXT, innerBytes != innerExpected);
 
