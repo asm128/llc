@@ -66,7 +66,7 @@ nmsp llc
 			if(bit & stateChange.Set  ) { llc_gui_printf("State set  : (0x%X) %s", (u2_t)bit, get_value_namep(bit)); }
 			if(bit & stateChange.Clear) { llc_gui_printf("State clear: (0x%X) %s", (u2_t)bit, get_value_namep(bit)); }
 		}
-		return eventEnqueueChild(queue, SYSTEM_EVENT_GUI, EVENT_GUI_CONTROL_StateChange, stateChange); 
+		return eventEnqueueChild(queue, EVENT_SYSTEM_GUI, EVENT_GUI_CONTROL_StateChange, stateChange); 
 	}
 
 	tplt<tpnm _tState>
