@@ -45,6 +45,7 @@
     <ClInclude Include="llc_event_device.h" />
     <ClInclude Include="llc_event_system.h" />
     <ClInclude Include="llc_framework_module.h" />
+    <ClInclude Include="llc_gui_control_flag.h" />
     <ClInclude Include="llc_gui_control_json.h" />
     <ClInclude Include="llc_gui_control_json_expression.h" />
     <ClInclude Include="llc_gui_control_table.h" />

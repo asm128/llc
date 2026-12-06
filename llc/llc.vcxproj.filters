@@ -942,6 +942,9 @@
     <ClInclude Include="llc_framework_module.h">
       <Filter>module</Filter>
     </ClInclude>
+    <ClInclude Include="llc_gui_control_flag.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="llc_adam7.cpp">
