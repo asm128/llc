@@ -1,31 +1,31 @@
-#include "gpk_cgi.h"
-#include "gpk_cgi_module.h"
-#include "gpk_string_helper.h"
-#include "gpk_json_expression.h"
-#include "gpk_parse.h"
-#include "gpk_file.h"
-#include "gpk_chrono.h"
-#include "gpk_string_compose.h"
+#include "llc_cgi.h"
+#include "llc_cgi_module.h"
+#include "llc_string_helper.h"
+#include "llc_json_expression.h"
+#include "llc_parse.h"
+#include "llc_file.h"
+#include "llc_chrono.h"
+#include "llc_string_compose.h"
 
 
 
-#include "gpk_socket_client.h"
+#include "llc_socket_client.h"
 
-sttc gpk::err_t		cgiBootstrap	(cnst ::gpk::SCGIRuntimeValues & runtimeValues, ::gpk::string & output)										{
+sttc llc::err_t		cgiBootstrap	(cnst ::llc::SCGIRuntimeValues & runtimeValues, ::llc::string & output)										{
 	{	// Prepare CGI environment and request content packet to save to disk.
-		::gpk::string filename;
-		if_fail_fe(::gpk::append_strings(filename, "la_betty_criminal_at_", ::gpk::str(::gpk::timeCurrent()), ".jpg"));
-		if_fail_fe(::gpk::fileFromMemory(filename, runtimeValues.Content.Body));
+		::llc::string filename;
+		if_fail_fe(::llc::append_strings(filename, "la_betty_criminal_at_", ::llc::str(::llc::timeCurrent()), ".jpg"));
+		if_fail_fe(::llc::fileFromMemory(filename, runtimeValues.Content.Body));
 	}
-	if_fail_fe(::gpk::append_strings(output, "{\"code\":200, \"message\": \"OK\"}"));
+	if_fail_fe(::llc::append_strings(output, "{\"code\":200, \"message\": \"OK\"}"));
 	return 0;
 }
 
-sttc gpk::err_t		cgiMain				(::gpk::SRuntimeValues & runtimeValues)	{
-	::gpk::SCGIRuntimeValues	cgiRuntimeValues(runtimeValues);
-	if_fail_fe(gpk::cgiRuntimeValuesLoad(cgiRuntimeValues));
-	::gpk::string			html;
-	if(::gpk::failed(::cgiBootstrap(cgiRuntimeValues, html))) {
+sttc llc::err_t		cgiMain				(::llc::SRuntimeValues & runtimeValues)	{
+	::llc::SCGIRuntimeValues	cgiRuntimeValues(runtimeValues);
+	if_fail_fe(llc::cgiRuntimeValuesLoad(cgiRuntimeValues));
+	::llc::string			html;
+	if(::llc::failed(::cgiBootstrap(cgiRuntimeValues, html))) {
 		printf("%s\r\n", "Content-Type: text/html"
 			"\r\nCache-Control: no-store"
 			"\r\n\r\n"
@@ -40,13 +40,13 @@ sttc gpk::err_t		cgiMain				(::gpk::SRuntimeValues & runtimeValues)	{
 			"\r\n\r\n"
 		);
 		html.push_back('\0');
-		printf("%.*s", GPK_VIEW_ARGS(html));
-#ifdef GPK_WINDOWS
+		printf("%.*s", LLC_VIEW_ARGS(html));
+#ifdef LLC_WINDOWS
 		OutputDebugStringA(html.begin());
 #endif
 	}
 	return 0;
 }
 
-GPK_OS_ENTRY_POINT(::cgiMain);
+LLC_OS_ENTRY_POINT(::cgiMain);
 // https://articulo.mercadolibre.com.ar/MLA-800947708-lora-sx1276-esp32-bt-wifi-kit-desarrollo-con-display-arduino-_JM
