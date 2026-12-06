@@ -7,9 +7,7 @@
 #include "llc_file.h"
 #include "llc_parse.h"
 
-#ifndef LLC_ATMEL
-#	include <mutex>
-#endif
+#include "llc_mutex.h"
 
 #ifndef LLC_FRAMEWORK_H_23627
 #define LLC_FRAMEWORK_H_23627

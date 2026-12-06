@@ -28,7 +28,7 @@ nmsp llc
 		cid_t idRoot = guiControlListInitialize(gui, idParent);
 		if_fail_fe(idRoot);
 		for(u2_t iControl = 0; iControl < stringifiable.size(); ++iControl) {
-			cnst auto itemView = ::llc::str(stringifiable[iControl]);
+			cnst auto itemView = str(stringifiable[iControl]);
 			if_fail_fe(guiControlListPush(gui, idRoot, direction, label(itemView.Storage)));
 		}
 		return idRoot;
@@ -84,7 +84,7 @@ nmsp llc
 			gui.Controls.Draw[idGrid].NoClient = true;
 			gui.Controls.States[idGrid].Mask &= ~GUI_CONTROL_FLAG_Hovered;
 			if(parent != CID_INVALID)
-				if_fail_fe(controlSetParent(gui, idGrid, parent));
+				if_fail_fe(controlSetParent(gui.Controls,  idGrid, parent));
 			cnst n2u2_t metrics = {columnCount, (u2_t)((stringifiable.size() + columnCount - 1) / columnCount)};
 			b8_c horizontal = direction == DIRECTION_RIGHT || direction == DIRECTION_LEFT;
 			u2_c listCount = horizontal ? metrics.y : metrics.x;

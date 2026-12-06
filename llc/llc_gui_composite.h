@@ -62,7 +62,7 @@ namespace llc {
 	}
 
 	inline ::llc::cid_t guiCloneControl(::llc::SGUI & gui, ::llc::cid_t source, ::llc::cid_t parent) {
-		if(::llc::controlInvalid(gui, source))
+		if(::llc::controlInvalid(gui.Controls,  source))
 			return ::llc::CID_INVALID;
 		const ::llc::cid_t id = ::llc::controlCreateChild(gui, parent);
 		if(id < 0)
@@ -99,7 +99,7 @@ namespace llc {
 			}
 		}
 		gui.Controls.Constraints[viewport.IdControls[::llc::VIEWPORT_CONTROL_TITLE]].DockToControl.Right = right;
-		return ::llc::controlMetricsInvalidate(gui, viewport.IdControl);
+		return ::llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 	}
 
 	inline ::llc::err_t guiViewportActionShow(::llc::SGUI & gui, const ::llc::SViewport & viewport, const ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, ::llc::GUI_VIEWPORT_ACTION action, bool show) {
@@ -110,7 +110,7 @@ namespace llc {
 	}
 
 	inline ::llc::cid_t guiCreateViewport(::llc::SGUI & gui, ::llc::SViewport & viewport, ::llc::cid_t parent, ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, bool showWrap = false, bool showSave = false, bool showSelectAll = false) {
-		if(::llc::viewportInitialize(gui, viewport) < 0 || ::llc::controlSetParent(gui, viewport.IdControl, parent) < 0)
+		if(::llc::viewportInitialize(gui, viewport) < 0 || ::llc::controlSetParent(gui.Controls,  viewport.IdControl, parent) < 0)
 			return ::llc::CID_INVALID;
 		const ::llc::cid_t close = viewport.IdControls[::llc::VIEWPORT_CONTROL_CLOSE];
 		const ::llc::vcst_t labels[] = {"A", "S", "W"};

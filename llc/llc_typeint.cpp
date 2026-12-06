@@ -1,4 +1,4 @@
- #include "llc_typeint.h"
+ #include "llc_event_device.h"
 
 llc::sc_c* llc::get_value_namep     (DEVICE_TYPE    value)  nxpt {
     switch(value) {

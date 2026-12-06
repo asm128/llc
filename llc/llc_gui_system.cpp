@@ -1,5 +1,6 @@
 #include "llc_gui_system.h"
 #include "llc_gui_keyboard.h"
+#include "llc_gui_control_list.h"
 
 usns llc;
 
@@ -26,10 +27,10 @@ llc::cid_t llc::guiCreateKeyboard(SGUI & gui, view<acid> system, u0_t rowWidth, 
 		controlKey.Border = {1, 1, 1, 1};
 		gui.Controls.Text[idKey].Align = ALIGN_CENTER;
 		gui.Controls.Text[idKey].Text = {(sc_c*)&keys[iKey], 1};
-		if_fail_fe(controlSetParent(gui, idKey, idRoot));
+		if_fail_fe(controlSetParent(gui.Controls,  idKey, idRoot));
 	}
 	acid idActions = {};
-	cnst view<vcst_c> actionLabels = cttiValueNames<VK_SCANCODE>();
+	cnst view<vcst_c> actionLabels = get_value_names<VK_SCANCODE>();
 	if_fail_fe(idActions.resize(actionLabels.size()));
 	if_fail_fe(guiCreateControlList(gui, actionLabels, idRoot, {SIZE_BUTTON, 20}, {}, ALIGN_TOP_RIGHT, ALIGN_CENTER, idActions));
 	if_fail_fe(system[GUI_TYPE_Keyboard].push_back(idRoot));
@@ -37,7 +38,7 @@ llc::cid_t llc::guiCreateKeyboard(SGUI & gui, view<acid> system, u0_t rowWidth, 
 }
 
 sttc llc::n2u2_t guiControlGridMetrics(cnst llc::SGUI & gui, llc::cid_t idGrid, llc::DIRECTION direction) {
-	if(llc::controlInvalid(gui, idGrid))
+	if(llc::controlInvalid(gui.Controls,  idGrid))
 		rtrn {};
 	cnst llc::acid & lists = gui.Controls.Children[idGrid];
 	if(0 == lists.size())
@@ -73,7 +74,7 @@ llc::cid_t llc::guiControlGridControl(cnst SGUI & gui, cid_t idGrid, DIRECTION d
 }
 
 llc::cid_t llc::guiControlGridControl(cnst SGUI & gui, cid_t idGrid, DIRECTION, u2_t index) {
-	if(controlInvalid(gui, idGrid))
+	if(controlInvalid(gui.Controls,  idGrid))
 		rtrn CID_INVALID;
 	cnst acid & lists = gui.Controls.Children[idGrid];
 	for(u2_t iList = 0; iList < lists.size(); ++iList) {
@@ -94,7 +95,7 @@ llc::err_t llc::guiControlGridArrange
 	, n2s1_c & offset
 	, ALIGN align
 	) {
-	if_fail_fe(controlInvalid(gui, idGrid));
+	if_fail_fe(controlInvalid(gui.Controls,  idGrid));
 	cnst n2u2_t metrics = ::guiControlGridMetrics(gui, idGrid, direction);
 	n2s1_c gridSize =
 		{ (s1_t)(metrics.x * cellSize.x + (metrics.x ? metrics.x - 1 : 0) * spacing.x)
@@ -134,7 +135,7 @@ llc::err_t llc::guiControlGridArrange
 			constraints.DockToControl = {CID_INVALID, CID_INVALID, CID_INVALID, CID_INVALID};
 		}
 	}
-	rtrn controlMetricsInvalidate(gui, idGrid);
+	rtrn controlMetricsInvalidate(gui.Controls,  idGrid);
 }
 
 llc::cid_t			llc::guiControlListInitialize	(SGUI & gui, cid_t idParent) {
@@ -145,12 +146,12 @@ llc::cid_t			llc::guiControlListInitialize	(SGUI & gui, cid_t idParent) {
 	gui.Controls.Text[idRoot].Text						= " ";
 	gui.Controls.Constraints[idRoot].AttachSizeToText	= {false, false};
 	if(idParent != CID_INVALID)
-		if_fail_fe(controlSetParent(gui, idRoot, idParent));
+		if_fail_fe(controlSetParent(gui.Controls,  idRoot, idParent));
 	return idRoot;
 }
 
 llc::err_t			llc::guiControlListArrange		(SGUI & gui, cid_t idRoot, DIRECTION direction) {
-	if_fail_fe(controlInvalid(gui, idRoot));
+	if_fail_fe(controlInvalid(gui.Controls,  idRoot));
 	cnst SRasterFont & selectedFont = *gui.Fonts[in_range(gui.Controls.Text[idRoot].FontSelected, (s1_t)0, (s1_t)gui.Fonts.size()) ? gui.Controls.Text[idRoot].FontSelected : gui.SelectedFont];
 	cnst acid & controls = gui.Controls.Children[idRoot];
 	cid_t idPreviousVisible = CID_INVALID;
@@ -222,7 +223,7 @@ llc::err_t			llc::guiControlListArrange		(SGUI & gui, cid_t idRoot, DIRECTION di
 }
 
 llc::cid_t			llc::guiControlListPush			(SGUI & gui, cid_t idRoot, DIRECTION direction, vcst_c & text) {
-	if_fail_fe(controlInvalid(gui, idRoot));
+	if_fail_fe(controlInvalid(gui.Controls,  idRoot));
 	SControlPlacement placement = {};
 	placement.Margin = {4, 2, 4, 2};
 	cid_t idControl = CID_INVALID;
@@ -234,9 +235,9 @@ llc::cid_t			llc::guiControlListPush			(SGUI & gui, cid_t idRoot, DIRECTION dire
 
 llc::cid_t			llc::guiCreateDropdown			(SGUI & gui, view<acid> system, view<vcst_c> buttonText, cid_t idAnchor, cnst SControlPlacement & args, ALIGN textAlign) {
 	if_true_fe(system.size() <= GUI_TYPE_Dropdown);
-	if_fail_fe(controlInvalid(gui, idAnchor));
+	if_fail_fe(controlInvalid(gui.Controls,  idAnchor));
 	cnst cid_t			idParent					= controlParent(gui, idAnchor);
-	if_fail_fe(controlInvalid(gui, idParent));
+	if_fail_fe(controlInvalid(gui.Controls,  idParent));
 	cnst acid			& siblings					= gui.Controls.Children[idParent];
 	for(u2_t iSibling = 0; iSibling < siblings.size(); ++iSibling) {
 		cnst cid_t			idSibling					= siblings[iSibling];
@@ -267,19 +268,19 @@ llc::cid_t			llc::guiCreateDropdown			(SGUI & gui, view<acid> system, view<vcst_
 }
 
 llc::err_t			llc::dropdownExpand				(SGUI & gui, cid_t idDropdown) {
-	if_fail_fe(controlInvalid(gui, idDropdown));
+	if_fail_fe(controlInvalid(gui.Controls,  idDropdown));
 	cnst cid_t			idParent					= controlParent(gui, idDropdown);
 	cnst cid_t			idAnchor					= gui.Controls.Constraints[idDropdown].DockToControl.Bottom;
-	if_fail_fe(controlInvalid(gui, idParent));
-	if_fail_fe(controlInvalid(gui, idAnchor));
-	if_fail_fe(controlSetParent(gui, idDropdown, idAnchor));
-	if_fail_fe(controlSetParent(gui, idDropdown, idParent));
+	if_fail_fe(controlInvalid(gui.Controls,  idParent));
+	if_fail_fe(controlInvalid(gui.Controls,  idAnchor));
+	if_fail_fe(controlSetParent(gui.Controls,  idDropdown, idAnchor));
+	if_fail_fe(controlSetParent(gui.Controls,  idDropdown, idParent));
 	gui.Controls.SetHidden(idDropdown, false);
-	return controlMetricsInvalidate(gui, idDropdown);
+	return controlMetricsInvalidate(gui.Controls,  idDropdown);
 }
 
 llc::err_t			llc::dropdownCollapse			(SGUI & gui, cid_t idDropdown) {
-	if_fail_fe(controlInvalid(gui, idDropdown));
+	if_fail_fe(controlInvalid(gui.Controls,  idDropdown));
 	gui.Controls.SetHidden(idDropdown, true);
 	return 0;
 }

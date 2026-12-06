@@ -51,8 +51,8 @@ namespace llc {
 			::llc::vcsc_t valueString;
 			FuncValueFormat(valueString, value, ValueLimits);
 			FuncGetString(valueString, ValueCurrent, ValueLimits);
-			if_fail_fe(llc::controlTextSet(gui, IdControl, valueString));
-			if_fail_fe(llc::controlMetricsInvalidate(gui, IdControl));
+			if_fail_fe(llc::controlTextSet(gui.Controls, IdControl, valueString));
+			if_fail_fe(llc::controlMetricsInvalidate(gui.Controls,  IdControl));
 			return 0;
 		}
 

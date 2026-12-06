@@ -13,7 +13,7 @@
 //	desktop.Items.ctoken##s.Unused[i##ctoken]	= false;									\
 //	::llc::S##ctoken	& elementToSetUp	= desktop.Items.ctoken##s[i##ctoken]	= {};	\
 //	if_fail_fe(llc::utoken##Initialize(gui, elementToSetUp));								\
-//	if_fail_fef(llc::controlSetParent(gui, elementToSetUp.IdControl, desktop.IdControl), "%I - %I", elementToSetUp.IdControl, desktop.IdControl);
+//	if_fail_fef(llc::controlSetParent(gui.Controls,  elementToSetUp.IdControl, desktop.IdControl), "%I - %I", elementToSetUp.IdControl, desktop.IdControl);
 //
 //llc::err_t			llc::desktopDeletePaletteGrid	(::llc::SGUI & gui, ::llc::SDesktop & desktop, ::llc::cid_t iElement) { 
 //	desktop.Items.PaletteGrids.Unused[iElement] = true; 
@@ -74,7 +74,7 @@
 //	const ::llc::n2<double>		currentScale									= gui.Zoom.DPI * gui.Zoom.ZoomLevel;
 //	::llc::n2<double>			deltasScaled									= mouseDeltas.f3().GetScaled(1.0 / currentScale.x, 1.0 / currentScale.y);
 //	gui.Controls.Placement[iControl].Area.Offset								+= deltasScaled.s1();
-//	return ::llc::controlMetricsInvalidate(gui, iControl);
+//	return ::llc::controlMetricsInvalidate(gui.Controls,  iControl);
 //}
 //
 //static	llc::err_t	pushToFrontAndDisplace		(::llc::SGUI & gui, ::llc::cid_t iControl, const ::llc::n2<double> & mouseDeltas)							{
@@ -96,7 +96,7 @@
 //			if(parentChildren[iChild] == menu.IdControl) {
 //				parentChildren.remove(iChild);
 //				parentChildren.push_back(menu.IdControl);
-//				::llc::controlMetricsInvalidate(gui, parentControlIndex);
+//				::llc::controlMetricsInvalidate(gui.Controls,  parentControlIndex);
 //				break;
 //			}
 //		}
@@ -154,7 +154,7 @@
 //				::llc::n2s1_t			deltasScaled		= mouseDeltas.GetScaled(1.0 / currentScale.x, 1.0 / currentScale.y).s1();
 //				gui.Controls.Placement[vp.IdControl].Area.Size									+= deltasScaled;
 //				gui.Controls.Placement[vp.IdControls[::llc::VIEWPORT_CONTROL_TARGET]].Area.Size	+= deltasScaled;
-//				::llc::controlMetricsInvalidate(gui, vp.IdControl);
+//				::llc::controlMetricsInvalidate(gui.Controls,  vp.IdControl);
 //			//}
 //		}
 //	}

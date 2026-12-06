@@ -148,7 +148,7 @@ sttc ::llc::err_t testGUIUpdateDrawOrder(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_UPDATE_INITIALIZE, gui.LastSize != oldSize);
 	input.MouseCurrent.Position = oldArea.Offset + ::llc::n2s1_t{1, 1};
 	placement.Area.Offset += ::llc::n2s1_t{10, 10};
-	if_fail_fe(::llc::controlMetricsInvalidate(gui, control));
+	if_fail_fe(::llc::controlMetricsInvalidate(gui.Controls,  control));
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PENDING_METRICS, ::llc::guiProcessInput(gui, input) != control || gui.Controls.Area[control].Total.Global != oldArea);
 	if_fail_fe(::llc::guiDraw(gui, target.View));
 	if_fail_fe(::llc::controlDrawHierarchy(gui, control, target.View));
@@ -319,13 +319,13 @@ sttc ::llc::err_t testGUIControlLifecycle(::llc::ATestError & errors) {
 	gui.Controls.SetDisabled(root, false);
 	cnst ::llc::cid_t parentNew = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, parentNew < 0, "Second parent result:%i.", parentNew);
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, parentNew), "%s", "Reparent failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui.Controls,  child, parentNew), "%s", "Reparent failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_REPARENT, gui.Controls.States[child].Parent != parentNew || gui.Controls.Children[root].size() || gui.Controls.Children[parentNew].size() != 1 || gui.Controls.Children[parentNew][0] != child);
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, parentNew), "%s", "Repeated parent failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui.Controls,  child, parentNew), "%s", "Repeated parent failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_REPARENT, gui.Controls.Children[parentNew].size() != 1);
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, ::llc::CID_INVALID), "%s", "Detach failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui.Controls,  child, ::llc::CID_INVALID), "%s", "Detach failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_REPARENT, gui.Controls.States[child].Parent != ::llc::CID_INVALID || gui.Controls.Children[parentNew].size());
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, parentNew), "%s", "Reattach failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui.Controls,  child, parentNew), "%s", "Reattach failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DELETE, 0 > ::llc::controlDelete(gui, parentNew, false), "%s", "Non-recursive delete failed.");
 	cnst ::llc::cid_t reusedParent = ::llc::controlCreate(gui);
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_REUSE, reusedParent != parentNew, "Reused:%i expected:%i.", reusedParent, parentNew);
@@ -338,13 +338,13 @@ sttc ::llc::err_t testGUIControlLifecycle(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_REUSE, resetControl != reusedParent, "Reused:%i expected:%i.", resetControl, reusedParent);
 	cnst ::llc::SControlPlacement placementDefault = {};
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_REUSE_RESET, gui.Controls.States[resetControl].Parent != ::llc::CID_INVALID || gui.Controls.States[resetControl].Flag || gui.Controls.Placement[resetControl].Area != placementDefault.Area || gui.Controls.Text[resetControl].Text.size() || gui.Controls.Draw[resetControl].FrameOut || gui.Controls.Children[resetControl].size());
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui, child, root), "%s", "Recursive hierarchy restore failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_REPARENT, 0 > ::llc::controlSetParent(gui.Controls,  child, root), "%s", "Recursive hierarchy restore failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, {120, 90}, true), "%s", "Initial metrics failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_METRICS, false == gui.Controls.IsUpdated(root) || false == gui.Controls.IsUpdated(child));
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_INVALIDATION, 0 > ::llc::controlMetricsInvalidate(gui, root), "%s", "Invalidation failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_INVALIDATION, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  root), "%s", "Invalidation failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_INVALIDATION, gui.Controls.IsUpdated(root) || gui.Controls.IsUpdated(child));
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DELETE, 0 > ::llc::controlDelete(gui, root, true), "%s", "Recursive delete failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DELETE, false == ::llc::controlInvalid(gui, root) || false == ::llc::controlInvalid(gui, child));
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DELETE, false == ::llc::controlInvalid(gui.Controls,  root) || false == ::llc::controlInvalid(gui.Controls,  child));
 	cnst ::llc::cid_t reused = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, reused < 0, "Reuse result:%i.", reused);
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_REUSE, reused != root, "Reused:%i, expected:%i.", reused, root);
@@ -415,7 +415,7 @@ sttc ::llc::err_t testGUIMetricHierarchy(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_METRIC_HIERARCHY, gui.Controls.Area[child].Total.Global.Offset != childGlobalExpected);
 	cnst ::llc::SControlRectangle unrelatedBefore = gui.Controls.Area[unrelated].Total;
 	cnst ::llc::u2_t eventsBefore = gui.Controls.EventQueue.size();
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_INVALIDATION, 0 > ::llc::controlMetricsInvalidate(gui, parent), "%s", "Hierarchy invalidation failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_INVALIDATION, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  parent), "%s", "Hierarchy invalidation failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_INVALIDATION, gui.Controls.IsUpdated(parent) || gui.Controls.IsUpdated(child) || false == gui.Controls.IsUpdated(unrelated));
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRIC_HIERARCHY, 0 > ::llc::guiUpdateMetrics(gui, {100, 80}, false), "%s", "Hierarchy recalculation failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_METRIC_HIERARCHY, false == gui.Controls.IsUpdated(parent) || false == gui.Controls.IsUpdated(child));
@@ -601,7 +601,7 @@ sttc ::llc::err_t testGUILayoutAndInput(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_OUTSIDE_RELEASE, gui.Controls.IsPressed(parent) || gui.Controls.IsAction(parent));
 
 	gui.Controls.Placement[parent].Area.Offset = {50, 10};
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_PENDING_METRICS, 0 > ::llc::controlMetricsInvalidate(gui, parent), "%s", "Pending invalidation failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_PENDING_METRICS, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  parent), "%s", "Pending invalidation failed.");
 	input.MouseCurrent.Position = {15, 15};
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_PENDING_METRICS, 0 > ::llc::guiProcessInput(gui, input), "%s", "Pending hit test failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_PENDING_METRICS, gui.Controls.Area[parent].Total.Global.Offset != parentOffset || gui.Controls.IsUpdated(parent));
@@ -688,7 +688,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	gui.Controls.SetHidden(child, true);
 	gui.Controls.Placement[parent].Area = {{-4, -3}, {8, 7}};
 	gui.Controls.Placement[parent].Margin = gui.Controls.Placement[parent].Border = {};
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_CLIP, 0 > ::llc::controlMetricsInvalidate(gui, parent), "%s", "Clip invalidation failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_CLIP, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  parent), "%s", "Clip invalidation failed.");
 	target.View.fill(untouched);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_CLIP, 0 > ::llc::guiDraw(gui, target.View), "%s", "Clipped drawing failed.");
@@ -730,7 +730,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 		};
 	for(::llc::u2_t iAlign = 0; iAlign < ::llc::size(alignments); ++iAlign) {
 		gui.Controls.Text[control].Align = alignments[iAlign];
-		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_ALIGN, 0 > ::llc::controlMetricsInvalidate(gui, control) || 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "Alignment:%s.", ::llc::get_value_namep(alignments[iAlign]));
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_ALIGN, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  control) || 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "Alignment:%s.", ::llc::get_value_namep(alignments[iAlign]));
 		::llc::rect2s1_t expected = {{}, {2, 2}};
 		::llc::realignRectangle(gui.Controls.Area[control].Client.Global.Size.u2(), expected, expected, alignments[iAlign]);
 		expected.Offset += gui.Controls.Area[control].Client.Global.Offset;
@@ -740,7 +740,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	stxp double dpiScales[] = {0.5, 1.0, 1.5};
 	for(::llc::u2_t iScale = 0; iScale < ::llc::size(dpiScales); ++iScale) {
 		gui.Zoom.DPI = {dpiScales[iScale], dpiScales[iScale]};
-		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_ALIGN, 0 > ::llc::controlMetricsInvalidate(gui, control) || 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "DPI:%f.", dpiScales[iScale]);
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_ALIGN, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  control) || 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "DPI:%f.", dpiScales[iScale]);
 		::llc::rect2s1_t expected = {{}, fontDefault->CharSize.s1()};
 		::llc::realignRectangle(gui.Controls.Area[control].Client.Global.Size.u2(), expected, expected, ::llc::ALIGN_CENTER);
 		expected.Offset += gui.Controls.Area[control].Client.Global.Offset;
@@ -748,7 +748,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	}
 	gui.Zoom.DPI = {1, 1};
 	gui.Controls.Text[control].Align = ::llc::ALIGN_TOP_LEFT;
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_ALIGN, 0 > ::llc::controlMetricsInvalidate(gui, control) || 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "%s", "Final text metrics failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_TEXT_ALIGN, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  control) || 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "%s", "Final text metrics failed.");
 	stxp ::llc::GUI_CONTROL_FLAG states[] = {{}, ::llc::GUI_CONTROL_FLAG_Hovered, ::llc::GUI_CONTROL_FLAG_Pressed, ::llc::GUI_CONTROL_FLAG_Selected, ::llc::GUI_CONTROL_FLAG_Disabled};
 	stxp ::llc::GUI_CONTROL_PALETTE palettes[] = {::llc::GUI_CONTROL_PALETTE_NORMAL, ::llc::GUI_CONTROL_PALETTE_HOVER, ::llc::GUI_CONTROL_PALETTE_PRESSED, ::llc::GUI_CONTROL_PALETTE_SELECTED, ::llc::GUI_CONTROL_PALETTE_DISABLED};
 	for(::llc::u2_t iState = 0; iState < ::llc::size(states); ++iState) {
@@ -834,7 +834,7 @@ sttc ::llc::err_t testGUIDrawImage(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_IMAGE_INVERT, target.View[imageOrigin.y][imageOrigin.x] != drawnColors[2] || target.View[imageOrigin.y + 1][imageOrigin.x + 1] != drawnColors[1]);
 	gui.Controls.Images[control].ImageInvertY = false;
 	gui.Controls.Placement[control].Area = {{-1, -1}, {2, 2}};
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_IMAGE_CLIP, 0 > ::llc::controlMetricsInvalidate(gui, control), "%s", "Clip invalidation failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_IMAGE_CLIP, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  control), "%s", "Clip invalidation failed.");
 	target.View.fill({});
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_IMAGE_CLIP, 0 > ::llc::guiDraw(gui, target.View), "%s", "Clipped draw failed.");
@@ -889,11 +889,11 @@ sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 	gui.Controls.Placement[keyboard.IdRoot].Align = ::llc::ALIGN_TOP_LEFT;
 	gui.Controls.Placement[keyboard.IdRoot].Area.Offset = {5, 7};
 	cnst ::llc::n2u1_t targetSize = {300, 220};
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_MOVE, 0 > ::llc::controlMetricsInvalidate(gui, keyboard.IdRoot) || 0 > ::llc::guiUpdateMetrics(gui, targetSize, true), "%s", "Initial keyboard metrics failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_MOVE, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  keyboard.IdRoot) || 0 > ::llc::guiUpdateMetrics(gui, targetSize, true), "%s", "Initial keyboard metrics failed.");
 	cnst ::llc::n2s1_t childOrigin = gui.Controls.Area[keyboard.Characters[0].IdControl].Total.Global.Offset;
 	cnst ::llc::n2s1_t movement = {11, 13};
 	gui.Controls.Placement[keyboard.IdRoot].Area.Offset += movement;
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_MOVE, 0 > ::llc::controlMetricsInvalidate(gui, keyboard.IdRoot) || 0 > ::llc::guiUpdateMetrics(gui, targetSize, true), "%s", "Moved keyboard metrics failed.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_MOVE, 0 > ::llc::controlMetricsInvalidate(gui.Controls,  keyboard.IdRoot) || 0 > ::llc::guiUpdateMetrics(gui, targetSize, true), "%s", "Moved keyboard metrics failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_KEYBOARD_MOVE, gui.Controls.Area[keyboard.Characters[0].IdControl].Total.Global.Offset != childOrigin + movement);
 
 	cnst ::llc::cid_t idKey = keyboard.Characters[0].IdControl;
@@ -974,7 +974,7 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	::llc::astatic<::llc::SViewport, 2>	viewports				= {};
 	for(::llc::u0_t iViewport = 0; iViewport < viewports.size(); ++iViewport) {
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT, 0 > ::llc::viewportInitialize(gui, viewports[iViewport]), "Viewport:%u initialization failed.", iViewport);
-		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_ACTIVATE, 0 > ::llc::controlSetParent(gui, viewports[iViewport].IdControl, idParent), "Viewport:%u parent assignment failed.", iViewport);
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_ACTIVATE, 0 > ::llc::controlSetParent(gui.Controls,  viewports[iViewport].IdControl, idParent), "Viewport:%u parent assignment failed.", iViewport);
 	}
 
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_VIEWPORT_PRESS, ::llc::viewportIsPressed(gui, viewports[0]));
@@ -1125,7 +1125,7 @@ sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t o
 	stxp ::llc::vcst_t files[] = {"flat.png", "3d.png"};
 	for(::llc::u2_t iMode = 0; iMode < ::llc::size(modes); ++iMode) {
 		gui.ColorModeDefault = modes[iMode];
-		if_fail_fe(::llc::controlTextSet(gui, title, titles[iMode]));
+		if_fail_fe(::llc::controlTextSet(gui.Controls, title, titles[iMode]));
 		if_fail_fe(target.View.fill({32, 32, 32, 255}));
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), true), "Visual mode:%u.", iMode);
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW, 0 > ::llc::guiDraw(gui, target.View), "Visual mode:%u.", iMode);
