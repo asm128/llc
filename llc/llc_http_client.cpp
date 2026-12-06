@@ -72,7 +72,7 @@ sttc	llc::err_t httpClientRequestConstruct
 	,	vcst_t				body
 	,	string				& out_request
 	) {
-	vcst_t						strMethod				= ::llc::get_value_label(method);
+	vcst_t						strMethod				= ::llc::get_value_name(method);
 	out_request					= strMethod;
 	if_fail_fe(::llc::append_strings(out_request, ' ', path, ::llc::vcst_t{
 		" HTTP/1.1"

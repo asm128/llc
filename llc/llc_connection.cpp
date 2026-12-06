@@ -252,7 +252,7 @@ stxp	u2_t		UDP_PAYLOAD_SENT_LIFETIME			= 1000000; // microseconds
 }
 
 sttc	::llc::err_t	handleRequestDISCONNECT					(::llc::SCommand & command, ::llc::SConnection & client)												{
-	if_true_vef(-1, 0 != command.Packed || 0 != command.Encrypted || 0 != command.Compressed || ::llc::CONNECTION_STATE_IDLE != client.State, "Invalid command or client state: 0x%X '%s'.", client.State, ::llc::get_value_label(client.State).begin());
+	if_true_vef(-1, 0 != command.Packed || 0 != command.Encrypted || 0 != command.Compressed || ::llc::CONNECTION_STATE_IDLE != client.State, "Invalid command or client state: 0x%X '%s'.", client.State, ::llc::get_value_name(client.State).begin());
 	client.FirstPing				=
 	client.KeyPing					= 0;
 	client.LastPing					= llc::timeCurrentInUs();
@@ -262,7 +262,7 @@ sttc	::llc::err_t	handleRequestDISCONNECT					(::llc::SCommand & command, ::llc:
 }
 
 sttc	::llc::err_t	handleRequestCONNECT						(::llc::SCommand & command, ::llc::SConnection & client)												{
-	if_true_vef(-1, 1 != command.Packed || ::llc::CONNECTION_STATE_HANDSHAKE != client.State, "Invalid client state: 0x%X '%s'.", client.State, ::llc::get_value_label(client.State).begin());
+	if_true_vef(-1, 1 != command.Packed || ::llc::CONNECTION_STATE_HANDSHAKE != client.State, "Invalid client state: 0x%X '%s'.", client.State, ::llc::get_value_name(client.State).begin());
 	client.LastPing					= llc::timeCurrentInUs();
 	{
 		lock_guard					lock								(client.Queue.MutexSend);
@@ -446,8 +446,8 @@ sttc	::llc::err_t	handlePAYLOAD						(::llc::SCommand & command, ::llc::SConnect
 }
 
 ::llc::err_t			llc::connectionHandleCommand		(::llc::SConnection & client, ::llc::SCommand & command, cnst ::llc::FConnectionReceive & receive, ::llc::au0_t & receiveBuffer)		{
-	::llc::vcst_t							labelCommand						= ::llc::get_value_label(command.Command);
-	::llc::vcst_t							labelType							= ::llc::get_value_label(command.Type	);
+	::llc::vcst_t							labelCommand						= ::llc::get_value_name(command.Command);
+	::llc::vcst_t							labelType							= ::llc::get_value_name(command.Type	);
 	(void)labelCommand	;
 	(void)labelType		;
 	info_printf("Command: %s. Type: %s."

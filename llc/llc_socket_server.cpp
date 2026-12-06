@@ -259,10 +259,10 @@ sttc	::llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst 
 	}
 	if_true_vif(0, 0 == bytes_received, "%s", "Offline?");
 
-	if_true_vef(-1, command.Type		!= ::llc::ENDPOINT_COMMAND_TYPE_REQUEST, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_label(command.Type).begin()); 
+	if_true_vef(-1, command.Type		!= ::llc::ENDPOINT_COMMAND_TYPE_REQUEST, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_name(command.Type).begin()); 
 	if_true_vef(-1, command.Command	!= ::llc::ENDPOINT_COMMAND_DISCONNECT
 		&& command.Command	!= ::llc::ENDPOINT_COMMAND_CONNECT
-		, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_label(command.Type).begin()); 
+		, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_name(command.Type).begin()); 
 
 	switch(command.Command) {
 	case ::llc::ENDPOINT_COMMAND_CONNECT	: 

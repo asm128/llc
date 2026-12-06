@@ -1,4 +1,4 @@
-#include "llc_gui_control_flag.h"
+#include "llc_gui_core.h"
 
 #ifndef LLC_GUI_TEXT_FLAG_H_23627
 #define LLC_GUI_TEXT_FLAG_H_23627

@@ -144,11 +144,11 @@ llc::err_t			llc::jsonParse				(SJSONReader & reader, vcst_c & jsonText, cnst SJ
 }
 
 llc::err_t			llc::jsonObjectKeyList		(cnst llc::SJSONNode & node_object, view<cnst vcst_t> views, llc::as2_t & indices, llc::aobj<vcst_t> & keys)	{
-    cnst llc::vcst_t		objectTypeName			= llc::get_value_label(node_object.Token->Type);
+    cnst llc::vcst_t		objectTypeName			= llc::get_value_name(node_object.Token->Type);
     if_true_fef(llc::JSON_TYPE_OBJECT != node_object.Token->Type, "Invalid node type: %" LLC_FMT_S2 " (%.*s). Only objects are allowed to be accessed by key.", node_object.Token->Type, (int)objectTypeName.size(), objectTypeName.begin());
     for(u2_t iNode = 0, countNodes = node_object.Children.size(); iNode < countNodes; iNode += 2) {
         cnst llc::SJSONNode		* node					= node_object.Children[iNode];
-        cnst llc::vcst_t		nodeTypeName				= llc::get_value_label(node->Token->Type);
+        cnst llc::vcst_t		nodeTypeName				= llc::get_value_name(node->Token->Type);
         if_true_fef(llc::JSON_TYPE_STRING != node->Token->Type, "Invalid node type: %" LLC_FMT_U2 " (%.*s). Only string types (%" LLC_FMT_U2 ") can be keys of JSON objects.", node->Token->Type, (int)nodeTypeName.size(), nodeTypeName.begin(), llc::JSON_TYPE_STRING);
         llc::vcst_c			& view					= views[node->ObjectIndex];
         if_fail_fe(indices.push_back(node->ObjectIndex));
@@ -158,11 +158,11 @@ llc::err_t			llc::jsonObjectKeyList		(cnst llc::SJSONNode & node_object, view<cn
 }
 
 llc::err_t			llc::jsonObjectKeyList		(cnst llc::SJSONNode & node_object, llc::as2_t & indices)	{
-    cnst llc::vcst_t		objectTypeName			= llc::get_value_label(node_object.Token->Type);
+    cnst llc::vcst_t		objectTypeName			= llc::get_value_name(node_object.Token->Type);
     if_true_fef(llc::JSON_TYPE_OBJECT != node_object.Token->Type, "Invalid node type: %" LLC_FMT_S2 " (%.*s). Only objects are allowed to be accessed by key.", node_object.Token->Type, (int)objectTypeName.size(), objectTypeName.begin());
     for(u2_t iNode = 0, countNodes = node_object.Children.size(); iNode < countNodes; iNode += 2) {
         cnst llc::SJSONNode		* node						= node_object.Children[iNode];
-        cnst llc::vcst_t		nodeTypeName				= llc::get_value_label(node->Token->Type);
+        cnst llc::vcst_t		nodeTypeName				= llc::get_value_name(node->Token->Type);
         if_true_fef(llc::JSON_TYPE_STRING != node->Token->Type, "Invalid node type: %" LLC_FMT_U2 " (%.*s). Only string types (%" LLC_FMT_U2 ") can be keys of JSON objects.", node->Token->Type, (int)nodeTypeName.size(), nodeTypeName.begin(), llc::JSON_TYPE_STRING);
         if_fail_fe(indices.push_back(node->ObjectIndex));
     }
@@ -170,11 +170,11 @@ llc::err_t			llc::jsonObjectKeyList		(cnst llc::SJSONNode & node_object, llc::as
 }
 
 llc::err_t			llc::jsonObjectKeyList		(cnst llc::SJSONNode & node_object, view<cnst vcst_t> views, llc::aobj<vcst_t> & keys)	{
-    cnst llc::vcst_t		objectTypeName			= llc::get_value_label(node_object.Token->Type);
+    cnst llc::vcst_t		objectTypeName			= llc::get_value_name(node_object.Token->Type);
     if_true_fef(llc::JSON_TYPE_OBJECT != node_object.Token->Type, "Invalid node type: %" LLC_FMT_S2 " (%.*s). Only objects are allowed to be accessed by key.", node_object.Token->Type, (int)objectTypeName.size(), objectTypeName.begin());
     for(u2_t iNode = 0, countNodes = node_object.Children.size(); iNode < countNodes; iNode += 2) {
         cnst llc::SJSONNode		* node						= node_object.Children[iNode];
-        cnst llc::vcst_t		nodeTypeName				= llc::get_value_label(node->Token->Type);
+        cnst llc::vcst_t		nodeTypeName				= llc::get_value_name(node->Token->Type);
         if_true_fef(llc::JSON_TYPE_STRING != node->Token->Type, "Invalid node type: %" LLC_FMT_U2 " (%.*s). Only string types (%" LLC_FMT_U2 ") can be keys of JSON objects.", node->Token->Type, (int)nodeTypeName.size(), nodeTypeName.begin(), llc::JSON_TYPE_STRING);
         llc::vcst_c			& view						= views[node->ObjectIndex];
         if_fail_fe(keys.push_back(view));
@@ -183,11 +183,11 @@ llc::err_t			llc::jsonObjectKeyList		(cnst llc::SJSONNode & node_object, view<cn
 }
 
 llc::err_t			llc::jsonObjectValueGet		(cnst llc::SJSONNode & node_object, view<cnst vcst_t> views, llc::vcst_t key)	{
-    cnst llc::vcst_t		objectTypeName			= llc::get_value_label(node_object.Token->Type);
+    cnst llc::vcst_t		objectTypeName			= llc::get_value_name(node_object.Token->Type);
     if_true_fef(llc::JSON_TYPE_OBJECT != node_object.Token->Type, "Invalid node type: %" LLC_FMT_S2 " (%.*s). Only objects are allowed to be accessed by key (\"%.*s\").", node_object.Token->Type, (int)objectTypeName.size(), objectTypeName.begin(), (int)key.size(), key.begin());
     for(u2_t iNode = 0, countNodes = node_object.Children.size(); iNode < countNodes; iNode += 2) {
         cnst llc::SJSONNode		* node						= node_object.Children[iNode];
-        cnst llc::vcst_t		nodeTypeName				= llc::get_value_label(node->Token->Type);
+        cnst llc::vcst_t		nodeTypeName				= llc::get_value_name(node->Token->Type);
         if_true_fef(llc::JSON_TYPE_STRING != node->Token->Type, "Invalid node type: %" LLC_FMT_U2 " (%.*s). Only string types (%" LLC_FMT_U2 ") can be keys of JSON objects.", node->Token->Type, (int)nodeTypeName.size(), nodeTypeName.begin(), llc::JSON_TYPE_STRING);
 
         llc::vcst_c			& view						= views[node->ObjectIndex];
@@ -198,7 +198,7 @@ llc::err_t			llc::jsonObjectValueGet		(cnst llc::SJSONNode & node_object, view<c
 }
 
 llc::err_t			llc::jsonArrayValueGet		(cnst llc::SJSONNode & tree, u2_t index)				{
-    cnst llc::vcst_t		treeTypeName				= llc::get_value_label(tree.Token->Type);
+    cnst llc::vcst_t		treeTypeName				= llc::get_value_name(tree.Token->Type);
     if_true_fef(llc::JSON_TYPE_ARRAY != tree.Token->Type, "Invalid node type: %" LLC_FMT_S2 " (%.*s). Only arrays are allowed to be accessed by index.", tree.Token->Type, (int)treeTypeName.size(), treeTypeName.begin());
     if_true_fef(index >= tree.Children.size(), "Index out of range: %" LLC_FMT_S2 ". Max index: %" LLC_FMT_S2 ".", index, tree.Children.size() - 1);
     cnst llc::SJSONNode		* node;;	// Get the
@@ -382,7 +382,7 @@ sttc	llc::err_t	jsonTestAndCloseKey			(llc::SJSONReaderState & stateReader, llc:
 
 sttc	llc::err_t	jsonCloseOrDiscardEmptyKOrV	(llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & tokens, llc::JSON_TYPE containerType) {
     llc::err_t				errVal						= 0;
-    cnst llc::vcst_t			labelType				= llc::get_value_label(containerType);
+    cnst llc::vcst_t			labelType				= llc::get_value_name(containerType);
     if(tokens[tokens.size() - 1].Type == containerType) {
         json_info_printf("Discarding empty container element at index %" LLC_FMT_S2 " (%.*s). Level: %" LLC_FMT_S2 "", tokens.size() - 1, (int)labelType.size(), labelType.begin(), stateReader.NestLevel);
         if_fail_fe(llc::readerDiscardLevel(stateReader, tokens));
@@ -518,7 +518,7 @@ sttc	llc::err_t	parseJsonNumber				(llc::SJSONReaderState & stateReader, llc::ap
 
 sttc	llc::err_t	jsonCloseContainer			(llc::SJSONReaderState & stateReader, llc::apod<llc::SJSONToken> & tokens, llc::JSON_TYPE containerType) {
     llc::err_t				errVal						= 0;
-    cnst llc::vcst_t			labelType				= llc::get_value_label(containerType);
+    cnst llc::vcst_t			labelType				= llc::get_value_name(containerType);
     if_fail_fef(::jsonCloseOrDiscardEmptyKOrV(stateReader, tokens, (llc::JSON_TYPE_ARRAY == containerType) ? llc::JSON_TYPE_VALUE : llc::JSON_TYPE_KEY), "Failed to close container at index %" LLC_FMT_S2 " (%.*s).", stateReader.IndexCurrentElement, (int)labelType.size(), labelType.begin());
     errVal					= ::llc::readerCloseType(stateReader, tokens, containerType, stateReader.IndexCurrentChar + 1);
     (void)errVal;

@@ -117,7 +117,7 @@ nmsp llc
 #if defined(LLC_JSON_EXPRESSION_DEBUG)
 sttc	llc::err_t	printNode		(cnst ::llc::SExpressionNode * node, ::llc::vcst_c & expressionText)			{
     ::llc::vcst_c		    viewPrintable	= {&expressionText[node->Token->Span.Begin], node->Token->Span.End - node->Token->Span.Begin};
-    ::llc::vcst_c		    viewTokenType	= ::llc::get_value_label(node->Token->Type);
+    ::llc::vcst_c		    viewTokenType	= ::llc::get_value_name(node->Token->Type);
     info_printf("Entering expression node type: %u (%s). Node Span: {%u, %u}. Parent index: %u. Object index: %u. Text: %.*s", node->Token->Type, viewTokenType.begin(), node->Token->Span.Begin, node->Token->Span.End, node->Token->ParentIndex, node->ObjectIndex, LLC_VIEW_ARGS(viewPrintable));
     for(::llc::u2_t iChildren = 0; iChildren < node->Children.size(); ++iChildren)
         ::printNode(node->Children[iChildren], expressionText);
@@ -161,7 +161,7 @@ sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results
         else {
             if(::llc::EXPRESSION_READER_TYPE_KEY == expressionType) {
                 ::llc::vcst_t				strKey							= currentExpressionView;
-                if_true_fef(currentJSON && currentType != ::llc::JSON_TYPE_OBJECT, "Only objects can be accessed by key. JSON type: %s. Key to solve: %.*s.", ::llc::get_value_label(currentType).begin(), LLC_VIEW_ARGS(currentExpressionView));
+                if_true_fef(currentJSON && currentType != ::llc::JSON_TYPE_OBJECT, "Only objects can be accessed by key. JSON type: %s. Key to solve: %.*s.", ::llc::get_value_name(currentType).begin(), LLC_VIEW_ARGS(currentExpressionView));
                 if(1 == childToSolve.Children.size()
                     && (::llc::EXPRESSION_READER_TYPE_TERM_KEY == childToSolve.Children[0]->Token->Type || ::llc::EXPRESSION_READER_TYPE_TERM_ANY == childToSolve.Children[0]->Token->Type)) {
                     cnst ::llc::err_t indexOfResolvedSubExpression = ::evaluateExpression(results, readerExpression, childToSolve.ObjectIndex, inputJSON, (0 >= lastResult.IndexJSONResult) ? lastResult.IndexJSONResult : lastResult.IndexRootJSONNode, strKey, options);
@@ -173,10 +173,10 @@ sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results
             else {
                 ::llc::vcst_t				viewOfExpressionResult			= {};
                 if(::llc::EXPRESSION_READER_TYPE_TERM_INDEX == expressionType) {
-                    if_true_fef(currentJSON && currentType != ::llc::JSON_TYPE_ARRAY && currentType != ::llc::JSON_TYPE_STRING, "Only arrays can be accessed by index. JSON type: %s.", ::llc::get_value_label(currentType).begin());
+                    if_true_fef(currentJSON && currentType != ::llc::JSON_TYPE_ARRAY && currentType != ::llc::JSON_TYPE_STRING, "Only arrays can be accessed by index. JSON type: %s.", ::llc::get_value_name(currentType).begin());
                     const int32_t			indexOfResolvedSubExpression	= ::evaluateExpression(results, readerExpression, childToSolve.ObjectIndex, inputJSON, lastResult.IndexRootJSONNode, viewOfExpressionResult, options);
                     if_true_fef(-1 == indexOfResolvedSubExpression, "Failed to solve expression: %s.", ::llc::string(currentExpressionView).begin());
-                    if_true_fef(indexOfResolvedSubExpression >= 0 && inputJSON.Reader.Token[indexOfResolvedSubExpression].Type != ::llc::JSON_TYPE_INTEGER, "Arrays can only be accessed by index with a json integer. Type found: %s.",::llc::get_value_label(inputJSON.Reader.Token[indexOfResolvedSubExpression].Type).begin());
+                    if_true_fef(indexOfResolvedSubExpression >= 0 && inputJSON.Reader.Token[indexOfResolvedSubExpression].Type != ::llc::JSON_TYPE_INTEGER, "Arrays can only be accessed by index with a json integer. Type found: %s.",::llc::get_value_name(inputJSON.Reader.Token[indexOfResolvedSubExpression].Type).begin());
                     u3_t				numberRead						= 0;
                     if_fail_fe(llc::parseIntegerDecimal(viewOfExpressionResult, numberRead));
                     if(currentType == ::llc::JSON_TYPE_STRING) {
@@ -189,7 +189,7 @@ sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results
                     }
                 }
                 else if(::llc::EXPRESSION_READER_TYPE_TERM_KEY == expressionType) {
-                    if_true_fef(currentJSON && currentType != ::llc::JSON_TYPE_OBJECT, "Only objects can be accessed by key. JSON type: %s.", ::llc::get_value_label(currentType).begin());
+                    if_true_fef(currentJSON && currentType != ::llc::JSON_TYPE_OBJECT, "Only objects can be accessed by key. JSON type: %s.", ::llc::get_value_name(currentType).begin());
                     int32_t						indexOfResolvedSubExpression			= ::evaluateExpression(results, readerExpression, childToSolve.ObjectIndex, inputJSON, lastResult.IndexRootJSONNode, viewOfExpressionResult, options);
                     if_true_fef(-1 == (lastResult.IndexJSONResult = indexOfResolvedSubExpression), "Failed to solve expression: %s.", ::llc::string(currentExpressionView).begin());
                     ::llc::SExpressionReader	reader;
@@ -291,7 +291,7 @@ sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results
                         }
                     }
                     else {
-                        error_printf("Unrecognized expression reader type: '%s'.", ::llc::get_value_label(childToSolve.Token->Type).begin());
+                        error_printf("Unrecognized expression reader type: '%s'.", ::llc::get_value_name(childToSolve.Token->Type).begin());
                         return -1;
                     }
                 }

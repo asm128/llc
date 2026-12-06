@@ -44,6 +44,8 @@
     <ClInclude Include="llc_circuit.h" />
     <ClInclude Include="llc_event_device.h" />
     <ClInclude Include="llc_event_system.h" />
+    <ClInclude Include="llc_gui_control_json.h" />
+    <ClInclude Include="llc_gui_control_json_expression.h" />
     <ClInclude Include="llc_gui_control_script.h" />
     <ClInclude Include="llc_gui_control_table.h" />
     <ClInclude Include="llc_gui_control_theme.h" />
@@ -52,6 +54,14 @@
     <ClInclude Include="llc_gauge_n2.h" />
     <ClInclude Include="llc_gauge_n3.h" />
     <ClInclude Include="llc_grid_serialize.h" />
+    <ClInclude Include="llc_gui_core.h" />
+    <ClInclude Include="llc_gui_desktop.h" />
+    <ClInclude Include="llc_gui_image.h" />
+    <ClInclude Include="llc_gui_json.h" />
+    <ClInclude Include="llc_gui_keyboard.h" />
+    <ClInclude Include="llc_gui_system.h" />
+    <ClInclude Include="llc_gui_theme.h" />
+    <ClInclude Include="llc_gui_widgets.h" />
     <ClInclude Include="llc_keyval_view.h" />
     <ClInclude Include="llc_micro.h" />
     <ClInclude Include="llc_bus.h" />
@@ -332,6 +342,7 @@
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_debug.cpp" />
+    <ClCompile Include="llc_gui_control_json.cpp" />
     <ClCompile Include="llc_gui_control_table.cpp" />
     <ClCompile Include="llc_gui_control_theme.cpp" />
     <ClCompile Include="llc_crc.cpp" />
@@ -359,6 +370,7 @@
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="llc_gui_control_script.cpp" />
+    <ClCompile Include="llc_gui_desktop.cpp" />
     <ClCompile Include="llc_gui_input.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
@@ -373,8 +385,11 @@
     </ClCompile>
     <ClCompile Include="llc_gui_inputbox.cpp" />
     <ClCompile Include="llc_gui_slider.cpp" />
+    <ClCompile Include="llc_gui_system.cpp" />
+    <ClCompile Include="llc_gui_theme.cpp" />
     <ClCompile Include="llc_gui_viewport.cpp" />
     <ClCompile Include="llc_gui_json_control.cpp" />
+    <ClCompile Include="llc_gui_widgets.cpp" />
     <ClCompile Include="llc_i2c.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
@@ -490,6 +505,7 @@
     <None Include="copy_llc_config.bat" />
     <None Include="country_coords.json" />
     <None Include="cpp.hint" />
+    <None Include="llc_cgi_interceptor.json" />
     <None Include="llc_module_exports.def" />
     <None Include="llc_config.json" />
     <None Include="Makefile" />

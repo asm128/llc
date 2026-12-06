@@ -442,7 +442,7 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 //		//faceEntity.RigidBody				= Integrator.Create();
 //		faceEntity.Parent					= iEntity;
 //		faceEntity.RenderNode				= iFaceRenderNode;
-//		this->Entities.Names	[iFaceEntity]	= ::llc::get_value_label((VOXEL_FACE)iFace);
+//		this->Entities.Names	[iFaceEntity]	= ::llc::get_value_name((VOXEL_FACE)iFace);
 //
 //		this->Entities.Children[iEntity]->push_back(iFaceEntity);
 //	}

@@ -51,7 +51,7 @@ sttc	::llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
 	client.Socket.Address												= temp;
 	int																wsae										= WSAGetLastError() ;
 	if_true_vef(-1, received_bytes == -1 && wsae != WSAEMSGSIZE, "Failed to receive connect response from address %u.%u.%u.%u:%u", LLC_IPV4_EXPAND(client.AddressConnect));
-	if_true_vef(-1, commandReceived.Type != ::llc::ENDPOINT_COMMAND_TYPE_RESPONSE, "Invalid server command received! Command received: %s.", ::llc::get_value_label(commandReceived.Type).begin());
+	if_true_vef(-1, commandReceived.Type != ::llc::ENDPOINT_COMMAND_TYPE_RESPONSE, "Invalid server command received! Command received: %s.", ::llc::get_value_name(commandReceived.Type).begin());
 	commandToSend.Packed										= 1;
 	if_fail_fef(::sendto(client.Socket.Socket.Handle, (sc_c*)&commandToSend, (int)sizeof(::llc::SCommand), 0, (sockaddr *)&sa_server, sizeof(struct sockaddr_in)), "Failed to send to address %u.%u.%u.%u:%u", LLC_IPV4_EXPAND(client.AddressConnect));
 	client.Connection.LastPing = client.Connection.FirstPing							= ::llc::timeCurrentInUs();
@@ -102,7 +102,7 @@ sttc	void												threadUpdateClient							(void* pClient)						{
 }
 
 ::llc::err_t			llc::clientUpdate							(::llc::SSocketClient & client)		{
-	if_true_vef(-1, client.Connection.State != ::llc::CONNECTION_STATE_IDLE, "Not connected. Current state: %s.", ::llc::get_value_label(client.Connection.State).begin());
+	if_true_vef(-1, client.Connection.State != ::llc::CONNECTION_STATE_IDLE, "Not connected. Current state: %s.", ::llc::get_value_name(client.Connection.State).begin());
 	client.CacheSent.clear(); client.CacheSend.clear();
 	return ::llc::connectionSendQueue(client.Connection, client.Socket, client.CacheSent, client.CacheSend);
 }

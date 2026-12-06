@@ -1,5 +1,6 @@
 /// Copyright 2011-2017 - asm128
 #include "llc_datatype.h"
+#include "llc_event_device.h"
 
 #include "llc_string_compose.h"
 #include "llc_size.h"

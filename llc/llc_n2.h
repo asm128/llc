@@ -176,7 +176,8 @@ namespace llc
 
 #define LLC_USING_N2()					\
 	usng ::llc::n2						\
-		, ::llc::n2uc_t, ::llc::n2uc_c	\
+		, ::llc::n2b8_t, ::llc::n2b8_c	\
+		, ::llc::n2u0_t, ::llc::n2u0_c	\
 		, ::llc::n2sc_t, ::llc::n2sc_c	\
 		, ::llc::n2u0_t, ::llc::n2u0_c	\
 		, ::llc::n2u1_t, ::llc::n2u1_c	\

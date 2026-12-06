@@ -2,23 +2,19 @@
 #include "llc_label.h"
 #include "llc_array_static.h"
 #include "llc_gui_keyboard.h"
-#include "llc_ctti_enum.h"
 
 #ifndef LLC_GUI_SYSTEM_H_23627
 #define LLC_GUI_SYSTEM_H_23627
 
 nmsp llc
 {
-	CTTI_ENUM(GUI_TYPE,
-	enum GUI_TYPE : u1_t
-		{ GUI_TYPE_Control_list = 0
-		, GUI_TYPE_Control_grid
-		, GUI_TYPE_Slider
-		, GUI_TYPE_Dropdown
-		, GUI_TYPE_Keyboard
-		, GUI_TYPE_COUNT
-		};
-	);
+	GDEFINE_ENUM_TYPE(GUI_TYPE, u1_t);
+	GDEFINE_ENUM_VALUE(GUI_TYPE, Control_list, 0);
+	GDEFINE_ENUM_VALUE(GUI_TYPE, Control_grid, 1);
+	GDEFINE_ENUM_VALUE(GUI_TYPE, Slider, 2);
+	GDEFINE_ENUM_VALUE(GUI_TYPE, Dropdown, 3);
+	GDEFINE_ENUM_VALUE(GUI_TYPE, Keyboard, 4);
+	GDEFINE_ENUM_VALUE(GUI_TYPE, COUNT, 5);
 
 	cid_t			guiControlListInitialize	(SGUI & gui, cid_t idParent = CID_INVALID);
 	err_t			guiControlListArrange		(SGUI & gui, cid_t idRoot, DIRECTION direction);

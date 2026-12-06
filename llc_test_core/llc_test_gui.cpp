@@ -871,7 +871,7 @@ sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 		cnst ::llc::SControlPlacement & placement = gui.Controls.Placement[idControl];
 		cnst ::llc::n2s1_t commandSizeExpected = {88, 20};
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_KEYBOARD_GEOMETRY, gui.Controls.States[idControl].Parent != keyboard.IdRoot || placement.Area.Offset.y != (::llc::s1_t)(iCommand * 20U) || placement.Area.Size != commandSizeExpected || placement.Align != ::llc::ALIGN_TOP_RIGHT || placement.Border != borderExpected, "Command:%u control:%i.", iCommand, idControl);
-		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_KEYBOARD_LABEL, gui.Controls.Text[idControl].Text != ::llc::get_value_label(commands[iCommand]) || gui.Controls.Text[idControl].Align != ::llc::ALIGN_CENTER, "Command:%u control:%i.", iCommand, idControl);
+		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_KEYBOARD_LABEL, gui.Controls.Text[idControl].Text != ::llc::get_value_name(commands[iCommand]) || gui.Controls.Text[idControl].Align != ::llc::ALIGN_CENTER, "Command:%u control:%i.", iCommand, idControl);
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_KEYBOARD_COMMAND, keyboard.Commands[iCommand].Key != commands[iCommand], "Command:%u key:%u.", iCommand, (::llc::u2_t)keyboard.Commands[iCommand].Key);
 		cnst ::llc::u2_t eventIndex = events.size();
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_COMMAND, 1 != ::llc::virtualKeyboardHandleEvent(keyboard, idControl, events), "Command:%u.", iCommand);

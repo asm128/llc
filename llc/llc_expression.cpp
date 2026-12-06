@@ -190,7 +190,7 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
     case '/': // Possible EOL trailig inline comment if followed by a second / slash, forming a // trailign inline comment 
         skip_if_escaping();
         if( ::llc::EXPRESSION_READER_TYPE_KEY	== stateReader.CurrentElement->Type ) {
-            if_fail_fef(::llc::readerCloseType(stateReader, tokens, stateReader.CurrentElement->Type, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_label(stateReader.CurrentElement->Type).begin(), "%s", "Failed to close type.");
+            if_fail_fef(::llc::readerCloseType(stateReader, tokens, stateReader.CurrentElement->Type, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_name(stateReader.CurrentElement->Type).begin(), "%s", "Failed to close type.");
             stateReader.Flags.ExpectingSeparator		= true;
         }
         if(stateReader.IndexCurrentChar + 1 < expressionText.size() && '/' == expressionText[stateReader.IndexCurrentChar + 1]) {	// This is an end-of-line comment.
@@ -210,7 +210,7 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
     case ' ': case '\t': case '\r': case '\n'	: case '\f'	: case '\b'	:
         skip_if_escaping();
         if(stateReader.CurrentElement && ::llc::EXPRESSION_READER_TYPE_KEY	== stateReader.CurrentElement->Type) {
-            if_fail_fef(::llc::readerCloseType(stateReader, tokens, stateReader.CurrentElement->Type, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_label(stateReader.CurrentElement->Type).begin(), "%s", "Failed to close type.");
+            if_fail_fef(::llc::readerCloseType(stateReader, tokens, stateReader.CurrentElement->Type, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_name(stateReader.CurrentElement->Type).begin(), "%s", "Failed to close type.");
             stateReader.Flags.ExpectingSeparator		= true;
         }
         ::llc::skipToNextCharacter(stateReader.IndexCurrentChar, expressionText);	// Skip blanks after this.
@@ -267,7 +267,7 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
         if_fail_fef(::expressionReaderCloseTerm	(stateReader, tokens), "Failed to close term at index %i", stateReader.IndexCurrentChar);
-        if_fail_fef(::llc::readerCloseType	(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_KEY	, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_label(stateReader.CurrentElement->Type).begin());
+        if_fail_fef(::llc::readerCloseType	(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_KEY	, stateReader.IndexCurrentChar), "Failed to close type: %s.", ::llc::get_value_name(stateReader.CurrentElement->Type).begin());
         break;
     case '[':
         stateReader.Flags.ExpectingSeparator		= false;
@@ -283,7 +283,7 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
         while(::llc::EXPRESSION_READER_TYPE_UNARY_NOT == stateReader.CurrentElement->Type)
             if_fail_fef(::llc::readerCloseType(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_UNARY_NOT	, stateReader.IndexCurrentChar), "%s", "Failed to close type.");
         if_fail_fef(::llc::readerCloseIfType(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_BOOL	), "%s", "Failed to close type.");
-        if_fail_fef(::llc::readerCloseType	(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_INDEX	, stateReader.IndexCurrentChar + 1), "Failed to close type: %s.", ::llc::get_value_label(stateReader.CurrentElement->Type).begin());
+        if_fail_fef(::llc::readerCloseType	(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_INDEX	, stateReader.IndexCurrentChar + 1), "Failed to close type: %s.", ::llc::get_value_name(stateReader.CurrentElement->Type).begin());
         break;
     case '(':
         skip_if_escaping();
@@ -295,7 +295,7 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
         stateReader.Flags.ExpectingSeparator		= false;
         skip_if_escaping();
         if_fail_fef(::expressionReaderCloseTerm	(stateReader, tokens), "Failed to close term at index %i", stateReader.IndexCurrentChar);
-        if_fail_fef(::llc::readerCloseType	(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_ANY	, stateReader.IndexCurrentChar + 1), "Failed to close type: %s.", ::llc::get_value_label(stateReader.CurrentElement->Type).begin());
+        if_fail_fef(::llc::readerCloseType	(stateReader, tokens, ::llc::EXPRESSION_READER_TYPE_TERM_ANY	, stateReader.IndexCurrentChar + 1), "Failed to close type: %s.", ::llc::get_value_name(stateReader.CurrentElement->Type).begin());
         break;
     case '!':
         skip_if_escaping();
