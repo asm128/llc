@@ -8,6 +8,8 @@
 //#define LLC_AVOID_LOCAL_APPLICATION_MODULE_EXECUTABLE_RUNTIME
 #include "llc_app_impl.h"
 
+usns llc;
+
 #if defined(LLC_LINUX)
 #	include <errno.h>
 #	include <fcntl.h>
