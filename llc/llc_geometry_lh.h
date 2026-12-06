@@ -108,10 +108,10 @@ namespace llc
 #pragma pack(push, 1)
 	stct STile {
 		float			Height	[4]	= {};
-		int16_t			Top			= -1;
-		int16_t			Front		= -1;
-		int16_t			Right		= -1;
-		int16_t			Flags		= -1;
+		::llc::s1_t			Top			= -1;
+		::llc::s1_t			Front		= -1;
+		::llc::s1_t			Right		= -1;
+		::llc::s1_t			Flags		= -1;
 	};
 
 	tplt<tpnm _tIndex>

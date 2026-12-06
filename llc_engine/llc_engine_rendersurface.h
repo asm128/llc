@@ -11,10 +11,10 @@ namespace llc
 #pragma pack(push, 1)
 	stct SSurfaceDescription {
 		::llc::COLOR_TYPE			ColorType			= {};
-		int8_t						BitDepth			= {};
-		int8_t						MethodCompression	= {};
-		int8_t						MethodFilter		= {};
-		int8_t						MethodInterlace		= {};
+		::llc::s0_t						BitDepth			= {};
+		::llc::s0_t						MethodCompression	= {};
+		::llc::s0_t						MethodFilter		= {};
+		::llc::s0_t						MethodInterlace		= {};
 		::llc::n2u1_t				Dimensions			= {};
 	};
 #pragma pack(pop)

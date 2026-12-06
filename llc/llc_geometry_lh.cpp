@@ -157,12 +157,12 @@ llc::err_t   llc::geometryBuildGridFromTileList		(::llc::SGeometryQuads & geomet
 
 
 //stacxpr	::llc::n3s0_t	geometryIndexedSquarePositions		[]			= {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {1, 1, 0}};
-//stacxpr	int8_t		geometryIndexedSquareIndices		[]			= {0, 1, 2, 1, 3, 2};
+//stacxpr	::llc::s0_t		geometryIndexedSquareIndices		[]			= {0, 1, 2, 1, 3, 2};
 //stacxpr	::llc::n3s0_t	geometryIndexedSquareNormal			[]			= {{0, 0, 1}};
-//stacxpr	int8_t		geometryIndexedSquareNormalIndices	[]			= {0};
+//stacxpr	::llc::s0_t		geometryIndexedSquareNormalIndices	[]			= {0};
 //stacxpr	::llc::n3s0_t	geometryIndexedSquareUV				[]			= {{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {1, 1, 0}};
 //
-//stacxpr	int8_t		geometryIndexedSquareUVIndices		[]			= {0, 1, 2, 1, 3, 2};
+//stacxpr	::llc::s0_t		geometryIndexedSquareUVIndices		[]			= {0, 1, 2, 1, 3, 2};
 //
 //// Vertex coordinates for cube faces
 //stacxpr	::llc::n3s0_t	geometryIndexedCubePositions		[8]			=
@@ -170,7 +170,7 @@ llc::err_t   llc::geometryBuildGridFromTileList		(::llc::SGeometryQuads & geomet
 //	, {0, 0, 1}, {0, 1, 1}, {1, 0, 1}, {1, 1, 1}
 //	};
 //
-//stacxpr	int8_t		geometryIndexedCubeIndices			[12 * 3]	=
+//stacxpr	::llc::s0_t		geometryIndexedCubeIndices			[12 * 3]	=
 //	{ 0, 2, 1, 1, 2, 3 //
 //	, 
 //	};

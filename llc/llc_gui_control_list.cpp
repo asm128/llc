@@ -84,7 +84,7 @@ llc::err_t 		llc::controlListInitialize	(SGUI & gui, SControlList& menu)								
 }
 
 llc::err_t		llc::controlListArrange	(SGUI & gui, SControlList & menu)													{
-	cnst SRasterFont	& selectedFont			= *gui.Fonts[in_range(gui.Controls.Text[menu.IdControl].FontSelected, (int16_t)0, (int16_t)gui.Fonts.size()) ? gui.Controls.Text[menu.IdControl].FontSelected : gui.SelectedFont];
+	cnst SRasterFont	& selectedFont			= *gui.Fonts[in_range(gui.Controls.Text[menu.IdControl].FontSelected, (::llc::s1_t)0, (::llc::s1_t)gui.Fonts.size()) ? gui.Controls.Text[menu.IdControl].FontSelected : gui.SelectedFont];
 	for(u2_t iItem = 0; iItem < menu.IdControls.size(); ++iItem) {
 		cnst cid_t		idControl				= menu.IdControls[iItem];
 		SControlConstraints	& controlConstraints	= gui.Controls.Constraints	[idControl];
@@ -96,7 +96,7 @@ llc::err_t		llc::controlListArrange	(SGUI & gui, SControlList & menu)											
 		switch(menu.Orientation) {
 		default:
 		case DIRECTION_RIGHT	:
-			control.Area.Size.x		= int16_t(fontCharSize.x * controlText.Text.size() + controlNCSpacing(control).x);
+			control.Area.Size.x		= ::llc::s1_t(fontCharSize.x * controlText.Text.size() + controlNCSpacing(control).x);
 			if(menu.IdControls.size() > iPrevItem)
 				control.Area.Offset.x	= gui.Controls.Placement[menu.IdControls[iPrevItem]].Area.Limit().x;
 			break;

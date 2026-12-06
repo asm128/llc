@@ -27,21 +27,21 @@ llc::err_t   llc::setPixel			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::ll
 	return 0;
 }
 
-llc::err_t   llc::drawRectangle		(::llc::g8bgra pixels, ::llc::rect2<int16_t> rectangle, ::llc::bgra color)	{
+llc::err_t   llc::drawRectangle		(::llc::g8bgra pixels, ::llc::rect2<::llc::s1_t> rectangle, ::llc::bgra color)	{
 	::llc::s2_t						countPixels				= 0;
-	for(int16_t y = 0; y < (int16_t)rectangle.Size.y; ++y)
-	for(int16_t x = 0; x < (int16_t)rectangle.Size.x; ++x)
-		countPixels += ::llc::setPixel(pixels, {(int16_t)(rectangle.Offset.x + x), (int16_t)(rectangle.Offset.y + y)}, color);
+	for(::llc::s1_t y = 0; y < (::llc::s1_t)rectangle.Size.y; ++y)
+	for(::llc::s1_t x = 0; x < (::llc::s1_t)rectangle.Size.x; ++x)
+		countPixels += ::llc::setPixel(pixels, {(::llc::s1_t)(rectangle.Offset.x + x), (::llc::s1_t)(rectangle.Offset.y + y)}, color);
 	return countPixels;
 }
 
-llc::err_t   llc::drawCircle			(::llc::g8bgra pixels, ::llc::circle<int16_t> circle, ::llc::bgra color)	{
+llc::err_t   llc::drawCircle			(::llc::g8bgra pixels, ::llc::circle<::llc::s1_t> circle, ::llc::bgra color)	{
 	::llc::s2_t						countPixels				= 0;
-	for(int16_t y = (int16_t)-circle.Radius; y < (int16_t)circle.Radius; ++y)
-	for(int16_t x = (int16_t)-circle.Radius; x < (int16_t)circle.Radius; ++x) {
+	for(::llc::s1_t y = (::llc::s1_t)-circle.Radius; y < (::llc::s1_t)circle.Radius; ++y)
+	for(::llc::s1_t x = (::llc::s1_t)-circle.Radius; x < (::llc::s1_t)circle.Radius; ++x) {
 		::llc::n2s1_t				position			= {x, y};
 		if(position.Length() <= circle.Radius)
-			countPixels += ::llc::setPixel(pixels, {int16_t(circle.Center.x + x), int16_t(circle.Center.y + y)}, color);
+			countPixels += ::llc::setPixel(pixels, {::llc::s1_t(circle.Center.x + x), ::llc::s1_t(circle.Center.y + y)}, color);
 	}
 	return countPixels;
 }
@@ -60,12 +60,12 @@ llc::err_t   llc::drawLine       	(::llc::g8bgra pixels, ::llc::line2s1_t line, 
 		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= dy) {
 			err						+= dy; /* e_xy+e_x > 0 */
-			line.A.x				+= (int16_t)sx;
+			line.A.x				+= (::llc::s1_t)sx;
 			countPixels += setPixel(pixels, {line.A.x, line.A.y}, color);
 		}
 		if (e2 <= dx) { /* e_xy+e_y < 0 */
 			err						+= dx;
-			line.A.y				+= (int16_t)sy;
+			line.A.y				+= (::llc::s1_t)sy;
 			countPixels += setPixel(pixels, {line.A.x, line.A.y}, color);
 		}
 
@@ -88,7 +88,7 @@ llc::err_t   llc::drawLine       	(cnst ::llc::n2u1_t offscreenMetrics, ::llc::l
 		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= dy) {
 			err						+= dy; /* e_xy+e_x > 0 */
-			line.A.x				+= (int16_t)sx;
+			line.A.x				+= (::llc::s1_t)sx;
 			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
 			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			)
@@ -97,7 +97,7 @@ llc::err_t   llc::drawLine       	(cnst ::llc::n2u1_t offscreenMetrics, ::llc::l
 		}
 		if (e2 <= dx) { /* e_xy+e_y < 0 */
 			err						+= dx;
-			line.A.y				+= (int16_t)sy;
+			line.A.y				+= (::llc::s1_t)sy;
 			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
 			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			)
@@ -204,18 +204,18 @@ sttc	double		orient2d		(cnst ::llc::n3f2_t & start, cnst ::llc::n2f2_t & edge, c
 tplt <tpnm _tValue>	_tValue	max3		(_tValue & a, _tValue & b, _tValue & c)			{ return ::std::max(::std::max(a, b), c); }
 tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ return ::std::min(::std::min(a, b), c); }
 
-llc::err_t   llc::drawTriangle		(::llc::g8bgra pixels, cnst ::llc::tri2<int16_t> & triangle, ::llc::bgra color){
+llc::err_t   llc::drawTriangle		(::llc::g8bgra pixels, cnst ::llc::tri2<::llc::s1_t> & triangle, ::llc::bgra color){
 	// Compute triangle bounding box
-	int16_t						minX					= ::min3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						minY					= ::min3(triangle.A.y, triangle.B.y, triangle.C.y);
-	int16_t						maxX					= ::max3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						maxY					= ::max3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						minX					= ::min3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						minY					= ::min3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						maxX					= ::max3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						maxY					= ::max3(triangle.A.y, triangle.B.y, triangle.C.y);
 
 	// Clip against screen bounds
-	minX							= ::std::max(minX, (int16_t)0);
-	minY							= ::std::max(minY, (int16_t)0);
-	maxX							= ::std::min(maxX, int16_t(int16_t(pixels.metrics().x)	- 1));
-	maxY							= ::std::min(maxY, int16_t(int16_t(pixels.metrics().y)	- 1));
+	minX							= ::std::max(minX, (::llc::s1_t)0);
+	minY							= ::std::max(minY, (::llc::s1_t)0);
+	maxX							= ::std::min(maxX, ::llc::s1_t(::llc::s1_t(pixels.metrics().x)	- 1));
+	maxY							= ::std::min(maxY, ::llc::s1_t(::llc::s1_t(pixels.metrics().y)	- 1));
 
 	// Rasterize
 	::llc::s2_t						countPixels				= 0;
@@ -242,16 +242,16 @@ llc::err_t   llc::drawTriangle
 	, ::llc::grid<::llc::u2_t>		depthBuffer
 	)	{
 	// Compute triangle bounding box
-	int16_t						minX					= (int16_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						minY					= (int16_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
-	int16_t						maxX					= (int16_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						maxY					= (int16_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						minX					= (::llc::s1_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						minY					= (::llc::s1_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						maxX					= (::llc::s1_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						maxY					= (::llc::s1_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
 
 	// Clip against screen bounds
-	minX					= ::std::max(minX, (int16_t)0);
-	minY					= ::std::max(minY, (int16_t)0);
-	maxX					= ::std::min(maxX, (int16_t)((::llc::s2_t)targetSize.x - 1));
-	maxY					= ::std::min(maxY, (int16_t)((::llc::s2_t)targetSize.y - 1));
+	minX					= ::std::max(minX, (::llc::s1_t)0);
+	minY					= ::std::max(minY, (::llc::s1_t)0);
+	maxX					= ::std::min(maxX, (::llc::s1_t)((::llc::s2_t)targetSize.x - 1));
+	maxY					= ::std::min(maxY, (::llc::s1_t)((::llc::s2_t)targetSize.y - 1));
 
 	// Rasterize
 	cnst ::llc::n2f2_t			edgeBC					= {triangle.C.x - triangle.B.x, triangle.C.y - triangle.B.y};
@@ -302,16 +302,16 @@ llc::err_t   llc::drawTriangle
 	, ::llc::apod<::llc::trif2_t>	& proportions
 	)	{
 	// Compute triangle bounding box
-	int16_t						minX					= (int16_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						minY					= (int16_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
-	int16_t						maxX					= (int16_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						maxY					= (int16_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						minX					= (::llc::s1_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						minY					= (::llc::s1_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						maxX					= (::llc::s1_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						maxY					= (::llc::s1_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
 
 	// Clip against screen bounds
-	minX					= ::std::max(minX, (int16_t)0);
-	minY					= ::std::max(minY, (int16_t)0);
-	maxX					= ::std::min(maxX, (int16_t)((::llc::s2_t)targetSize.x - 1));
-	maxY					= ::std::min(maxY, (int16_t)((::llc::s2_t)targetSize.y - 1));
+	minX					= ::std::max(minX, (::llc::s1_t)0);
+	minY					= ::std::max(minY, (::llc::s1_t)0);
+	maxX					= ::std::min(maxX, (::llc::s1_t)((::llc::s2_t)targetSize.x - 1));
+	maxY					= ::std::min(maxY, (::llc::s1_t)((::llc::s2_t)targetSize.y - 1));
 
 	// Rasterize
 	::llc::n2s1_t p;

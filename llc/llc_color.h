@@ -126,7 +126,7 @@ namespace llc
 		cxpr	bool			oper==		(u2_t other)					csnx	{ return other == *((cnst u2_t*)this);			}
 		cxpr	SColorBGRA		oper*		(cnst SColorBGRA & color)		csnx	{ return {(u0_t)::llc::min(b * (int)color.b, 255)	, (u0_t)::llc::min(g * (int)color.g, 255)	,(u0_t)::llc::min(r * (int)color.r, 255), a};			}
 		cxpr	SColorBGRA		oper+		(cnst SColorBGRA & color)		csnx	{ return {(u0_t)::llc::min(b + (int)color.b, 255)	, (u0_t)::llc::min(g + (int)color.g, 255)	,(u0_t)::llc::min(r + (int)color.r, 255), a};			}
-		cxpr	SColorBGRA		oper-		(cnst SColorBGRA & color)		csnx	{ return {(u0_t)::llc::clamped(b - (int16_t)color.b, 0, 255), (u0_t)::llc::clamped(g - (int16_t)color.g, 0, 255),(u0_t)::llc::clamped(r - (int16_t)color.r, 0, 255), a};	}
+		cxpr	SColorBGRA		oper-		(cnst SColorBGRA & color)		csnx	{ return {(u0_t)::llc::clamped(b - (::llc::s1_t)color.b, 0, 255), (u0_t)::llc::clamped(g - (::llc::s1_t)color.g, 0, 255),(u0_t)::llc::clamped(r - (::llc::s1_t)color.r, 0, 255), a};	}
 		cxpr	SColorBGRA		oper*		(f2_t scalar)					csnx	{ return {(u0_t)::llc::clamped(b * scalar, 0.0f, 255.0f)	, (u0_t)::llc::clamped(g * scalar, 0.0f, 255.0f)	,(u0_t)::llc::clamped(r * scalar, 0.0f, 255.0f), a};			}
 		cxpr	SColorBGRA		oper/		(f2_t scalar)					cnst		{ return {(u0_t)::llc::clamped(b / scalar, 0.0f, 255.0f)	, (u0_t)::llc::clamped(g / scalar, 0.0f, 255.0f)	,(u0_t)::llc::clamped(r / scalar, 0.0f, 255.0f), a};			}
 		cxpr	SColorBGRA		oper*		(f3_t scalar)					csnx	{ return {(u0_t)::llc::clamped(b * scalar, 0.0,  255.0 )	, (u0_t)::llc::clamped(g * scalar, 0.0 , 255.0 )	,(u0_t)::llc::clamped(r * scalar, 0.0, 255.0),	a};				}

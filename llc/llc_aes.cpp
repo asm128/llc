@@ -432,11 +432,11 @@ llc::err_t   llc::aesDecode			(vcu0_c & messageEncrypted, vcu0_c & encryptionKey
 llc::err_t   llc::aesEncode		(vcu0_c & messageToEncrypt, vcu0_c & iv, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputEncrypted) {
 	if_true_fef(0 == messageToEncrypt.size(), "Cannot encode empty message at address %p.", messageToEncrypt);
 	if_true_fef(encryptionKey.size() != 32, "Invalid key length! Key must be exactly 32 bytes long. Key size: %" LLC_FMT_U2 ".", encryptionKey.size());
-	int8_t													excedent								= messageToEncrypt.size() % ::llc::AES_SIZEBLOCK;
-	int8_t													paddingRequired							= (int8_t)(::llc::AES_SIZEBLOCK - excedent);
+	::llc::s0_t													excedent								= messageToEncrypt.size() % ::llc::AES_SIZEBLOCK;
+	::llc::s0_t													paddingRequired							= (::llc::s0_t)(::llc::AES_SIZEBLOCK - excedent);
 	outputEncrypted.clear();
-	if_fail_fe(outputEncrypted.resize(messageToEncrypt.size() + (paddingRequired ? paddingRequired : ::llc::AES_SIZEBLOCK), (int8_t)0));
-	for(int8_t iPad = 0; iPad < paddingRequired; ++iPad)
+	if_fail_fe(outputEncrypted.resize(messageToEncrypt.size() + (paddingRequired ? paddingRequired : ::llc::AES_SIZEBLOCK), (::llc::s0_t)0));
+	for(::llc::s0_t iPad = 0; iPad < paddingRequired; ++iPad)
 		outputEncrypted[messageToEncrypt.size() + iPad]		= paddingRequired;
 	memcpy(outputEncrypted.begin(), messageToEncrypt.begin(), messageToEncrypt.size());
 

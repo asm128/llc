@@ -19,7 +19,7 @@ sttc llc::err_t ccsdsPacketHeaders  (llc::au0_t & output, bool telemetry, CCSDS_
         llc::reverse<u0_t>({(u0_t*)&primary, sizeof(primary)});
         if_fail_fe(savePOD(output, primary));
     }
-    if(-1 == (int16_t)family)
+    if(-1 == (::llc::s1_t)family)
         return 0;
     {
         cnst stct CCSDSSecondaryHeader {

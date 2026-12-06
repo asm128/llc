@@ -228,7 +228,7 @@
 // // 		if_zero_fe(bus[i2c_num].Initialized);
 // // 		return *frequency = bus[i2c_num].Frequency;
 // // 	}
-// // 	sttc	llc::err_t	i2cInit				(u0_t i2c_num, int8_t sda, int8_t scl, u2_t frequency) {
+// // 	sttc	llc::err_t	i2cInit				(u0_t i2c_num, ::llc::s0_t sda, ::llc::s0_t scl, u2_t frequency) {
 // // 		if_true_fef(i2c_num >= SOC_I2C_NUM, "%u", i2c_num);
 // // 		std::lock_guard			mutexLock			(bus[i2c_num].Lock);
 // // 		if_true_fef(bus[i2c_num].Initialized, "bus %u already initialized", i2c_num);

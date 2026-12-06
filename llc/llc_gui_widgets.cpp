@@ -56,9 +56,9 @@ llc::err_t llc::sliderSetValue(SGUI & gui, SSlider & slider, ::llc::s3_t value) 
 	SControlPlacement & controlSlider = controlTable.Placement[slider.IdControl];
 	n2f3_t ncSpacing = controlNCSpacing(controlSlider).f3();
 	if(slider.Vertical)
-		controlButton.Area.Offset.y = int16_t((controlSlider.Area.Size.y - controlButton.Area.Size.y - ncSpacing.y) * proportion);
+		controlButton.Area.Offset.y = ::llc::s1_t((controlSlider.Area.Size.y - controlButton.Area.Size.y - ncSpacing.y) * proportion);
 	else
-		controlButton.Area.Offset.x = int16_t((controlSlider.Area.Size.x - controlButton.Area.Size.x - ncSpacing.x) * proportion);
+		controlButton.Area.Offset.x = ::llc::s1_t((controlSlider.Area.Size.x - controlButton.Area.Size.x - ncSpacing.x) * proportion);
 	SControlConstraints & buttonConstraints = controlTable.Constraints[slider.IdThumb];
 	if(slider.Vertical) {
 		buttonConstraints.AttachSizeToControl.y = -1;
@@ -95,7 +95,7 @@ llc::err_t llc::sliderUpdate(SGUI & gui, SInput & input, SSlider & slider) {
 	}
 	else if(input.ButtonDown(0) && controlTable.States[slider.IdControl].IsPressed()) {
 		cnst ::llc::s3_t valuePage = max((::llc::s3_t)1LL, (valueRange > 10) ? (::llc::s3_t)(valueRange * .1) : valueRange / 2);
-		cnst n2<int16_t> & controlButtonPosition = controlTable.Area[slider.IdThumb].Total.Global.Offset;
+		cnst n2<::llc::s1_t> & controlButtonPosition = controlTable.Area[slider.IdThumb].Total.Global.Offset;
 		if(slider.Vertical) {
 			cnst ::llc::s3_t finalValue = slider.ValueCurrent + ((input.MouseCurrent.Position.y > controlButtonPosition.y) ? valuePage : -valuePage);
 			if_fail_fe(sliderSetValue(gui, slider, finalValue));
