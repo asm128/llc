@@ -42,14 +42,15 @@ nmsp llc
 	err_t				guiSetupDefaults				(SGUI & gui);
 	cid_t 				controlCreate					(SGUI & gui);
 	cid_t				controlCreateChild				(SGUI & gui, cid_t iParent);
-	err_t				controlDraw						(SGUI & gui, cid_t iControl, g8bgra & target);
+	err_t				controlDraw						(SGUI & gui, cid_t iControl, g8bgra & target, cnst rect2s2_t & clip);
 	err_t				controlUpdateMetricsTopToDown	(SGUI & gui, cid_t iControl, cnst n2u1_t & targetSize, b8_t forceUpdate);
- 	err_t				controlDrawHierarchy			(SGUI & gui, cid_t iControl, g8bgra target);
+ 	err_t				controlDrawHierarchy			(SGUI & gui, cid_t iControl, g8bgra target, cnst rect2s2_t & clip = {{}, {0x7FFFFFFF, 0x7FFFFFFF}});
 	stin	err_t		guiDraw							(SGUI & gui, g8bgra target)	{
-		for(u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl)
-			if(false == controlInvalid(gui.Controls, (cid_t)iControl) && controlInvalid(gui.Controls, gui.Controls.States[iControl].Parent))
-				if_true_e(failed(controlDrawHierarchy(gui, (cid_t)iControl, target)));
-		return 0;
+		rtrn gui.Controls.RootControls.for_each([&](cid_t iControl) -> err_t {
+			if(false == controlInvalid(gui.Controls, iControl) && controlInvalid(gui.Controls, gui.Controls.States[iControl].Parent))
+				if_true_e(failed(controlDrawHierarchy(gui, iControl, target)));
+			rtrn 0;
+		});
 	}
 	//err_t				controlUpdateMetrics			(SGUI & gui, s2_t iControl, cnst n2<u2_t> & targetSize);
 	stin	cid_t 		controlCreate					(SGUI & gui, cnst FControlInitialize & funcInitialize) {
