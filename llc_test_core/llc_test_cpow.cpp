@@ -25,7 +25,7 @@ sttc ::llc::err_t testCPowValue(::llc::ATestError & errors, T base, T expected, 
 	rtrn 0;
 }
 
-struct SCPowCase { size_t Exponent; ::llc::f3_t Base, Expected; };
+stct SCPowCase { size_t Exponent; ::llc::f3_t Base, Expected; };
 stxp SCPowCase CPowCases[]			= {{0, 0, 1}, {1, 0, 0}, {6, 1, 1}, {1, 2, 2}, {3, 2, 8}, {6, 2, 64}};
 stxp SCPowCase CPowSignedCases[]		= {{1, -2, -2}, {2, -2, 4}, {3, -2, -8}, {6, -2, 64}};
 stxp SCPowCase CPowFractionalCases[]	= {{1, .5, .5}, {2, .5, .25}, {4, .5, .0625}};
@@ -78,7 +78,7 @@ sttc ::llc::err_t testCPowTypes(::llc::ATestError & errors) {
 		::llc::f2_t, ::llc::f3_t
 	>(errors)));
 
-	stxp struct { char Remainder, Expected; CPOW_TEST_RESULT Result; } asciiCases[] = {
+	stxp stct { char Remainder, Expected; CPOW_TEST_RESULT Result; } asciiCases[] = {
 		{ 0, '0', CPOW_TEST_RESULT_DIGIT_ASCII_DECIMAL}, { 9, '9', CPOW_TEST_RESULT_DIGIT_ASCII_DECIMAL},
 		{10, 'A', CPOW_TEST_RESULT_DIGIT_ASCII_LETTER }, {35, 'Z', CPOW_TEST_RESULT_DIGIT_ASCII_LETTER },
 		{36, 'a', CPOW_TEST_RESULT_DIGIT_ASCII_LETTER }, {61, 'z', CPOW_TEST_RESULT_DIGIT_ASCII_LETTER },
@@ -87,7 +87,7 @@ sttc ::llc::err_t testCPowTypes(::llc::ATestError & errors) {
 		cnst char actual = ::llc::digit_ascii(testCase.Remainder);
 		LLC_TEST_CHECKF(errors, testCase.Result, actual != testCase.Expected , "digit_ascii(%u) mismatch. actual:'%c', expected:'%c'." , (::llc::u2_t)testCase.Remainder, actual, testCase.Expected );
 	}
-	stxp struct { ::llc::u3_t Value; ::llc::u0_t Base; char Expected; } baseCases[] = {
+	stxp stct { ::llc::u3_t Value; ::llc::u0_t Base; char Expected; } baseCases[] = {
 		{255, 16, 'F'}, {61, ::llc::ASCII_DIGIT_COUNT, 'z'},
 	};
 	for(cnst auto & testCase : baseCases) {

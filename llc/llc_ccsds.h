@@ -60,19 +60,19 @@ namespace llc
         u2_t                    ValueCount      = {};
     public:
                                 CCSDSPayload    ()                              = default;
-                                CCSDSPayload    (const CCSDSPayload&)           = default;
+                                CCSDSPayload    (cnst CCSDSPayload&)           = default;
         tplt<tpnm... _tArgs>
-                                CCSDSPayload    (const _tArgs... values)      {
+                                CCSDSPayload    (cnst _tArgs... values)      {
             err_t         err         = 0;
-            const err_t   results[]   = {err = (((err == -1) || failed(err)) ? -1 : AppendValue(values))..., 0};
+            cnst err_t   results[]   = {err = (((err == -1) || failed(err)) ? -1 : AppendValue(values))..., 0};
             if_fail_e(err);
         }
-        inln    oper            vcu0_t          ()                                  const   { return EncodedPayload; }
+        inln    oper            vcu0_t          ()                                  cnst   { return EncodedPayload; }
 
-        inln    u2_c&           Size            ()                                  const   { return EncodedPayload.size(); }
-        inln    err_t           Serialize       (au0_t & output)                    const   { return output.append(EncodedPayload); }
+        inln    u2_c&           Size            ()                                  cnst   { return EncodedPayload.size(); }
+        inln    err_t           Serialize       (au0_t & output)                    cnst   { return output.append(EncodedPayload); }
 
-        inln    err_t           AppendValue     (const CCSDSPayloadValue & valueToAppend)   { return failed(EncodedPayload.append(valueToAppend)) ? -1 : ++ValueCount; }
+        inln    err_t           AppendValue     (cnst CCSDSPayloadValue & valueToAppend)   { return failed(EncodedPayload.append(valueToAppend)) ? -1 : ++ValueCount; }
 
         inln    err_t           AppendValue     (f2_c                       & value)        { return failed(EncodedPayload.append(CCSDSPayloadValue(value))) ? -1 : ++ValueCount; }
         inln    err_t           AppendValue     (f3_c                       & value)        { return failed(EncodedPayload.append(CCSDSPayloadValue(value))) ? -1 : ++ValueCount; }
@@ -97,7 +97,7 @@ namespace llc
 
     };
     
-    inline  u2_t            size            (const CCSDSPayload & payload)  { return payload.Size(); }
+    inline  u2_t            size            (cnst CCSDSPayload & payload)  { return payload.Size(); }
 
     GDEFINE_ENUM_TYPE (CCSDS_APID, ::llc::u1_t);
     GDEFINE_ENUM_VALUE(CCSDS_APID, Telemetry    , 1);
@@ -110,7 +110,7 @@ namespace llc
     GDEFINE_ENUM_VALUE(CCSDS_APID, Idle         , 0xFFFF);
 
     err_t ccsdsPacket         (au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family = -1, u1_t subfamily = -1, vcu0_c & payload = {});
-    err_t ccsdsPacket         (au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family = -1, u1_t subfamily = -1, const CCSDSPayload & payload = {});
+    err_t ccsdsPacket         (au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family = -1, u1_t subfamily = -1, cnst CCSDSPayload & payload = {});
 } // namespace
 
 #endif // LLC_CCSDS_H

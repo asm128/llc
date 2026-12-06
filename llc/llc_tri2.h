@@ -8,7 +8,7 @@
 namespace llc 
 {
 #pragma pack(push, 1)
-	tpl_t struct tri2 : public tri<::llc::n2<_t>>		{
+	tpl_t stct tri2 : public tri<::llc::n2<_t>>		{
 		tydf	_t				T;
 		tydf	::llc::n2<T>	TVertex;
 

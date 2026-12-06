@@ -9,7 +9,7 @@ llc::err_t		llc::environmentBlock		(as0_t & output)	{
 	return environmentBlock(output, venv);
 }
 llc::err_t		llc::environmentBlock		(as0_t & output, view<cnst vcst_t> inputEnvp)	{
-    for (const auto venvValue : inputEnvp) {
+    for (cnst auto venvValue : inputEnvp) {
 		if_fail_fe(output.append(venvValue));
 		if_fail_fe(output.push_back(0));
 	}
@@ -56,7 +56,7 @@ llc::err_t		llc::viewsFromArgv		(aobj<vcst_t> & outputViews, u2_t argc, char * a
 	}
 	rtrn iArg;
 }
-llc::err_t		llc::argsOptionValue	(const SCommandLineArgs & input, vcst_t key, vcst_t & output)	{
+llc::err_t		llc::argsOptionValue	(cnst SCommandLineArgs & input, vcst_t key, vcst_t & output)	{
 	//output			= {};
 	err_c				optionIndex				= argsOptionIndex(input, key);
 	if_fail_fwf(optionIndex, "Option not found:'%.*s'.", (int)key.size(), key.begin());
@@ -65,9 +65,9 @@ llc::err_t		llc::argsOptionValue	(const SCommandLineArgs & input, vcst_t key, vc
 	rtrn optionIndex;
 }
 
-llc::err_t		llc::argsOptionValues	(const SCommandLineArgs & input, vcst_t key, aobj<vcst_t> & output)	{
+llc::err_t		llc::argsOptionValues	(cnst SCommandLineArgs & input, vcst_t key, aobj<vcst_t> & output)	{
 	u2_c				outputStart				= output.size();
-	for(const kvvcst_t<vcst_t> & option : input.Options)
+	for(cnst kvvcst_t<vcst_t> & option : input.Options)
 		if(option.Key == key)
 			if_fail_fe(output.push_back(option.Val));
 	rtrn output.size() - outputStart;

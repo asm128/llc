@@ -130,7 +130,7 @@ nmsp llc
     };
 
     tplt<tpnm TToken>
-    stin err_t      readerParseStep		    (SReader<TToken> & reader, vcst_t documentCharacters, const FError<SReader<TToken>&, vcst_c&> & funcProcessCharacter)	{
+    stin err_t      readerParseStep		    (SReader<TToken> & reader, vcst_t documentCharacters, cnst FError<SReader<TToken>&, vcst_c&> & funcProcessCharacter)	{
         if_fail_fe(readerStateParseStep(reader.State, documentCharacters));
         if_true_block_log(error_printf
             , failed(funcProcessCharacter(reader, documentCharacters)

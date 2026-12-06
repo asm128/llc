@@ -25,12 +25,12 @@ namespace llc
 	tplt<tpnm T, tpnm ..._tArgs>			using	FTransform			= ::llc::function<T(_tArgs&&...)>;
 
 	tplT 							using	TFuncForEach		= FError<T&>;
-	tplT 							using	TFuncForEachConst	= FError<const T&>;
+	tplT 							using	TFuncForEachConst	= FError<cnst T&>;
 	tplt<tpnm T, tpnm tCount = ::llc::u2_t>	using	TFuncEnumerate		= FError<tCount&, T&>;
-	tplt<tpnm T, tpnm tCount = ::llc::u2_t>	using	TFuncEnumerateConst	= FError<tCount&, const T&>;
+	tplt<tpnm T, tpnm tCount = ::llc::u2_t>	using	TFuncEnumerateConst	= FError<tCount&, cnst T&>;
 
-	tplt<tpnm TSource, tpnm TTarget>		using	TFuncAppend 		= function<::llc::err_t(TTarget 	& output, const TSource & origin)>;
-	tplt<tpnm TIO>							using	TFuncSize			= function<::llc::err_t(const TIO & origin)>;
+	tplt<tpnm TSource, tpnm TTarget>		using	TFuncAppend 		= function<::llc::err_t(TTarget 	& output, cnst TSource & origin)>;
+	tplt<tpnm TIO>							using	TFuncSize			= function<::llc::err_t(cnst TIO & origin)>;
 } // namespace
 
 #endif // LLC_FUNCTIONAL_H_23627

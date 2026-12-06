@@ -17,7 +17,7 @@
 using namespace llc;
 
 namespace llc {
-	struct SProcessBrokerJob {
+	stct SProcessBrokerJob {
 		au0_t					Request;
 		au0_t					Response;
 		au0_t					ErrorOutput;
@@ -31,7 +31,7 @@ namespace llc {
 		err_t					Result				= 0;
 	};
 
-	struct SProcessBrokerState {
+	stct SProcessBrokerState {
 		apobj<SProcessBrokerJob>	Jobs;
 	};
 

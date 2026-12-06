@@ -31,7 +31,7 @@ GDEFINE_ENUM_VALUED(ARRAY_MINMAX_TEST_RESULT, ARRAY_SECOND_MAX	, 23, "aminmax<> 
 GDEFINE_ENUM_VALUED(ARRAY_MINMAX_TEST_RESULT, ARRAY_COPY_STORAGE	, 24, "Copying aminmax<> shared its backing storage.");
 GDEFINE_ENUM_VALUED(ARRAY_MINMAX_TEST_RESULT, ARRAY_COPY_VALUE	, 25, "Copying aminmax<> changed a stored endpoint.");
 GDEFINE_ENUM_VALUED(ARRAY_MINMAX_TEST_RESULT, ARRAY_COPY_INDEPENDENCE, 26, "Mutating a copied aminmax<> changed its source.");
-GDEFINE_ENUM_VALUED(ARRAY_MINMAX_TEST_RESULT, CONST_ALIAS_TYPE		, 27, "An aminmax<> const alias did not preserve constness.");
+GDEFINE_ENUM_VALUED(ARRAY_MINMAX_TEST_RESULT, CONST_ALIAS_TYPE		, 27, "An aminmax<> cnst alias did not preserve constness.");
 
 tplT 
 sttc ::llc::err_t testMinMaxType(::llc::ATestError & errors) {

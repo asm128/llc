@@ -55,7 +55,7 @@
 //
 //llc::err_t			llc::desktopDeleteViewport	(::llc::SGUI & gui, ::llc::SDesktop & desktop, ::llc::cid_t iElement)						{
 //	desktop.Items.Viewports.Unused[iElement]	= true;
-//	const ::llc::SViewport		& viewport						= desktop.Items.Viewports[iElement];
+//	cnst ::llc::SViewport		& viewport						= desktop.Items.Viewports[iElement];
 //	switch(viewport.ControlType) {
 //	case ::llc::GUI_CONTROL_TYPE_PaletteGrid	: desktop.Items.PaletteGrids	.Unused[viewport.IdDesktopElement] = true; info_printf("Deleting viewport's palette grid: %i. Control Id: %i."	, viewport.IdDesktopElement, desktop.Items.PaletteGrids	[viewport.IdDesktopElement].IdControl);break;
 //	case ::llc::GUI_CONTROL_TYPE_Viewport		: desktop.Items.Viewports		.Unused[viewport.IdDesktopElement] = true; info_printf("Deleting viewport's vp: %i. Control Id: %i."			, viewport.IdDesktopElement, desktop.Items.Viewports	[viewport.IdDesktopElement].IdControl);break;
@@ -70,26 +70,26 @@
 //	return 0;
 //}
 //
-//static	llc::err_t	displace					(::llc::SGUI & gui, ::llc::cid_t iControl, const ::llc::n2<double> & mouseDeltas)	{
-//	const ::llc::n2<double>		currentScale									= gui.Zoom.DPI * gui.Zoom.ZoomLevel;
+//sttc	llc::err_t	displace					(::llc::SGUI & gui, ::llc::cid_t iControl, cnst ::llc::n2<double> & mouseDeltas)	{
+//	cnst ::llc::n2<double>		currentScale									= gui.Zoom.DPI * gui.Zoom.ZoomLevel;
 //	::llc::n2<double>			deltasScaled									= mouseDeltas.f3().GetScaled(1.0 / currentScale.x, 1.0 / currentScale.y);
 //	gui.Controls.Placement[iControl].Area.Offset								+= deltasScaled.s1();
 //	return ::llc::controlMetricsInvalidate(gui.Controls,  iControl);
 //}
 //
-//static	llc::err_t	pushToFrontAndDisplace		(::llc::SGUI & gui, ::llc::cid_t iControl, const ::llc::n2<double> & mouseDeltas)							{
+//sttc	llc::err_t	pushToFrontAndDisplace		(::llc::SGUI & gui, ::llc::cid_t iControl, cnst ::llc::n2<double> & mouseDeltas)							{
 //	if_fail_fe(::llc::controlToFront(gui, iControl));
 //	if(mouseDeltas.x || mouseDeltas.y)
 //		if_fail_fef(::displace(gui, iControl, mouseDeltas), "%s", "Unknown issue!");
 //	return 0;
 //}
 //
-//static	llc::err_t	unhideMenuHierarchy			(::llc::SGUI & gui, ::llc::SDesktop& desktop, ::llc::SControlList& menu)	{
+//sttc	llc::err_t	unhideMenuHierarchy			(::llc::SGUI & gui, ::llc::SDesktop& desktop, ::llc::SControlList& menu)	{
 //	if(menu.IndexParentList != -1 && false == desktop.Items.ControlLists.Unused[menu.IndexParentList])
 //		::unhideMenuHierarchy(gui, desktop, desktop.Items.ControlLists[menu.IndexParentList]);
 //
 //	gui.Controls.SetHidden(menu.IdControl, false);
-//	const ::llc::cid_t			parentControlIndex			= gui.Controls.States[menu.IdControl].Parent;
+//	cnst ::llc::cid_t			parentControlIndex			= gui.Controls.States[menu.IdControl].Parent;
 //	if(-1 != parentControlIndex) {
 //		::llc::acid & parentChildren = gui.Controls.Children[parentControlIndex];
 //		for(::llc::u2_t iChild = 0, childCount = parentChildren.size(); iChild < childCount; ++iChild) {
@@ -104,7 +104,7 @@
 //	return 0;
 //}
 //
-//static	llc::err_t	selectMenuHierarchy				(::llc::SGUI & gui, ::llc::SDesktop& desktop, ::llc::SControlList& menu)	{
+//sttc	llc::err_t	selectMenuHierarchy				(::llc::SGUI & gui, ::llc::SDesktop& desktop, ::llc::SControlList& menu)	{
 //	if(menu.IndexParentList != -1 && false == desktop.Items.ControlLists.Unused[menu.IndexParentList]) {
 //		::selectMenuHierarchy(gui, desktop, desktop.Items.ControlLists[menu.IndexParentList]);
 //		desktop.Items.ControlLists[menu.IndexParentList].IdSelected	= menu.IndexParentItem;
@@ -114,7 +114,7 @@
 //	return 0;
 //}
 //
-//static	llc::err_t	unhoverMenuHierarchy						(::llc::SGUI & gui, ::llc::SDesktop & desktop, ::llc::SControlList & menu)	{
+//sttc	llc::err_t	unhoverMenuHierarchy						(::llc::SGUI & gui, ::llc::SDesktop & desktop, ::llc::SControlList & menu)	{
 //	if(desktop.Items.ControlLists.size() > (::llc::u2_t)menu.IndexParentList)
 //		::unhoverMenuHierarchy(gui, desktop, desktop.Items.ControlLists[menu.IndexParentList]);
 //	
@@ -126,7 +126,7 @@
 //	return 0;
 //}
 //
-//static	llc::err_t	clearMenuHierarchy	(::llc::SGUI & gui, ::llc::SDesktop & desktop)	{
+//sttc	llc::err_t	clearMenuHierarchy	(::llc::SGUI & gui, ::llc::SDesktop & desktop)	{
 //	::llc::SRecyclableElementContainer<::llc::SControlList>	& menus	= desktop.Items.ControlLists;
 //	for(::llc::u2_t iMenu = 0, countMenus = menus.size(); iMenu < countMenus; ++iMenu) {
 //		::llc::SControlList			& menu				= menus[iMenu];
@@ -139,7 +139,7 @@
 //	return 0;
 //}
 //
-//static	::llc::s3_t			viewportUpdate		(::llc::SGUI & gui, ::llc::SDesktop & desktop, ::llc::SInput & input, ::llc::cid_t iViewport)							{
+//sttc	::llc::s3_t			viewportUpdate		(::llc::SGUI & gui, ::llc::SDesktop & desktop, ::llc::SInput & input, ::llc::cid_t iViewport)							{
 //	::llc::SViewport			& vp				= desktop.Items.Viewports[iViewport];
 //	if(gui.Controls.States[vp.IdControls[::llc::VIEWPORT_CONTROL_CLOSE]].IsAction())
 //		::llc::desktopDeleteViewport(gui, desktop, iViewport);
@@ -150,7 +150,7 @@
 //			//::llc::n2<::llc::s2_t> nextSize = gui.Controls.Controls[(::llc::u2_t)vp.IdControl].Area.Size + ::llc::n2<::llc::s2_t>{input.MouseCurrent.Deltas.x, input.MouseCurrent.Deltas.y};
 //			//if(::llc::in_range(nextSize, {{}, gui.Controls.LastSize.s2()})) {
 //				::llc::n2s2_t			mouseDeltas			= {input.MouseCurrent.Deltas.x, input.MouseCurrent.Deltas.y};
-//				const ::llc::n2f3_t		currentScale		= gui.Zoom.DPI * gui.Zoom.ZoomLevel;
+//				cnst ::llc::n2f3_t		currentScale		= gui.Zoom.DPI * gui.Zoom.ZoomLevel;
 //				::llc::n2s1_t			deltasScaled		= mouseDeltas.GetScaled(1.0 / currentScale.x, 1.0 / currentScale.y).s1();
 //				gui.Controls.Placement[vp.IdControl].Area.Size									+= deltasScaled;
 //				gui.Controls.Placement[vp.IdControls[::llc::VIEWPORT_CONTROL_TARGET]].Area.Size	+= deltasScaled;
@@ -173,9 +173,9 @@
 //	bool						inControlArea						= false;
 //	//bool						anyControlPressed					= false;
 //	for(::llc::u2_t iControlToProcess = 0, countControls = controlsToProcess.size(); iControlToProcess < countControls; ++iControlToProcess) {
-//		const ::llc::u2_t				iControl							= controlsToProcess[iControlToProcess];
-//		const ::llc::SControlArea	& controlMetrics					= gui.Controls.Area[iControl];
-//		const ::llc::SControlState	& controlState						= gui.Controls.States[iControl];
+//		cnst ::llc::u2_t				iControl							= controlsToProcess[iControlToProcess];
+//		cnst ::llc::SControlArea	& controlMetrics					= gui.Controls.Area[iControl];
+//		cnst ::llc::SControlState	& controlState						= gui.Controls.States[iControl];
 //		if(iControl != (::llc::u2_t)desktop.IdControl)
 //			inControlArea			= inControlArea || ::llc::in_range(gui.CursorPos.s1(), controlMetrics.Total.Global);
 //		//if(controlState.Pressed && (::llc::s2_t)iControl != app.Desktop.IdControl)
@@ -197,7 +197,7 @@
 //			continue;
 //
 //		::llc::SControlList					& parentMenu		= menus[menu.IndexParentList];
-//		const ::llc::SControlState			& parentItemState	= gui.Controls.States[parentMenu.IdControls[menu.IndexParentItem]];
+//		cnst ::llc::SControlState			& parentItemState	= gui.Controls.States[parentMenu.IdControls[menu.IndexParentItem]];
 //		if(parentItemState.IsHovered()) {
 //			::unhideMenuHierarchy(gui, desktop, menu);
 //			if(parentItemState.IsAction()) {
@@ -207,7 +207,7 @@
 //			}
 //		}
 //		else {
-//			const ::llc::SControlArea		& controlListMetrics				= gui.Controls.Area[menu.IdControl];
+//			cnst ::llc::SControlArea		& controlListMetrics				= gui.Controls.Area[menu.IdControl];
 //			if(::llc::in_range(gui.CursorPos.s1(), controlListMetrics.Total.Global) && ::llc::controlHidden(gui, menu.IdControl))
 //				::unhideMenuHierarchy(gui, desktop, menu);
 //
@@ -251,8 +251,8 @@
 //llc::err_t			llc::desktopControlListSetParent(::llc::SGUI & gui, ::llc::SDesktop & desktop, ::llc::cid_t iControlList, ::llc::cid_t iParentControlList, ::llc::cid_t iParentListItem)			{
 //	if_true_fef((desktop.Items.ControlLists.size() <= (::llc::u2_t)iControlList) || desktop.Items.ControlLists.Unused[iControlList], "Invalid control list: %u.", iControlList);
 //	::llc::SControlList			& controlList				= desktop.Items.ControlLists[iControlList];
-//	const ::llc::s2_t				oldParentList				= controlList.IndexParentList;
-//	const ::llc::s2_t				oldParentItem				= controlList.IndexParentItem;
+//	cnst ::llc::s2_t				oldParentList				= controlList.IndexParentList;
+//	cnst ::llc::s2_t				oldParentItem				= controlList.IndexParentItem;
 //	if(oldParentItem == iParentListItem && oldParentList == iParentControlList)	// Exit early if there is nothing to do here.
 //		return 0;
 //	controlList.IndexParentList = iParentControlList;

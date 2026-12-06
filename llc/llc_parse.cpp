@@ -16,7 +16,7 @@ llc::err_t			llc::parseArbitraryBaseInteger	(u2_t base, vcst_t symbolList, vcst_
 	u2_t					totalCharsProcessed							= 0;
 	string					stringToParse								= {};
 	for(u2_t iChar = 0; iChar < sourceChars.size() && 0 != sourceChars[iChar];) {
-		const char				sourceChar									= (char)tolower(sourceChars[iChar]);
+		cnst char				sourceChar									= (char)tolower(sourceChars[iChar]);
 		bool					bSymbolProcessed							= false;
 		for(u2_t iSymbol = 0; iSymbol < base; ++iSymbol) {
 			if(symbolList[iSymbol] == sourceChar) {
@@ -73,9 +73,9 @@ llc::err_t			llc::stripLiteralParse			(SStripLiteralReader & reader, apod<SStrip
 	if(0 == format.size()) rtrn 0;
 	rtrn reader.Reader.Token.for_each([&output](cnst SStripLiteralType & token) { if(token.ParentIndex) rtrn 0; SStripLiteralType flat = token; flat.Pair = flat.Container = (STRIP_LITERAL_TYPE)false; if(output.size() && STRIP_LITERAL_TYPE_LITERAL == flat.Type && flat.Type == output[output.size() - 1].Type && flat.Span.Begin == output[output.size() - 1].Span.End) { output[output.size() - 1].Span.End = flat.Span.End; rtrn 0; } rtrn output.push_back(flat); });
 }
-llc::err_t			llc::stripLiteralGetViews		(aobj<vcst_t> & out_views, const view<const SStripLiteralType> & in_resultOfParser, vcst_t in_format)		{
+llc::err_t			llc::stripLiteralGetViews		(aobj<vcst_t> & out_views, cnst view<cnst SStripLiteralType> & in_resultOfParser, vcst_t in_format)		{
 	for(u2_t iType = 0; iType < in_resultOfParser.size(); ++iType) {
-		const SStripLiteralType					& type						= in_resultOfParser[iType];
+		cnst SStripLiteralType					& type						= in_resultOfParser[iType];
 		vcst_t						view						= {};
 		u2_t										offsetView					= 0;
 		u2_t										lenView						= 0;

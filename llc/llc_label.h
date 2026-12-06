@@ -5,7 +5,7 @@
 
 namespace llc
 {
-	struct label_statics;
+	stct label_statics;
 
 	class CLabelManager;
 	class label : public vcst_t {

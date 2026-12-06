@@ -13,11 +13,11 @@
 GDEFINE_ENUM_TYPE(STR_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, OK						, 0, "All str() adapter tests passed.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_ARRAY_TYPE		, 1, "str() did not preserve mutable character-array access.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_TYPE			, 2, "str() did not preserve const character-array access.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_TYPE			, 2, "str() did not preserve cnst character-array access.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_RANGE				, 3, "str() did not expose the character-array text range.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, COUNTED_VIEW_RANGE		, 7, "str() did not preserve an explicitly counted character range.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_STATIC_TYPE		, 10, "str() did not adapt mutable sttc character storage to view_string.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_TYPE		, 11, "str() did not adapt const sttc character storage to view_const_string.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_TYPE		, 11, "str() did not adapt cnst sttc character storage to view_const_string.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, STATIC_RANGE				, 12, "str() did not expose the text stored in a sttc character array.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, BOOL_TEXT					, 18, "str() did not expose the expected boolean text.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, NUMERIC_RESULT_TYPE		, 19, "Numeric str() returned an unexpected storage type.");
@@ -35,24 +35,24 @@ GDEFINE_ENUM_VALUED(STR_TEST_RESULT, NUMERIC_CAPACITY		, 30, "Numeric str() fill
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_LOWER_CASE_VIEW	, 31, "tolower() rejected an empty view.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, STRING_TO_UINT_VALUE	, 32, "stoull() returned the wrong parsed value.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CAMEL_CASE_RESULT		, 33, "camelCase() failed on a valid input.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_RANGE		, 34, "str() did not expose the const character-array range.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_RANGE		, 34, "str() did not expose the cnst character-array range.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_ARRAY_BEGIN	, 35, "str() changed the mutable array's starting address.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_BEGIN		, 36, "str() changed the const array's starting address.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_ARRAY_BEGIN		, 36, "str() changed the cnst array's starting address.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_ARRAY_SIZE	, 42, "str() returned a nonempty view of an empty character array.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_ARRAY_POINTER	, 43, "str() returned a null pointer for an empty character array.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, EMPTY_ARRAY_TERMINATOR, 44, "str() did not terminate an empty character array.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, FALSE_TEXT			, 45, "str(false) returned unexpected text.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_TYPE		, 47, "str() did not preserve const string-view access.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_BEGIN	, 51, "str() changed a const string-view start.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_SIZE	, 52, "str() changed a const string-view size.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_TYPE		, 47, "str() did not preserve cnst string-view access.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_BEGIN	, 51, "str() changed a cnst string-view start.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STRING_SIZE	, 52, "str() changed a cnst string-view size.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, MUTABLE_STATIC_BEGIN	, 53, "str() changed a mutable sttc array's starting address.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_TEXT	, 54, "str() changed const sttc array text.");
-GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_BEGIN	, 55, "str() changed a const sttc array's starting address.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_TEXT	, 54, "str() changed cnst sttc array text.");
+GDEFINE_ENUM_VALUED(STR_TEST_RESULT, CONST_STATIC_BEGIN	, 55, "str() changed a cnst sttc array's starting address.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_SCAN			, 59, "Array string-view construction did not stop at the first zero or array bound.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_APPEND			, 60, "Appending array text copied storage beyond its text length.");
 GDEFINE_ENUM_VALUED(STR_TEST_RESULT, ARRAY_COMPARE			, 61, "String-view array comparison did not compare bounded text.");
 
-stxp struct { ::llc::sc_t Storage[8]; ::llc::u2_t Length; } StringArrayCases[] = {
+stxp stct { ::llc::sc_t Storage[8]; ::llc::u2_t Length; } StringArrayCases[] = {
 	{{}, 0}, {"hello", 5}, {{'a', 0, 'b'}, 1},
 	{{'a', 'b', 'c', 'd', 'e', 'f', 'g', 0}, 7},
 	{{'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'}, 8},
@@ -284,9 +284,9 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	auto				constStaticView		= ::llc::str(constStaticText);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_STATIC_TYPE, false == (::std::is_same_v<decltype(mutableStaticView), ::llc::vstr_t>) , "Mutable sttc result type mismatch. size:%u." , mutableStaticView.size() );
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_TYPE, false == (::std::is_same_v<decltype(constStaticView), ::llc::vcst_t>) , "Const sttc result type mismatch. size:%u." , constStaticView.size() );
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STATIC_RANGE, stringMismatch(mutableStaticView, "static") , "Mutable sttc text:'%.*s'.", LLC_VIEW_ARGS(mutableStaticView));
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STATIC_RANGE, stringMismatch(mutableStaticView, "sttc") , "Mutable sttc text:'%.*s'.", LLC_VIEW_ARGS(mutableStaticView));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_MUTABLE_STATIC_BEGIN, mutableStaticView.begin() != staticText.begin() , "Mutable sttc begin:%p, expected:%p.", mutableStaticView.begin(), staticText.begin());
-	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_TEXT, stringMismatch(constStaticView, "static") , "Const sttc text:'%.*s'.", LLC_VIEW_ARGS(constStaticView));
+	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_TEXT, stringMismatch(constStaticView, "sttc") , "Const sttc text:'%.*s'.", LLC_VIEW_ARGS(constStaticView));
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CONST_STATIC_BEGIN, constStaticView.begin() != staticText.begin() , "Const sttc begin:%p, expected:%p.", constStaticView.begin(), staticText.begin());
 
 	::llc::sc_t			emptyArray[] = "";

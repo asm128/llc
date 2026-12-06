@@ -102,7 +102,7 @@ llc::err_t   llc::tcpipShutdown							()							{
 	return 0;
 }
 
-llc::err_t   llc::tcpipAddressFromSockaddr		(const sockaddr_in & sockaddr_ipv4, ::llc::u2_t & address, ::llc::u1_t & port) {
+llc::err_t   llc::tcpipAddressFromSockaddr		(cnst sockaddr_in & sockaddr_ipv4, ::llc::u2_t & address, ::llc::u1_t & port) {
 	port 	= (::llc::u1_t)ntohs(sockaddr_ipv4.sin_port);
 #ifndef LLC_WINDOWS
 	address	= sockaddr_ipv4.sin_addr.s_addr;
@@ -117,7 +117,7 @@ llc::err_t   llc::tcpipAddressFromSockaddr		(const sockaddr_in & sockaddr_ipv4, 
 	return 0;
 }
 
-llc::err_t   llc::tcpipAddressFromSockaddr	(const sockaddr_in & sockaddr_ipv4, ::llc::u0_t * a1, ::llc::u0_t * a2, ::llc::u0_t * a3, ::llc::u0_t * a4, ::llc::u1_t * port)	{
+llc::err_t   llc::tcpipAddressFromSockaddr	(cnst sockaddr_in & sockaddr_ipv4, ::llc::u0_t * a1, ::llc::u0_t * a2, ::llc::u0_t * a3, ::llc::u0_t * a4, ::llc::u1_t * port)	{
 #if defined(LLC_WINDOWS)
 	llc_safe_assign(a1, (::llc::u0_t)sockaddr_ipv4.sin_addr.S_un.S_un_b.s_b1);
 	llc_safe_assign(a2, (::llc::u0_t)sockaddr_ipv4.sin_addr.S_un.S_un_b.s_b2);
@@ -189,7 +189,7 @@ llc::err_t   llc::tcpipAddress	(::llc::u1_t portRequested, ::llc::u2_t adapterIn
 	return ::llc::tcpipAddress(host_name, portRequested, adapterIndex, mode, address);
 }
 
-llc::err_t   llc::tcpipAddress	(const char* szHostName, ::llc::u1_t portRequested, ::llc::u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u0_t * a1, u0_t * a2, u0_t * a3, u0_t * a4, ::llc::u1_t * port)				{
+llc::err_t   llc::tcpipAddress	(cnst char* szHostName, ::llc::u1_t portRequested, ::llc::u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u0_t * a1, u0_t * a2, u0_t * a3, u0_t * a4, ::llc::u1_t * port)				{
 	::llc::SIPv4End 		addr; 
 	if_fail_fe(llc::tcpipAddress(szHostName, portRequested, adapterIndex, mode, addr.IP, addr.Port));
 	llc_safe_assign(a1, addr[0]);
@@ -204,7 +204,7 @@ llc::err_t  llc::tcpipAddress		(::llc::vcst_t hostName, ::llc::u1_t portRequeste
 	return ::llc::tcpipAddress(::llc::string(hostName).begin(), portRequested, adapterIndex, mode, a1, a2, a3, a4, port); 
 }
 
-llc::err_t   llc::tcpipAddress	(const char* szHostName, ::llc::u1_t portRequested, ::llc::u2_t adapterIndex, TRANSPORT_PROTOCOL mode, ::llc::u2_t & address, ::llc::u1_t & port) {
+llc::err_t   llc::tcpipAddress	(cnst char* szHostName, ::llc::u1_t portRequested, ::llc::u2_t adapterIndex, TRANSPORT_PROTOCOL mode, ::llc::u2_t & address, ::llc::u1_t & port) {
 	char						portString			[6]					= {};
 	if_fail_fe(::llc::sprintf_s(portString, "%u", portRequested));
 
@@ -214,13 +214,13 @@ llc::err_t   llc::tcpipAddress	(const char* szHostName, ::llc::u1_t portRequeste
 	hints.ai_socktype		= (TRANSPORT_PROTOCOL_TCP == mode) ? SOCK_STREAM	: SOCK_DGRAM	;
 	hints.ai_protocol		= (TRANSPORT_PROTOCOL_TCP == mode) ? IPPROTO_TCP	: IPPROTO_UDP	;
 
-	const ::addrinfo			* createdAddrInfo								= 0;
+	cnst ::addrinfo			* createdAddrInfo								= 0;
 	if_fail_vef(-1, ::getaddrinfo(szHostName, portString, &hints, (::addrinfo**)&createdAddrInfo), "gettaddrinfo failed for host_name: %s, port: %s", szHostName, portString);
 	//sockaddr_in6									* sockaddr_ipv6									= 0;
 
 	::llc::u2_t					iAddress										= 0;
 	bool						addressFound									= false;
-	for(const addrinfo* ptr = createdAddrInfo; ptr != NULL; ptr = ptr->ai_next)  {	// Retrieve each address and print out the hex bytes
+	for(cnst addrinfo* ptr = createdAddrInfo; ptr != NULL; ptr = ptr->ai_next)  {	// Retrieve each address and print out the hex bytes
 		verbose_printf("getaddrinfo response at index %" LLC_FMT_U2 ".", iAddress);
 		verbose_printf("Flags: 0x%x.", ptr->ai_flags);
 		verbose_printf("%s", "Family: ");
@@ -264,7 +264,7 @@ llc::err_t   llc::tcpipAddress	(const char* szHostName, ::llc::u1_t portRequeste
 		case AF_INET6	:
 			verbose_printf("%s", "AF_INET6 (IPv6)");
 			// the InetNtop function is available on Windows Vista and later
-			sockaddr_ipv6								= (struct ::sockaddr_in6 *) ptr->ai_addr;
+			sockaddr_ipv6								= (stct ::sockaddr_in6 *) ptr->ai_addr;
 			//info_printf("IPv6 address %s", InetNtop(AF_INET6, &sockaddr_ipv6->sin6_addr, ipwstringbuffer, 46) );
 
 #	if defined(LLC_WINDOWS)
@@ -310,7 +310,7 @@ llc::err_t   llc::tcpipAddress	(const char* szHostName, ::llc::u1_t portRequeste
 	}
 	::freeaddrinfo((::addrinfo*)createdAddrInfo);
 //#else
-//	struct hostent									* hp		= gethostbyname(host_name);
+//	stct hostent									* hp		= gethostbyname(host_name);
 //
 //	if_true_fef(hp == NULL, "Could not get host by name.");
 //

@@ -7,7 +7,7 @@ GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, ARRAY_SETUP, 2, "Could not prepa
 GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, POD_SAVE, 3, "POD save overload reported the wrong byte count.");
 GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, VIEW_SAVE, 4, "Const view save overload differed from saveView().");
 GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, APOD_SAVE, 5, "Owned array save overload differed from saveView().");
-GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, NESTED_CONST_SAVE, 6, "Nested const view save reported the wrong bytes.");
+GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, NESTED_CONST_SAVE, 6, "Nested cnst view save reported the wrong bytes.");
 GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, NESTED_MUTABLE_SAVE, 7, "Nested mutable view save reported the wrong bytes.");
 GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, VARIADIC_SAVE, 8, "Variadic save changed field bytes or reported the wrong total.");
 GDEFINE_ENUM_VALUED(APOD_SERIALIZE_TEST_RESULT, APOD_LOAD, 9, "Owned array load overload did not restore values and cursor.");

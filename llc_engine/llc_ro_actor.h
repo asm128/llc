@@ -40,7 +40,7 @@ namespace ropp
 	// Palette index 0 is the 'invisible' background.
 	// Only the background is RLE encoded.
 	// When a 0x00 byte is parsed, the next byte indicates the number of 0x00 bytes it decompresses to. (0x00 0x00 decompresses to a single 0x00 byte) 
-	typedef struct _PALETTE_IMAGE_RLE_DATA
+	typedef stct _PALETTE_IMAGE_RLE_DATA
 	{
 		uint16_t		nWidth;
 		uint16_t		nHeight;
@@ -49,14 +49,14 @@ namespace ropp
 	} PALETTE_IMAGE_RLE_DATA;
 
 	// 32bpp
-	typedef struct _RGBA_IMAGE_DATA
+	typedef stct _RGBA_IMAGE_DATA
 	{
 		uint16_t	nWidth;
 		uint16_t	nHeight;
 		uint32_t*	pImageData;
 	} RGBA_IMAGE_DATA;
 
-	typedef struct _SPR_2_1_FILE_DATA
+	typedef stct _SPR_2_1_FILE_DATA
 	{
 		uint16_t				nMagicNumber;	// 'PS'
 		uint8_t					nVersionMinor; 	
@@ -69,7 +69,7 @@ namespace ropp
 	} SPR_2_1_FILE_DATA, SPR_FILE_DATA;
 
 	// this seems to add an offset to the sprite
-	typedef struct _ACT_PIVOT_DATA
+	typedef stct _ACT_PIVOT_DATA
 	{
 	// TODO investigate. imf files are related to this data
 		uint32_t	Unknown;	//???			4			??? ignored
@@ -79,7 +79,7 @@ namespace ropp
 	}ACT_PIVOT_DATA;
 
 	// this structure contains info about how to map the frames from the images
-	typedef struct _ACT_FRAME_DATA
+	typedef stct _ACT_FRAME_DATA
 	{
 		int32_t		CenterX;		// offset in the frame (center is 0,0?) 
 		int32_t		CenterY;		// 
@@ -94,7 +94,7 @@ namespace ropp
 		uint32_t	nHeight;		// ??
 	}ACT_FRAME_DATA;
 
-	typedef struct _ACT_SPRITE_DATA
+	typedef stct _ACT_SPRITE_DATA
 	{
 		int32_t			Range1[4];	//RECT{left,top,right,bottom} ?
 		int32_t			Range2[4];
@@ -109,7 +109,7 @@ namespace ropp
 //		}
 	}ACT_SPRITE_DATA;
 
-	typedef struct _ACT_ACTION_DATA
+	typedef stct _ACT_ACTION_DATA
 	{
 		uint32_t nSpriteCount;
 		ACT_SPRITE_DATA* lstSpriteData;
@@ -117,7 +117,7 @@ namespace ropp
 
 	typedef char ACT_EVENT_NAME[40];// event ("atk") or pathname of sound file
 
-	typedef struct _ACT_FILE_DATA
+	typedef stct _ACT_FILE_DATA
 	{
 		uint16_t			nMagicNumber;
 		uint8_t				nVersionMinor; 	
@@ -137,16 +137,16 @@ namespace ropp
 
 	void CleanSPRData( SPR_FILE_DATA& pSPRData );
 
-	int32_t LoadSPRDataFromFile( const wchar_t* pFilename, SPR_FILE_DATA* pSPRData );
-	int32_t LoadSPRDataFromMemory( const char* pBuffer, SPR_FILE_DATA* pSPRData );
+	int32_t LoadSPRDataFromFile( cnst wchar_t* pFilename, SPR_FILE_DATA* pSPRData );
+	int32_t LoadSPRDataFromMemory( cnst char* pBuffer, SPR_FILE_DATA* pSPRData );
 	
-	int32_t	LoadACTDataFromFile( const wchar_t* pFilename, ACT_FILE_DATA* pACTData );
-	int32_t	LoadACTDataFromFile( const char* pFilename, ACT_FILE_DATA* pACTData );
+	int32_t	LoadACTDataFromFile( cnst wchar_t* pFilename, ACT_FILE_DATA* pACTData );
+	int32_t	LoadACTDataFromFile( cnst char* pFilename, ACT_FILE_DATA* pACTData );
 	void	CleanACTData( ACT_FILE_DATA& ActData );
 
-	int32_t BuildTexelsFromPaletteImage( const PALETTE_IMAGE_RLE_DATA* pRLEData, 
-		const uint32_t* pPalette, uint32_t* out_nTexelCount, uint32_t* out_pColors );
-	int32_t BuildTexelsFromRGBAImage( const RGBA_IMAGE_DATA* pRGBAData, 
+	int32_t BuildTexelsFromPaletteImage( cnst PALETTE_IMAGE_RLE_DATA* pRLEData, 
+		cnst uint32_t* pPalette, uint32_t* out_nTexelCount, uint32_t* out_pColors );
+	int32_t BuildTexelsFromRGBAImage( cnst RGBA_IMAGE_DATA* pRGBAData, 
 		uint32_t* out_pColors, uint32_t* out_nTexelCount );
 } // namespace
 

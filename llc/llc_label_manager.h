@@ -18,7 +18,7 @@ namespace llc
 
 	public:	//---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 		au2_t							Counts;
-		apod<const char*>			Texts;
+		apod<cnst char*>			Texts;
 
 											~CLabelManager				()																{
 			for(::llc::u2_t iText = 0; iText < Texts.size(); ++iText)
@@ -30,7 +30,7 @@ namespace llc
 			Texts		.push_back(Empty.begin()); 
 		}
 
-		err_t						Save		(au0_t & output)						const	{
+		err_t						Save		(au0_t & output)						cnst	{
 			if_true_fe(Counts.size() != Texts.size());
 			if_fail_fe(llc::saveView(output, Counts));
 			for(::llc::u2_t iArray = 0; iArray < Counts.size(); ++iArray)
@@ -69,9 +69,9 @@ namespace llc
 			rtrn 0;
 		}
 
-		inline	err_t				Size		()					const	noexcept	{ return Texts.size(); }
-		inline	vcst_t					View		(::llc::u2_t index)	const				{ return {Texts[index], Counts[index]}; }
-		inline	err_t				View		(const char* elements, ::llc::u1_t count)	{ vcst_t out_view; return View(elements, count, out_view); }
+		inline	err_t				Size		()					csnx	{ return Texts.size(); }
+		inline	vcst_t					View		(::llc::u2_t index)	cnst				{ return {Texts[index], Counts[index]}; }
+		inline	err_t				View		(cnst char* elements, ::llc::u1_t count)	{ vcst_t out_view; return View(elements, count, out_view); }
 
 		err_t						Index		(vcst_t elements) {
 			if_true_fef(elements.size() >= CLabelManager::BLOCK_SIZE, "Data too large: %" LLC_FMT_U2 ".", elements.size());
@@ -80,14 +80,14 @@ namespace llc
 				if(elements.size() != Counts[iView])
 					continue;
 
-				const char								* pStored					= Texts[iView];
+				cnst char								* pStored					= Texts[iView];
 				if(0 == memcmp(pStored, elements.begin(), elements.byte_count()))
 					return iView;
 			}
 			return -1;
 		}
 
-		err_t						View		(const char* text, ::llc::u2_t textLen, vcst_t & out_view)		{
+		err_t						View		(cnst char* text, ::llc::u2_t textLen, vcst_t & out_view)		{
 			if(0 == textLen || 0 == text || 0 == text[0]) {
 				out_view							= Empty;
 				return 0;

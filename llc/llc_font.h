@@ -7,17 +7,17 @@
 
 namespace llc
 {
-	struct SRasterFont {
+	stct SRasterFont {
 		::llc::n2u0_t		CharSize;
 		::llc::imgmonou3_t	Texture;
 	};
 
-	struct SRasterFontBase64 {
+	stct SRasterFontBase64 {
 		::llc::n2u0_t		CharSize;
 		::llc::vcst_t		Base64String;
 	};
 
-	struct SRasterFontManager {
+	stct SRasterFontManager {
 		::llc::apobj<::llc::SRasterFont>	Fonts						= {};
 	};
 

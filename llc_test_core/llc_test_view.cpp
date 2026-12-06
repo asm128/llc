@@ -71,11 +71,11 @@ GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_COLLECTION			, 80, "The scalar split
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_COLLECTION_APPEND	, 81, "The scalar split collector did not append to the existing output.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_COLLECTION_SEQUENCE	, 82, "The delimiter-sequence split collector did not preserve exact sequence semantics.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_STRING_COLLECTION	, 83, "The string split collector did not discard empty fields and delimiters.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SLICE_CONST_OUTPUT		, 85, "A mutable view did not produce the requested const slice.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_VALUE_CONST_OUTPUT	, 86, "split() did not project a mutable scalar-split source into const output views.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_AT_VALUE_CONST_OUTPUT, 87, "splitAt() did not project a mutable scalar-split source into const output views.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_SEQUENCE_CONST_OUTPUT, 88, "split() did not project a mutable sequence-split source into const output views.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_AT_SEQUENCE_CONST_OUTPUT, 89, "splitAt() did not project a mutable sequence-split source into const output views.");
+GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SLICE_CONST_OUTPUT		, 85, "A mutable view did not produce the requested cnst slice.");
+GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_VALUE_CONST_OUTPUT	, 86, "split() did not project a mutable scalar-split source into cnst output views.");
+GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_AT_VALUE_CONST_OUTPUT, 87, "splitAt() did not project a mutable scalar-split source into cnst output views.");
+GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_SEQUENCE_CONST_OUTPUT, 88, "split() did not project a mutable sequence-split source into cnst output views.");
+GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, SPLIT_AT_SEQUENCE_CONST_OUTPUT, 89, "splitAt() did not project a mutable sequence-split source into cnst output views.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, FIND_SEQUENCE			, 90, "Sequence find() did not use element equality or honor its starting offset.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RFIND_VALUE				, 91, "Value rfind() did not return the last matching index or honor its offset.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RFIND_SEQUENCE			, 92, "Sequence rfind() did not use element equality or honor its offset.");
@@ -92,7 +92,7 @@ GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_FULL_SLICE	, 102, "Range mis
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_REMAINDER_SLICE	, 103, "Range mismatch in Mutable remainder slice.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_COUNTED_SLICE	, 104, "Range mismatch in Mutable counted slice.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_END_SLICE	, 105, "Range mismatch in Mutable end slice.");
-GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_TO_CONST_SLICE	, 106, "Range mismatch in Mutable-to-const slice.");
+GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_TO_CONST_SLICE	, 106, "Range mismatch in Mutable-to-cnst slice.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_SELF_SLICE	, 107, "Range mismatch in Mutable self-slice.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_INVALID_OFFSET_OUTPUT	, 108, "Range mismatch in Mutable invalid-offset output.");
 GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, RANGE_MUTABLE_INVALID_COUNT_OUTPUT	, 109, "Range mismatch in Mutable invalid-count output.");
@@ -221,7 +221,7 @@ sttc ::llc::err_t testMutableSlice(::llc::ATestError & errors) {
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_MUTABLE_END_SLICE, output, 0, source.end(), source.end()));
 	::llc::view<cnst T> constOutput;
 
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_CONST_OUTPUT, (result = source.slice(constOutput, 1, 2)) != 2 , "Mutable-to-const slice result:%i, expected:2.", result );
+	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_CONST_OUTPUT, (result = source.slice(constOutput, 1, 2)) != 2 , "Mutable-to-cnst slice result:%i, expected:2.", result );
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_MUTABLE_TO_CONST_SLICE, constOutput, 2, &data[1], &data[3]));
 
 	::llc::view<T> self{data};
@@ -273,10 +273,10 @@ sttc ::llc::err_t testConstSlice(::llc::ATestError & errors) {
 	T preserved[2] = {};
 	::llc::view<cnst T> failedOutput{preserved};
 
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_INVALID_OFFSET, 0 <= (result = sliceExpectedFailure(source, failedOutput, 6)) , "const slice accepted offset:6 for size:5. result:%i." , result );
+	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_INVALID_OFFSET, 0 <= (result = sliceExpectedFailure(source, failedOutput, 6)) , "cnst slice accepted offset:6 for size:5. result:%i." , result );
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_CONST_INVALID_OFFSET_OUTPUT, failedOutput, ::llc::size(preserved), preserved, &preserved[2]));
 
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_INVALID_COUNT, 0 <= (result = sliceExpectedFailure(source, failedOutput, 3, 3)) , "const slice accepted count:3 with only 2 elements remaining. result:%i." , result );
+	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_INVALID_COUNT, 0 <= (result = sliceExpectedFailure(source, failedOutput, 3, 3)) , "cnst slice accepted count:3 with only 2 elements remaining. result:%i." , result );
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_CONST_INVALID_COUNT_OUTPUT, failedOutput, ::llc::size(preserved), preserved, &preserved[2]));
 
 	cnst ::llc::view<T> empty;
@@ -294,7 +294,7 @@ sttc ::llc::err_t testSubscript(::llc::ATestError & errors) {
 	cnst ::llc::view<T> & constView = mutableView;
 	for(::llc::u2_t iElement = 0; iElement < ::llc::size(data); ++iElement) {
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SUBSCRIPT_READ, mutableView[iElement] != data[iElement] , "mutable subscript mismatch. index:%u, value:%" LLC_FMT_S3 ", expected:%" LLC_FMT_S3 "." , iElement, ::llc::s3_t(mutableView[iElement]), ::llc::s3_t(data[iElement]) );
-		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SUBSCRIPT_READ, constView[iElement] != data[iElement] , "const subscript mismatch. index:%u, value:%" LLC_FMT_S3 ", expected:%" LLC_FMT_S3 "." , iElement, ::llc::s3_t(constView[iElement]), ::llc::s3_t(data[iElement]) );
+		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SUBSCRIPT_READ, constView[iElement] != data[iElement] , "cnst subscript mismatch. index:%u, value:%" LLC_FMT_S3 ", expected:%" LLC_FMT_S3 "." , iElement, ::llc::s3_t(constView[iElement]), ::llc::s3_t(data[iElement]) );
 	}
 	mutableView[2] = T(9);
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SUBSCRIPT_WRITE, data[2] != T(9) , "Mutable subscript write left storage[2]:%" LLC_FMT_S3 ", expected:9." , ::llc::s3_t(data[2]) );
@@ -302,7 +302,7 @@ sttc ::llc::err_t testSubscript(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SUBSCRIPT_WRITE, constView[2] != T(9) , "Const subscript read after mutable write:%" LLC_FMT_S3 ", expected:9." , ::llc::s3_t(constView[2]) );
 #ifdef LLC_WINDOWS
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_INVALID_SUBSCRIPT, !::llc::testThrows([&]() { (void)mutableView[mutableView.size()]; }) , "mutable view accepted index:%u at size:%u." , mutableView.size(), mutableView.size() );
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_INVALID_SUBSCRIPT, !::llc::testThrows([&]() { (void)constView[constView.size()]; }) , "const view accepted index:%u at size:%u." , constView.size(), constView.size() );
+	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_INVALID_SUBSCRIPT, !::llc::testThrows([&]() { (void)constView[constView.size()]; }) , "cnst view accepted index:%u at size:%u." , constView.size(), constView.size() );
 
 	::llc::view<T>		empty		; LLC_TEST_CHECK(errors, VIEW_TEST_RESULT_EMPTY_SUBSCRIPT, !::llc::testThrows([&]() { (void)empty		[0]; }));
 	cnst ::llc::view<T> constEmpty	; LLC_TEST_CHECK(errors, VIEW_TEST_RESULT_EMPTY_SUBSCRIPT, !::llc::testThrows([&]() { (void)constEmpty [0]; }));

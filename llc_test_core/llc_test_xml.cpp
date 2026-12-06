@@ -20,7 +20,7 @@ tydf ::llc::err_t (*TXMLNodeAttribute)(cnst ::llc::SXMLReader &, ::llc::vcst_c &
 tydf ::llc::err_t (*TXMLNodeChild)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &);
 tydf ::llc::err_t (*TXMLFileRead)(::llc::SXMLFile &, ::llc::vcst_c &);
 
-static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "XML string views must expose const characters.");
+static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "XML string views must expose cnst characters.");
 static_assert(requires {
 	static_cast<TXMLParse>(&::llc::xmlParse);
 	static_cast<TXMLParse>(&::llc::xmlParseStep);
@@ -90,7 +90,7 @@ sttc ::llc::err_t testXMLStorage(::llc::ATestError & errors) {
 	cnst ::llc::sc_t countedInput[] = {'<', 'A', '/', '>'};
 	::llc::SXMLReader reader;
 	if_fail_fe(::llc::xmlParse(reader, {countedInput}));
-	cnst ::llc::view<const ::llc::SXMLToken> storage = {reader.Token.begin(), reader.Token.size()};
+	cnst ::llc::view<cnst ::llc::SXMLToken> storage = {reader.Token.begin(), reader.Token.size()};
 	::llc::err_t resetResult;
 	::llc::err_t parseResult;
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, (resetResult = reader.Reset()) , "Reader reset result:%i, expected:0.", resetResult );

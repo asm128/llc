@@ -65,7 +65,7 @@ GDEFINE_ENUM_VALUED(COMPLUS_TEST_RESULT, QUERY_NULL_RELEASE			, 61, "A null sour
 
 #ifdef LLC_WINDOWS
 
-struct __declspec(uuid("D1F1944D-3460-43E0-9692-D41D9614653D")) ICOMTestMissing : IUnknown {};
+stct __declspec(uuid("D1F1944D-3460-43E0-9692-D41D9614653D")) ICOMTestMissing : IUnknown {};
 
 stct SCOMTestUnknown final : IUnknown {
 	ULONG References = 1;

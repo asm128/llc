@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tplT struct SOrigin {
+	tplT stct SOrigin {
 		n3<T>	Front, Up, Right;
 
 		LLC_DEFAULT_OPERATOR(SOrigin<T>, Front == other.Front && Up == other.Up && Right == other.Right);

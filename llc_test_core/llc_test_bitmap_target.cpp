@@ -71,7 +71,7 @@ GDEFINE_ENUM_VALUED(BITMAP_TARGET_TEST_RESULT, LIGHT_ZERO_RANGE_RESULT		, 64, "A
 GDEFINE_ENUM_VALUED(BITMAP_TARGET_TEST_RESULT, LIGHT_ZERO_RANGE_CELL		, 65, "A zero-range pixel light changed cells outside its center.");
 
 tplt<tpnm T, size_t N>
-sttc bool pointFound(T const (&points)[N], T const& point) {
+sttc bool pointFound(T cnst (&points)[N], T cnst& point) {
 	for(size_t iPoint = 0; iPoint < N; ++iPoint)
 		if(points[iPoint] == point)
 			rtrn true;
@@ -79,7 +79,7 @@ sttc bool pointFound(T const (&points)[N], T const& point) {
 }
 
 tplT 
-sttc bool pointFound(::llc::apod<T> const& points, T const& point, ::llc::u2_t offset = 0) {
+sttc bool pointFound(::llc::apod<T> cnst& points, T cnst& point, ::llc::u2_t offset = 0) {
 	for(::llc::u2_t iPoint = offset; iPoint < points.size(); ++iPoint)
 		if(points[iPoint] == point)
 			rtrn true;

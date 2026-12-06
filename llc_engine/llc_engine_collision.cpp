@@ -1,19 +1,19 @@
 #include "llc_engine.h"
 
-sttc	::llc::err_t	detectAABB				(const ::llc::SRigidBodyIntegrator & integrator, uint32_t bodyA, uint32_t bodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodyA, (void)bodyB, (void)contactCache, (void)contactsDetected; return 0; }
-sttc	::llc::err_t	detectCylinder			(const ::llc::SRigidBodyIntegrator & integrator, uint32_t bodyA, uint32_t bodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodyA, (void)bodyB, (void)contactCache, (void)contactsDetected; return 0; }
-sttc	::llc::err_t	detectCylinderAABB		(const ::llc::SRigidBodyIntegrator & integrator, uint32_t cylinder, uint32_t aabb, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)cylinder, (void)aabb, (void)contactCache, (void)contactsDetected; return 0; }
+sttc	::llc::err_t	detectAABB				(cnst ::llc::SRigidBodyIntegrator & integrator, uint32_t bodyA, uint32_t bodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodyA, (void)bodyB, (void)contactCache, (void)contactsDetected; return 0; }
+sttc	::llc::err_t	detectCylinder			(cnst ::llc::SRigidBodyIntegrator & integrator, uint32_t bodyA, uint32_t bodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodyA, (void)bodyB, (void)contactCache, (void)contactsDetected; return 0; }
+sttc	::llc::err_t	detectCylinderAABB		(cnst ::llc::SRigidBodyIntegrator & integrator, uint32_t cylinder, uint32_t aabb, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)cylinder, (void)aabb, (void)contactCache, (void)contactsDetected; return 0; }
 
-sttc	::llc::err_t	detectSphere			(const ::llc::SRigidBodyIntegrator & integrator, uint32_t rigidBodyA, uint32_t rigidBodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) {
-	const ::llc::n3f2_t			& radiusA				= integrator.BoundingVolumes[rigidBodyA].HalfSizes;
-	const ::llc::n3f2_t			& positionA				= integrator.Centers[rigidBodyA].Position;
-	const ::llc::n3f2_t			& radiusB				= integrator.BoundingVolumes[rigidBodyB].HalfSizes;
-	const ::llc::n3f2_t			& positionB				= integrator.Centers[rigidBodyB].Position;
+sttc	::llc::err_t	detectSphere			(cnst ::llc::SRigidBodyIntegrator & integrator, uint32_t rigidBodyA, uint32_t rigidBodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) {
+	cnst ::llc::n3f2_t			& radiusA				= integrator.BoundingVolumes[rigidBodyA].HalfSizes;
+	cnst ::llc::n3f2_t			& positionA				= integrator.Centers[rigidBodyA].Position;
+	cnst ::llc::n3f2_t			& radiusB				= integrator.BoundingVolumes[rigidBodyB].HalfSizes;
+	cnst ::llc::n3f2_t			& positionB				= integrator.Centers[rigidBodyB].Position;
 
-	const float					maxDistance				= radiusA.x + radiusB.x;
-	const float					collisionThreshold		= maxDistance * maxDistance;
+	cnst float					maxDistance				= radiusA.x + radiusB.x;
+	cnst float					collisionThreshold		= maxDistance * maxDistance;
 	contactCache.CenterDistance	= positionB - positionA;
-	const float					distanceSquared			= (float)contactCache.CenterDistance.LengthSquared();
+	cnst float					distanceSquared			= (float)contactCache.CenterDistance.LengthSquared();
 	if(distanceSquared >= collisionThreshold) 
 		return 0;
 
@@ -22,9 +22,9 @@ sttc	::llc::err_t	detectSphere			(const ::llc::SRigidBodyIntegrator & integrator
 	return ::llc::err_t(1 + rigidBodyB);
 }
 
-sttc	::llc::err_t	detectSphereAABB		(const ::llc::SRigidBodyIntegrator & integrator, uint32_t bodySphere, uint32_t bodyAABB    , ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodySphere, (void)bodyAABB, (void)contactCache, (void)contactsDetected; return 0; }
-sttc	::llc::err_t	detectSphereCylinder	(const ::llc::SRigidBodyIntegrator & integrator, uint32_t bodySphere, uint32_t bodyCylinder, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodySphere, (void)bodyCylinder, (void)contactCache, (void)contactsDetected; return 0; }
-sttc	::llc::err_t	detectSame				(const ::llc::SRigidBodyIntegrator & integrator, ::llc::BOUNDING_TYPE bvA, uint32_t rigidBodyA, uint32_t rigidBodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) {
+sttc	::llc::err_t	detectSphereAABB		(cnst ::llc::SRigidBodyIntegrator & integrator, uint32_t bodySphere, uint32_t bodyAABB    , ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodySphere, (void)bodyAABB, (void)contactCache, (void)contactsDetected; return 0; }
+sttc	::llc::err_t	detectSphereCylinder	(cnst ::llc::SRigidBodyIntegrator & integrator, uint32_t bodySphere, uint32_t bodyCylinder, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) { (void)integrator, (void)bodySphere, (void)bodyCylinder, (void)contactCache, (void)contactsDetected; return 0; }
+sttc	::llc::err_t	detectSame				(cnst ::llc::SRigidBodyIntegrator & integrator, ::llc::BOUNDING_TYPE bvA, uint32_t rigidBodyA, uint32_t rigidBodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) {
 	::llc::err_t				result					= -1;
 	switch(bvA) {
 	default								: warning_printf("Unsupported type: (%i) %s.", bvA, ::llc::get_value_namep(bvA)); break; 
@@ -35,7 +35,7 @@ sttc	::llc::err_t	detectSame				(const ::llc::SRigidBodyIntegrator & integrator,
 	return result;
 }
 
-sttc	::llc::err_t	collisionDetectAny		(const ::llc::SRigidBodyIntegrator & integrator, ::llc::BOUNDING_TYPE bvA, ::llc::BOUNDING_TYPE bvB, uint32_t rigidBodyA, uint32_t rigidBodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) {
+sttc	::llc::err_t	collisionDetectAny		(cnst ::llc::SRigidBodyIntegrator & integrator, ::llc::BOUNDING_TYPE bvA, ::llc::BOUNDING_TYPE bvB, uint32_t rigidBodyA, uint32_t rigidBodyB, ::llc::SContact & contactCache, ::llc::apod<::llc::SContact> & contactsDetected) {
 	::llc::err_t				result					= 0;
 	if(bvA == bvB) 
 		return detectSame(integrator, bvA, rigidBodyA, rigidBodyB, contactCache, contactsDetected);
@@ -63,23 +63,23 @@ sttc	::llc::err_t	collisionDetectAny		(const ::llc::SRigidBodyIntegrator & integ
 	return result;
 }
 
-llc::err_t   llc::collisionDetect	(const ::llc::SEngine & engine, double totalSeconds, ::llc::apod<::llc::SContact> & contactsDetected) {
+llc::err_t   llc::collisionDetect	(cnst ::llc::SEngine & engine, double totalSeconds, ::llc::apod<::llc::SContact> & contactsDetected) {
 	uint32_t					count					= contactsDetected.size();
 	for(::llc::SContact	contact	= {totalSeconds}; contact.EntityA < engine.Entities.size(); ++contact.EntityA) {
-		const ::llc::SEntity	& entityA				= engine.Entities[contact.EntityA];
+		cnst ::llc::SEntity	& entityA				= engine.Entities[contact.EntityA];
 		if(entityA.RigidBody >= engine.Integrator.Flags.size())
 			continue;
 
-		const ::llc::SBodyFlags		& flagsA				= engine.Integrator.Flags[entityA.RigidBody];
+		cnst ::llc::SBodyFlags		& flagsA				= engine.Integrator.Flags[entityA.RigidBody];
 		if(false == flagsA.Collides)
 			continue;
 
 		for(contact.EntityB = contact.EntityA + 1; contact.EntityB < engine.Entities.size(); ++contact.EntityB) {
-			const ::llc::SEntity	& entityB				= engine.Entities[contact.EntityB];
+			cnst ::llc::SEntity	& entityB				= engine.Entities[contact.EntityB];
 			if(entityB.RigidBody >= engine.Integrator.Flags.size())
 				continue;
 
-			const ::llc::SBodyFlags		& flagsB				= engine.Integrator.Flags[entityB.RigidBody];
+			cnst ::llc::SBodyFlags		& flagsB				= engine.Integrator.Flags[entityB.RigidBody];
 			if(false == flagsB.Collides)
 				continue;
 

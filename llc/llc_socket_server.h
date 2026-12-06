@@ -5,7 +5,7 @@
 
 nmsp llc
 {
-	struct SSocketServer {
+	stct SSocketServer {
 		auto_socket_close			Socket			= {};
 		apobj<SConnection>			Clients			= {};
 		apobj<SSocketConnection>	Sockets			= {};

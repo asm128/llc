@@ -103,7 +103,7 @@ namespace llc
 		cxpr	SColorRGBA		oper +		(cnst SColorRGBA & color)	csnx	{ return {(u0_t)::llc::clamped(r + (int)color.r, 0, 255)	, (u0_t)::llc::clamped(g + (int)color.g, 0, 255), (u0_t)::llc::clamped(b + (int)color.b, 0, 255), a};	}
 		cxpr	SColorRGBA		oper *		(f3_t scalar)				csnx	{ return {(u0_t)::llc::clamped(r * scalar, 0.0 , 255.0)		, (u0_t)::llc::clamped(g * scalar, 0.0,   255.0), (u0_t)::llc::clamped(b * scalar, 0.0,   255.0), a};	}
 		cxpr	SColorRGBA		oper /		(f3_t scalar)				cnst				{ return {(u0_t)::llc::clamped(r / scalar, 0.0 , 255.0)		, (u0_t)::llc::clamped(g / scalar, 0.0,   255.0), (u0_t)::llc::clamped(b / scalar, 0.0,   255.0), a};	}
-	};	// struct
+	};	// stct
 
 	// Stores BGRA color channels
 	stct SColorBGRA : public ::llc::bgra8 {
@@ -138,7 +138,7 @@ namespace llc
 
 				SColorBGRA&		FromBGR16		(cnst SColor16 & other)				nxpt	{ b = u0_t((other & 0x1F) / f2_t(0x1F) * 255); g = u0_t(((other & 0x07E0) >> 5) / f2_t(0x3F) * 255); r = u0_t(((other & 0xF800) >> 11) / f2_t(0x1F) * 255);	return *this; }
 				SColorBGRA&		FromRGB16		(cnst SColor16 & other)				nxpt	{ r = u0_t((other & 0x1F) / f2_t(0x1F) * 255); g = u0_t(((other & 0x07E0) >> 5) / f2_t(0x3F) * 255); b = u0_t(((other & 0xF800) >> 11) / f2_t(0x1F) * 255);	return *this; }
-	};	// struct
+	};	// stct
 
 	// Stores RGB color channels
 	stct SColorRGB : public ::llc::rgb8 {
@@ -168,7 +168,7 @@ namespace llc
 		cxpr	SColorRGB		oper +		(cnst SColorRGB  & color)	csnx	{ return {(u0_t)::llc::clamped(r + (int)color.r, 0, 255), (u0_t)::llc::clamped(g + (int)color.g, 0, 255), (u0_t)::llc::clamped(b + (int)color.b, 0, 255)};			}
 		cxpr	SColorRGBA		oper *		(cnst SColorRGBA & color)	csnx	{ return {(u0_t)::llc::clamped(r * (int)color.r, 0, 255), (u0_t)::llc::clamped(g * (int)color.g, 0, 255), (u0_t)::llc::clamped(b * (int)color.b, 0, 255), color.a};	}
 		cxpr	SColorRGBA		oper +		(cnst SColorRGBA & color)	csnx	{ return {(u0_t)::llc::clamped(r + (int)color.r, 0, 255), (u0_t)::llc::clamped(g + (int)color.g, 0, 255), (u0_t)::llc::clamped(b + (int)color.b, 0, 255), color.a};	}
-	};	// struct
+	};	// stct
 
 	// Stores BGR color channels
 	stct SColorBGR : public ::llc::color_bgr<u0_t> {
@@ -201,7 +201,7 @@ namespace llc
 
 				SColorBGR&		FromBGR16		(cnst SColor16   & other)			nxpt	{ b = u0_t((other & 0x1F) / f2_t(0x1F) * 255); g = u0_t(((other & 0x07E0) >> 5) / f2_t(0x3F) * 255); r = u0_t(((other & 0xF800) >> 11) / f2_t(0x1F) * 255);	return *this; }
 				SColorBGR&		FromRGB16		(cnst SColor16   & other)			nxpt	{ r = u0_t((other & 0x1F) / f2_t(0x1F) * 255); g = u0_t(((other & 0x07E0) >> 5) / f2_t(0x3F) * 255); b = u0_t(((other & 0xF800) >> 11) / f2_t(0x1F) * 255);	return *this; }
-	};	// struct
+	};	// stct
 
 	// Stores RGBA f2_ting point color channels
 	stct SColorFloat : public ::llc::rgbaf32 {
@@ -255,7 +255,7 @@ namespace llc
 				SColorFloat&	Clamp			()									nxpt	{ r = ::llc::clamped(r, 0.0f, 1.0f); g = ::llc::clamped(g, 0.0f, 1.0f); b = ::llc::clamped(b, 0.0f, 1.0f); return *this;	}
 
 		cxpr	::llc::rgbf32	rgb				()							cnst				{ return {{{r}, g}, b}; }
-	};	// struct
+	};	// stct
 
 	tydf ::llc::SColorFloat					frgba	;
 	tydf ::llc::SColorBGRA					u8bgra	;

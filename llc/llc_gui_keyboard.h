@@ -87,7 +87,7 @@ nmsp llc
 	GDEFINE_ENUM_VALUE(VK_SCANCODE, RControl, 21);
 	GDEFINE_ENUM_VALUE(VK_SCANCODE, System, 22);
 #pragma pack(push, 1)
-	struct SGUIKeyboardEvent {
+	stct SGUIKeyboardEvent {
 		VK_EVENT		Type;
 		VK_SCANCODE		ScanCode;
 	};

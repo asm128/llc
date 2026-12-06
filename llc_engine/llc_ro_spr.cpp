@@ -6,7 +6,7 @@ using namespace ropp;
 //#define RGBATOARGB( color ) \
 //	( ((color & 0xFF) << 24L) | ((color & 0xFFFFFF00L) >> 8) )
 
-int32_t ropp::BuildTexelsFromRGBAImage( const RGBA_IMAGE_DATA* pRGBAData, uint32_t* out_pColors, uint32_t* out_nTexelCount )
+int32_t ropp::BuildTexelsFromRGBAImage( cnst RGBA_IMAGE_DATA* pRGBAData, uint32_t* out_pColors, uint32_t* out_nTexelCount )
 {
 	if( 0 == pRGBAData )
 		return -1;
@@ -26,7 +26,7 @@ int32_t ropp::BuildTexelsFromRGBAImage( const RGBA_IMAGE_DATA* pRGBAData, uint32
 };
 
 
-int32_t ropp::BuildTexelsFromPaletteImage( const PALETTE_IMAGE_RLE_DATA* pRLEData, const uint32_t* pPalette, uint32_t* out_nTexelCount, uint32_t* out_pColors )
+int32_t ropp::BuildTexelsFromPaletteImage( cnst PALETTE_IMAGE_RLE_DATA* pRLEData, cnst uint32_t* pPalette, uint32_t* out_nTexelCount, uint32_t* out_pColors )
 {
 	if( 0 == pRLEData || 0 == pPalette || 0 == out_nTexelCount )
 		return -1;

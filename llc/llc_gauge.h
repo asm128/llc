@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tplT struct gaugemax {
+	tplT stct gaugemax {
 		T	Limit;
 		T	Value;
 
@@ -34,7 +34,7 @@ namespace llc
 		inxp	gaugemax<f3_t>	f3		()	csnx	{ return Cast<f3_t>(); }
 	};
 
-	tplT struct gaugeminmax {
+	tplT stct gaugeminmax {
 		minmax<T>	Limits;
 		T			Value;
 

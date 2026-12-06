@@ -46,7 +46,7 @@
 //stxp ::llc::err_t APP_TEST_DRAW_FAILURE		= -103;
 //stxp ::llc::err_t APP_TEST_CLEANUP_FAILURE	= -104;
 //
-//struct SAppTestControl {
+//stct SAppTestControl {
 //	APP_TEST_MODE		Mode				= APP_TEST_MODE_NORMAL;
 //	::llc::refcount_t	DebugInitCount		= {};
 //	::llc::refcount_t	EntryPointCount		= {};
@@ -91,7 +91,7 @@
 //	AppTestControl.Mode = mode;
 //}
 //
-//struct SAppTestSingle {
+//stct SAppTestSingle {
 //	SAppTestSingle(::llc::SRuntimeValues &) {
 //		llc_sync_increment(AppTestControl.ConstructCount);
 //		if(APP_TEST_MODE_CONSTRUCTOR_THROW == AppTestControl.Mode)
@@ -100,7 +100,7 @@
 //	~SAppTestSingle() { llc_sync_increment(AppTestControl.DestructCount); }
 //};
 //
-//struct SAppTestMT {
+//stct SAppTestMT {
 //	SAppTestMT(::llc::SRuntimeValues &) {
 //		llc_sync_increment(AppTestControl.ConstructCount);
 //		if(APP_TEST_MODE_CONSTRUCTOR_THROW == AppTestControl.Mode)

@@ -252,7 +252,7 @@ GDEFINE_ENUM_VALUED(JSON_EXPRESSION_HISTORICAL_TEST_RESULT, FORMAT_VALUE , 360, 
 LLC_JSON_EXPRESSION_HISTORICAL_CASES()
 #undef LLC_JSON_EXPRESSION_HISTORICAL_CASE
 
-struct SJSONExpressionHistoricalCase {
+stct SJSONExpressionHistoricalCase {
 	JSON_EXPRESSION_HISTORICAL_TEST_RESULT ResultCase = {};
 	JSON_EXPRESSION_HISTORICAL_TEST_RESULT ValueCase = {};
 	::llc::vcst_t Expression = {};
@@ -275,7 +275,7 @@ stxp bool testJSONStringDecodeConstexpr() {
 }
 static_assert(testJSONStringDecodeConstexpr());
 
-sttc void testJSONExpressionTrace(const ::llc::SJSONReader & reader, ::llc::u2_t root, ::llc::vcst_t expression, ::llc::vcst_t expected, ::llc::vcst_t actual, ::llc::err_t result, bool expectFailure = false, bool formatting = false) {
+sttc void testJSONExpressionTrace(cnst ::llc::SJSONReader & reader, ::llc::u2_t root, ::llc::vcst_t expression, ::llc::vcst_t expected, ::llc::vcst_t actual, ::llc::err_t result, bool expectFailure = false, bool formatting = false) {
 	cnst bool resultMatches = expectFailure ? result < 0 : formatting ? result >= 0 : result != -1;
 	cnst char * type = expectFailure ? "caller output (must remain unchanged)" : formatting ? "formatted text" : result == -1 ? "resolution failed" : result == -5 ? "computed boolean" : "expression text (no JSON node)";
 	if(!expectFailure && !formatting && result >= 0 && (::llc::u2_t)result < reader.Reader.Tree.size() && reader[result] && reader[result]->Token)
@@ -288,7 +288,7 @@ sttc void testJSONExpressionTrace(const ::llc::SJSONReader & reader, ::llc::u2_t
 		always_printf("Root context:\n%.*s\n", LLC_VIEW_ARGS(reader.Reader.View[root]));
 }
 
-sttc ::llc::err_t testJSONExpressionResolve(::llc::ATestError & errors, const ::llc::SJSONReader & reader, ::llc::u2_t indexNodeJSON, ::llc::vcst_t expression, ::llc::vcst_t expected, JSON_EXPRESSION_TEST_RESULT resultCase, JSON_EXPRESSION_TEST_RESULT valueCase, ::llc::err_t & indexResult) {
+sttc ::llc::err_t testJSONExpressionResolve(::llc::ATestError & errors, cnst ::llc::SJSONReader & reader, ::llc::u2_t indexNodeJSON, ::llc::vcst_t expression, ::llc::vcst_t expected, JSON_EXPRESSION_TEST_RESULT resultCase, JSON_EXPRESSION_TEST_RESULT valueCase, ::llc::err_t & indexResult) {
 	::llc::vcst_t output = "unchanged";
 	LLC_TEST_REQUIREF(errors, resultCase, -1 == (indexResult = ::llc::jsonExpressionResolve(expression, reader, indexNodeJSON, output)), "Expression:'%.*s', result:%i.", LLC_VIEW_ARGS(expression), indexResult);
 	::testJSONExpressionTrace(reader, indexNodeJSON, expression, expected, output, indexResult);
@@ -332,7 +332,7 @@ sttc ::llc::err_t testJSONStringPatch(::llc::ATestError & errors, ::llc::vcst_t 
 	rtrn 0;
 }
 
-struct SJSONPatchValue {
+stct SJSONPatchValue {
 	::llc::vcst_t JSON = {};
 	::llc::vcst_t Expected = {};
 };

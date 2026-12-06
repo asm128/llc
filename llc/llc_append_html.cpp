@@ -27,14 +27,14 @@ llc::err_t	llc::appendHtmlHead	(::llc::string & output, ::llc::vcst_t title, ::l
 			; 
 	});
 }
-llc::err_t	llc::appendHtmlPage	(::llc::string & output, const ::llc::FAppend & funcAppendHead, const ::llc::FAppend & funcAppendBody) {
+llc::err_t	llc::appendHtmlPage	(::llc::string & output, cnst ::llc::FAppend & funcAppendHead, cnst ::llc::FAppend & funcAppendBody) {
 	return ::llc::appendXmlTag(output, "html", vcst_t{}, [&output, funcAppendHead, funcAppendBody]() {
 		return ::llc::appendXmlTag(output, "head", vcst_t{}, [&output, funcAppendHead]() { return funcAppendHead(output); })
 			+  ::llc::appendXmlTag(output, "body", vcst_t{}, [&output, funcAppendBody]() { return funcAppendBody(output); })
 			;
 	});
 }
-llc::err_t	llc::appendHtmlPage	(::llc::string & output, ::llc::vcst_t title, ::llc::vcvcst_t filesCSS, ::llc::vcvcst_t filesJS, const ::llc::FAppend & funcAppendBody, ::llc::vcst_t postScript) {
+llc::err_t	llc::appendHtmlPage	(::llc::string & output, ::llc::vcst_t title, ::llc::vcvcst_t filesCSS, ::llc::vcvcst_t filesJS, cnst ::llc::FAppend & funcAppendBody, ::llc::vcst_t postScript) {
 	return ::llc::appendXmlTag(output, "html", vcst_t{}, [&output, &title, &filesCSS, &filesJS, &funcAppendBody, &postScript]() {
 		return ::llc::appendHtmlHead(output, title, filesCSS, filesJS)
 			+  ::llc::appendXmlTag(output, "body", vcst_t{}, [&output, funcAppendBody]() { return funcAppendBody(output); })
@@ -42,7 +42,7 @@ llc::err_t	llc::appendHtmlPage	(::llc::string & output, ::llc::vcst_t title, ::l
 			;
 	});
 }
-llc::err_t	llc::appendHtmlPage	(::llc::string & output, const ::llc::FAppend & funcAppendCSS, const ::llc::FAppend & funcAppendJS, const ::llc::FAppend & funcAppendBody) {
+llc::err_t	llc::appendHtmlPage	(::llc::string & output, cnst ::llc::FAppend & funcAppendCSS, cnst ::llc::FAppend & funcAppendJS, cnst ::llc::FAppend & funcAppendBody) {
 	return ::llc::appendXmlTag(output, "html", vcst_t{}, [&output, funcAppendBody, funcAppendCSS, funcAppendJS]() {
 		return ::llc::appendXmlTag(output, "head", vcst_t{}, [&output, funcAppendCSS, funcAppendJS]() {
 			return ::llc::appendXmlTag(output, "style" , vcst_t{}, [&output, funcAppendCSS]() { return funcAppendCSS ? funcAppendCSS(output) : 0; })

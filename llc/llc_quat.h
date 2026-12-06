@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tpl_t struct quat {
+	tpl_t stct quat {
 		_t	x, y, z, w;
 
 		tydf	quat<_t>	TQuat;

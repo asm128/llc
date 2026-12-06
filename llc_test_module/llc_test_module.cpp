@@ -1,6 +1,6 @@
 #include "llc_app_impl.h"
 
-struct SApplication {
+stct SApplication {
 	::llc::u2_t	UpdateCount	= {};
 	::llc::u2_t	DrawCount	= {};
 

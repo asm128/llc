@@ -10,7 +10,7 @@
 
 namespace llc
 {
-    tpl_t struct SEventView {
+    tpl_t stct SEventView {
         tdfT(_t);
         tydf    SEventView<T>    TEView;
         T        Type            = {};

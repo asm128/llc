@@ -9,7 +9,7 @@ nmsp llc
 {
 	tydf SGUIKeyboardEvent SVirtualKeyboardEvent;
 
-	struct SVirtualKeyboard {
+	stct SVirtualKeyboard {
 		cid_t						IdRoot		= -1;
 		acid						IdKeys		= {};
 		au0_t						Keys		= {};

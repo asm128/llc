@@ -61,28 +61,28 @@ namespace llc
 	// M        |            | children chunk
 
 #pragma pack(push, 1)
-	struct SVOXFileHeader {
+	stct SVOXFileHeader {
 		sstring<4>					MagicNumber				= {};
 		u2_t						Version					= {};
 	};
 
-	struct SVOXChunkHeader {
+	stct SVOXChunkHeader {
 		sstring<4>					Type					= {};
 		u2_t						ChunkSize				= 0;	// | num bytes of chunk content (N)
 		u2_t						ChildChunks				= 0;	// | num bytes of children chunks (M)
 
-		inline	bool				IsType					(vcst_t riff)	const	{
+		inline	bool				IsType					(vcst_t riff)	cnst	{
 			return Type == riff;
 		}
 	};
 
-	struct SVOXTransformFrame { // DICT	: frame attributes
+	stct SVOXTransformFrame { // DICT	: frame attributes
 		u0_t						Rotation				= {};
 		n3s2_t						Translation				= {};
 		u2_t						IndexFrame				= {};
 	};
 
-	struct SVOXVoxel {
+	stct SVOXVoxel {
 		u0_t						x;
 		u0_t						y;
 		u0_t						z;
@@ -91,19 +91,19 @@ namespace llc
 
 #pragma pack(pop)
 
-	struct SVOXChunk {
+	stct SVOXChunk {
 		SVOXChunkHeader				Header					= {};
 		au0_t						Data					= {};
 	};
 
-	struct SVOXChunkXYZI {
+	stct SVOXChunkXYZI {
 		SVOXChunkHeader				Header					= {};
 		apod<SVOXVoxel>				Data					= {};
 	};
 
 	typedef aobj<kv<string>>		SVOXDict;
 
-	struct SVOXChunkTransform {
+	stct SVOXChunkTransform {
 		SVOXChunkHeader				Header					= {};
 		s2_t						Id						= 0;
 		SVOXDict					Attributes				= {};
@@ -113,50 +113,50 @@ namespace llc
 		apod<SVOXTransformFrame>	Frames	= {};
 	};
 
-	struct SVOXChunkNode {
+	stct SVOXChunkNode {
 		SVOXChunkHeader				Header					= {};
 		s2_t						Id						= 0;
 		SVOXDict					Attributes				= {};
 		as2_t						IdChildren				= {};
 	};
 
-	struct SVOXChunkMaterial {
+	stct SVOXChunkMaterial {
 		SVOXChunkHeader				Header					= {};
 		s2_t						Id						= 0;
 		SVOXDict					Attributes				= {};
 	};
 
-	struct SVOXChunkRenderAttributes {
+	stct SVOXChunkRenderAttributes {
 		SVOXChunkHeader				Header					= {};
 		SVOXDict					Attributes				= {};
 	};
 
-	struct SVOXChunkCamera {
+	stct SVOXChunkCamera {
 		SVOXChunkHeader				Header					= {};
 		s2_t						Id						= 0;
 		SVOXDict					Attributes				= {};
 	};
 
-	struct SVOXShapeModel {
+	stct SVOXShapeModel {
 		s2_t						Id						= 0;
 		SVOXDict					Attributes				= {};
 	};
 
-	struct SVOXChunkShape {
+	stct SVOXChunkShape {
 		SVOXChunkHeader				Header					= {};
 		s2_t						Id						= 0;
 		SVOXDict					Attributes				= {};
 		aobj<SVOXShapeModel>		Models					= {};
 	};
 
-	struct SVOXChunkLayer {
+	stct SVOXChunkLayer {
 		SVOXChunkHeader				Header					= {};
 		s2_t						Id						= 0;
 		SVOXDict					Attributes				= {};
 		s2_t						IdReserved				= 0;
 	};
 
-	struct SVOXChunkNote {
+	stct SVOXChunkNote {
 		SVOXChunkHeader				Header					= {};
 		aobj<string>				ColorNames				= {};
 	};
@@ -231,7 +231,7 @@ namespace llc
 	}
 
 
-	struct SVOXData {
+	stct SVOXData {
 		SVOXFileHeader					Header					= {};
 		aobj<SVOXChunk>					Chunks					= {};
 		aobj<SVOXChunkXYZI>				ChunksCoord				= {};
@@ -244,7 +244,7 @@ namespace llc
 		aobj<SVOXChunkShape>			ChunksShape				= {};
 		aobj<SVOXChunkNote>				ChunksNote				= {};
 
-		n3u0_t				GetDimensions			()	const {
+		n3u0_t				GetDimensions			()	cnst {
 			for(u2_t iChunk = 0; iChunk < Chunks.size(); ++iChunk)
 				if(Chunks[iChunk].Header.IsType("SIZE") && Chunks[iChunk].Data.size() == szof(n3u2_t)) {
 					n3u2_t					coord					= {};
@@ -254,14 +254,14 @@ namespace llc
 			rtrn {};
 		}
 
-		view<cnst SVOXVoxel>	GetXYZI				()	const {
+		view<cnst SVOXVoxel>	GetXYZI				()	cnst {
 			for(u2_t iChunk = 0; iChunk < ChunksCoord.size(); ++iChunk)
 				if(ChunksCoord[iChunk].Header.IsType("XYZI"))
 					rtrn ChunksCoord[iChunk].Data;
 			rtrn {};
 		}
 
-		view<cnst bgra>			GetBGRA				()	const {
+		view<cnst bgra>			GetBGRA				()	cnst {
 			for(u2_t iChunk = 0; iChunk < Chunks.size(); ++iChunk)
 				if(Chunks[iChunk].Header.IsType("RGBA") && 0 == Chunks[iChunk].Data.size() % szof(bgra))
 					rtrn {reinterpret_cast<cnst bgra*>(Chunks[iChunk].Data.begin()), Chunks[iChunk].Data.size() / szof(bgra)};

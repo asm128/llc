@@ -10,11 +10,11 @@ namespace llc
 	GDEFINE_ENUM_VALUE(PLAYER_MODE, AI			, 0);
 	GDEFINE_ENUM_VALUE(PLAYER_MODE, Human		, 1);
 
-	struct SPlayerInventory {
+	stct SPlayerInventory {
 		//::llc::PLAYER_MODE	Mode				= (::llc::PLAYER_MODE)::llc::PLAYER_MODE_AI;
 	};
 
-	struct SPlayer {
+	stct SPlayer {
 		::llc::vcst_t		Name				= "Player 1";
 		::llc::u2_t			Color				= 0xFFFF0000;
 		::llc::PLAYER_MODE	Mode				= (::llc::PLAYER_MODE)::llc::PLAYER_MODE_AI;
@@ -26,12 +26,12 @@ namespace llc
 	GDEFINE_ENUM_VALUE(NETWORK_MODE, Online	, 2);
 
 #pragma pack(push, 1)
-	struct SGameSetup {
+	stct SGameSetup {
 		::llc::u2_t			OffsetStage			= 0;
 		::llc::NETWORK_MODE	NetworkMode			= ::llc::NETWORK_MODE_Offline;
 	};
 
-	struct SGameState {
+	stct SGameState {
 		::llc::u2_t			Stage				= 0;
 		SStageTime			UserTime			= {};
 		bool				Paused				= false;
@@ -41,12 +41,12 @@ namespace llc
 
 	typedef ::llc::apod<SStageState>	astagestate;
 
-	struct SGame {
+	stct SGame {
 		SGameSetup			Setup				= {};
 		SGameState			State				= {};
 		astagestate			Stages				= {};
 
-		::llc::err_t		Save				(::llc::au0_t & output)	const	{ 
+		::llc::err_t		Save				(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::savePOD(output, Setup)); 
 			if_fail_fe(llc::savePOD(output, State)); 
 			if_fail_fe(llc::saveView(output, Stages));

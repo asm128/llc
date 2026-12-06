@@ -23,7 +23,7 @@
 // {
 // 	stxp	u1_t	I2C_INTERRUPTS_MASK	= (u1_t)0x3fff; // I2C all interrupt bitmap
 // 	// I2C hardware cmd register fields.
-// 	struct SI2CCommandRegister {
+// 	stct SI2CCommandRegister {
 // 		u2_t	byte_num	: 8;
 // 		u2_t	ack_en		: 1;
 // 		u2_t	ack_exp		: 1;
@@ -43,7 +43,7 @@
 // 	GDEFINE_ENUM_VALUE(I2C_INTERRUPT, TX_FIFO_Empty		, 7);	// I2C txfifo empty event
 
 // 	// Data structure for calculating I2C bus timing.
-// 	struct SI2CClockTiming {
+// 	stct SI2CClockTiming {
 // 		u1_t		scl_low   		= {};	// I2C scl low period
 // 		u1_t		scl_high  		= {};	// I2C scl hight period
 // 		u1_t		sda_hold  		= {};	// I2C scl low period
@@ -184,7 +184,7 @@
 // // 	//sttc	llc::err_t	i2c_driver_install              (i2c_port_t i2c_num, i2c_mode_t mode, size_t slv_rx_buf_len, size_t slv_tx_buf_len, int intr_alloc_flags);
 // // 	//sttc	llc::err_t	i2c_set_pin                     (i2c_port_t i2c_num, int sda_io_num, int scl_io_num,
 // // 	//sttc	llc::err_t	i2c_driver_delete               (i2c_port_t i2c_num);
-// // 	//sttc	llc::err_t	i2c_param_config                (i2c_port_t i2c_num, const i2c_config_t *i2c_conf);
+// // 	//sttc	llc::err_t	i2c_param_config                (i2c_port_t i2c_num, cnst i2c_config_t *i2c_conf);
 // // 	//sttc	llc::err_t	i2c_reset_rx_fifo               (i2c_port_t i2c_num);
 // // 	//sttc	llc::err_t	i2c_isr_register                (i2c_port_t i2c_num, void (*fn)(void *), void *arg, int intr_alloc_flags, intr_handle_t *handle);
 // // 	//sttc	llc::err_t	i2c_isr_free                    (intr_handle_t handle);
@@ -214,7 +214,7 @@
 // // 	//sttc	llc::err_t	i2c_get_data_mode               (i2c_port_t i2c_num, i2c_trans_mode_t *tx_trans_mode, i2c_trans_mode_t *rx_trans_mode);
 // // 	//sttc	llc::err_t	i2c_reset_tx_fifo               (i2c_port_t i2c_num);
 
-// // 	struct SI2CBus {
+// // 	stct SI2CBus {
 // // 		bool				Initialized			;
 // // 		u2_t				Frequency			;
 // // 		llc::mutex			Lock				;
@@ -265,7 +265,7 @@
 // // 		if_zero_fe(bus[i2c_num].Initialized);
 // // 		//ret =  i2c_master_write_to_device((i2c_port_t)i2c_num, address, buff, size, timeOutMillis / portTICK_RATE_MS);	    //short implementation does not support zero size writes (example when scanning) PR in IDF?
 // // 		u0_t 				cmd_buff[I2C_LINK_RECOMMENDED_SIZE(1)] = {};
-// // 		struct cmd_deleter {
+// // 		stct cmd_deleter {
 // // 			i2c_cmd_handle_t		Handle			= {};
 // // 									~cmd_deleter	()		{ if(Handle) i2c_cmd_link_delete_static(Handle); }
 // // 		} 	cmd	= {};
@@ -310,7 +310,7 @@
 // // 		stxp	u2_t			I2C_CLK_LIMIT_RTC     	= (20 * 1000 * 1000 / 20);   // Limited by RTC, no more than RTC/20
 // // 		stxp	u2_t			I2C_CLK_LIMIT_XTAL    	= (40 * 1000 * 1000 / 20);   // Limited by RTC, no more than XTAL/20
 
-// // 		struct i2c_clk_alloc_t {
+// // 		stct i2c_clk_alloc_t {
 // // 			u0_t	character 	= {};	// I2C source clock characteristic
 // // 			u2_t	clk_freq 	= {};	// I2C source clock frequency
 // // 		};
@@ -341,7 +341,7 @@
 // // 			}
 // // 		}
 // // 		if_true_fef(src_clk >= I2C_SCLK_MAX, "%s", "clock source could not be selected");
-// // 		volatile i2c_hal_context_t		hal 		= {llc::i2cGetHW(i2c_num), };
+// // 		vltl i2c_hal_context_t		hal 		= {llc::i2cGetHW(i2c_num), };
 // // 		i2c_hal_set_bus_timing(&(hal), frequency, src_clk);
 // // 		bus[i2c_num].Frequency = frequency;
 // // 		i2c_set_timeout((i2c_port_t)i2c_num, I2C_MAX_TIMEOUT);	//Clock Stretching Timeout: 20b:esp32, 5b:esp32-c3, 24b:esp32-s2
@@ -414,13 +414,13 @@
 // // //     T                       * data  = {}; 
 // // //     std::size_t             size    = {};
 // // // public:         
-// // //     constexpr               view        ()                              noexcept = default;
-// // //     constexpr               view        (T * elements, std::size_t len) noexcept : data(ptr), size(len) {}
+// // //     constexpr               view        ()                              nxpt = default;
+// // //     constexpr               view        (T * elements, std::size_t len) nxpt : data(ptr), size(len) {}
 
-// // //     constexpr   T&          operator[]  (std::size_t index)             noexcept { return data[index]; }
-// // //     constexpr   const T&    operator[]  (std::size_t index) const       noexcept { return data[index]; }
-// // //     constexpr   std::size_t length      ()                  const       noexcept { return size; }
-// // //     constexpr   bool        empty       ()                  const       noexcept { return size == 0; }
+// // //     constexpr   T&          operator[]  (std::size_t index)             nxpt { return data[index]; }
+// // //     constexpr   cnst T&    operator[]  (std::size_t index) cnst       nxpt { return data[index]; }
+// // //     constexpr   std::size_t length      ()                  cnst       nxpt { return size; }
+// // //     constexpr   bool        empty       ()                  cnst       nxpt { return size == 0; }
 // // // };
 
 // // // #endif // FORGE_VIEW_HPP
@@ -438,13 +438,13 @@
 // // //     T* data = {};
 // // //     std::size_t size = {};
 // // // public:
-// // //     constexpr view() noexcept = default;
-// // //     constexpr view(T* ptr, std::size_t len) noexcept : data(ptr), size(len) {}
+// // //     constexpr view() nxpt = default;
+// // //     constexpr view(T* ptr, std::size_t len) nxpt : data(ptr), size(len) {}
 
-// // //     constexpr T& operator[](std::size_t index) noexcept { return data[index]; }
-// // //     constexpr const T& operator[](std::size_t index) const noexcept { return data[index]; }
-// // //     constexpr std::size_t length() const noexcept { return size; }
-// // //     constexpr bool empty() const noexcept { return size == 0; }
+// // //     constexpr T& operator[](std::size_t index) nxpt { return data[index]; }
+// // //     constexpr cnst T& operator[](std::size_t index) csnx { return data[index]; }
+// // //     constexpr std::size_t length() csnx { return size; }
+// // //     constexpr bool empty() csnx { return size == 0; }
 // // // };
 
 // // // #endif // SIGHT_VIEW_HPP
@@ -473,13 +473,13 @@
 // // //     T                       * data  = {}; 
 // // //     std::size_t             size    = {};
 // // // public:         
-// // //     constexpr               view        ()                              noexcept = default;
-// // //     constexpr               view        (T * elements, std::size_t len) noexcept : data(ptr), size(len) {}
+// // //     constexpr               view        ()                              nxpt = default;
+// // //     constexpr               view        (T * elements, std::size_t len) nxpt : data(ptr), size(len) {}
 
-// // //     constexpr   T&          operator[]  (std::size_t index)             noexcept { return data[index]; }
-// // //     constexpr   const T&    operator[]  (std::size_t index) const       noexcept { return data[index]; }
-// // //     constexpr   std::size_t length      ()                  const       noexcept { return size; }
-// // //     constexpr   bool        empty       ()                  const       noexcept { return size == 0; }
+// // //     constexpr   T&          operator[]  (std::size_t index)             nxpt { return data[index]; }
+// // //     constexpr   cnst T&    operator[]  (std::size_t index) cnst       nxpt { return data[index]; }
+// // //     constexpr   std::size_t length      ()                  cnst       nxpt { return size; }
+// // //     constexpr   bool        empty       ()                  cnst       nxpt { return size == 0; }
 // // // };
 
 // // // #endif // FORGE_VIEW_HPP
@@ -497,13 +497,13 @@
 // // //     T* data = {};
 // // //     std::size_t size = {};
 // // // public:
-// // //     constexpr view() noexcept = default;
-// // //     constexpr view(T* ptr, std::size_t len) noexcept : data(ptr), size(len) {}
+// // //     constexpr view() nxpt = default;
+// // //     constexpr view(T* ptr, std::size_t len) nxpt : data(ptr), size(len) {}
 
-// // //     constexpr T& operator[](std::size_t index) noexcept { return data[index]; }
-// // //     constexpr const T& operator[](std::size_t index) const noexcept { return data[index]; }
-// // //     constexpr std::size_t length() const noexcept { return size; }
-// // //     constexpr bool empty() const noexcept { return size == 0; }
+// // //     constexpr T& operator[](std::size_t index) nxpt { return data[index]; }
+// // //     constexpr cnst T& operator[](std::size_t index) csnx { return data[index]; }
+// // //     constexpr std::size_t length() csnx { return size; }
+// // //     constexpr bool empty() csnx { return size == 0; }
 // // // };
 
 // // // #endif // SIGHT_VIEW_HPP

@@ -21,7 +21,7 @@ namespace llc
 		usng array_base<T>	::rfind					;
 
 	private:
-		err_t				source_offset		(cnst T * source, u2_t count, u2_t & offset)cnst noexcept	{
+		err_t				source_offset		(cnst T * source, u2_t count, u2_t & offset)csnx	{
 			offset					= (u2_t)-1;
 			if(0 == Data || 0 == source)
 				return 0;
@@ -59,12 +59,12 @@ namespace llc
 			rtrn -1;
 		}
 
-		inxp				array_pod			()										noexcept	= default;
+		inxp				array_pod			()										nxpt	= default;
 							array_pod			(::std::initializer_list<T> init)					{
 			if_fail_te(resize((u2_t)init.size()));
 			memcpy(Data, init.begin(), Count * szof(T));
 		}
-							array_pod			(array_pod<T> && other)					noexcept	{
+							array_pod			(array_pod<T> && other)					nxpt	{
 			Size				= other.Size;
 			Count				= other.Count;
 			Data				= other.Data;
@@ -82,7 +82,7 @@ namespace llc
 			if_true_te(resize(_count) != (s2_t)_count);
 			memcpy(Data, other, _count * szof(T));
 		}
-		inxp	oper		view<cnst T>	()									cnst	noexcept	{ return {Data, Count}; }
+		inxp	oper		view<cnst T>	()									csnx	{ return {Data, Count}; }
 		TArray&				oper =			(cnst array_pod<T>& other)								{ return oper=((cnst view<T> &) other); }
 		TArray&				oper =			(cnst view<cnst T> & other)								{
 			u2_t					sourceOffset		= 0;
@@ -106,33 +106,33 @@ namespace llc
 			return *this;
 		}
 
-		inln	err_t		clear				()										noexcept	{ Count = 0; if(Data) Data[Count] = {}; return Count; }
-		err_t				clear_pointer		()										noexcept	{ safe_llc_free(Data); Data = 0; return Size = Count = 0; }
+		inln	err_t		clear				()										nxpt	{ Count = 0; if(Data) Data[Count] = {}; return Count; }
+		err_t				clear_pointer		()										nxpt	{ safe_llc_free(Data); Data = 0; return Size = Count = 0; }
 		// Returns the new size of the array
-		err_t				pop_back			()										noexcept	{
+		err_t				pop_back			()										nxpt	{
 			if_true_fe(0 == Count);
 			Data[--Count]				= {};
 			return Count;
 		}
 		// Returns the new size of the array
-		err_t				pop_back			(T & oldValue)							noexcept	{
+		err_t				pop_back			(T & oldValue)							nxpt	{
 			if_true_fe(0 == Count);
 			oldValue				= Data[--Count];
 			Data[Count]				= {};
 			return Count;
 		}
 		// Returns the index of the pushed value or -1 on failure
-		err_t				push_back			(cnst T & newValue)						noexcept	{
+		err_t				push_back			(cnst T & newValue)						nxpt	{
 			cnst s2_t				oldSize				= Count;
 			if_fail_fe(resize(oldSize + 1, newValue));
 			return oldSize;
 		}
-		inln		err_t	append_string		(cnst llc::function<err_t(TArray&)> & funcAppend)	noexcept	{ return funcAppend ? funcAppend(*this) : 0; }
+		inln		err_t	append_string		(cnst llc::function<err_t(TArray&)> & funcAppend)	nxpt	{ return funcAppend ? funcAppend(*this) : 0; }
 		
-		tplN2uinln	err_t	append_string		(cnst T (&newChain)[N])								noexcept	{ return append_string(vcst_t{newChain}); }
-		inln		err_t	append_string		(vcst_t newChain)									noexcept	{ if_fail_fe(append(newChain.begin(), newChain.size())); return newChain.size(); }
-		inln		err_t	append_string		(cnst T & element)									noexcept	{ if_fail_fe(push_back(element)); return 1; }
-		inln		err_t	append_strings		(cnst view<cnst vcst_t> & newChains)				noexcept	{ 
+		tplN2uinln	err_t	append_string		(cnst T (&newChain)[N])								nxpt	{ return append_string(vcst_t{newChain}); }
+		inln		err_t	append_string		(vcst_t newChain)									nxpt	{ if_fail_fe(append(newChain.begin(), newChain.size())); return newChain.size(); }
+		inln		err_t	append_string		(cnst T & element)									nxpt	{ if_fail_fe(push_back(element)); return 1; }
+		inln		err_t	append_strings		(cnst view<cnst vcst_t> & newChains)				nxpt	{ 
 			s2_t					appended				= 0;
 			for(u2_t i = 0, stop = newChains.size(); i < stop; ++i) {
 				cnst vcst_t & newChain = newChains[i];
@@ -141,9 +141,9 @@ namespace llc
 			}
 			return appended;
 		}
-		tplN2uinln	err_t	append				(cnst T (&newChain)[N])								noexcept	{ return append(newChain, (u2_t)N); }
-		inln		err_t	append				(cnst view<cnst T> & newChain)						noexcept	{ return append(newChain.begin(), newChain.size());	}
-		inln		err_t	append				(cnst view<cnst view<cnst T>> & newChains)			noexcept	{ 
+		tplN2uinln	err_t	append				(cnst T (&newChain)[N])								nxpt	{ return append(newChain, (u2_t)N); }
+		inln		err_t	append				(cnst view<cnst T> & newChain)						nxpt	{ return append(newChain.begin(), newChain.size());	}
+		inln		err_t	append				(cnst view<cnst view<cnst T>> & newChains)			nxpt	{ 
 			s2_t					count				= 0;
 			for(u2_t i = 0, stop = newChains.size(); i < stop; ++i) {
 				cnst view<cnst T> & newChain		= newChains[i];
@@ -152,7 +152,7 @@ namespace llc
 			}
 			return count;
 		}
-		err_t				append				(cnst T * chainToAppend, u2_t chainLength)			noexcept	{
+		err_t				append				(cnst T * chainToAppend, u2_t chainLength)			nxpt	{
 			if(0 == chainLength)
 				return Count;
 			if_null_fe(chainToAppend);
@@ -185,12 +185,12 @@ namespace llc
 			}
 			return Size;
 		}
-		inln	err_t		resize_bits			(u2_t newBitCount)						noexcept	{
+		inln	err_t		resize_bits			(u2_t newBitCount)						nxpt	{
 			stxp u2_t					elementBits			= (u2_t)szof(T) * 8U;
 			return resize(newBitCount / elementBits + one_if(newBitCount % elementBits));
 		}
 		// Returns the new size of the array.
-		err_t				resize				(u2_t newCount)							noexcept	{
+		err_t				resize				(u2_t newCount)							nxpt	{
 			if_fail_fe(reserve(newCount));
 			Count					= newCount;
 			if(Data)
@@ -198,7 +198,7 @@ namespace llc
 			return Count;
 		}
 		// Returns the new size of the array.
-		err_t				resize				(u2_t newCount, cnst T & newValue)		noexcept	{
+		err_t				resize				(u2_t newCount, cnst T & newValue)		nxpt	{
 			cnst T				valueCopy			= newValue;
 			if_fail_fe(reserve(newCount));
 			if(Data) {
@@ -209,7 +209,7 @@ namespace llc
 			return Count;
 		}
 		// returns the new size of the list or -1 on failure.
-		err_t				insert				(u2_t index, cnst T & newValue)	noexcept	{
+		err_t				insert				(u2_t index, cnst T & newValue)	nxpt	{
 			if_true_fef(index > Count, LLC_FMT_GT_U2, index, Count);
 			cnst T				valueCopy			= newValue;
 			u2_c				newCount			= Count + 1;
@@ -236,7 +236,7 @@ namespace llc
 			return Count = newCount;
 		}
 		// returns the new size of the list or -1 on failure.
-		err_t				insert				(u2_t index, cnst T * chainToInsert, u2_t chainLength)	noexcept	{
+		err_t				insert				(u2_t index, cnst T * chainToInsert, u2_t chainLength)	nxpt	{
 			if_true_fef(index > Count, LLC_FMT_GT_U2, index, Count);
 			if(0 == chainLength)
 				return Count;
@@ -279,23 +279,23 @@ namespace llc
 			return Count = newCount;
 		}
 		tplt<size_t _chainLength>
-		inln	err_t		insert				(u2_t index, cnst T (&chainToInsert)[_chainLength])		noexcept	{ return insert(index, chainToInsert, (u2_t)_chainLength); }
-		inln	err_t		insert				(u2_t index, view<cnst T> chainToInsert)			noexcept	{ return insert(index, chainToInsert.begin(), chainToInsert.size()); }
+		inln	err_t		insert				(u2_t index, cnst T (&chainToInsert)[_chainLength])		nxpt	{ return insert(index, chainToInsert, (u2_t)_chainLength); }
+		inln	err_t		insert				(u2_t index, view<cnst T> chainToInsert)			nxpt	{ return insert(index, chainToInsert.begin(), chainToInsert.size()); }
 		// Returns the new size of the list or -1 if the array pointer is not initialized.
-		err_t				remove_unordered	(u2_t index)											noexcept	{
+		err_t				remove_unordered	(u2_t index)											nxpt	{
 			if_true_fef(index >= Count, LLC_FMT_GE_U2, index, Count);
 			Data[index]				= Data[--Count];
 			Data[Count]				= {};
 			return Count;
 		}
 		// returns the new array size or -1 if failed.
-		err_t				erase				(cnst T * address)										noexcept	{
+		err_t				erase				(cnst T * address)										nxpt	{
 			u2_t					index				= 0;
 			if_true_fef(1 != source_offset(address, 1, index), "Address outside the array range: 0x%p.", address);
 			return remove(index);
 		}
 		// returns the new array size or -1 if failed.
-		err_t				remove				(u2_t index)											noexcept	{
+		err_t				remove				(u2_t index)											nxpt	{
 			if_true_fef(index >= Count, LLC_FMT_GE_U2, index, Count);
 			--Count;
 			while(index < Count) {
@@ -310,10 +310,10 @@ namespace llc
 	tplTusng	apod		= array_pod<T>;
 	tplTusng	ap			= apod	<T>;
 
-	tplt<tpnm T, tpnm... TArgs> inln err_t append		(array_pod<T> & output, TArgs&&... args) noexcept { rtrn output.append(args...); }
-	tplt<tpnm T, tpnm... TArgs> inln err_t push_back	(array_pod<T> & output, TArgs&&... args) noexcept { rtrn output.push_back(args...); }
-	tplt<tpnm T, tpnm... TArgs> inln err_t remove		(array_pod<T> & output, TArgs&&... args) noexcept { rtrn output.remove(args...); }
-	tplt<tpnm T, tpnm... TArgs> inln err_t pop_back	(array_pod<T> & output, TArgs&&... args) noexcept { rtrn output.pop_back(args...); }
+	tplt<tpnm T, tpnm... TArgs> inln err_t append		(array_pod<T> & output, TArgs&&... args) nxpt { rtrn output.append(args...); }
+	tplt<tpnm T, tpnm... TArgs> inln err_t push_back	(array_pod<T> & output, TArgs&&... args) nxpt { rtrn output.push_back(args...); }
+	tplt<tpnm T, tpnm... TArgs> inln err_t remove		(array_pod<T> & output, TArgs&&... args) nxpt { rtrn output.remove(args...); }
+	tplt<tpnm T, tpnm... TArgs> inln err_t pop_back	(array_pod<T> & output, TArgs&&... args) nxpt { rtrn output.pop_back(args...); }
 
 	tydf		apod<b8_t>	ab8_t;	tdcs	ab8_t	ab8_c;
 	tydf		apod<uc_t>	auc_t;	tdcs	auc_t	auc_c;

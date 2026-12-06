@@ -229,7 +229,7 @@ llc::cid_t			llc::controlCreate		(SControlTable & controlTable, vs1_t defaultCol
     return (cid_t)iControl;
 }
 
-llc::err_t			llc::SControlTable::Save		(au0_t & output) const {
+llc::err_t			llc::SControlTable::Save		(au0_t & output) cnst {
     u2_c				controlCount			= States.size();
     if_true_fef(controlCount != TextState  .size(), "TextState.size():%u, controlCount:%u.", TextState  .size(), controlCount);
     if_true_fef(controlCount != Identifier .size(), "Identifier.size():%u, controlCount:%u.", Identifier .size(), controlCount);

@@ -28,7 +28,7 @@
 namespace llc
 {
 
-	struct SWindowPlatformDetail {
+	stct SWindowPlatformDetail {
 #if defined(LLC_WINDOWS)
 		tydf	bgra				TOSWindowNativeTexel;
 		stxp	astatic<WCHAR, 256>	DefaultRootWindowClassName	= {L"LLC_WINDOW"};
@@ -95,7 +95,7 @@ namespace llc
 #endif // LLC_WINDOWS
 	};
 
-	struct SWindow {
+	stct SWindow {
 		typedef	bgra					TTexel;
 		typedef	rt<TTexel, uint32_t>	TOffscreen;
 
@@ -115,7 +115,7 @@ namespace llc
 		bool							FullScreen				: 1;
 	};
 
-	err_t						windowPresentTarget		(SWindow & windowInstance, const g8bgra & targetToPresent);
+	err_t						windowPresentTarget		(SWindow & windowInstance, cnst g8bgra & targetToPresent);
 #if defined(LLC_FRAMEBUFFER)
 	err_t						windowSetFramebufferFormat(SWindow & windowInstance, COLOR_TYPE sourceFormat);
 #endif

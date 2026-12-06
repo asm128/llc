@@ -7,18 +7,18 @@
 namespace llc {
 	enum GUI_VIEWPORT_ACTION : ::llc::u0_t { GUI_VIEWPORT_ACTION_WRAP, GUI_VIEWPORT_ACTION_SAVE, GUI_VIEWPORT_ACTION_SELECT_ALL, GUI_VIEWPORT_ACTION_COUNT, GUI_VIEWPORT_ACTION_NONE = 0xFF };
 
-	struct SGUIViewportTextRow {
+	stct SGUIViewportTextRow {
 		::llc::vcst_t Text = {};
 		::llc::u2_t SourceLine = 0;
 		::llc::u2_t SourceColumn = 0;
 	};
 
 	template<typename TLines>
-	inline ::llc::err_t guiViewportTextRowsBuild(const TLines & source, ::llc::u2_t charactersPerRow, bool wrap, ::llc::aobj<::llc::SGUIViewportTextRow> & rows) {
+	inline ::llc::err_t guiViewportTextRowsBuild(cnst TLines & source, ::llc::u2_t charactersPerRow, bool wrap, ::llc::aobj<::llc::SGUIViewportTextRow> & rows) {
 		if_fail_fe(rows.clear());
 		charactersPerRow = ::llc::max((::llc::u2_t)1, charactersPerRow);
 		for(::llc::u2_t iLine = 0; iLine < source.size(); ++iLine) {
-			const ::llc::vcst_t line = source[iLine];
+			cnst ::llc::vcst_t line = source[iLine];
 			if(!wrap || !line.size()) {
 				if_fail_fe(rows.push_back({line, iLine, 0}));
 				continue;
@@ -32,13 +32,13 @@ namespace llc {
 		return 0;
 	}
 
-	inline ::llc::u2_t guiViewportTextColumns(const ::llc::SGUI & gui, ::llc::cid_t row) {
-		const ::llc::u2_t font = gui.Controls.Text[row].FontSelected < 0 ? gui.SelectedFont : (::llc::u2_t)gui.Controls.Text[row].FontSelected;
+	inline ::llc::u2_t guiViewportTextColumns(cnst ::llc::SGUI & gui, ::llc::cid_t row) {
+		cnst ::llc::u2_t font = gui.Controls.Text[row].FontSelected < 0 ? gui.SelectedFont : (::llc::u2_t)gui.Controls.Text[row].FontSelected;
 		return (::llc::u2_t)::llc::max((::llc::s2_t)1, (::llc::s2_t)gui.Controls.Area[row].Client.Global.Size.x / ::llc::max((::llc::u0_t)1, gui.Fonts[font]->CharSize.x));
 	}
 
-	inline ::llc::err_t guiViewportEvent(const ::llc::SEventSystem & event, const ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, ::llc::cid_t resizedControl, ::llc::GUI_VIEWPORT_ACTION & action, bool & resized) {
-		return ::llc::eventExtractAndHandle<::llc::EVENT_GUI_CONTROL>(event, [&actions, resizedControl, &action, &resized](const ::llc::SEView<::llc::EVENT_GUI_CONTROL> & child) {
+	inline ::llc::err_t guiViewportEvent(cnst ::llc::SEventSystem & event, cnst ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, ::llc::cid_t resizedControl, ::llc::GUI_VIEWPORT_ACTION & action, bool & resized) {
+		return ::llc::eventExtractAndHandle<::llc::EVENT_GUI_CONTROL>(event, [&actions, resizedControl, &action, &resized](cnst ::llc::SEView<::llc::EVENT_GUI_CONTROL> & child) {
 			if(child.Type != ::llc::EVENT_GUI_CONTROL_StateChange)
 				return (::llc::err_t)0;
 			::llc::vcu0_t payload = child.Data;
@@ -54,7 +54,7 @@ namespace llc {
 		});
 	}
 
-	inline ::llc::err_t guiViewportEvents(const ::llc::SGUI & gui, const ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, ::llc::cid_t resizedControl, ::llc::GUI_VIEWPORT_ACTION & action, bool & resized) {
+	inline ::llc::err_t guiViewportEvents(cnst ::llc::SGUI & gui, cnst ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, ::llc::cid_t resizedControl, ::llc::GUI_VIEWPORT_ACTION & action, bool & resized) {
 		for(::llc::u2_t i = 0; i < gui.Controls.EventQueue.size(); ++i)
 			if(gui.Controls.EventQueue[i].get_ref())
 				if_fail_fe(::llc::guiViewportEvent(*gui.Controls.EventQueue[i], actions, resizedControl, action, resized));
@@ -64,7 +64,7 @@ namespace llc {
 	inline ::llc::cid_t guiCloneControl(::llc::SGUI & gui, ::llc::cid_t source, ::llc::cid_t parent) {
 		if(::llc::controlInvalid(gui.Controls,  source))
 			return ::llc::CID_INVALID;
-		const ::llc::cid_t id = ::llc::controlCreateChild(gui, parent);
+		cnst ::llc::cid_t id = ::llc::controlCreateChild(gui, parent);
 		if(id < 0)
 			return id;
 		gui.Controls.Placement[id] = gui.Controls.Placement[source];
@@ -83,14 +83,14 @@ namespace llc {
 		return id;
 	}
 
-	inline ::llc::err_t guiViewportActionsLayout(::llc::SGUI & gui, const ::llc::SViewport & viewport, const ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions) {
-		const ::llc::cid_t close = viewport.IdControls[::llc::VIEWPORT_CONTROL_CLOSE];
-		const ::llc::GUI_VIEWPORT_ACTION order[] = {GUI_VIEWPORT_ACTION_SELECT_ALL, GUI_VIEWPORT_ACTION_SAVE, GUI_VIEWPORT_ACTION_WRAP};
+	inline ::llc::err_t guiViewportActionsLayout(::llc::SGUI & gui, cnst ::llc::SViewport & viewport, cnst ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions) {
+		cnst ::llc::cid_t close = viewport.IdControls[::llc::VIEWPORT_CONTROL_CLOSE];
+		cnst ::llc::GUI_VIEWPORT_ACTION order[] = {GUI_VIEWPORT_ACTION_SELECT_ALL, GUI_VIEWPORT_ACTION_SAVE, GUI_VIEWPORT_ACTION_WRAP};
 		::llc::cid_t right = close;
 		::llc::s1_t buttonOffset = gui.Controls.Placement[close].Area.Offset.x;
-		const ::llc::s1_t buttonWidth = gui.Controls.Placement[close].Area.Size.x;
+		cnst ::llc::s1_t buttonWidth = gui.Controls.Placement[close].Area.Size.x;
 		for(::llc::u0_t i = 0; i < 3; ++i) {
-			const ::llc::cid_t id = actions[order[i]];
+			cnst ::llc::cid_t id = actions[order[i]];
 			gui.Controls.Constraints[id].DockToControl.Right = -1;
 			if(!gui.Controls.IsHidden(id)) {
 				buttonOffset += buttonWidth;
@@ -102,7 +102,7 @@ namespace llc {
 		return ::llc::controlMetricsInvalidate(gui.Controls,  viewport.IdControl);
 	}
 
-	inline ::llc::err_t guiViewportActionShow(::llc::SGUI & gui, const ::llc::SViewport & viewport, const ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, ::llc::GUI_VIEWPORT_ACTION action, bool show) {
+	inline ::llc::err_t guiViewportActionShow(::llc::SGUI & gui, cnst ::llc::SViewport & viewport, cnst ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, ::llc::GUI_VIEWPORT_ACTION action, bool show) {
 		if(action >= GUI_VIEWPORT_ACTION_COUNT)
 			return -1;
 		gui.Controls.SetHidden(actions[action], !show);
@@ -112,12 +112,12 @@ namespace llc {
 	inline ::llc::cid_t guiCreateViewport(::llc::SGUI & gui, ::llc::SViewport & viewport, ::llc::cid_t parent, ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & actions, bool showWrap = false, bool showSave = false, bool showSelectAll = false) {
 		if(::llc::viewportInitialize(gui, viewport) < 0 || ::llc::controlSetParent(gui.Controls,  viewport.IdControl, parent) < 0)
 			return ::llc::CID_INVALID;
-		const ::llc::cid_t close = viewport.IdControls[::llc::VIEWPORT_CONTROL_CLOSE];
-		const ::llc::vcst_t labels[] = {"A", "S", "W"};
-		const ::llc::GUI_VIEWPORT_ACTION order[] = {GUI_VIEWPORT_ACTION_SELECT_ALL, GUI_VIEWPORT_ACTION_SAVE, GUI_VIEWPORT_ACTION_WRAP};
-		const bool visible[] = {showSelectAll, showSave, showWrap};
+		cnst ::llc::cid_t close = viewport.IdControls[::llc::VIEWPORT_CONTROL_CLOSE];
+		cnst ::llc::vcst_t labels[] = {"A", "S", "W"};
+		cnst ::llc::GUI_VIEWPORT_ACTION order[] = {GUI_VIEWPORT_ACTION_SELECT_ALL, GUI_VIEWPORT_ACTION_SAVE, GUI_VIEWPORT_ACTION_WRAP};
+		cnst bool visible[] = {showSelectAll, showSave, showWrap};
 		for(::llc::u0_t i = 0; i < 3; ++i) {
-			const ::llc::cid_t id = ::llc::guiCloneControl(gui, close, viewport.IdControl);
+			cnst ::llc::cid_t id = ::llc::guiCloneControl(gui, close, viewport.IdControl);
 			if(id < 0)
 				return id;
 			gui.Controls.Text[id].Text = labels[i];
@@ -129,8 +129,8 @@ namespace llc {
 		return viewport.IdControl;
 	}
 
-	inline ::llc::cid_t guiCloneViewport(::llc::SGUI & gui, const ::llc::SViewport & source, const ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & sourceActions, ::llc::SViewport & target, ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & targetActions, ::llc::cid_t parent) {
-		const ::llc::cid_t id = ::llc::guiCreateViewport(gui, target, parent, targetActions
+	inline ::llc::cid_t guiCloneViewport(::llc::SGUI & gui, cnst ::llc::SViewport & source, cnst ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & sourceActions, ::llc::SViewport & target, ::llc::astcid<GUI_VIEWPORT_ACTION_COUNT> & targetActions, ::llc::cid_t parent) {
+		cnst ::llc::cid_t id = ::llc::guiCreateViewport(gui, target, parent, targetActions
 			, !gui.Controls.IsHidden(sourceActions[GUI_VIEWPORT_ACTION_WRAP])
 			, !gui.Controls.IsHidden(sourceActions[GUI_VIEWPORT_ACTION_SAVE])
 			, !gui.Controls.IsHidden(sourceActions[GUI_VIEWPORT_ACTION_SELECT_ALL]));
@@ -141,7 +141,7 @@ namespace llc {
 		gui.Controls.Text[id] = gui.Controls.Text[source.IdControl];
 		gui.Controls.TextState[id] = gui.Controls.TextState[source.IdControl];
 		for(::llc::u0_t i = 0; i < ::llc::VIEWPORT_CONTROL_COUNT; ++i) {
-			const ::llc::cid_t from = source.IdControls[i], to = target.IdControls[i];
+			cnst ::llc::cid_t from = source.IdControls[i], to = target.IdControls[i];
 			gui.Controls.Placement[to] = gui.Controls.Placement[from];
 			gui.Controls.Draw[to] = gui.Controls.Draw[from];
 			gui.Controls.Text[to] = gui.Controls.Text[from];
@@ -149,7 +149,7 @@ namespace llc {
 			gui.Controls.SetHidden(to, gui.Controls.IsHidden(from));
 		}
 		for(::llc::u0_t i = 0; i < GUI_VIEWPORT_ACTION_COUNT; ++i) {
-			const ::llc::cid_t from = sourceActions[i], to = targetActions[i];
+			cnst ::llc::cid_t from = sourceActions[i], to = targetActions[i];
 			gui.Controls.Placement[to] = gui.Controls.Placement[from];
 			gui.Controls.Draw[to] = gui.Controls.Draw[from];
 			gui.Controls.Text[to] = gui.Controls.Text[from];

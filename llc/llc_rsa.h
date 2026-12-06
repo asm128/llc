@@ -5,7 +5,7 @@
 
 nmsp llc
 {
-	struct SRSAKeyPair {
+	stct SRSAKeyPair {
 		u3_t				Public;
 		u3_t				Private;
 	};

@@ -192,7 +192,7 @@ namespace llc
 	tplT ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src) { rtrn ::llc::grid_copy_blend_ex(dst, src, src.metrics(), ::llc::n2u2_t{}, ::llc::n2u2_t{}); }
 
 	tplt<tpnm _tCoord>
-	::llc::err_t			grid_raster_alpha_bit_ex		(const ::llc::view_bit<u3_t> & src, const ::llc::n2u2_t & srcMetrics, const ::llc::n2u2_t & size_, const ::llc::n2<_tCoord> & offsetDst, const ::llc::n2<_tCoord> & offsetSrc, ::llc::apod<::llc::n2u1_t> & dstCoords) {
+	::llc::err_t			grid_raster_alpha_bit_ex		(cnst ::llc::view_bit<u3_t> & src, cnst ::llc::n2u2_t & srcMetrics, cnst ::llc::n2u2_t & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc, ::llc::apod<::llc::n2u1_t> & dstCoords) {
 		for(::llc::u1_t y = 0; y < size_.y; ++y)
 			for(::llc::u1_t x = 0; x < size_.x; ++x)
 				if(src[(y + offsetSrc.y) * srcMetrics.x + (x + offsetSrc.x)])
@@ -200,19 +200,19 @@ namespace llc
 		return ::llc::max(size_.x * size_.y, (::llc::u2_t)0U);
 	}
 	tplt<tpnm _tCoord>
-	::llc::err_t			grid_raster_alpha_bit			(const ::llc::n2u2_t & dstMetrics, const ::llc::view_bit<u3_t> & src, const ::llc::n2u2_t & srcMetrics, const ::llc::rect2<_tCoord>& dstRect, const ::llc::n2<_tCoord> & srcOffset, ::llc::apod<::llc::n2u1_t> & dstCoords) {
-		const ::llc::n2s2_t			offsetSrc					= srcOffset.s2()  + ::llc::n2s2_t{-::llc::min((int32_t)0, (int32_t)dstRect.Offset.x), -::llc::min((int32_t)0, (int32_t)dstRect.Offset.y)};
-		const ::llc::n2s2_t			offsetDst					= {::llc::max((int32_t)0, (int32_t)dstRect.Offset.x),  ::llc::max((int32_t)0, (int32_t)dstRect.Offset.y)};
-		const int32_t				stopYDst					= int32_t(srcMetrics.y) + ::llc::min((int32_t)0, (int32_t)dstRect.Offset.y) - ::llc::min<_tCoord>(srcOffset.y, 0);
-		const int32_t				stopXDst					= int32_t(srcMetrics.x) + ::llc::min((int32_t)0, (int32_t)dstRect.Offset.x) - ::llc::min<_tCoord>(srcOffset.x, 0);
-		const int32_t				maxY						= ::llc::min(::llc::min(stopYDst - (int32_t)srcOffset.y, (int32_t)dstMetrics.y - offsetDst.y), int32_t(dstRect.Size.y/* - dstRect.Offset.y*/));
-		const int32_t				maxX						= ::llc::min(::llc::min(stopXDst - (int32_t)srcOffset.x, (int32_t)dstMetrics.x - offsetDst.x), int32_t(dstRect.Size.x/* - dstRect.Offset.x*/));
+	::llc::err_t			grid_raster_alpha_bit			(cnst ::llc::n2u2_t & dstMetrics, cnst ::llc::view_bit<u3_t> & src, cnst ::llc::n2u2_t & srcMetrics, cnst ::llc::rect2<_tCoord>& dstRect, cnst ::llc::n2<_tCoord> & srcOffset, ::llc::apod<::llc::n2u1_t> & dstCoords) {
+		cnst ::llc::n2s2_t			offsetSrc					= srcOffset.s2()  + ::llc::n2s2_t{-::llc::min((int32_t)0, (int32_t)dstRect.Offset.x), -::llc::min((int32_t)0, (int32_t)dstRect.Offset.y)};
+		cnst ::llc::n2s2_t			offsetDst					= {::llc::max((int32_t)0, (int32_t)dstRect.Offset.x),  ::llc::max((int32_t)0, (int32_t)dstRect.Offset.y)};
+		cnst int32_t				stopYDst					= int32_t(srcMetrics.y) + ::llc::min((int32_t)0, (int32_t)dstRect.Offset.y) - ::llc::min<_tCoord>(srcOffset.y, 0);
+		cnst int32_t				stopXDst					= int32_t(srcMetrics.x) + ::llc::min((int32_t)0, (int32_t)dstRect.Offset.x) - ::llc::min<_tCoord>(srcOffset.x, 0);
+		cnst int32_t				maxY						= ::llc::min(::llc::min(stopYDst - (int32_t)srcOffset.y, (int32_t)dstMetrics.y - offsetDst.y), int32_t(dstRect.Size.y/* - dstRect.Offset.y*/));
+		cnst int32_t				maxX						= ::llc::min(::llc::min(stopXDst - (int32_t)srcOffset.x, (int32_t)dstMetrics.x - offsetDst.x), int32_t(dstRect.Size.x/* - dstRect.Offset.x*/));
 		return (maxX > 0) ? ::llc::grid_raster_alpha_bit_ex(src, srcMetrics, ::llc::n2s2_t{maxX, maxY}.Clamp({}, dstMetrics.s2()).u2(), offsetDst, offsetSrc, dstCoords) : 0;
 	}
 
 	tplT 
-	::llc::err_t			grid_mirror_x					(::llc::grid<T> & dst, const ::llc::grid<T>& src)											{
-		const ::llc::n2s2_t			metrics							=
+	::llc::err_t			grid_mirror_x					(::llc::grid<T> & dst, cnst ::llc::grid<T>& src)											{
+		cnst ::llc::n2s2_t			metrics							=
 			{ ::llc::min((int32_t)dst.metrics().x, (int32_t)src.metrics().x)
 			, ::llc::min((int32_t)dst.metrics().y, (int32_t)src.metrics().y)
 			};
@@ -224,8 +224,8 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t			grid_mirror_y					(::llc::grid<T> & dst, const ::llc::grid<T>& src)		{
-		const ::llc::n2s2_t			metrics							=
+	::llc::err_t			grid_mirror_y					(::llc::grid<T> & dst, cnst ::llc::grid<T>& src)		{
+		cnst ::llc::n2s2_t			metrics							=
 			{ ::llc::min((int32_t)dst.metrics().x, (int32_t)src.metrics().x)
 			, ::llc::min((int32_t)dst.metrics().y, (int32_t)src.metrics().y)
 			};

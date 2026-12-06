@@ -9,7 +9,7 @@
 namespace llc 
 {
 #pragma pack(push, 1)
-	struct SSurfaceDescription {
+	stct SSurfaceDescription {
 		::llc::COLOR_TYPE			ColorType			= {};
 		int8_t						BitDepth			= {};
 		int8_t						MethodCompression	= {};
@@ -19,11 +19,11 @@ namespace llc
 	};
 #pragma pack(pop)
 
-	struct SSurface {
+	stct SSurface {
 		::llc::SSurfaceDescription	Desc			= {};
 		::llc::au0_t				Data			= {};
 
-		::llc::err_t				Save			(::llc::au0_t & output)	const	{ if_fail_fe(llc::savePOD(output, Desc)); return ::llc::saveView(output, Data); }
+		::llc::err_t				Save			(::llc::au0_t & output)	cnst	{ if_fail_fe(llc::savePOD(output, Desc)); return ::llc::saveView(output, Data); }
 		::llc::err_t				Load			(::llc::vcu0_t & input)			{ if_fail_fe(llc::loadPOD(input, Desc)); return ::llc::loadView(input, Data); }
 	};
 

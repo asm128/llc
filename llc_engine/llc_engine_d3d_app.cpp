@@ -18,7 +18,7 @@ llc::err_t   llc::d3dGUIDraw		(::DX::D3DDeviceResources & d3dResources, ::llc::S
 	}
 
 	d3dResources.GetD3DDeviceContext()->Unmap(guiStuff.Texture2D.get(), 0);
-	// Each vertex is one instance of the VertexPositionColor struct.
+	// Each vertex is one instance of the VertexPositionColor stct.
 	UINT									stride						= sizeof(::llc::n3f2_t) + sizeof(::llc::n2f2_t);
 	UINT									offset						= 0;
 
@@ -41,7 +41,7 @@ llc::err_t   llc::d3dGUIDraw		(::DX::D3DDeviceResources & d3dResources, ::llc::S
 	return 0;
 }
 
-sttc	::llc::err_t	getNodeTransform		(const ::llc::SRenderNodeManager & nodeManager, uint32_t iNode, const ::llc::SEngineSceneConstants & constants, ::llc::SRenderNodeConstants	& nodeConstants) {
+sttc	::llc::err_t	getNodeTransform		(cnst ::llc::SRenderNodeManager & nodeManager, uint32_t iNode, cnst ::llc::SEngineSceneConstants & constants, ::llc::SRenderNodeConstants	& nodeConstants) {
 	nodeConstants			= nodeManager.Transforms[iNode];
 
 	nodeConstants.Model					= nodeManager.BaseTransforms[iNode].Model * nodeConstants.Model;
@@ -57,7 +57,7 @@ sttc	::llc::err_t	getNodeTransform		(const ::llc::SRenderNodeManager & nodeManag
 	return 0;
 }
 
-llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, const ::llc::SEngineScene & engineScene, const ::llc::n2u1_t & targetMetrics, const ::llc::n3f2_t & lightPos, const ::llc::n3f2_t & cameraPosition, const llc::n3f2_t & cameraTarget, const llc::minmaxf2_t & nearFar, ::llc::f3_t time)	{
+llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, cnst ::llc::SEngineScene & engineScene, cnst ::llc::n2u1_t & targetMetrics, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time)	{
 	::llc::n3f2_t				cameraFront				= (cameraTarget - cameraPosition).Normalize();
 
 	::llc::SEngineSceneConstants& constants				= d3dScene.ConstantBufferScene;
@@ -75,15 +75,15 @@ llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, c
 
 	::llc::SRenderNodeList						renderList;
 	if_fail_fe(engineScene.BuildRenderList(cameraPosition, cameraFront, renderList));
-	const ::llc::au2_t						& solid							= renderList.Solid;
-	const ::llc::au2_t						& alpha							= renderList.Alpha;
+	cnst ::llc::au2_t						& solid							= renderList.Solid;
+	cnst ::llc::au2_t						& alpha							= renderList.Alpha;
 	for(uint32_t iSolid = 0; iSolid < solid.size(); ++iSolid) {
 		uint32_t								iNode							= solid[iSolid];
 		::llc::SRenderNodeConstants				nodeConstants;
 		getNodeTransform(engineScene.RenderNodes, iNode, constants, nodeConstants);
 		
-		const ::llc::SRenderNode				& node							= engineScene.RenderNodes.RenderNodes[iNode];
-		const ::llc::SGeometryMesh				& mesh							= *engineScene.Graphics->Meshes[node.Mesh];
+		cnst ::llc::SRenderNode				& node							= engineScene.RenderNodes.RenderNodes[iNode];
+		cnst ::llc::SGeometryMesh				& mesh							= *engineScene.Graphics->Meshes[node.Mesh];
 
 		uint32_t				indexCount			= 0;
 		if(mesh.GeometryBuffers.size() > 0) {
@@ -91,8 +91,8 @@ llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, c
 			indexCount			= pindices->Data.size() / pindices->Desc.Format.TotalBytes();
 		}
 
-		const ::llc::SSkin						& skin							= *engineScene.Graphics->Skins.Elements[node.Skin];
-		const ::llc::SGeometrySlice				slice							= (node.Slice < mesh.GeometrySlices.size()) ? mesh.GeometrySlices[node.Slice] : ::llc::SGeometrySlice{{0, indexCount / 3}};
+		cnst ::llc::SSkin						& skin							= *engineScene.Graphics->Skins.Elements[node.Skin];
+		cnst ::llc::SGeometrySlice				slice							= (node.Slice < mesh.GeometrySlices.size()) ? mesh.GeometrySlices[node.Slice] : ::llc::SGeometrySlice{{0, indexCount / 3}};
 		nodeConstants.Material				= skin.Material;
 
 		verbose_printf("Drawing node %i, mesh %i, slice %i, mesh name: %s", iNode, node.Mesh, node.Slice, engineScene.Graphics->Meshes.Names[node.Mesh].begin());
@@ -103,16 +103,16 @@ llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, c
 		::llc::SRenderNodeConstants				nodeConstants;
 		getNodeTransform(engineScene.RenderNodes, iNode, constants, nodeConstants);
 		
-		const ::llc::SRenderNode				& node							= engineScene.RenderNodes.RenderNodes[iNode];
-		const ::llc::SGeometryMesh				& mesh							= *engineScene.Graphics->Meshes[node.Mesh];
+		cnst ::llc::SRenderNode				& node							= engineScene.RenderNodes.RenderNodes[iNode];
+		cnst ::llc::SGeometryMesh				& mesh							= *engineScene.Graphics->Meshes[node.Mesh];
 		uint32_t				indexCount			= 0;
 		if(mesh.GeometryBuffers.size() > 0) {
 			auto					pindices			= engineScene.Graphics->Buffers[mesh.GeometryBuffers[0]];
 			indexCount			= pindices->Data.size() / pindices->Desc.Format.TotalBytes();
 		}
 
-		const ::llc::SSkin			& skin							= *engineScene.Graphics->Skins.Elements[node.Skin];
-		const ::llc::SGeometrySlice	slice							= (node.Slice < mesh.GeometrySlices.size()) ? mesh.GeometrySlices[node.Slice] : ::llc::SGeometrySlice{{0, indexCount / 3}};
+		cnst ::llc::SSkin			& skin							= *engineScene.Graphics->Skins.Elements[node.Skin];
+		cnst ::llc::SGeometrySlice	slice							= (node.Slice < mesh.GeometrySlices.size()) ? mesh.GeometrySlices[node.Slice] : ::llc::SGeometrySlice{{0, indexCount / 3}};
 		nodeConstants.Material	= skin.Material;
 
 		verbose_printf("Drawing node %i, mesh %i, slice %i, mesh name: %s", iNode, node.Mesh, node.Slice, engineScene.Graphics->Meshes.Names[node.Mesh].begin());
@@ -120,10 +120,10 @@ llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, c
 	}
 	return 0;
 }
-::llc::err_t							llc::d3dAppDraw				(::llc::SD3DApplication & d3dApp, const ::llc::SEngineScene & engineScene, const ::llc::rgbaf & clearColor, const ::llc::n3f2_t & lightPos, const ::llc::n3f2_t & cameraPosition, const llc::n3f2_t & cameraTarget, const llc::minmaxf2_t & nearFar, ::llc::f3_t time) {
+::llc::err_t							llc::d3dAppDraw				(::llc::SD3DApplication & d3dApp, cnst ::llc::SEngineScene & engineScene, cnst ::llc::rgbaf & clearColor, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time) {
 	{ // Set up render target for this frame
 		ID3D11DeviceContext3						* context							= d3dApp.DeviceResources->GetD3DDeviceContext();
-		const D3D11_VIEWPORT						viewport							= d3dApp.DeviceResources->GetScreenViewport();	// Reset the viewport to target the whole screen.
+		cnst D3D11_VIEWPORT						viewport							= d3dApp.DeviceResources->GetScreenViewport();	// Reset the viewport to target the whole screen.
 		context->RSSetViewports(1, &viewport);
 
 		ID3D11RenderTargetView *					targets	[]							= { d3dApp.DeviceResources->GetBackBufferRenderTargetView(), };	// Reset render targets to the screen.

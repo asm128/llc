@@ -150,7 +150,7 @@ namespace llc
 // 463											// The load balancer received an X-Forwarded-For request header with more than 30 IP addresses.[91]
 
 #pragma pack(push, 1)
-	struct SHTTPAPIRequest {
+	stct SHTTPAPIRequest {
 		aobj<vcst_t>		QueryStringElements			= {};
 		aobj<kv<vcst_t>>	QueryStringKeyVals			= {};
 		vcst_t				Ip							= {};

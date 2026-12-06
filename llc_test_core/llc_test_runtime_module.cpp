@@ -54,7 +54,7 @@
 //	LLC_TEST_CHECK(errors, RUNTIME_MODULE_TEST_RESULT_LOAD_CLEANUP, 0 == module.Cleanup);
 //	LLC_TEST_CHECK(errors, RUNTIME_MODULE_TEST_RESULT_LOAD_RENDER, 0 == module.Render);
 //	LLC_TEST_CHECK(errors, RUNTIME_MODULE_TEST_RESULT_LOAD_UPDATE, 0 == module.Update);
-//	void* const loadedHandle = module.Handle;
+//	void* cnst loadedHandle = module.Handle;
 //	LLC_TEST_CHECKF(errors, RUNTIME_MODULE_TEST_RESULT_LOAD_DUPLICATE, ::llc::OS_BUSY != ::llc::loadRuntimeModule(module, "llc_test_module.dll"), "Handle:%p.", module.Handle);
 //
 //	::llc::u2_t version = {};

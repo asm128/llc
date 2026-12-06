@@ -67,14 +67,14 @@ namespace llc
 	GDEFINE_ENUM_VALUE(SHIP_ACTION, Hit			, 18);
 
 #pragma pack(push, 1)
-	struct SSpaceshipOrbiter {
+	stct SSpaceshipOrbiter {
 		SHIP_PART_TYPE		Type			= SHIP_PART_TYPE_Cargo;
 		::llc::gaugemaxs2_t	Health			= {};
 		::llc::u2_t			Weapon			= (::llc::u2_t)-1;
 		::llc::u2_t			ActiveAction	= ~0U;
 	};
 
-	struct SSpaceshipScore {
+	stct SSpaceshipScore {
 		u3_t			Score			= 0;
 		u3_t			Hits			= 0;
 		u3_t			Shots			= 0;
@@ -87,7 +87,7 @@ namespace llc
 		::llc::u2_t			KilledOrbiters	= 0;
 	};
 
-	struct SSpaceshipCore {
+	stct SSpaceshipCore {
 		// Generally constants, little or no variation during level gameplay
 		int32_t				Team			= {};
 		::llc::gaugemaxf2_t	Nitro			= {};
@@ -99,8 +99,8 @@ namespace llc
 	};
 #pragma pack(pop)
 	tplt<tpnm _tPOD> 
-	::llc::err_t			loadView			(::llc::vcu0_t & input, ::llc::apapod<_tPOD> & output, const ::llc::u2_t index) { 
-		::llc::view<const _tPOD>	viewToLoad;
+	::llc::err_t			loadView			(::llc::vcu0_t & input, ::llc::apapod<_tPOD> & output, cnst ::llc::u2_t index) { 
+		::llc::view<cnst _tPOD>	viewToLoad;
 		if_fail_fef(llc::loadView(input, viewToLoad), "index: %i", index);
 		if(0 == viewToLoad.size()) {
 			if(index >= output.size()) {
@@ -128,7 +128,7 @@ namespace llc
 		return 0;
 	}
 
-	struct SSpaceshipManager {
+	stct SSpaceshipManager {
 		::llc::apod<::llc::SSpaceshipScore	>	ShipScores					= {}; // One per core
 		::llc::apod<::llc::SSpaceshipCore	>	ShipCores					= {}; // One per core
 		::llc::aobj<::llc::au1_t				>	ShipParts					= {}; // One per core, each one mapping to a list of orbiters.
@@ -164,7 +164,7 @@ namespace llc
 		}
 
 
-		::llc::err_t				Save				(::llc::au0_t & output)	const	{ 
+		::llc::err_t				Save				(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::saveView(output, ShipScores	));
 			if_fail_fe(llc::saveView(output, ShipCores	));
 			::llc::u2_t						totalEntityChildren	= 0;

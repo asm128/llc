@@ -43,7 +43,7 @@ void ropp::CleanSPRData( SPR_FILE_DATA& SPRData )
 	}
 }
 
-int32_t ropp::LoadSPRDataFromFile( const wchar_t* pFilename, SPR_FILE_DATA* pSPRData )
+int32_t ropp::LoadSPRDataFromFile( cnst wchar_t* pFilename, SPR_FILE_DATA* pSPRData )
 {
 	if( 0 == pFilename || 0 == pSPRData )
 		return -1; // invalid args
@@ -57,7 +57,7 @@ int32_t ropp::LoadSPRDataFromFile( const wchar_t* pFilename, SPR_FILE_DATA* pSPR
 	fseek( fp, 0, SEEK_SET );
 
 	fread( &pSPRData->nMagicNumber, sizeof( uint16_t ), 1, fp );
-    const unsigned char *ptr = (unsigned char*)&(pSPRData->nMagicNumber);
+    cnst unsigned char *ptr = (unsigned char*)&(pSPRData->nMagicNumber);
 	if( ptr[0] != 'S' || ptr[1] != 'P' )
 	{
 		fclose ( fp );
@@ -140,7 +140,7 @@ int32_t ropp::LoadSPRDataFromFile( const wchar_t* pFilename, SPR_FILE_DATA* pSPR
 	return 0;
 };
 
-int32_t ropp::LoadSPRDataFromMemory( const char* pBuffer, SPR_FILE_DATA* pSPRData )
+int32_t ropp::LoadSPRDataFromMemory( cnst char* pBuffer, SPR_FILE_DATA* pSPRData )
 {
 	if( 0 == pBuffer || 0 == pSPRData )
 		return -1; // error
@@ -151,7 +151,7 @@ int32_t ropp::LoadSPRDataFromMemory( const char* pBuffer, SPR_FILE_DATA* pSPRDat
 
 	memcpy( &pSPRData->nMagicNumber, &pBuffer[pos], sizeof( uint16_t ) );
 	pos += sizeof( uint16_t );
-    const unsigned char *ptr = (unsigned char*)&(pSPRData->nMagicNumber);
+    cnst unsigned char *ptr = (unsigned char*)&(pSPRData->nMagicNumber);
 	if( ptr[0] != 'S' || ptr[1] != 'P' )
 	{
 		return -1;
@@ -286,7 +286,7 @@ void ropp::CleanACTData( ACT_FILE_DATA& ActData )
 };
 
 
-int32_t ropp::LoadACTDataFromFile( const wchar_t* pFilename, ropp::ACT_FILE_DATA* pACTData )
+int32_t ropp::LoadACTDataFromFile( cnst wchar_t* pFilename, ropp::ACT_FILE_DATA* pACTData )
 {
 	if( 0 == pFilename || 0 == pACTData )
 		return -1; // invalid args
@@ -410,7 +410,7 @@ int32_t ropp::LoadACTDataFromFile( const wchar_t* pFilename, ropp::ACT_FILE_DATA
 }
 
 
-int32_t ropp::LoadACTDataFromFile( const char* pFilename, ropp::ACT_FILE_DATA* pACTData )
+int32_t ropp::LoadACTDataFromFile( cnst char* pFilename, ropp::ACT_FILE_DATA* pACTData )
 {
 	if( 0 == pFilename || 0 == pACTData )
 		return -1; // invalid args

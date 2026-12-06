@@ -64,7 +64,7 @@ GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_NON_UNIFORM          , 55, "S
 GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_LARGE_OFFSET         , 56, "SPODDefinition truncated an offset larger than 65535 bytes.");
 
 namespace llc {
-	struct STypeMetadataSample {
+	stct STypeMetadataSample {
 		LLCM(::llc, u0_t, Index , ::llc::DATA_TYPE_UINT8  , "Index display" , "Index description" );
 		LLCM(::llc, f2_t, Weight, ::llc::DATA_TYPE_FLOAT32, "Weight display", "Weight description");
 		LLCM_REGISTRY(LLCM_NAME(Index), LLCM_NAME(Weight));

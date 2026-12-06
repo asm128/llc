@@ -15,10 +15,10 @@ llc::err_t			llc::folderUnpack			(SFolderInMemory & out_loaded, vcst_t nameFileS
 	if_fail_fef(folderUnpack(out_loaded, rawFileInMemory), "Failed to unpack pak file: %.*s.", (int)nameFileSrc.size(), nameFileSrc.begin());
 	return 0;
 }
-llc::err_t			llc::folderToDisk			(const SFolderPackage & folderPackage, vcst_c nameFileDst)			{
-	const SPackHeader 	& fileHeader				= folderPackage.PackageInfo;
-	const au0_t			& compressedTableFiles		= folderPackage.CompressedTableFiles		;
-	const au0_t			& compressedContentsPacked	= folderPackage.CompressedContentsPacked	;
+llc::err_t			llc::folderToDisk			(cnst SFolderPackage & folderPackage, vcst_c nameFileDst)			{
+	cnst SPackHeader 	& fileHeader				= folderPackage.PackageInfo;
+	cnst au0_t			& compressedTableFiles		= folderPackage.CompressedTableFiles		;
+	cnst au0_t			& compressedContentsPacked	= folderPackage.CompressedContentsPacked	;
 	{
 		FILE						* fp						= 0;
 		if_fail_fef(fopen_s(fp, nameFileDst, "wb"), "\"%.*s\"", (int)nameFileDst.size(), nameFileDst.begin());
@@ -56,7 +56,7 @@ llc::err_t			llc::folderPack				(SFolderPackage & output, vcst_c nameFolderSrc) 
 	return 0;
 }
 llc::err_t			llc::folderUnpack			(SFolderInMemory & output, vcu0_t rawFileInMemory)		{
-	const SPackHeader	& header					= *(SPackHeader*)&rawFileInMemory[0];
+	cnst SPackHeader	& header					= *(SPackHeader*)&rawFileInMemory[0];
 	output.Names	.resize(header.TotalFileCount);
 	output.Contents	.resize(header.TotalFileCount);
 	output.DataInfo		.clear();
@@ -66,11 +66,11 @@ llc::err_t			llc::folderUnpack			(SFolderInMemory & output, vcu0_t rawFileInMemo
 	{ // Build access tables.
 		u2_t					offsetInfo					= 0;
 		for(u2_t iFile = 0; iFile < output.Names.size(); ++iFile) {
-			const rangeu2_t		& fileLocation				= *(const rangeu2_t*)&output.DataInfo[offsetInfo];
+			cnst rangeu2_t		& fileLocation				= *(cnst rangeu2_t*)&output.DataInfo[offsetInfo];
 			offsetInfo				+= szof(rangeu2_t);
 			u2_c				lenName						= *(u2_t*)&output.DataInfo[offsetInfo];
 			offsetInfo				+= szof(u2_t);
-			output.Names[iFile]	= {(const char*)&output.DataInfo[offsetInfo], lenName};
+			output.Names[iFile]	= {(cnst char*)&output.DataInfo[offsetInfo], lenName};
 			offsetInfo				+= lenName;
 			output.Contents[iFile]	= {&output.DataContents	[fileLocation.Offset], fileLocation.Count};
 		}
@@ -106,7 +106,7 @@ llc::err_t			llc::folderLoad				(vcst_t nameFolderSrc, au0_t & tableFiles, au0_t
 	}
 	return totalFileCount;
 }
-llc::err_t			llc::folderToDisk			(const SFolderInMemory & virtualFolder, vcst_t destinationPath)				{
+llc::err_t			llc::folderToDisk			(cnst SFolderInMemory & virtualFolder, vcst_t destinationPath)				{
 	string				finalPathName				= {};
 	FILE						* fp						= 0;
 	for(u2_t iFile = 0, countFiles = virtualFolder.Names.size(); iFile < countFiles; ++iFile) {
@@ -175,7 +175,7 @@ llc::err_t			llc::fileFromMemorySecure	(SLoadCache & recycle, vcst_t fileName, v
 	if_fail_fef(llc::fileFromMemory(fileName, recycle.Encrypted), "Failed to save file: %.*s.", (int)fileName.size(), fileName.begin());
 	return 0;
 }
-llc::err_t			llc::fileToMemorySecure		(SLoadCache & recycle, vcst_t fileName, vcu0_t key, const b8_t deflate, au0_t & loadedBytes)								{
+llc::err_t			llc::fileToMemorySecure		(SLoadCache & recycle, vcst_t fileName, vcu0_t key, cnst b8_t deflate, au0_t & loadedBytes)								{
 	if(false == deflate && 0 == key.size()) {
 		if_fail_fef(llc::fileToMemory(fileName, loadedBytes), "Failed to read file: %.*s.", (int)fileName.size(), fileName.begin());
 		if_fail_fe(llc::crcVerifyAndRemove(loadedBytes));

@@ -52,7 +52,7 @@ nmsp llc
 	GDEFINE_ENUM_TYPE(EVENT_GUI_IMAGE, u0_t);
 	GDEFINE_ENUM_VALUE(EVENT_GUI_IMAGE, StateChange, 2);
 
-	struct SChangeImageState { 
+	stct SChangeImageState { 
 		cid_t				Id		= -1; 
 		GUI_IMAGE_FLAG		Clear	= {}; 
 		GUI_IMAGE_FLAG		Set		= {};
@@ -83,7 +83,7 @@ nmsp llc
 		return state;
 	}
 
-	struct SImageState {
+	stct SImageState {
 		cid_t				Parent			= -1;
 		GUI_IMAGE_FLAG		Flag			= {};
 		GUI_IMAGE_FLAG		Mask			= (GUI_IMAGE_FLAG)-1;

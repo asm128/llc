@@ -14,7 +14,7 @@
 namespace llc
 {
 	tplt<tpnm _tColor>
-	struct SD3DGUIResources {
+	stct SD3DGUIResources {
 		typedef	::llc::img<_tColor>				TRenderTarget;
 
 		TRenderTarget							RenderTarget		= {};
@@ -107,7 +107,7 @@ namespace llc
 			}
 			{
 #pragma pack(push, 1)
-				struct SPosUV  {
+				stct SPosUV  {
 					::llc::n3f2_t		Position;
 					::llc::n2f2_t		UV;
 				};
@@ -206,7 +206,7 @@ namespace llc
 
 	::llc::err_t			d3dGUIDraw				(::DX::D3DDeviceResources & d3dResources, ::llc::SD3DGUIResources<::llc::bgra> & guiStuff);
 
-	struct SD3DApplication : DX::IDeviceNotify {
+	stct SD3DApplication : DX::IDeviceNotify {
 		::llc::pobj<::llc::SEngineGraphics>		EngineGraphics;
 
 		::llc::pobj<::DX::D3DDeviceResources>	DeviceResources			;
@@ -226,7 +226,7 @@ namespace llc
 			DeviceResources	= {};
 			return 0;
 		}
-		::llc::err_t			Initialize				(HWND hWnd, const ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{
+		::llc::err_t			Initialize				(HWND hWnd, cnst ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{
 			EngineGraphics			= engineGraphics;
 
 			if_fail_fe(DeviceResources->Initialize());
@@ -236,7 +236,7 @@ namespace llc
 			if_fail_fe(Text .Initialize(DeviceResources));
 			return 0;
 		}
-		::llc::error_t			Initialize				(::llc::SWindow & window, const ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
+		::llc::error_t			Initialize				(::llc::SWindow & window, cnst ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
 
 		// Notifies renderers that device resources need to be released.
 		void					ReleaseDeviceResources	()	{
@@ -246,13 +246,13 @@ namespace llc
 		}
 		// Notifies renderers that device resources may now be recreated.
 
-		::llc::err_t			CreateDeviceDependentEngineResources(ID3D11Device3 * d3dDevice,  const ::llc::SEngineGraphics & engineGraphics)	{
+		::llc::err_t			CreateDeviceDependentEngineResources(ID3D11Device3 * d3dDevice,  cnst ::llc::SEngineGraphics & engineGraphics)	{
 			if_fail_fe(llc::d3dCreateBuffersFromEngineMeshes		(d3dDevice, engineGraphics.Meshes	, engineGraphics.Buffers, Scene.IndexBuffer, Scene.VertexBuffer));
 			if_fail_fe(llc::d3dCreateTexturesFromEngineSurfaces		(d3dDevice, engineGraphics.Surfaces	, Scene.ShaderResourceView));
 			if_fail_fe(llc::d3dCreatePixelShadersFromEngineShaders	(d3dDevice, engineGraphics.Shaders	, Scene.PixelShader));
 			return 0;
 		}
-		::llc::err_t			CreateDeviceResources	(const ::llc::SEngineGraphics & engineGraphics)	{
+		::llc::err_t			CreateDeviceResources	(cnst ::llc::SEngineGraphics & engineGraphics)	{
 			ID3D11Device3				* pd3dDevice			= DeviceResources->GetD3DDevice();
 			if_fail_fe(Scene		.CreateDeviceResources(pd3dDevice));
 			if_fail_fe(Text		.CreateDeviceResources(DeviceResources->GetD2DDeviceContext()));
@@ -274,8 +274,8 @@ namespace llc
 		}
 	};
 
-	::llc::err_t			d3dDrawEngineScene		(::llc::Sample3DSceneRenderer & d3dScene, const ::llc::SEngineScene & engineScene, const ::llc::n2u1_t & targetMetrics, const ::llc::n3f2_t & lightPos, const ::llc::n3f2_t & cameraPosition, const llc::n3f2_t & cameraTarget, const llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
-	::llc::err_t			d3dAppDraw				(::llc::SD3DApplication & d3dApp, const ::llc::SEngineScene & engineScene, const ::llc::rgbaf & clearColor, const ::llc::n3f2_t & lightPos, const ::llc::n3f2_t & cameraPosition, const llc::n3f2_t & cameraTarget, const llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
+	::llc::err_t			d3dDrawEngineScene		(::llc::Sample3DSceneRenderer & d3dScene, cnst ::llc::SEngineScene & engineScene, cnst ::llc::n2u1_t & targetMetrics, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
+	::llc::err_t			d3dAppDraw				(::llc::SD3DApplication & d3dApp, cnst ::llc::SEngineScene & engineScene, cnst ::llc::rgbaf & clearColor, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
 };
 
 #endif // LLC_ENGINE_D3D_APP_H_28903749823

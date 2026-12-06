@@ -26,7 +26,7 @@ namespace llc
 			View = {Texels.begin(), other.View.metrics()};
 		}
 
-		inxp	oper		grid<cnst T>	() cnst nxpt { rtrn View; }
+		inxp	oper		grid<cnst T>	() csnx { rtrn View; }
 		inln	oper		grid<T>			()		nxpt { rtrn View; }
 
 		img&				oper=			(cnst grid<T> & other) {
@@ -42,14 +42,14 @@ namespace llc
 
 		inln	TView		oper[]			(u2_t row)				{ rtrn View[row]; }
 		inln	TViewConst	oper[]			(u2_t row) cnst			{ rtrn View[row]; }
-		inxp	cnst T*		begin			()			cnst nxpt	{ rtrn View.begin(); }
-		inxp	cnst T*		end				()			cnst nxpt	{ rtrn View.end(); }
+		inxp	cnst T*		begin			()			csnx	{ rtrn View.begin(); }
+		inxp	cnst T*		end				()			csnx	{ rtrn View.end(); }
 		inxp	T*			begin			()			nxpt		{ rtrn View.begin(); }
 		inxp	T*			end				()			nxpt		{ rtrn View.end(); }
-		inxp	n2u2_c&		metrics			()			cnst nxpt	{ rtrn View.metrics(); }
-		inxp	u2_c&		size			()			cnst nxpt	{ rtrn Texels.size(); }
-		inxp	u2_t		area			()			cnst nxpt	{ rtrn View.area(); }
-		inxp	u2_t		byte_count		()			cnst nxpt	{ rtrn Texels.byte_count(); }
+		inxp	n2u2_c&		metrics			()			csnx	{ rtrn View.metrics(); }
+		inxp	u2_c&		size			()			csnx	{ rtrn Texels.size(); }
+		inxp	u2_t		area			()			csnx	{ rtrn View.area(); }
+		inxp	u2_t		byte_count		()			csnx	{ rtrn Texels.byte_count(); }
 
 		inln	err_t		resize			(n2sc_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t		resize			(n2s1_c & newSize) nxpt { rtrn resize(newSize.u2()); }
@@ -94,9 +94,9 @@ namespace llc
 			rtrn *this;
 		}
 
-		inxp	n2u2_t	metrics		() cnst nxpt	{ rtrn {Pitch, Pitch ? View.size() / Pitch : 0}; }
-		inxp	u2_c&	size		() cnst nxpt	{ rtrn View.size(); }
-		inxp	u2_t	byte_count	() cnst nxpt	{ rtrn Texels.byte_count(); }
+		inxp	n2u2_t	metrics		() csnx	{ rtrn {Pitch, Pitch ? View.size() / Pitch : 0}; }
+		inxp	u2_c&	size		() csnx	{ rtrn View.size(); }
+		inxp	u2_t	byte_count	() csnx	{ rtrn Texels.byte_count(); }
 
 		inln	err_t	resize		(n2u2_c & newSize) nxpt { rtrn resize(newSize.x, newSize.y); }
 		err_t		resize		(u2_t newSizeX, u2_t newSizeY) nxpt {
@@ -122,13 +122,13 @@ namespace llc
 
 		inln	TViewColor		oper[]		(u2_t row)		{ rtrn Color[row]; }
 		inln	TViewColorConst	oper[]		(u2_t row) cnst	{ rtrn Color[row]; }
-		inxp	cnst TColor*	begin		() cnst nxpt	{ rtrn Color.begin(); }
-		inxp	cnst TColor*	end			() cnst nxpt	{ rtrn Color.end(); }
+		inxp	cnst TColor*	begin		() csnx	{ rtrn Color.begin(); }
+		inxp	cnst TColor*	end			() csnx	{ rtrn Color.end(); }
 		inxp	TColor*			begin		() nxpt			{ rtrn Color.begin(); }
 		inxp	TColor*			end			() nxpt			{ rtrn Color.end(); }
-		inxp	n2u2_c&			metrics		() cnst nxpt	{ rtrn Color.metrics(); }
-		inxp	u2_c&			size		() cnst nxpt	{ rtrn Color.size(); }
-		inxp	u2_t			area		() cnst nxpt	{ rtrn Color.area(); }
+		inxp	n2u2_c&			metrics		() csnx	{ rtrn Color.metrics(); }
+		inxp	u2_c&			size		() csnx	{ rtrn Color.size(); }
+		inxp	u2_t			area		() csnx	{ rtrn Color.area(); }
 
 		inln	err_t			resize		(n2sc_c & newSize) nxpt { rtrn resize(newSize.u2()); }
 		inln	err_t			resize		(n2s1_c & newSize) nxpt { rtrn resize(newSize.u2()); }

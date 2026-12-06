@@ -93,7 +93,7 @@ sttc	llc::err_t httpClientRequestConstruct
 }
 
 // get sockaddr, IPv4 or IPv6:
-void *					get_in_addr						(sockaddr *sa)			{ return (sa->sa_family == AF_INET) ? &(((struct sockaddr_in*)sa)->sin_addr) : (void*)&(((struct sockaddr_in6*)sa)->sin6_addr); }
+void *					get_in_addr						(sockaddr *sa)			{ return (sa->sa_family == AF_INET) ? &(((stct sockaddr_in*)sa)->sin_addr) : (void*)&(((stct sockaddr_in6*)sa)->sin6_addr); }
 llc::err_t			llc::httpClientRequest
 	(	cnst SIPv4End		& clientToConnect
 	,	HTTP_METHOD			method
@@ -139,7 +139,7 @@ llc::err_t			llc::httpClientRequest
 		info_printf("Connected to server: %u.%u.%u.%u:%u", LLC_IPV4_EXPAND(address));
 
 	sc_t										strAddress	[INET6_ADDRSTRLEN]	= {};
-    inet_ntop(currentServinfo->ai_family, get_in_addr((struct sockaddr *)currentServinfo->ai_addr), strAddress, ::llc::size(strAddress));
+    inet_ntop(currentServinfo->ai_family, get_in_addr((stct sockaddr *)currentServinfo->ai_addr), strAddress, ::llc::size(strAddress));
     freeaddrinfo(servinfo); // all done with this structure
 
     int											numbytes						= 0;

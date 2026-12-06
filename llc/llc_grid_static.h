@@ -7,7 +7,7 @@
 namespace llc
 {
 	tplt<tpnm T, size_t _sizeWidth, size_t _sizeDepth>
-	struct grid_static : public grid<T> {
+	stct grid_static : public grid<T> {
 		typedef	T			TCell;
 		typedef	grid<T>		TGridView;
 
@@ -25,7 +25,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t		write									(s0_t* output, u2_t* inout_bytesWritten)			const				{
+		::llc::err_t		write									(s0_t* output, u2_t* inout_bytesWritten)			cnst				{
 			if_true_fef(0 == output && 0 == inout_bytesWritten, "%s", "Invalid input!");
 			if(0 != inout_bytesWritten)
 				*inout_bytesWritten												+= sizeof(T) * Width * Depth;	// Just return the size required to store this.

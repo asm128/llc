@@ -11,7 +11,7 @@
 
 nmsp llc
 {
-    struct SControlTable {
+    stct SControlTable {
         n2u1_t						LastSize			= {};
         apod<SControlState		>	States				= {};
         aobj<apod<STextState>	>	TextState			= {};
@@ -30,7 +30,7 @@ nmsp llc
         apobj<rtbgra8d32		>	Temp				= {};
         aobj<g8bgra				>	Views				= {};
 
-        err_t			Save					(au0_t & output) const;
+        err_t			Save					(au0_t & output) cnst;
         // Identifier and Text views borrow input bytes; keep them alive for this table's lifetime. Images retain their separate storage.
         err_t			Load					(vcu0_t & input);
 

@@ -18,7 +18,7 @@ nmsp llc
 	GDEFINE_ENUM_VALUE(UI_CLIENT_INFO, ConnectedSince	, 2);
 	GDEFINE_ENUM_VALUE(UI_CLIENT_INFO, Connected		, 3);
 
-	struct SClientUI {
+	stct SClientUI {
 		cid_t		Root				= CID_INVALID;
 		acid			Info				= {};
 		acid			Input				= {};
@@ -27,7 +27,7 @@ nmsp llc
 		string		TextConnectedSince	= {};
 	};
 
-	struct SClient {
+	stct SClient {
 		SSocketClient		SocketClient;
 
 		TPacketQueue		QueueReceived		= {};

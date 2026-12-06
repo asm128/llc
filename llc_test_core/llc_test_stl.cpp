@@ -13,10 +13,10 @@ GDEFINE_ENUM_VALUED(STL_TEST_RESULT, MUTABLE_HEADER			,  3, "The mutable STL loa
 GDEFINE_ENUM_VALUED(STL_TEST_RESULT, MUTABLE_TRIANGLE_COUNT	,  4, "The mutable STL loader returned the wrong triangle count or alias.");
 GDEFINE_ENUM_VALUED(STL_TEST_RESULT, MUTABLE_TRIANGLE_VALUE	,  5, "The mutable STL loader returned different triangle data.");
 GDEFINE_ENUM_VALUED(STL_TEST_RESULT, MUTABLE_TRIANGLE_WRITE	,  6, "The mutable STL triangle view did not update its source storage.");
-GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_RESULT				,  7, "The const STL loader reported the wrong consumed size.");
-GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_HEADER				,  8, "The const STL loader returned the wrong header view.");
-GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_TRIANGLE_COUNT		,  9, "The const STL loader returned the wrong triangle count or alias.");
-GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_TRIANGLE_VALUE		, 10, "The const STL loader returned different triangle data.");
+GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_RESULT				,  7, "The cnst STL loader reported the wrong consumed size.");
+GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_HEADER				,  8, "The cnst STL loader returned the wrong header view.");
+GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_TRIANGLE_COUNT		,  9, "The cnst STL loader returned the wrong triangle count or alias.");
+GDEFINE_ENUM_VALUED(STL_TEST_RESULT, CONST_TRIANGLE_VALUE		, 10, "The cnst STL loader returned different triangle data.");
 GDEFINE_ENUM_VALUED(STL_TEST_RESULT, TRUNCATED_RESULT			, 11, "The STL loader accepted truncated storage.");
 GDEFINE_ENUM_VALUED(STL_TEST_RESULT, TRUNCATED_HEADER			, 12, "A failed STL load modified the header output.");
 GDEFINE_ENUM_VALUED(STL_TEST_RESULT, TRUNCATED_TRIANGLES		, 13, "A failed STL load modified the triangle output.");

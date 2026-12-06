@@ -14,7 +14,7 @@ LLC_USING_VIEW();
 namespace llc
 {
 
-	struct STestError {
+	stct STestError {
 		::llc::s3_t		Value			= {};
 		::llc::vcst_t	EnumName		= {};
 		::llc::vcst_t	ValueName		= {};
@@ -97,7 +97,7 @@ namespace llc
 		}
 		always_printf("%.*s: %u bytes; showing %u%s\n%s", LLC_VIEW_ARGS(label), bytes.size(), count, count < bytes.size() ? " (prefix only)" : "", text);
 	}
-struct STestLogCapture {
+stct STestLogCapture {
 	::llc::s2_t SavedStdOut = -1;
 	::llc::s2_t SavedStdErr = -1;
 	bool Active = false;
@@ -109,13 +109,13 @@ struct STestLogCapture {
 	::llc::err_t close();
 };
 
-struct STestSuiteReport {
+stct STestSuiteReport {
 	::llc::vcst_t Name, Folder;
 	::llc::err_t Status = 0, ReportStatus = 0;
 	::llc::u3_t Microseconds = 0;
 	::llc::u2_t Checks = 0, Failures = 0, Groups = 0;
 };
-struct STestRunReport {
+stct STestRunReport {
 	::llc::string Folder;
 	::llc::aobj<STestSuiteReport> Suites;
 	bool SuccessDetails = false;

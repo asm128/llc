@@ -5,7 +5,7 @@
 
 nmsp llc
 {
-	struct SSocketClient {
+	stct SSocketClient {
 		SConnection			Connection		= {};
 		SSocketConnection	Socket			= {};
 		SIPv4End			AddressConnect	= {};

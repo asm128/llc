@@ -7,7 +7,7 @@ LLC_USING_TYPEINT();
 
 sttc llc::err_t ccsdsPacketHeaders  (llc::au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family, u1_t subfamily, u1_t payloadSize) {
     {
-        const struct CCSDSHeader {
+        cnst stct CCSDSHeader {
             ::llc::u1_t    DataLength      = {};
             ::llc::u1_t    SequenceCount   : 14;
             ::llc::u1_t    SequenceFlags   : 2;
@@ -22,7 +22,7 @@ sttc llc::err_t ccsdsPacketHeaders  (llc::au0_t & output, bool telemetry, CCSDS_
     if(-1 == (int16_t)family)
         return 0;
     {
-        const struct CCSDSSecondaryHeader {
+        cnst stct CCSDSSecondaryHeader {
             ::llc::u1_t    Subfamily       : 7;
             ::llc::u1_t    Family          : 9;
         }           secondary   = {subfamily, family};
@@ -32,9 +32,9 @@ sttc llc::err_t ccsdsPacketHeaders  (llc::au0_t & output, bool telemetry, CCSDS_
     return 0;
 }
 tplt<tpnm _tPayload>
-sttc llc::err_t ccsdsPacket         (llc::au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family, u1_t subfamily, const _tPayload & payload) {
+sttc llc::err_t ccsdsPacket         (llc::au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family, u1_t subfamily, cnst _tPayload & payload) {
     if_fail_fe(::ccsdsPacketHeaders(output,telemetry,apid,family,subfamily,(u1_t)llc::size(payload)));
     return output.append(payload);
 }
 llc::err_t      llc::ccsdsPacket    (au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family, u1_t subfamily, vcu0_c & payload)             { return ::ccsdsPacket(output, telemetry, apid, family, subfamily, payload); }
-llc::err_t      llc::ccsdsPacket    (au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family, u1_t subfamily, const CCSDSPayload & payload) { return ::ccsdsPacket(output, telemetry, apid, family, subfamily, payload); }
+llc::err_t      llc::ccsdsPacket    (au0_t & output, bool telemetry, CCSDS_APID apid, u1_t family, u1_t subfamily, cnst CCSDSPayload & payload) { return ::ccsdsPacket(output, telemetry, apid, family, subfamily, payload); }

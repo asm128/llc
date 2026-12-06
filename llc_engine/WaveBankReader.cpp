@@ -35,11 +35,11 @@ LLC_USING_TYPEINT();
 
 namespace
 {
-	struct handle_closer { void operator()(HANDLE h) noexcept { if (h) CloseHandle(h); } };
+	stct handle_closer { void operator()(HANDLE h) nxpt { if (h) CloseHandle(h); } };
 
 	using ScopedHandle = std::unique_ptr<void, handle_closer>;
 
-	inline HANDLE safe_handle(HANDLE h) noexcept { return (h == INVALID_HANDLE_VALUE) ? nullptr : h; }
+	inline HANDLE safe_handle(HANDLE h) nxpt { return (h == INVALID_HANDLE_VALUE) ? nullptr : h; }
 
 #pragma pack(push, 1)
 
@@ -52,19 +52,19 @@ namespace
 	constexpr size_t MAX_DATA_SEGMENT_SIZE = 0xFFFFFFFF;
 	constexpr size_t MAX_COMPACT_DATA_SEGMENT_SIZE = 0x001FFFFF;
 
-	struct REGION
+	stct REGION
 	{
 		uint32_t    dwOffset;   // Region offset, in bytes.
 		uint32_t    dwLength;   // Region length, in bytes.
 	};
 
-	struct SAMPLEREGION
+	stct SAMPLEREGION
 	{
 		uint32_t    dwStartSample;  // Start sample for the region.
 		uint32_t    dwTotalSamples; // Region length in samples.
 	};
 
-	struct HEADER
+	stct HEADER
 	{
 		sttc constexpr uint32_t SIGNATURE = MAKEFOURCC('W', 'B', 'N', 'D');
 		sttc constexpr uint32_t BE_SIGNATURE = MAKEFOURCC('D', 'N', 'B', 'W');
@@ -99,7 +99,7 @@ namespace
 
 		sttc constexpr size_t ADPCM_BLOCKALIGN_CONVERSION_OFFSET = 22;
 
-		struct
+		stct
 		{
 			uint32_t       wFormatTag : 2;        // Format tag
 			uint32_t       nChannels : 3;        // Channel count (1 - 6)
@@ -110,7 +110,7 @@ namespace
 
 		uint32_t           dwValue;
 
-		WORD	BitsPerSample	()	const noexcept	{
+		WORD	BitsPerSample	()	csnx	{
 			if (wFormatTag == TAG_XMA)
 				return 16; // XMA_OUTPUT_SAMPLE_BITS == 16
 			if (wFormatTag == TAG_WMA)
@@ -121,13 +121,13 @@ namespace
 			return (wBitsPerSample == BITDEPTH_16) ? 16u : 8u;	// wFormatTag must be TAG_PCM (2 bits can only represent 4 different values)
 		}
 
-		DWORD	BlockAlign		()	const noexcept	{
+		DWORD	BlockAlign		()	csnx	{
 			switch (wFormatTag) {
 			case TAG_PCM	: return wBlockAlign;
 			case TAG_XMA	: return (nChannels * 16 / 8); // XMA_OUTPUT_SAMPLE_BITS = 16
 			case TAG_ADPCM	: return (wBlockAlign + ADPCM_BLOCKALIGN_CONVERSION_OFFSET) * nChannels;
 			case TAG_WMA	: {
-				sttc const uint32_t aWMABlockAlign[17] =
+				sttc cnst uint32_t aWMABlockAlign[17] =
 					{ 929
 					, 1487
 					, 1280
@@ -146,7 +146,7 @@ namespace
 					, 5462
 					, 1280
 					};
-				const uint32_t dwBlockAlignIndex = wBlockAlign & 0x1F;
+				cnst uint32_t dwBlockAlignIndex = wBlockAlign & 0x1F;
 				if (dwBlockAlignIndex < 17)
 					return aWMABlockAlign[dwBlockAlignIndex];
 			}
@@ -155,17 +155,17 @@ namespace
 			return 0;
 		}
 
-		DWORD	AvgBytesPerSec() const noexcept {
+		DWORD	AvgBytesPerSec() csnx {
 			switch (wFormatTag) {
 				case TAG_PCM	: return nSamplesPerSec * wBlockAlign;
 				case TAG_XMA	: return nSamplesPerSec * BlockAlign();
 				case TAG_ADPCM	: {
-					const uint32_t blockAlign			= BlockAlign();
-					const uint32_t samplesPerAdpcmBlock	= AdpcmSamplesPerBlock();
+					cnst uint32_t blockAlign			= BlockAlign();
+					cnst uint32_t samplesPerAdpcmBlock	= AdpcmSamplesPerBlock();
 					return blockAlign * nSamplesPerSec / samplesPerAdpcmBlock;
 				}
 				case TAG_WMA	: {
-					sttc const uint32_t aWMAAvgBytesPerSec[7] =
+					sttc cnst uint32_t aWMAAvgBytesPerSec[7] =
 					{	12000
 					,	24000
 					,	4000
@@ -176,7 +176,7 @@ namespace
 					};
 					// bitrate = entry * 8
 
-					const uint32_t dwBytesPerSecIndex = wBlockAlign >> 5;
+					cnst uint32_t dwBytesPerSecIndex = wBlockAlign >> 5;
 					if (dwBytesPerSecIndex < 7)
 						return aWMAAvgBytesPerSec[dwBytesPerSecIndex];
 				}
@@ -186,19 +186,19 @@ namespace
 			return 0;
 		}
 
-		DWORD AdpcmSamplesPerBlock() const noexcept {
-			const uint32_t nBlockAlign = (wBlockAlign + ADPCM_BLOCKALIGN_CONVERSION_OFFSET) * nChannels;
+		DWORD AdpcmSamplesPerBlock() csnx {
+			cnst uint32_t nBlockAlign = (wBlockAlign + ADPCM_BLOCKALIGN_CONVERSION_OFFSET) * nChannels;
 			return nBlockAlign * 2 / uint32_t(nChannels) - 12;
 		}
 
-		void AdpcmFillCoefficientTable(ADPCMWAVEFORMAT *fmt) const noexcept { 
+		void AdpcmFillCoefficientTable(ADPCMWAVEFORMAT *fmt) csnx { 
 			fmt->wNumCoef = 7 /* MSADPCM_NUM_COEFFICIENTS */;// These are fixed since we are always using MS ADPCM
 			sttc ADPCMCOEFSET aCoef[7] = { { 256, 0}, {512, -256}, {0,0}, {192,64}, {240,0}, {460, -208}, {392,-232} };
 			memcpy(&fmt->aCoef, aCoef, sizeof(aCoef));
 		}
 	};
 
-	struct BANKDATA {
+	stct BANKDATA {
 		sttc constexpr size_t BANKNAME_LENGTH = 64;
 
 		sttc constexpr uint32_t TYPE_BUFFER			= 0x00000000;
@@ -221,7 +221,7 @@ namespace
 		FILETIME		BuildTime						= {}; // Build timestamp
 	};
 
-	struct ENTRY {
+	stct ENTRY {
 		sttc constexpr uint32_t FLAGS_READAHEAD		= 0x00000001;	// Enable stream read-ahead
 		sttc constexpr uint32_t FLAGS_LOOPCACHE		= 0x00000002;	// One or more looping sounds use this wave
 		sttc constexpr uint32_t FLAGS_REMOVELOOPTAIL	= 0x00000004;	// Remove data after the end of the loop region
@@ -229,7 +229,7 @@ namespace
 		sttc constexpr uint32_t FLAGS_MASK			= 0x0000000F;
 
 		union {
-			struct {
+			stct {
 				uint32_t		Flags		: 4;	// Entry flags
 				uint32_t		Duration	: 28;	// Duration of the wave, in units of one sample. For instance, a ten second long wave sampled at 48KHz would have a duration of 480,000. // This value is not affected by the number of channels, the number of bits per sample, or the compression format of the wave.
 			};
@@ -241,11 +241,11 @@ namespace
 		SAMPLEREGION	LoopRegion;     // Region within the wave data (in samples) that should loop.
 	};
 
-	struct ENTRYCOMPACT {
+	stct ENTRYCOMPACT {
 		uint32_t		dwOffset : 21;       // Data offset, in multiplies of the bank alignment
 		uint32_t		dwLengthDeviation : 11;       // Data length deviation, in bytes
 
-		void ComputeLocations(DWORD& offset, DWORD& length, uint32_t index, const HEADER& header, const BANKDATA& data, const ENTRYCOMPACT* entries) const noexcept {
+		void ComputeLocations(DWORD& offset, DWORD& length, uint32_t index, cnst HEADER& header, cnst BANKDATA& data, cnst ENTRYCOMPACT* entries) csnx {
 			offset = dwOffset * data.dwAlignment;
 
 			if (index < (data.dwEntryCount - 1))
@@ -254,11 +254,11 @@ namespace
 				length = header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwLength - offset - dwLengthDeviation;
 		}
 
-		sttc uint32_t GetDuration(DWORD length, const BANKDATA& data, const uint32_t* seekTable) noexcept {
+		sttc uint32_t GetDuration(DWORD length, cnst BANKDATA& data, cnst uint32_t* seekTable) nxpt {
 			switch (data.CompactFormat.wFormatTag) {
 				case MINIWAVEFORMAT::TAG_ADPCM: {
 					uint32_t duration = (length / data.CompactFormat.BlockAlign()) * data.CompactFormat.AdpcmSamplesPerBlock();
-					const uint32_t partial = length % data.CompactFormat.BlockAlign();
+					cnst uint32_t partial = length % data.CompactFormat.BlockAlign();
 					if (partial) {
 						if (partial >= (7u * data.CompactFormat.nChannels))
 							duration += (partial * 2 / data.CompactFormat.nChannels - 12);
@@ -267,14 +267,14 @@ namespace
 				}
 				case MINIWAVEFORMAT::TAG_WMA:
 					if (0 == seekTable) {
-						const uint32_t seekCount = *seekTable;
+						cnst uint32_t seekCount = *seekTable;
 						if (seekCount > 0)
 							return seekTable[seekCount] / uint32_t(2 * data.CompactFormat.nChannels);
 					}
 					return 0;
 				case MINIWAVEFORMAT::TAG_XMA:
 					if (seekTable) {
-						const uint32_t seekCount = *seekTable;
+						cnst uint32_t seekCount = *seekTable;
 						if (seekCount > 0)
 							return seekTable[seekCount];
 					}
@@ -287,16 +287,16 @@ namespace
 
 #pragma pack(pop)
 
-	inline const uint32_t* FindSeekTable(uint32_t index, const uint8_t* seekTable, const HEADER& header, const BANKDATA& data) noexcept {
+	inline cnst uint32_t* FindSeekTable(uint32_t index, cnst uint8_t* seekTable, cnst HEADER& header, cnst BANKDATA& data) nxpt {
 		if (!seekTable || index >= data.dwEntryCount)
 			return nullptr;
 
-		const uint32_t seekSize = header.Segments[HEADER::SEGIDX_SEEKTABLES].dwLength;
+		cnst uint32_t seekSize = header.Segments[HEADER::SEGIDX_SEEKTABLES].dwLength;
 
 		if ((index * sizeof(uint32_t)) > seekSize)
 			return nullptr;
 
-		auto table = reinterpret_cast<const uint32_t*>(seekTable);
+		auto table = reinterpret_cast<cnst uint32_t*>(seekTable);
 		uint32_t offset = table[index];
 		if (offset == uint32_t(-1))
 			return nullptr;
@@ -306,7 +306,7 @@ namespace
 		if (offset > seekSize)
 			return nullptr;
 
-		return reinterpret_cast<const uint32_t*>(seekTable + offset);
+		return reinterpret_cast<cnst uint32_t*>(seekTable + offset);
 	}
 }
 
@@ -339,9 +339,9 @@ public:
 
 									~WaveBankReaderImpl	()				{ Close(); }
 									WaveBankReaderImpl	(WaveBankReaderImpl&&)		= default;
-									WaveBankReaderImpl	(WaveBankReaderImpl const&)	= delete;
+									WaveBankReaderImpl	(WaveBankReaderImpl cnst&)	= delete;
 
-									WaveBankReaderImpl	()	noexcept
+									WaveBankReaderImpl	()	nxpt
 		: m_async(INVALID_HANDLE_VALUE)
 		, m_request{}
 		, m_prepared(false)
@@ -350,18 +350,18 @@ public:
 	{}
 
 	WaveBankReaderImpl&				operator=			(WaveBankReaderImpl&&)		= default;
-	WaveBankReaderImpl&				operator=			(WaveBankReaderImpl const&)	= delete;
+	WaveBankReaderImpl&				operator=			(WaveBankReaderImpl cnst&)	= delete;
 
-	HRESULT							Open				(_In_z_ const wchar_t* szFileName)	noexcept(false);
-	void							Close				()									noexcept;
+	HRESULT							Open				(_In_z_ cnst wchar_t* szFileName)	nxpt(false);
+	void							Close				()									nxpt;
 
-	HRESULT							GetFormat			(_In_ uint32_t index, _Out_writes_bytes_(maxsize) WAVEFORMATEX* pFormat, _In_ size_t maxsize)		const noexcept;
-	HRESULT							GetWaveData			(_In_ uint32_t index, _Outptr_ const uint8_t** pData, _Out_ uint32_t& dataSize)						const noexcept;
-	HRESULT							GetSeekTable		(_In_ uint32_t index, _Out_ const uint32_t** pData, _Out_ uint32_t& dataCount, _Out_ uint32_t& tag)	const noexcept;
-	HRESULT							GetMetadata			(_In_ uint32_t index, _Out_ Metadata& metadata)														const noexcept;
+	HRESULT							GetFormat			(_In_ uint32_t index, _Out_writes_bytes_(maxsize) WAVEFORMATEX* pFormat, _In_ size_t maxsize)		csnx;
+	HRESULT							GetWaveData			(_In_ uint32_t index, _Outptr_ cnst uint8_t** pData, _Out_ uint32_t& dataSize)						csnx;
+	HRESULT							GetSeekTable		(_In_ uint32_t index, _Out_ cnst uint32_t** pData, _Out_ uint32_t& dataCount, _Out_ uint32_t& tag)	csnx;
+	HRESULT							GetMetadata			(_In_ uint32_t index, _Out_ Metadata& metadata)														csnx;
 
-	bool							UpdatePrepared		() noexcept;
-	void							Clear				() noexcept {
+	bool							UpdatePrepared		() nxpt;
+	void							Clear				() nxpt {
 		memset(&m_header, 0, sizeof(HEADER));
 		memset(&m_data, 0, sizeof(BANKDATA));
 		m_names.clear();
@@ -375,7 +375,7 @@ public:
 
 
 _Use_decl_annotations_
-HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noexcept(false) {
+HRESULT WaveBankReader::WaveBankReaderImpl::Open(cnst wchar_t* szFileName) nxpt(false) {
 	Close();
 	Clear();
 
@@ -411,7 +411,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 
 	bool wait = false;
 	if (!ReadFile(hFile.get(), &m_header, sizeof(m_header), nullptr, &request)) {
-		const DWORD error = GetLastError();
+		cnst DWORD error = GetLastError();
 		if (error != ERROR_IO_PENDING)
 			return HRESULT_FROM_WIN32(error);
 		wait = true;
@@ -434,7 +434,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 
 	if_true_ve(E_FAIL, m_header.dwSignature != HEADER::SIGNATURE && m_header.dwSignature != HEADER::BE_SIGNATURE);
 
-	const bool be = (m_header.dwSignature == HEADER::BE_SIGNATURE);
+	cnst bool be = (m_header.dwSignature == HEADER::BE_SIGNATURE);
 	if (be) {
 		return E_FAIL;
 	}
@@ -448,7 +448,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 
 	wait = false;
 	if (!ReadFile(hFile.get(), &m_data, sizeof(m_data), nullptr, &request)) {
-		const DWORD error = GetLastError();
+		cnst DWORD error = GetLastError();
 		if (error != ERROR_IO_PENDING)
 			return HRESULT_FROM_WIN32(error);
 		wait = true;
@@ -487,11 +487,11 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 		if_true_ve(E_FAIL, m_data.dwEntryMetaDataElementSize != sizeof(ENTRY));
 	}
 
-	const DWORD metadataBytes = m_header.Segments[HEADER::SEGIDX_ENTRYMETADATA].dwLength;
+	cnst DWORD metadataBytes = m_header.Segments[HEADER::SEGIDX_ENTRYMETADATA].dwLength;
 	if_true_ve(E_FAIL, metadataBytes != (m_data.dwEntryCount * m_data.dwEntryMetaDataElementSize));
 
 	// Load names
-	const DWORD namesBytes = m_header.Segments[HEADER::SEGIDX_ENTRYNAMES].dwLength;
+	cnst DWORD namesBytes = m_header.Segments[HEADER::SEGIDX_ENTRYNAMES].dwLength;
 	if (namesBytes > 0) {
 		if (namesBytes >= (m_data.dwEntryNameElementSize * m_data.dwEntryCount))
 		{
@@ -506,7 +506,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 			wait = false;
 			if (!ReadFile(hFile.get(), temp.get(), namesBytes, nullptr, &request))
 			{
-				const DWORD error = GetLastError();
+				cnst DWORD error = GetLastError();
 				if (error != ERROR_IO_PENDING)
 					return HRESULT_FROM_WIN32(error);
 				wait = true;
@@ -526,7 +526,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 			if_true_ve(HRESULT_FROM_WIN32(GetLastError()), !result || (namesBytes != bytes));
 				
 			for (uint32_t j = 0; j < m_data.dwEntryCount; ++j) {
-				const DWORD n = m_data.dwEntryNameElementSize * j;
+				cnst DWORD n = m_data.dwEntryNameElementSize * j;
 
 				sc_t name[64] = {};
 				strncpy_s(name, &temp[n], sizeof(name));
@@ -552,7 +552,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 	wait = false;
 	if (!ReadFile(hFile.get(), m_entries.get(), metadataBytes, nullptr, &request))
 	{
-		const DWORD error = GetLastError();
+		cnst DWORD error = GetLastError();
 		if (error != ERROR_IO_PENDING)
 			return HRESULT_FROM_WIN32(error);
 		wait = true;
@@ -575,7 +575,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 	}
 
 	// Load seek tables (XMA2 / xWMA)
-	const DWORD seekLen = m_header.Segments[HEADER::SEGIDX_SEEKTABLES].dwLength;
+	cnst DWORD seekLen = m_header.Segments[HEADER::SEGIDX_SEEKTABLES].dwLength;
 	if (seekLen > 0)
 	{
 		m_seekData.reset(new (std::nothrow) uint8_t[seekLen]);
@@ -589,7 +589,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 		wait = false;
 		if (!ReadFile(hFile.get(), m_seekData.get(), seekLen, nullptr, &request))
 		{
-			const DWORD error = GetLastError();
+			cnst DWORD error = GetLastError();
 			if (error != ERROR_IO_PENDING)
 				return HRESULT_FROM_WIN32(error);
 			wait = true;
@@ -621,7 +621,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 		}
 	}
 
-	const DWORD waveLen = m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwLength;
+	cnst DWORD waveLen = m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwLength;
 	if (!waveLen)
 	{
 		return HRESULT_FROM_WIN32(ERROR_NO_DATA);
@@ -677,7 +677,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 
 		if (!ReadFile(hFile.get(), dest, waveLen, nullptr, &m_request))
 		{
-			const DWORD error = GetLastError();
+			cnst DWORD error = GetLastError();
 			if (error != ERROR_IO_PENDING)
 				return HRESULT_FROM_WIN32(error);
 		}
@@ -694,7 +694,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::Open(const wchar_t* szFileName) noex
 }
 
 
-void WaveBankReader::WaveBankReaderImpl::Close() noexcept
+void WaveBankReader::WaveBankReaderImpl::Close() nxpt
 {
 	if (m_async != INVALID_HANDLE_VALUE)
 	{
@@ -718,7 +718,7 @@ void WaveBankReader::WaveBankReaderImpl::Close() noexcept
 
 
 _Use_decl_annotations_
-HRESULT WaveBankReader::WaveBankReaderImpl::GetFormat(uint32_t index, WAVEFORMATEX* pFormat, size_t maxsize) const noexcept
+HRESULT WaveBankReader::WaveBankReaderImpl::GetFormat(uint32_t index, WAVEFORMATEX* pFormat, size_t maxsize) csnx
 {
 	if (!pFormat || !maxsize)
 		return E_INVALIDARG;
@@ -728,7 +728,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetFormat(uint32_t index, WAVEFORMAT
 		return E_FAIL;
 	}
 
-	auto& miniFmt = (m_data.dwFlags & BANKDATA::FLAGS_COMPACT) ? m_data.CompactFormat : (reinterpret_cast<const ENTRY*>(m_entries.get())[index].Format);
+	auto& miniFmt = (m_data.dwFlags & BANKDATA::FLAGS_COMPACT) ? m_data.CompactFormat : (reinterpret_cast<cnst ENTRY*>(m_entries.get())[index].Format);
 
 	switch (miniFmt.wFormatTag)
 	{
@@ -783,7 +783,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetFormat(uint32_t index, WAVEFORMAT
 
 
 _Use_decl_annotations_
-HRESULT WaveBankReader::WaveBankReaderImpl::GetWaveData(uint32_t index, const uint8_t** pData, uint32_t& dataSize) const noexcept
+HRESULT WaveBankReader::WaveBankReaderImpl::GetWaveData(uint32_t index, cnst uint8_t** pData, uint32_t& dataSize) csnx
 {
 	if (!pData)
 		return E_INVALIDARG;
@@ -793,7 +793,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetWaveData(uint32_t index, const ui
 		return E_FAIL;
 	}
 
-	const uint8_t* waveData = m_waveData.get();
+	cnst uint8_t* waveData = m_waveData.get();
 
 	if (!waveData)
 		return E_FAIL;
@@ -810,10 +810,10 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetWaveData(uint32_t index, const ui
 
 	if (m_data.dwFlags & BANKDATA::FLAGS_COMPACT)
 	{
-		auto& entry = reinterpret_cast<const ENTRYCOMPACT*>(m_entries.get())[index];
+		auto& entry = reinterpret_cast<cnst ENTRYCOMPACT*>(m_entries.get())[index];
 
 		DWORD dwOffset, dwLength;
-		entry.ComputeLocations(dwOffset, dwLength, index, m_header, m_data, reinterpret_cast<const ENTRYCOMPACT*>(m_entries.get()));
+		entry.ComputeLocations(dwOffset, dwLength, index, m_header, m_data, reinterpret_cast<cnst ENTRYCOMPACT*>(m_entries.get()));
 
 		if ((u3_t(dwOffset) + u3_t(dwLength)) > u3_t(m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwLength))
 		{
@@ -825,7 +825,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetWaveData(uint32_t index, const ui
 	}
 	else
 	{
-		auto& entry = reinterpret_cast<const ENTRY*>(m_entries.get())[index];
+		auto& entry = reinterpret_cast<cnst ENTRY*>(m_entries.get())[index];
 
 		if ((u3_t(entry.PlayRegion.dwOffset) + u3_t(entry.PlayRegion.dwLength)) > u3_t(m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwLength))
 		{
@@ -841,7 +841,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetWaveData(uint32_t index, const ui
 
 
 _Use_decl_annotations_
-HRESULT WaveBankReader::WaveBankReaderImpl::GetSeekTable(uint32_t index, const uint32_t** pData, uint32_t& dataCount, uint32_t& tag) const noexcept
+HRESULT WaveBankReader::WaveBankReaderImpl::GetSeekTable(uint32_t index, cnst uint32_t** pData, uint32_t& dataCount, uint32_t& tag) csnx
 {
 	if (!pData)
 		return E_INVALIDARG;
@@ -858,7 +858,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetSeekTable(uint32_t index, const u
 	if (!m_seekData)
 		return S_OK;
 
-	auto& miniFmt = (m_data.dwFlags & BANKDATA::FLAGS_COMPACT) ? m_data.CompactFormat : (reinterpret_cast<const ENTRY*>(m_entries.get())[index].Format);
+	auto& miniFmt = (m_data.dwFlags & BANKDATA::FLAGS_COMPACT) ? m_data.CompactFormat : (reinterpret_cast<cnst ENTRY*>(m_entries.get())[index].Format);
 
 	switch (miniFmt.wFormatTag)
 	{
@@ -886,7 +886,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetSeekTable(uint32_t index, const u
 
 
 _Use_decl_annotations_
-HRESULT WaveBankReader::WaveBankReaderImpl::GetMetadata(uint32_t index, Metadata& metadata) const noexcept
+HRESULT WaveBankReader::WaveBankReaderImpl::GetMetadata(uint32_t index, Metadata& metadata) csnx
 {
 	if (index >= m_data.dwEntryCount || !m_entries)
 	{
@@ -895,10 +895,10 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetMetadata(uint32_t index, Metadata
 
 	if (m_data.dwFlags & BANKDATA::FLAGS_COMPACT)
 	{
-		auto& entry = reinterpret_cast<const ENTRYCOMPACT*>(m_entries.get())[index];
+		auto& entry = reinterpret_cast<cnst ENTRYCOMPACT*>(m_entries.get())[index];
 
 		DWORD dwOffset, dwLength;
-		entry.ComputeLocations(dwOffset, dwLength, index, m_header, m_data, reinterpret_cast<const ENTRYCOMPACT*>(m_entries.get()));
+		entry.ComputeLocations(dwOffset, dwLength, index, m_header, m_data, reinterpret_cast<cnst ENTRYCOMPACT*>(m_entries.get()));
 
 		auto seekTable = FindSeekTable(index, m_seekData.get(), m_header, m_data);
 		metadata.Duration = entry.GetDuration(dwLength, m_data, seekTable);
@@ -908,7 +908,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetMetadata(uint32_t index, Metadata
 	}
 	else
 	{
-		auto& entry = reinterpret_cast<const ENTRY*>(m_entries.get())[index];
+		auto& entry = reinterpret_cast<cnst ENTRY*>(m_entries.get())[index];
 
 		metadata.Duration = entry.Duration;
 		metadata.LoopStart = entry.LoopRegion.dwStartSample;
@@ -919,7 +919,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetMetadata(uint32_t index, Metadata
 
 	if (m_data.dwFlags & BANKDATA::TYPE_STREAMING)
 	{
-		const u3_t offset = u3_t(metadata.OffsetBytes) + u3_t(m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwOffset);
+		cnst u3_t offset = u3_t(metadata.OffsetBytes) + u3_t(m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwOffset);
 		if (offset > UINT32_MAX)
 			return HRESULT_FROM_WIN32(ERROR_ARITHMETIC_OVERFLOW);
 
@@ -930,7 +930,7 @@ HRESULT WaveBankReader::WaveBankReaderImpl::GetMetadata(uint32_t index, Metadata
 }
 
 
-bool WaveBankReader::WaveBankReaderImpl::UpdatePrepared() noexcept
+bool WaveBankReader::WaveBankReaderImpl::UpdatePrepared() nxpt
 {
 	if (m_prepared)
 		return true;
@@ -943,9 +943,9 @@ bool WaveBankReader::WaveBankReaderImpl::UpdatePrepared() noexcept
 
 	#if (_WIN32_WINNT >= _WIN32_WINNT_WIN8)
 		DWORD bytes;
-		const BOOL result = GetOverlappedResultEx(m_async, &m_request, &bytes, 0, FALSE);
+		cnst BOOL result = GetOverlappedResultEx(m_async, &m_request, &bytes, 0, FALSE);
 	#else
-		const bool result = HasOverlappedIoCompleted(&m_request);
+		cnst bool result = HasOverlappedIoCompleted(&m_request);
 	#endif
 		if (result)
 		{
@@ -961,28 +961,28 @@ bool WaveBankReader::WaveBankReaderImpl::UpdatePrepared() noexcept
 
 
 //--------------------------------------------------------------------------------------
-WaveBankReader::WaveBankReader() noexcept(false) : pImpl(std::make_unique<WaveBankReaderImpl>()) { }
-bool WaveBankReader::HasNames() const noexcept { return !pImpl->m_names.empty(); }
-bool WaveBankReader::IsStreamingBank() const noexcept { return (pImpl->m_data.dwFlags  & BANKDATA::TYPE_STREAMING) != 0; }
-const sc_t* WaveBankReader::BankName() const noexcept { return pImpl->m_data.szBankName; }
-uint32_t WaveBankReader::Count() const noexcept { return pImpl->m_data.dwEntryCount; }
-uint32_t WaveBankReader::BankAudioSize() const noexcept { return pImpl->m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwLength; }
+WaveBankReader::WaveBankReader() nxpt(false) : pImpl(std::make_unique<WaveBankReaderImpl>()) { }
+bool WaveBankReader::HasNames() csnx { return !pImpl->m_names.empty(); }
+bool WaveBankReader::IsStreamingBank() csnx { return (pImpl->m_data.dwFlags  & BANKDATA::TYPE_STREAMING) != 0; }
+cnst sc_t* WaveBankReader::BankName() csnx { return pImpl->m_data.szBankName; }
+uint32_t WaveBankReader::Count() csnx { return pImpl->m_data.dwEntryCount; }
+uint32_t WaveBankReader::BankAudioSize() csnx { return pImpl->m_header.Segments[HEADER::SEGIDX_ENTRYWAVEDATA].dwLength; }
 _Use_decl_annotations_
-HRESULT WaveBankReader::GetFormat(uint32_t index, WAVEFORMATEX* pFormat, size_t maxsize) const noexcept { return pImpl->GetFormat(index, pFormat, maxsize); }
+HRESULT WaveBankReader::GetFormat(uint32_t index, WAVEFORMATEX* pFormat, size_t maxsize) csnx { return pImpl->GetFormat(index, pFormat, maxsize); }
 _Use_decl_annotations_
-HRESULT WaveBankReader::GetWaveData(uint32_t index, const uint8_t** pData, uint32_t& dataSize) const noexcept { return pImpl->GetWaveData(index, pData, dataSize); }
+HRESULT WaveBankReader::GetWaveData(uint32_t index, cnst uint8_t** pData, uint32_t& dataSize) csnx { return pImpl->GetWaveData(index, pData, dataSize); }
 _Use_decl_annotations_
-HRESULT WaveBankReader::GetSeekTable(uint32_t index, const uint32_t** pData, uint32_t& dataCount, uint32_t& tag) const noexcept { return pImpl->GetSeekTable(index, pData, dataCount, tag); }
+HRESULT WaveBankReader::GetSeekTable(uint32_t index, cnst uint32_t** pData, uint32_t& dataCount, uint32_t& tag) csnx { return pImpl->GetSeekTable(index, pData, dataCount, tag); }
 _Use_decl_annotations_
-HRESULT WaveBankReader::GetMetadata(uint32_t index, Metadata& metadata) const noexcept { return pImpl->GetMetadata(index, metadata); }
-HANDLE WaveBankReader::GetAsyncHandle() const noexcept { return (pImpl->m_data.dwFlags & BANKDATA::TYPE_STREAMING) ? pImpl->m_async : INVALID_HANDLE_VALUE; }
-uint32_t WaveBankReader::GetWaveAlignment() const noexcept { return pImpl->m_data.dwAlignment; }
+HRESULT WaveBankReader::GetMetadata(uint32_t index, Metadata& metadata) csnx { return pImpl->GetMetadata(index, metadata); }
+HANDLE WaveBankReader::GetAsyncHandle() csnx { return (pImpl->m_data.dwFlags & BANKDATA::TYPE_STREAMING) ? pImpl->m_async : INVALID_HANDLE_VALUE; }
+uint32_t WaveBankReader::GetWaveAlignment() csnx { return pImpl->m_data.dwAlignment; }
 
 _Use_decl_annotations_
-HRESULT WaveBankReader::Open(const wchar_t* szFileName) noexcept { return pImpl->Open(szFileName); }
+HRESULT WaveBankReader::Open(cnst wchar_t* szFileName) nxpt { return pImpl->Open(szFileName); }
 
 _Use_decl_annotations_
-uint32_t WaveBankReader::Find(const sc_t* name) const {
+uint32_t WaveBankReader::Find(cnst sc_t* name) cnst {
 	auto it = pImpl->m_names.find(name);
 	if (it != pImpl->m_names.cend())
 		return it->second;
@@ -991,7 +991,7 @@ uint32_t WaveBankReader::Find(const sc_t* name) const {
 }
 
 
-bool WaveBankReader::IsPrepared() noexcept{
+bool WaveBankReader::IsPrepared() nxpt{
 	if (pImpl->m_prepared)
 		return true;
 
@@ -999,7 +999,7 @@ bool WaveBankReader::IsPrepared() noexcept{
 }
 
 
-void WaveBankReader::WaitOnPrepare() noexcept {
+void WaveBankReader::WaitOnPrepare() nxpt {
 	if (pImpl->m_prepared)
 		return;
 

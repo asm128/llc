@@ -126,7 +126,7 @@ sttc	::llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
 					while(0 < socketsReady && FD_ISSET(clientSocket.Socket, &sockets)) {
 #endif
 						sockaddr_in									sa_client							= {};						// Information about the client
-						socklen_t								sa_length							= sizeof(sockaddr_in);	// Length of client struct
+						socklen_t								sa_length							= sizeof(sockaddr_in);	// Length of client stct
 						::llc::SCommand							command								= {};						// Where to store received data
 						int											bytes_received						= 0;
 						if (::llc::failed(bytes_received = ::recvfrom(clientSocket.Socket, (sc_t*)&command, (int)sizeof(::llc::SCommand), MSG_PEEK, (sockaddr*)&sa_client, &sa_length))) {
@@ -237,7 +237,7 @@ sttc	::llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::l
 }
 
 sttc	::llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst sockaddr_in & server)		{
-	socklen_t				client_length			= sizeof(sockaddr_in);		// Length of client struct
+	socklen_t				client_length			= sizeof(sockaddr_in);		// Length of client stct
 	::llc::SCommand			command					= {};	// Where to store received data
 	int							bytes_received			= 0;
 	sockaddr_in					sa_client				= {};	// Information about the client
@@ -344,7 +344,7 @@ llc::err_t   llc::serverStop			(::llc::SSocketServer& serverInstance)		{
 		return 0;
 	}
 	sockaddr_in					sa_srv					= {};							// Information about the client
-	int							sa_length				= (int)sizeof(sockaddr_in);		// Length of client struct
+	int							sa_length				= (int)sizeof(sockaddr_in);		// Length of client stct
 	::llc::SCommand			command					= {::llc::ENDPOINT_COMMAND_DISCONNECT, ::llc::ENDPOINT_COMMAND_TYPE_REQUEST, };							// Where to store received data
 	::llc::tcpipAddressToSockaddr(serverInstance.Address, sa_srv);
 	u2_t					attempt					= 0;

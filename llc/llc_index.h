@@ -13,7 +13,7 @@ nmsp llc
 		, "un", "con", "del", "por", "que", "es", "en", "de", "la", "el", "para", "los", "las"
 		};
 
-	struct SWordIndices {
+	stct SWordIndices {
 		string	Text				= {};
 		au2_t	Indices				= {};
 	};
@@ -22,7 +22,7 @@ nmsp llc
 	err_t	wordDictAppend		(aobj<SWordIndices> & wordSet, u2_t iItem, view<cnst string> itemWords);
 	err_t	wordDictResolve		(view<cnst SWordIndices> wordSet, vcst_t input, u2_t itemCount, au2_t & itemIndices, view<vcst_c> exceptions = INDEX_EXCLUSION_DEFAULTS);
 
-	struct SWordDictData {
+	stct SWordDictData {
 		aobj<vcst_t>	ItemViews			= {};
 		aobj<string>	ItemWords			= {};
 	};

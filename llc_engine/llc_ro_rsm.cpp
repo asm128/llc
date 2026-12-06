@@ -4,7 +4,7 @@
 
 using namespace ropp;
 
-int32_t ropp::BuildMeshGeometryFromRSM( const RSM_FILE_DATA* in_RSMData, uint32_t* inout_nVertexCount, 
+int32_t ropp::BuildMeshGeometryFromRSM( cnst RSM_FILE_DATA* in_RSMData, uint32_t* inout_nVertexCount, 
 										Vector3* out_pVertices, Vector2* out_pTexCoord, 
 										Vector3* out_pNormals, uint32_t* inout_nIndexCount, 
 										bool* b32BitIndices, void* out_pIndices, 
@@ -38,8 +38,8 @@ int32_t ropp::BuildMeshGeometryFromRSM( const RSM_FILE_DATA* in_RSMData, uint32_
 
 	uint32_t nTriangleCount=0, nIndexCount=0, nVertexCount=0, nAttributeCount=0, nFinalNodeCount=0;
 	uint32_t nAttrID, nVertexStart=0, nAttrVertexCount=0, nFaceStart=0, nFaceCount=0; // <- all these are for counting attributes
-	const RSM_NODE_DATA_1_5* pNode;
-	const RSM_TRIANGLE_DATA_1_5* pTriangle;
+	cnst RSM_NODE_DATA_1_5* pNode;
+	cnst RSM_TRIANGLE_DATA_1_5* pTriangle;
 
 	MESH_NODE_DATA* out_CurrentNode;
 	Vector3 * out_Vert0, * out_Vert1, * out_Vert2;

@@ -17,9 +17,9 @@ namespace llc
 		imgu0_t	Characters	= {};
 		imgu1_t	Colors		= {};
 
-		inxp	n2u2_c&	metrics	() cnst nxpt	{ rtrn Characters.metrics(); }
-		inxp	u2_c&		size	() cnst nxpt	{ rtrn Characters.size(); }
-		inxp	bool		valid	() cnst nxpt {
+		inxp	n2u2_c&	metrics	() csnx	{ rtrn Characters.metrics(); }
+		inxp	u2_c&		size	() csnx	{ rtrn Characters.size(); }
+		inxp	bool		valid	() csnx {
 			n2u2_c& characterMetrics = Characters.metrics();
 			n2u2_c& colorMetrics = Colors.metrics();
 			u3_c characterArea = u3_t(characterMetrics.x) * characterMetrics.y;

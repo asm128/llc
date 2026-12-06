@@ -7,7 +7,7 @@ namespace llc
 {
 #pragma pack(push, 1)
 	tplt<tpnm _tVertex>
-	struct tri { 
+	stct tri { 
 		_tVertex	A, B, C; 
 
 		cxpr		tri()															nxpt	= default;

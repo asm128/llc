@@ -6,7 +6,7 @@
 namespace llc
 {
 	tplt<tpnm _tElement>
-	struct view_stream : public view<_tElement> {
+	stct view_stream : public view<_tElement> {
 		static_assert(szof(_tElement) == 1);
 
 		u2_t									CursorPosition						= 0;
@@ -15,7 +15,7 @@ namespace llc
 		using									view<_tElement>::size;
 		using									view<_tElement>::view;
 
-		constexpr	u2_t				remaining							() const nxpt	{ rtrn CursorPosition <= size() ? size() - CursorPosition : 0; }
+		constexpr	u2_t				remaining							() csnx	{ rtrn CursorPosition <= size() ? size() - CursorPosition : 0; }
 
 		tplt<tpnm _tPOD>
 		err_t								read_pod							(view<_tPOD> output) {

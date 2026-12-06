@@ -35,7 +35,7 @@ nmsp llc
 		}
 		return 0;
 	}
-	struct auto_socket_close : public auto_handler<SOCKET, INVALID_SOCKET>					{
+	stct auto_socket_close : public auto_handler<SOCKET, INVALID_SOCKET>					{
 		usng		TWrapper						::auto_handler;
 		inln										~auto_socket_close					()	nxpt	{ close(); }
 		inln		void							close								()	nxpt	{ safe_closesocket(Handle); }

@@ -10,7 +10,7 @@ namespace llc
 {
 	typedef	::llc::lmpod<::llc::vcst_t, ::llc::SCelestialBody>	SCelestialBodyMap;
 
-	struct SPlanetarySystem {
+	stct SPlanetarySystem {
 		::llc::SCelestialBodyMap			Body;
 		::llc::apod<::llc::CELESTIAL_BODY>	Type;
 		::llc::as2_t						Parent;
@@ -20,7 +20,7 @@ namespace llc
 		::llc::aobj<::llc::vcst_t>			ImageCloudAlpha;
 		::llc::aobj<::llc::vcst_t>			Shader;
 
-		::llc::err_t				Save			(::llc::au0_t & output)	const	{ 
+		::llc::err_t				Save			(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(Body.Save(output));
 			if_fail_fe(llc::saveView(output, Type));
 			if_fail_fe(llc::saveView(output, Parent));
@@ -55,7 +55,7 @@ namespace llc
 		}
 	};
 
-	::llc::err_t			planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, const ::llc::SJSONReader & jsonData);
+	::llc::err_t			planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, cnst ::llc::SJSONReader & jsonData);
 	::llc::err_t			planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, ::llc::vcst_t jsonFilePath);
 } // namespace
 

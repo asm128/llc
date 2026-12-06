@@ -11,7 +11,7 @@ namespace llc
 	stxp	vcst_c			strNull					= "null";
 	stxp	vcst_c			strBool		[2]			= {"false", "true"};
 	stxp	vcst_c			strZero					= "0";
-	struct SEvaluationStepResult {
+	stct SEvaluationStepResult {
 		u2_t					IndexRootJSONNode		;
 		s2_t					IndexJSONResult			;
 		u3_t					LastValue				;
@@ -28,7 +28,7 @@ namespace llc
 		}
 	};
 
-	struct SJSONExpressionSolver {
+	stct SJSONExpressionSolver {
 		aobj<SEvaluationStepResult>	Results;
 	};
 

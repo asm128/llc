@@ -12,12 +12,12 @@ namespace llc
 		double					LastFrame			;
 		double					LastFrameHalfSquared;
 		// Helper
-		double					UpdateFromTime		(double secondsToAdd)			noexcept	{
+		double					UpdateFromTime		(double secondsToAdd)			nxpt	{
 			Total					+= LastFrame = secondsToAdd;
 			LastFrameHalfSquared	=  secondsToAdd * secondsToAdd * 0.5;
 			return LastFrame;
 		}
-		inline	double			UpdateFromTimeUs	(u3_t microsecondsToAdd)	noexcept	{
+		inline	double			UpdateFromTimeUs	(u3_t microsecondsToAdd)	nxpt	{
 			return UpdateFromTime(microsecondsToAdd * .000001);
 		}
 	};
@@ -26,7 +26,7 @@ namespace llc
 		u3_t				Total				;
 		u3_t				LastFrame			;
 		// Helper
-		inline	void			UpdateFromTime		(u3_t microsecondsToAdd)	noexcept	{ Total += LastFrame = microsecondsToAdd; }
+		inline	void			UpdateFromTime		(u3_t microsecondsToAdd)	nxpt	{ Total += LastFrame = microsecondsToAdd; }
 	};
 
 	stct SFrameMeter {

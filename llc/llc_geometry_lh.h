@@ -11,23 +11,23 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tplt<tpnm _tAxis, tpnm _tColor> struct SLightPoint2 { ::llc::n2f2_t Position; _tColor Color; };
-	tplt<tpnm _tAxis, tpnm _tColor> struct SLightPoint3 { ::llc::n3f2_t Position; _tColor Color; };
+	tplt<tpnm _tAxis, tpnm _tColor> stct SLightPoint2 { ::llc::n2f2_t Position; _tColor Color; };
+	tplt<tpnm _tAxis, tpnm _tColor> stct SLightPoint3 { ::llc::n3f2_t Position; _tColor Color; };
 
-	struct SImageTag {
+	stct SImageTag {
 		 COLOR_TYPE	ColorType;
 		 int32_t	Index;
 		 int32_t	Palette;
 	};
 #pragma pack(pop)
 
-	struct SGeometryQuads {
+	stct SGeometryQuads {
 		::llc::apod<::llc::tri3f2_t>	Triangles;
 		::llc::apod<::llc::n3f2_t>	Normals;
 		::llc::apod<::llc::tri2f2_t>	TextureCoords;
 	};
 
-	struct SGeometryTriangles {
+	stct SGeometryTriangles {
 		::llc::apod<::llc::tri3f2_t>	Triangles;
 		::llc::apod<::llc::tri3f2_t>	Normals;
 		::llc::apod<::llc::tri2f2_t>	TextureCoords;
@@ -63,7 +63,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(BUFFER_TYPE, POLYGON		, 1);
 #pragma pack(push, 1)
 
-	struct SGeometryGroupModes {
+	stct SGeometryGroupModes {
 		PRIMITIVE_TYPE						PrimitiveType	;
 		INDEX_MODE							IndexMode		;
 
@@ -73,7 +73,7 @@ namespace llc
 		::llc::u1_t							SkipDiffuse		: 1;
 	};
 
-	struct SGeometryGroup {
+	stct SGeometryGroup {
 		::llc::u2_t							Geometry		= (::llc::u2_t)-1;
 		::llc::u2_t							Image			= (::llc::u2_t)-1;
 		::llc::u2_t							Material		= (::llc::u2_t)-1;
@@ -82,7 +82,7 @@ namespace llc
 	};
 #pragma pack(pop)
 
-	struct SModelNode {
+	stct SModelNode {
 		::llc::as2_t						VertexBuffers	= {};
 		::llc::as2_t						Images			= {};
 		int32_t								IndexBuffer		= -1;
@@ -91,14 +91,14 @@ namespace llc
 		::llc::rangeu1_t					RangeVertex		= {};
 	};
 
-	struct SModelQuads {
+	stct SModelQuads {
 		::llc::apod<::llc::tri3f2_t>			Triangles;
 		::llc::apod<::llc::n3f2_t>			Normals;
 		::llc::apod<::llc::tri2f2_t>			TextureCoords;
 		::llc::apod<::llc::SGeometryGroup>	GeometryGroups;
 	};
 
-	struct SModelTriangles {
+	stct SModelTriangles {
 		::llc::apod<::llc::tri3f2_t>			Triangles;
 		::llc::apod<::llc::tri3f2_t>			Normals;
 		::llc::apod<::llc::tri2f2_t>			TextureCoords;
@@ -106,7 +106,7 @@ namespace llc
 	};
 
 #pragma pack(push, 1)
-	struct STile {
+	stct STile {
 		float			Height	[4]	= {};
 		int16_t			Top			= -1;
 		int16_t			Front		= -1;
@@ -115,7 +115,7 @@ namespace llc
 	};
 
 	tplt<tpnm _tIndex>
-	struct STileIndices {
+	stct STileIndices {
 		_tIndex			Top		[4]	= {};
 		_tIndex			Front	[4]	= {};
 		_tIndex			Right	[4]	= {};
@@ -137,21 +137,21 @@ namespace llc
 	::llc::err_t	geometryBuildFigure1	(::llc::SGeometryQuads & geometry, ::llc::u2_t stacks, ::llc::u2_t slices, float radius, ::llc::n3f2_c & gridCenter);
 
 	::llc::err_t	geometryBuildSphere		(::llc::SGeometryTriangles & geometry, ::llc::u2_t stacks, ::llc::u2_t slices, float radius, ::llc::n3f2_c & gridCenter);
-	::llc::err_t	geometryBuildCube		(::llc::SGeometryQuads & geometry, const ::llc::n3f2_t & scale, const ::llc::n3f2_t & translation);
+	::llc::err_t	geometryBuildCube		(::llc::SGeometryQuads & geometry, cnst ::llc::n3f2_t & scale, cnst ::llc::n3f2_t & translation);
 
 	::llc::err_t	geometryBuildTileListFromImage	(::llc::gc8bgra image, ::llc::apod<STile> & out_tiles, ::llc::u2_t imagePitch = 0);
-	::llc::err_t	geometryBuildGridFromTileList	(::llc::SGeometryQuads & geometry, ::llc::grid<const ::llc::STile> image, ::llc::n2f2_t gridCenter, const ::llc::n3f2_t & scale);
+	::llc::err_t	geometryBuildGridFromTileList	(::llc::SGeometryQuads & geometry, ::llc::grid<cnst ::llc::STile> image, ::llc::n2f2_t gridCenter, cnst ::llc::n3f2_t & scale);
 
 #endif
 
 #pragma pack(push, 1)
-	struct SRenderMaterialPaletted {
+	stct SRenderMaterialPaletted {
 		::llc::rgbaf	Diffuse		;
 		::llc::u1_t		Color		;
 		::llc::u1_t		Palette		;
 	};
 
-	struct SAABBGeometry {
+	stct SAABBGeometry {
 		::llc::n3f2_t	Vertices	[8]			= {};
 	};
 #pragma pack(pop)

@@ -31,7 +31,7 @@ namespace llc
 	nsix	char		digit_ascii				(char remainder)								nxpt	{ return remainder + ((remainder < 10) ? '0' : (remainder < 10 + ASCII_ALPHABET_LENGTH) ? 'A' - 10 : 'a' - 10 - ASCII_ALPHABET_LENGTH); }
 	nsix	char		digit_ascii				(u3_t value, u0_t base)					nxpt	{ return digit_ascii(char(value % base)); }
 	tplt<u0_t exp, tpnm TValue>
-	nsix	char		digit					(const TValue value, const TValue base = 10)	nxpt	{ return ::llc::digit_ascii(value / ::llc::cpow<exp>(base), (u0_t)base); }
+	nsix	char		digit					(cnst TValue value, cnst TValue base = 10)	nxpt	{ return ::llc::digit_ascii(value / ::llc::cpow<exp>(base), (u0_t)base); }
 } // namespace
 
 #endif // LLC_CPOW_H

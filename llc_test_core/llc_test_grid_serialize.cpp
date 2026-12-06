@@ -49,10 +49,10 @@ sttc ::llc::err_t testLegacyGrid(::llc::ATestError & errors) {
 
 	::llc::grid<cnst T> constGrid;
 	::llc::err_t constResult;
-	LLC_TEST_REQUIREF(errors, GRID_SERIALIZE_TEST_RESULT_GRID_CONST_RESULT, (constResult = ::llc::gridPascal(constGrid, serialized)) != (::llc::err_t)expectedSize, "%u-bit const grid result:%i, expected:%u.", bcof(T), constResult, expectedSize);
-	LLC_TEST_REQUIREF(errors, GRID_SERIALIZE_TEST_RESULT_GRID_CONST_ALIAS, constGrid.metrics() != source.metrics() || constGrid.begin() != reinterpret_cast<cnst T*>(&serialized[szof(source.metrics())]), "%u-bit const grid dimensions or alias differ.", bcof(T));
+	LLC_TEST_REQUIREF(errors, GRID_SERIALIZE_TEST_RESULT_GRID_CONST_RESULT, (constResult = ::llc::gridPascal(constGrid, serialized)) != (::llc::err_t)expectedSize, "%u-bit cnst grid result:%i, expected:%u.", bcof(T), constResult, expectedSize);
+	LLC_TEST_REQUIREF(errors, GRID_SERIALIZE_TEST_RESULT_GRID_CONST_ALIAS, constGrid.metrics() != source.metrics() || constGrid.begin() != reinterpret_cast<cnst T*>(&serialized[szof(source.metrics())]), "%u-bit cnst grid dimensions or alias differ.", bcof(T));
 	for(::llc::u2_t iCell = 0; iCell < source.size(); ++iCell)
-		LLC_TEST_CHECKF(errors, GRID_SERIALIZE_TEST_RESULT_GRID_CONST_VALUE, constGrid.begin()[iCell] != mutableGrid.begin()[iCell], "%u-bit const grid cell:%u differs.", bcof(T), iCell);
+		LLC_TEST_CHECKF(errors, GRID_SERIALIZE_TEST_RESULT_GRID_CONST_VALUE, constGrid.begin()[iCell] != mutableGrid.begin()[iCell], "%u-bit cnst grid cell:%u differs.", bcof(T), iCell);
 
 	cnst T sentinel = T(0x6BU);
 	for(::llc::u2_t byteCount = 0; byteCount < expectedSize; ++byteCount) {

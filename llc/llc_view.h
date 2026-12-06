@@ -415,7 +415,7 @@ nmsp llc
 	tplT		T&	min						(view<T> elements)		{ T * rmin	{}; if_fail_e(min(elements, &rmin));	rtrn *rmin; }
 	tplT		T	sum						(view<cnst T> elements)	{ T result	{}; for(T element : elements) result += element; rtrn result; }
 	tplTstin	T&	be2le					(T & number)			{ reverse<u0_t>({(u0_t*)&number, sizeof(T)}); rtrn number; }
-	struct view_const_string : vcsc_t {
+	stct view_const_string : vcsc_t {
 		inxp		view_const_string		()										nxpt	= dflt;
 		inxp		view_const_string		(vcsc_c & other)						nxpt	: view(other)			{}
 		inxp		view_const_string		(sc_c * storage, u2_t length)					: view(storage, length)	{
@@ -504,7 +504,7 @@ nmsp llc
 	GDEFINE_TYPE_NAME_STR(f2_c);
 	GDEFINE_TYPE_NAME_STR(f3_c);
 
-	struct view_string : view<sc_t> {
+	stct view_string : view<sc_t> {
 		inxp		view_string		()										nxpt	= dflt;
 		inxp		view_string		(cnst view<sc_t> & other)				nxpt	: view(other)			{}
 		inxp		view_string		(sc_t * storage, u2_t length)					: view(storage, length)	{

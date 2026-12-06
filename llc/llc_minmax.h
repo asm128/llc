@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tpl_t struct minmax {
+	tpl_t stct minmax {
 		tydf	_t				T;
 		tydf	minmax<T>		TMinMax;
 

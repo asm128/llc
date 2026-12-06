@@ -4,7 +4,7 @@
 
 using llc::u0_t, llc::u2_t;
 
-llc::err_t   llc::pngFileWrite		(const ::llc::gc8bgra & in_imageView, ::llc::au0_t & out_Bytes)		{
+llc::err_t   llc::pngFileWrite		(cnst ::llc::gc8bgra & in_imageView, ::llc::au0_t & out_Bytes)		{
 	stxp	u0_c		signature	[8]			= {0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
 	::llc::au0_t				safe_Bytes				= {};
 	safe_Bytes.append(signature);
@@ -45,7 +45,7 @@ llc::err_t   llc::pngFileWrite		(const ::llc::gc8bgra & in_imageView, ::llc::au0
 	}
 	::llc::imgu0_t					filtered				= {};
 	filtered.resize(::llc::n2u2_t{convertedScanlines.View.metrics().x * 4 + 1, convertedScanlines.View.metrics().y});
-	const u2_t					scanlineWidthUnfiltered	= convertedScanlines.View.metrics().x * 4;
+	cnst u2_t					scanlineWidthUnfiltered	= convertedScanlines.View.metrics().x * 4;
 	for(u2_t y = 0; y < in_imageView.metrics().y; ++y) {
 		filtered[y][0]				= 0;
 		memcpy(&filtered[y][1], &convertedScanlines[y][0], scanlineWidthUnfiltered);

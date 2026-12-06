@@ -17,7 +17,7 @@ namespace llc {
 		, GND_FACE_FACING_COUNT
 		};
 
-	struct STileMappingGND {
+	stct STileMappingGND {
 		s2_t				nChunkIndex				= -1;
 		s2_t				SubsetIndexTop			= -1;
 		s2_t				SubsetIndexFront			= -1;
@@ -27,7 +27,7 @@ namespace llc {
 		s2_t				VerticesRight	[4]		= {-1, -1, -1, -1};
 	};
 
-	struct SModelGeometryGND {
+	stct SModelGeometryGND {
 		aobj<SGeometryBuffers>	Nodes					= {};
 		img<STileMappingGND>	TileMapping				= {};
 	};

@@ -50,11 +50,11 @@ namespace std
     {
     public:
       typedef _E 		value_type;
-      typedef const _E& 	reference;
-      typedef const _E& 	const_reference;
+      typedef cnst _E& 	reference;
+      typedef cnst _E& 	const_reference;
       typedef size_t 		size_type;
-      typedef const _E* 	iterator;
-      typedef const _E* 	const_iterator;
+      typedef cnst _E* 	iterator;
+      typedef cnst _E* 	const_iterator;
 
     private:
       iterator			_M_array;
@@ -65,20 +65,20 @@ namespace std
       : _M_array(__a), _M_len(__l) { }
 
     public:
-      constexpr initializer_list() noexcept
+      constexpr initializer_list() nxpt
       : _M_array(0), _M_len(0) { }
 
       // Number of elements.
       constexpr size_type
-      size() const noexcept { return _M_len; }
+      size() csnx { return _M_len; }
 
       // First element.
       constexpr const_iterator
-      begin() const noexcept { return _M_array; }
+      begin() csnx { return _M_array; }
 
       // One past the last element.
       constexpr const_iterator
-      end() const noexcept { return begin() + size(); }
+      end() csnx { return begin() + size(); }
     };
 
   /**
@@ -88,8 +88,8 @@ namespace std
    *  @relates initializer_list
    */
   template<class _Tp>
-    constexpr const _Tp*
-    begin(initializer_list<_Tp> __ils) noexcept
+    constexpr cnst _Tp*
+    begin(initializer_list<_Tp> __ils) nxpt
     { return __ils.begin(); }
 
   /**
@@ -99,8 +99,8 @@ namespace std
    *  @relates initializer_list
    */
   template<class _Tp>
-    constexpr const _Tp*
-    end(initializer_list<_Tp> __ils) noexcept
+    constexpr cnst _Tp*
+    end(initializer_list<_Tp> __ils) nxpt
     { return __ils.end(); }
 }
 

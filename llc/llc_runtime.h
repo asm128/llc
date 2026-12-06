@@ -14,7 +14,7 @@
 
 namespace llc
 {
-	struct SRuntimeValuesDetail {
+	stct SRuntimeValuesDetail {
 #ifdef LLC_ANDROID
 		ANativeActivity			* Activity		= nullptr;
 		void					* SavedState	= nullptr;
@@ -26,7 +26,7 @@ namespace llc
 		int						nShowCmd		;
 #endif
 	};
-	struct SRuntimeValues {
+	stct SRuntimeValues {
 		SRuntimeValuesDetail	PlatformDetail	;
 		SCommandLineArgs		EntryPointArgs	;
 	};

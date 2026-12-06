@@ -6,7 +6,7 @@
 
 namespace llc
 {
-	struct SControlImage {
+	stct SControlImage {
 		n2s1_t		ImageOffset		= {};
 		u0_t		ImageAlign		= ALIGN_CENTER;
 		u0_t		ImageInvertX	: 1;

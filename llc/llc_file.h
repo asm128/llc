@@ -6,7 +6,7 @@
 
 namespace llc
 {
-	err_t			with				(vcst_c & filepath, vcst_t mode, const function<err_t(FILE*&)> & funcFile);	//
+	err_t			with				(vcst_c & filepath, vcst_t mode, cnst function<err_t(FILE*&)> & funcFile);	//
 
 	err_t			fileJoin			(vcst_c & fileNameDst);								// Joins a file split into file.split.## parts.
 	err_t			fileSplit			(vcst_c & fileNameSrc, u2_c partSize);		// Splits a file into file.split.## parts.
@@ -29,7 +29,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(OPEN_MODE, WRITE		, 'w' + (u1_t('b') << 8));							//  2
 	GDEFINE_ENUM_VALUE(OPEN_MODE, APPEND	, 'a' + (u2_t('b') << 8) + (u2_t('+') << 16));	//  3
 	// FILE wrapper
-	tpl_t struct SFile {	
+	tpl_t stct SFile {	
 		tdfTTCnst(_t);
 		vcst_t						Name			= {};
 		u3_t						Offset			= {};
@@ -52,7 +52,7 @@ namespace llc
 		}
 	};
 
-	struct CFile : SFile<FILE*> {};
+	stct CFile : SFile<FILE*> {};
 
 } // namespace
 

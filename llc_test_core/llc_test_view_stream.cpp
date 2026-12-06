@@ -2,9 +2,9 @@
 #include "llc_view_stream.h"
 
 GDEFINE_ENUM_TYPE(VIEW_STREAM_TEST_RESULT, ::llc::u0_t);
-GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, READ_CONST_ACCESS		,  0, "A byte stream over const storage could not read POD values.");
+GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, READ_CONST_ACCESS		,  0, "A byte stream over cnst storage could not read POD values.");
 GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, WRITE_MUTABLE_ACCESS	,  1, "A byte stream over mutable storage could not write POD values.");
-GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, WRITE_CONST_ACCESS		,  2, "A byte stream over const storage admitted a POD write.");
+GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, WRITE_CONST_ACCESS		,  2, "A byte stream over cnst storage admitted a POD write.");
 GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, WRITE_SCALAR_RESULT		,  3, "Scalar write_pod() reported the wrong byte count.");
 GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, WRITE_SCALAR_CURSOR		,  4, "Scalar write_pod() advanced the cursor incorrectly.");
 GDEFINE_ENUM_VALUED(VIEW_STREAM_TEST_RESULT, WRITE_SCALAR_REMAINING	,  5, "Scalar write_pod() reported the wrong remaining byte count.");

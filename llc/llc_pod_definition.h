@@ -7,7 +7,7 @@
 //
 //namespace llc
 //{
-//	struct SPODDefinition {
+//	stct SPODDefinition {
 //		au0_t			DefaultData;
 //		aobj<label>		Labels;
 //		au2_t			Offsets;
@@ -31,7 +31,7 @@
 //		}
 //
 //		tplt<tpnm _tValue>
-//		err_t				push_any		(vcst_t labelName, const _tValue defaultValue) {
+//		err_t				push_any		(vcst_t labelName, cnst _tValue defaultValue) {
 //			return push_any(dataType(defaultValue), labelName, vcu0_t{(u0_c*)&defaultValue, szof(_tValue)});
 //		}
 //

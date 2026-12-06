@@ -43,7 +43,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(VOXEL_FACE, Front	, 4);
 	GDEFINE_ENUM_VALUE(VOXEL_FACE, Right	, 5);
 
-	struct SVoxelFaceBits {
+	stct SVoxelFaceBits {
 		bool		 Bottom			: 1;
 		bool		 Back			: 1;
 		bool		 Left			: 1;
@@ -120,7 +120,7 @@ namespace llc
 	stxp	::llc::f2_t					VOXEL_UV_SCALE				= 1.0 / 16; // 1/16 is the standard for Minecraft texture mapping format
 
 	tplt<tpnm T, ::llc::u1_t _width = 16>
-	struct SVoxelLayer {
+	stct SVoxelLayer {
 		stxp	::llc::u2_t					WIDTH						= _width;
 		stxp	::llc::u2_t					DEPTH						= WIDTH;
 
@@ -129,11 +129,11 @@ namespace llc
 	};
 
 	tplt <tpnm _uIndex>
-	struct SVoxel {
+	stct SVoxel {
 		::llc::n3<_uIndex>							Position;
 		_uIndex											ColorIndex;
 
-		bool											Limits						(::llc::VOXEL_FACE face)	const	{
+		bool											Limits						(::llc::VOXEL_FACE face)	cnst	{
 			cnst _uIndex								lastIndex					= (_uIndex)-1;
 			switch(face) {
 			case ::llc::VOXEL_FACE_Top		: return Position.y == lastIndex;
@@ -150,29 +150,29 @@ namespace llc
 #pragma pack(pop)
 
 	tplT 
-	struct SVoxelChunk {
+	stct SVoxelChunk {
 		::llc::apobj<::llc::SVoxelLayer<T>>	Layers						= {};
 	};
 
 	tplT 
-	struct SVoxelMap {
+	stct SVoxelMap {
 		::llc::n3u0_t							Dimensions;
 		::llc::a8bgra			Palette;
 		::llc::apod<::llc::SVoxel<::llc::u0_t>>	Voxels;
 		::llc::aobj<::llc::SVoxelChunk<T>>	Chunks;
 		::llc::apod<::llc::n2u0_t>			ChunkPositions;
 
-		::llc::s2_t								GetChunk					(const ::llc::n2u0_t & chunkCoords) const	{
-			return ::llc::find(chunkCoords, ::llc::view<const ::llc::n2u0_t>{ChunkPositions});
+		::llc::s2_t								GetChunk					(cnst ::llc::n2u0_t & chunkCoords) cnst	{
+			return ::llc::find(chunkCoords, ::llc::view<cnst ::llc::n2u0_t>{ChunkPositions});
 		}
 
-		::llc::s2_t								GetChunkForVoxel			(const ::llc::n3u0_t & voxelPosition) const	{
-			const ::llc::n3u0_t						floor						= voxelPosition / SVoxelLayer<T>::WIDTH;
+		::llc::s2_t								GetChunkForVoxel			(cnst ::llc::n3u0_t & voxelPosition) cnst	{
+			cnst ::llc::n3u0_t						floor						= voxelPosition / SVoxelLayer<T>::WIDTH;
 			return GetChunk({floor.x, floor.z});
 		}
 
-		::llc::s2_t								SetValue					(const ::llc::n3u0_t & voxelPosition, const T & cellValue) 	{
-			const ::llc::n3u0_t						floor						= voxelPosition / SVoxelLayer<T>::WIDTH;
+		::llc::s2_t								SetValue					(cnst ::llc::n3u0_t & voxelPosition, cnst T & cellValue) 	{
+			cnst ::llc::n3u0_t						floor						= voxelPosition / SVoxelLayer<T>::WIDTH;
 			::llc::s2_t									indexChunk					= GetChunk({floor.x, floor.z});
 			if(0 > indexChunk) {
 				if_fail_fe(indexChunk = Chunks.push_back({}));
@@ -221,17 +221,17 @@ namespace llc
 			return indexChunk;
 		}
 
-		::llc::s2_t								GetValue					(const ::llc::n3u0_t & voxelPosition, T & cellValue) const	{
-			const ::llc::n3u0_t						floor						= voxelPosition / SVoxelLayer<T>::WIDTH;
+		::llc::s2_t								GetValue					(cnst ::llc::n3u0_t & voxelPosition, T & cellValue) cnst	{
+			cnst ::llc::n3u0_t						floor						= voxelPosition / SVoxelLayer<T>::WIDTH;
 			::llc::s2_t									indexChunk					= GetChunk({floor.x, floor.z});
 			if(0 > indexChunk)
 				return -1;
 
-			const ::llc::SVoxelChunk<T>				 	& chunk						= Chunks[indexChunk];
+			cnst ::llc::SVoxelChunk<T>				 	& chunk						= Chunks[indexChunk];
 			if(voxelPosition.y >= chunk.Layers.size())
 				return -1;
 
-			const ::llc::pobj<::llc::SVoxelLayer<T>>	& layer						= chunk.Layers[voxelPosition.y];
+			cnst ::llc::pobj<::llc::SVoxelLayer<T>>	& layer						= chunk.Layers[voxelPosition.y];
 			if(0 == layer.get_ref())
 				return -1;
 

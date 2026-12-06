@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tplT struct rect3 {
+	tplT stct rect3 {
 		n3<T>	Offset, Size;
 
 		LLC_DEFAULT_OPERATOR(rect3<T>, Offset == other.Offset && Size == other.Size);

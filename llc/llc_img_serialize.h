@@ -7,9 +7,9 @@
 namespace llc
 {
 	tplt<tpnm TPod>
-	::llc::err_t				saveImage					(::llc::au0_t & output, const ::llc::grid<TPod> & input) {
+	::llc::err_t				saveImage					(::llc::au0_t & output, cnst ::llc::grid<TPod> & input) {
 		if_fail_fe(llc::savePOD(output, input.metrics()));
-		if_fail_fe(llc::saveView(output, ::llc::view<const TPod>{input.begin(), input.size()}));
+		if_fail_fe(llc::saveView(output, ::llc::view<cnst TPod>{input.begin(), input.size()}));
 		return 0;
 	}
 

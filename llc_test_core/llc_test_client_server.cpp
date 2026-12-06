@@ -23,7 +23,7 @@ GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, MALFORMED_INPUT		, 14, "The real 
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, RECONNECT			, 15, "SClient did not reconnect through SServer's recycled connection state.");
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, CLEANUP			, 16, "Owned client/server sockets, workers, or queues remained live after cleanup.");
 
-struct SClientServerDispatchState {
+stct SClientServerDispatchState {
 	::llc::au2_t			Client;
 	::llc::apod<::llc::COMMAND>	Command;
 	::llc::aobj<::llc::au0_t>	Data;

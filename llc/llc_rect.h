@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tplT struct rect {
+	tplT stct rect {
 		T	Left, Top, Right, Bottom;
 
 		LLC_DEFAULT_OPERATOR(rect<T>, Left == other.Left && Top == other.Top && Right == other.Right && Bottom == other.Bottom);

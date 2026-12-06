@@ -137,7 +137,7 @@ llc::err_t 		llc::bmpFileLoad			(vcst_t filename, a8bgra & out_Colors, g8bgra & 
 }
 
 // BMP File header
-struct SHeaderFileBMP {
+stct SHeaderFileBMP {
 	u0_t			Type[2]		;	// Identifier, must be BM
 	u2_t		Size		;	// Size of BMP file
 	u2_t		Reserved	;	// 0
@@ -145,7 +145,7 @@ struct SHeaderFileBMP {
 };
 
 // BMP Information Header
-struct SHeaderInfoBMP {
+stct SHeaderInfoBMP {
 	u2_t		Size		;	// Number of bytes in structure
 	llc::n2s2_t	Metrics		;	// Width and Height of Image
 	u1_t		Planes		;	// Always 1

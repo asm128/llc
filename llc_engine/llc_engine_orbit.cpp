@@ -1,6 +1,6 @@
 #include "llc_engine_orbit.h"
 
-llc::err_t   llc::initOrbitRotation	(::llc::SBodyForces & orbitForces, ::llc::AXIS rotationAxis, const ::llc::quatf2_t & orbitOrientation, double rotation_period, double rotation_unit) {
+llc::err_t   llc::initOrbitRotation	(::llc::SBodyForces & orbitForces, ::llc::AXIS rotationAxis, cnst ::llc::quatf2_t & orbitOrientation, double rotation_period, double rotation_unit) {
 	orbitForces				= {};	
 	::llc::orbitRotation(rotationAxis, rotation_period, rotation_unit, orbitOrientation, orbitForces.Rotation);
 	return 0;
@@ -64,7 +64,7 @@ llc::err_t   llc::createOrbiter
 	, double						rotation_period
 	, double						rotation_unit
 	) {
-	const ::llc::err_t		indexFirstBody				= bodies.Create(2);
+	cnst ::llc::err_t		indexFirstBody				= bodies.Create(2);
 	::llc::initOrbiterOrbit(bodies.Centers[indexFirstBody] = {}, bodies.Forces[indexFirstBody] = {}, orbital_inclination, orbital_period, orbital_unit);
 	::initOrbiterBodyWithGravityCenter
 		( bodies.Centers[indexFirstBody + 1] = {}

@@ -10,7 +10,7 @@ nmsp llc
 	err_t 		virtualKeyboardSetup	(SGUI & gui, SVirtualKeyboard & vk, u0_t rowWidth, vcu0_c & keys);
 	err_t 		virtualKeyboardSetup437	(SGUI & gui, SVirtualKeyboard & vk);
 
-	struct SInputBox {
+	stct SInputBox {
 		cid_t				IdRoot				= {};
 		cid_t				IdText				= {};
 		SVirtualKeyboard	VirtualKeyboard		= {};

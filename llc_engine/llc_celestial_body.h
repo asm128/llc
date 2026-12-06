@@ -23,7 +23,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(PLANET_TYPE, IceGiant	, 3);
 	GDEFINE_ENUM_VALUE(PLANET_TYPE, MassiveSolid, 4);
 
-	struct SDetailStar {
+	stct SDetailStar {
 		float			SurfaceGravity			= {};	// 274.0		// (eq.) (m/s2)		// 5
 		float			CentralPressure			= {};	// 2.477		// x 1011	bar		// 15
 		float			CentralDensity			= {};	// 1.622		// x 105	kg/m3	// 17
@@ -42,7 +42,7 @@ namespace llc
 		float			CentralTemperature		= {};	// 1.571		// x 107	K		//
 	};
 
-	struct SDetailPlanet {
+	stct SDetailPlanet {
 		float			Gravity					= {};	// 3.7		// (m/s^2)		// 3
 		uint32_t		SurfacePressure			= {};	// 0			// (Bars)		//
 		uint32_t		Density					= {};	// 5427		// (kg/m3)		//
@@ -58,7 +58,7 @@ namespace llc
 		PLANET_TYPE		Subtype					= {};
 	};
 
-	struct SCelestialBody : public SOrbiter {
+	stct SCelestialBody : public SOrbiter {
 		float			Mass					= {}; // 0.330		// (10^24 kg)	//
 		uint32_t		Diameter				= {}; // 4879		// (km)			// 1
 		float			OrbitalVelocity			= {}; // 47.4		// (km/s)		// 11
@@ -74,12 +74,12 @@ namespace llc
 	stxp	size_t	s0						= sizeof(SDetailPlanet);
 	stxp	size_t	s1						= sizeof(SDetailStar);
 
-	::llc::err_t	loadStar				(::llc::SDetailStar    & body, const ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody);
-	::llc::err_t	loadPlanet				(::llc::SDetailPlanet  & body, const ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody);
-	::llc::err_t	loadCelestialBody		(::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type, const ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody);
-	::llc::err_t	printStar				(const ::llc::SDetailStar    & body);
-	::llc::err_t	printPlanet				(const ::llc::SDetailPlanet  & body);
-	::llc::err_t	printCelestialBody		(const ::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type);
+	::llc::err_t	loadStar				(::llc::SDetailStar    & body, cnst ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody);
+	::llc::err_t	loadPlanet				(::llc::SDetailPlanet  & body, cnst ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody);
+	::llc::err_t	loadCelestialBody		(::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type, cnst ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody);
+	::llc::err_t	printStar				(cnst ::llc::SDetailStar    & body);
+	::llc::err_t	printPlanet				(cnst ::llc::SDetailPlanet  & body);
+	::llc::err_t	printCelestialBody		(cnst ::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type);
 
 	CELESTIAL_BODY	bodyTypeFromString		(::llc::vcst_t bodyType);
 	PLANET_TYPE		bodySubtypeFromString	(::llc::vcst_t bodyType);

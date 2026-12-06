@@ -48,13 +48,13 @@ namespace llc
         | EXPRESSION_PARSE_OPTION_ALLOW_TRAILING_CONTENT | EXPRESSION_PARSE_OPTION_ALLOW_UNESCAPED_CONTROLS};
 
 #pragma pack(push, 1)
-    struct SExpressionReaderState {
+    stct SExpressionReaderState {
         sc_t					ClosingQuotes					= '0';
         bool					ClosingCondition				= false;
     };
 #pragma pack(pop)
 
-    struct SExpressionReader : STokenizerBase <EXPRESSION_READER_TYPE> {
+    stct SExpressionReader : STokenizerBase <EXPRESSION_READER_TYPE> {
         SExpressionReaderState		State;
         pobj<SExpressionReader>		SubExpressionCache;
     };

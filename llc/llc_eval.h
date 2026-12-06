@@ -24,17 +24,17 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tplTnsix	T&		min			(T & a, T & b)							noexcept	{ return (a < b) ? a : b; }
-	tplTnsix	T&		max			(T & a, T & b)							noexcept	{ return (a > b) ? a : b; }
-	tplTnsix	cnst T&	min			(const T & a, const T & b)				noexcept	{ return (a < b) ? a : b; }
-	tplTnsix	cnst T&	max			(const T & a, const T & b)				noexcept	{ return (a > b) ? a : b; }
-	tplTnsix	T		clamped		(T _value, const T _min, const T _max)	noexcept	{ return ::llc::min(_max, ::llc::max(_min, _value)); }
+	tplTnsix	T&		min			(T & a, T & b)							nxpt	{ return (a < b) ? a : b; }
+	tplTnsix	T&		max			(T & a, T & b)							nxpt	{ return (a > b) ? a : b; }
+	tplTnsix	cnst T&	min			(cnst T & a, cnst T & b)				nxpt	{ return (a < b) ? a : b; }
+	tplTnsix	cnst T&	max			(cnst T & a, cnst T & b)				nxpt	{ return (a > b) ? a : b; }
+	tplTnsix	T		clamped		(T _value, cnst T _min, cnst T _max)	nxpt	{ return ::llc::min(_max, ::llc::max(_min, _value)); }
 
 	// excluding the stop value
-	tplTndsx	bool	in_range	(const T & valueToTest, const T & rangeStart, const T & rangeStop)	noexcept	{ 
+	tplTndsx	bool	in_range	(cnst T & valueToTest, cnst T & rangeStart, cnst T & rangeStop)	nxpt	{ 
 		return (valueToTest >= rangeStart) && (valueToTest < rangeStop);
 	}
-	tplTndsx	bool	equal		(const T * other, const T * local, ::llc::u2_t count) {
+	tplTndsx	bool	equal		(cnst T * other, cnst T * local, ::llc::u2_t count) {
 		for(::llc::u2_t iElement = 0; iElement < count; ++iElement)
 			if(other[iElement] != local[iElement])
 				return false;

@@ -11,7 +11,7 @@
 #	define LLC_DEFINE_APPLICATION_ENTRY_POINT(_mainClass, _moduleTitle)										\
 namespace llc																								\
 {																											\
-	struct SRuntimeState {																					\
+	stct SRuntimeState {																					\
 		refcount_t			RenderThreadUsers	= {};														\
 		pobj<_mainClass>	Application			= {};														\
 		b8_t				RequestedExit		= {};														\
@@ -45,7 +45,7 @@ namespace llc																								\
 #	define LLC_DEFINE_APPLICATION_ENTRY_POINT_MT(_mainClass, _moduleTitle)										\
 	namespace llc																								\
 	{																											\
-		struct SRuntimeState {																					\
+		stct SRuntimeState {																					\
 			refcount_t			RenderThreadUsers	= {};														\
 			pobj<_mainClass>	Application			= {};														\
 			b8_t				RequestedExit		= {};														\

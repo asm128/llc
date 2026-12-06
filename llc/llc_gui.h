@@ -8,7 +8,7 @@
 
 nmsp llc
 {
-	struct SGUIZoom {
+	stct SGUIZoom {
 		n2f3_t				DPI					= {1.0, 1.0};
 		minmaxf3_t			ZoomLimits			= {0.1, 10.0};
 		f3_t				ZoomLevel			= 1.0;
@@ -22,7 +22,7 @@ nmsp llc
 	};
 
 
-	struct SGUI {
+	stct SGUI {
 		n2f2_t				CursorPos			= {};
 		SControlTable		Controls			= {};
 		pobj<SControlColors>	Colors;

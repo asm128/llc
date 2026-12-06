@@ -132,7 +132,7 @@ llc::err_t   llc::fullScreenEnter		(::llc::SWindow & window) {
 	window.WindowedWindowRect.Bottom	= (uint16_t)windowsRect.bottom	;
 	if_true_fef(FALSE == GetMonitorInfoA(MonitorFromWindow(windowHandle, MONITOR_DEFAULTTOPRIMARY), &monitor_info), "Cannot get MONITORINFO for hWnd(0x%x)", windowHandle);
 
-	const DWORD					style						= GetWindowLong(windowHandle, GWL_STYLE);
+	cnst DWORD					style						= GetWindowLong(windowHandle, GWL_STYLE);
 	SetWindowLong(windowHandle, GWL_STYLE, style & ~WS_OVERLAPPEDWINDOW);
 	SetWindowPos(windowHandle, HWND_TOP, monitor_info.rcMonitor.left, monitor_info.rcMonitor.top
 		, monitor_info.rcMonitor.right - monitor_info.rcMonitor.left
@@ -583,8 +583,8 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 }
 
 #if defined(LLC_WINDOWS)
-::llc::err_t			drawBuffer				(::HDC hdc, ::llc::SWindowPlatformDetail & offscreenDetail, int width, int height, const ::llc::g8bgra& colorArray)				{
-	const uint32_t				bytesToCopy				= sizeof(::RGBQUAD) * colorArray.size();
+::llc::err_t			drawBuffer				(::HDC hdc, ::llc::SWindowPlatformDetail & offscreenDetail, int width, int height, cnst ::llc::g8bgra& colorArray)				{
+	cnst uint32_t				bytesToCopy				= sizeof(::RGBQUAD) * colorArray.size();
 	::llc::n2u1_c				metricsSource			= colorArray.metrics().u1();
 	::llc::n2u1_c				prevSize				= {(uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth, (uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight};
 	if( metricsSource.x != offscreenDetail.BitmapInfo.bmiHeader.biWidth 
@@ -616,9 +616,9 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 		if_true_fef(0 == (offscreenDetail.IntermediateBitmap		= ::CreateDIBSection(offscreenDetail.IntermediateDeviceContext, &offscreenDetail.BitmapInfo, DIB_RGB_COLORS, (void**) &pixelBits, NULL, 0)), "%s", "Failed to create intermediate dib section.");
 		offscreenDetail.PixelBits							= {pixelBits, colorArray.area()};
 	}
-	const uint32_t lineWidth	= metricsSource.x * sizeof(::llc::bgra);
-	const uint32_t lastLine		= metricsSource.y - 1;
-	const ::llc::bgra									* dest										= colorArray.begin();
+	cnst uint32_t lineWidth	= metricsSource.x * sizeof(::llc::bgra);
+	cnst uint32_t lastLine		= metricsSource.y - 1;
+	cnst ::llc::bgra									* dest										= colorArray.begin();
 	for(uint32_t y = 0, yMax = metricsSource.y; y < yMax; ++y)
 		memcpy(&offscreenDetail.PixelBits[y * metricsSource.x], &dest[(lastLine - y) * metricsSource.x], lineWidth);
 
@@ -636,7 +636,7 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 }
 #endif // LLC_WINDOWS
 
-llc::err_t   llc::windowPresentTarget					(::llc::SWindow& displayInstance, const ::llc::g8bgra& targetToPresent)		{
+llc::err_t   llc::windowPresentTarget					(::llc::SWindow& displayInstance, cnst ::llc::g8bgra& targetToPresent)		{
 	(void)displayInstance; (void)targetToPresent;
 #if defined(LLC_WINDOWS)
 	::HWND					windowHandle								= displayInstance.PlatformDetail.WindowHandle;

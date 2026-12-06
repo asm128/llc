@@ -5,7 +5,7 @@
 
 nmsp llc
 {
-	struct SPinOut {
+	stct SPinOut {
 		u1_t	I	= {};	// Pin/channel number for RX (In)
 		u1_t	O	= {};	// Pin/channel number for TX (Out)
 	};

@@ -68,7 +68,7 @@ GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, CODEPOINT_VALUE		, 71, "jsonToCodeP
 static_assert(szof(::llc::JSON_PARSE_OPTION) == szof(::llc::u1_t), "JSON parse options must use one uniform 16-bit field.");
 static_assert(szof(::llc::SJSONParseOptions) == szof(::llc::JSON_PARSE_OPTION), "bit_field<> must not add storage overhead.");
 
-tydf ::llc::view<const ::llc::vcst_t> TJSONConstViews;
+tydf ::llc::view<cnst ::llc::vcst_t> TJSONConstViews;
 tydf ::llc::err_t (*TJSONObjectValueGet)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::vcst_t);
 tydf ::llc::err_t (*TJSONObjectKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::aobj<::llc::vcst_t> &);
 tydf ::llc::err_t (*TJSONObjectIndexedKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::as2_t &, ::llc::aobj<::llc::vcst_t> &);
@@ -77,13 +77,13 @@ tydf ::llc::err_t (*TJSONCompareSharedViews)(cnst ::llc::SJSONNode &, cnst ::llc
 tydf ::llc::err_t (*TJSONWrite)(cnst ::llc::SJSONNode *, cnst TJSONConstViews &, ::llc::asc_t &);
 tydf ::llc::err_t (*TJSONArraySplit)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::u2_t, ::llc::aobj<::llc::string> &);
 
-static_assert(::llc::is_cnst<TJSONConstViews::T>::Value, "JSON view collections must expose const view descriptors.");
-static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "String views must expose const characters.");
+static_assert(::llc::is_cnst<TJSONConstViews::T>::Value, "JSON view collections must expose cnst view descriptors.");
+static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "String views must expose cnst characters.");
 static_assert(requires {
 	static_cast<TJSONObjectValueGet>(&::llc::jsonObjectValueGet);
 	static_cast<TJSONObjectKeyList>(&::llc::jsonObjectKeyList);
 	static_cast<TJSONObjectIndexedKeyList>(&::llc::jsonObjectKeyList);
-	}, "JSON object access must preserve const view collections.");
+	}, "JSON object access must preserve cnst view collections.");
 static_assert(requires {
 	static_cast<TJSONCompare>(&::llc::jsonCompareNumber);
 	static_cast<TJSONCompare>(&::llc::jsonCompareArray);
@@ -91,11 +91,11 @@ static_assert(requires {
 	static_cast<TJSONCompareSharedViews>(&::llc::jsonCompareNumber);
 	static_cast<TJSONCompareSharedViews>(&::llc::jsonCompareArray);
 	static_cast<TJSONCompareSharedViews>(&::llc::jsonCompareObject);
-	}, "JSON comparison must preserve const view collections.");
+	}, "JSON comparison must preserve cnst view collections.");
 static_assert(requires {
 	static_cast<TJSONWrite>(&::llc::jsonWrite);
 	static_cast<TJSONArraySplit>(&::llc::jsonArraySplit);
-	}, "JSON serialization must preserve const view collections.");
+	}, "JSON serialization must preserve cnst view collections.");
 
 sttc bool jsonTextMismatch(::llc::vcst_t actual, ::llc::vcst_t expected) {
 	rtrn actual != expected;
@@ -174,10 +174,10 @@ sttc ::llc::err_t testJSONReset(::llc::ATestError & errors) {
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_REFERENCE, 0 == reader[0].get_ref() , "Cached root reference:%p, expected non-null." , reader[0].get_ref() );
 	::llc::u2_c treeSize = reader.Reader.Tree.size();
 	::llc::u2_c viewSize = reader.Reader.View.size();
-	cnst ::llc::view<const ::llc::vcst_t> viewStorage = {reader.Reader.View.begin(), reader.Reader.View.size()};
-	cnst ::llc::view<const ::llc::pobj<::llc::SJSONNode>> treeStorage = {reader.Reader.Tree.begin(), reader.Reader.Tree.size()};
-	cnst ::llc::view<const ::llc::gref<::llc::SJSONNode>> rootReference = {reader[0].get_ref(), 1};
-	cnst ::llc::view<const ::llc::pobj<::llc::SJSONNode>> childStorage = {reader[0]->Children.begin(), reader[0]->Children.size()};
+	cnst ::llc::view<cnst ::llc::vcst_t> viewStorage = {reader.Reader.View.begin(), reader.Reader.View.size()};
+	cnst ::llc::view<cnst ::llc::pobj<::llc::SJSONNode>> treeStorage = {reader.Reader.Tree.begin(), reader.Reader.Tree.size()};
+	cnst ::llc::view<cnst ::llc::gref<::llc::SJSONNode>> rootReference = {reader[0].get_ref(), 1};
+	cnst ::llc::view<cnst ::llc::pobj<::llc::SJSONNode>> childStorage = {reader[0]->Children.begin(), reader[0]->Children.size()};
 	::llc::err_t result;
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_RESULT, ::llc::failed((result = reader.Reset())), "Reset result:%i.", result);
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_TOKENS, reader.Reader.Token.size(), "Tokens after reset:%u.", reader.Reader.Token.size());

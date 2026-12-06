@@ -25,7 +25,7 @@ nmsp llc
 	GDEFINE_ENUM_VALUE(GUI_CONTROL_TYPE, PaletteGrid, 1);
 	GDEFINE_ENUM_VALUE(GUI_CONTROL_TYPE, ControlList, 2);
 	GDEFINE_ENUM_VALUE(GUI_CONTROL_TYPE, COUNT, 3);
-	struct SViewport {
+	stct SViewport {
 		cid_t					IdControl			= (s2_t)-1;
 		astcid<VIEWPORT_CONTROL_COUNT>	IdControls		= {};
 		cid_t					IdDesktopElement	= (s2_t)-1;

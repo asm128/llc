@@ -44,7 +44,7 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 	if_fail_fe(check(countedZero, countedZero, "embedded zero vcst_t"));
 	cnst ::llc::vcst_t emptyText;
 	if_fail_fe(check(emptyText, emptyText, "empty vcst_t"));
-	if_fail_fe(check(typedView, typedView, "view<const u1_t>"));
+	if_fail_fe(check(typedView, typedView, "view<cnst u1_t>"));
 	if_fail_fe(check(pod, podView, "POD u2_t"));
 	if_fail_fe(checkWrapped(text, text, "wrapped vcst_t"));
 	if_fail_fe(checkWrapped(mutableView, text, "wrapped vstr_t"));

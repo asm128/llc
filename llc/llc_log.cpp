@@ -78,7 +78,7 @@ llc::err_t 		llc::setupLogCallbacks
 	::llc_log_print	= funcLogPrint;
 	::llc_log_write	= funcLogWrite;
 
-	struct llc_debug_checker_struct {
+	stct llc_debug_checker_struct {
 		llc_debug_checker_struct() {
 			info_printf("DYNAMIC_LIBRARY_EXTENSION:\"" LLC_DYNAMIC_LIBRARY_EXTENSION "\".");
 #	ifdef LLC_ARDUINO

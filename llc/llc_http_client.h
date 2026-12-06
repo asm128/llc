@@ -6,7 +6,7 @@
 
 nmsp llc
 {
-	struct SHTTPResponse {
+	stct SHTTPResponse {
 		string				Body;
 		string				HeaderData;
 		aobj<kv<vcst_t>>	Headers;

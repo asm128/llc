@@ -86,13 +86,13 @@ nmsp llc
 		, CGI_MEDIA_TYPE_IMAGE_GIF																		// image/gif
 		};
 
-	struct SCGIRequestContent {
+	stct SCGIRequestContent {
 		u2_t				Length						= {};
 		CGI_MEDIA_TYPE		Type						= {};
 		string				Body						= {};
 	};
 
-	struct SCGIRuntimeValues {
+	stct SCGIRuntimeValues {
 		SRuntimeValues		& RuntimeValues				;
 		aobj<vcst_t>		QueryStringElements			= {};
 		aobj<kv<vcst_t>>	QueryStringKeyVals			= {};
@@ -107,7 +107,7 @@ nmsp llc
 	err_t					cgiRuntimeValuesLoad		(SCGIRuntimeValues & cgiRuntimeValues);
 	err_t					cgiMain						(SRuntimeValues & runtimeValues);
 
-	struct SCGIFramework {
+	stct SCGIFramework {
 		SCGIRuntimeValues	RuntimeValues				;
 		vcst_t				ModuleName					= {};
 		n2s2_t				TargetSize					= {};

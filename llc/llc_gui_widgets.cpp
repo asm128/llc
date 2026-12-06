@@ -46,12 +46,12 @@ llc::cid_t llc::sliderCreate(SGUI & gui, SSlider & slider) {
 	return slider.IdControl;
 }
 
-llc::err_t llc::sliderSetValue(SGUI & gui, SSlider & slider, int64_t value) {
+llc::err_t llc::sliderSetValue(SGUI & gui, SSlider & slider, ::llc::s3_t value) {
 	SControlTable & controlTable = gui.Controls;
-	const int64_t newValue = max(min(value, slider.ValueLimits.Max), slider.ValueLimits.Min);
+	cnst ::llc::s3_t newValue = max(min(value, slider.ValueLimits.Max), slider.ValueLimits.Min);
 	bool updateMetrics = slider.ValueCurrent != newValue;
 	slider.ValueCurrent = newValue;
-	const double proportion = (slider.ValueCurrent - slider.ValueLimits.Min) * (1.0 / (slider.ValueLimits.Max - slider.ValueLimits.Min));
+	cnst double proportion = (slider.ValueCurrent - slider.ValueLimits.Min) * (1.0 / (slider.ValueLimits.Max - slider.ValueLimits.Min));
 	SControlPlacement & controlButton = controlTable.Placement[slider.IdThumb];
 	SControlPlacement & controlSlider = controlTable.Placement[slider.IdControl];
 	n2f3_t ncSpacing = controlNCSpacing(controlSlider).f3();
@@ -79,29 +79,29 @@ llc::err_t llc::sliderSetValue(SGUI & gui, SSlider & slider, int64_t value) {
 
 llc::err_t llc::sliderUpdate(SGUI & gui, SInput & input, SSlider & slider) {
 	SControlTable & controlTable = gui.Controls;
-	const int64_t valueRange = slider.ValueLimits.Max - slider.ValueLimits.Min;
+	cnst ::llc::s3_t valueRange = slider.ValueLimits.Max - slider.ValueLimits.Min;
 	if(controlTable.States[slider.IdThumb].IsPressed()) {
 		if(input.MouseCurrent.Position != input.MousePrevious.Position) {
-			const n2f3_t controlSliderPos = controlTable.Area[slider.IdControl].Client.Global.Offset.f3();
-			const n2f3_t controlSliderSize = controlTable.Area[slider.IdControl].Client.Global.Size.f3();
+			cnst n2f3_t controlSliderPos = controlTable.Area[slider.IdControl].Client.Global.Offset.f3();
+			cnst n2f3_t controlSliderSize = controlTable.Area[slider.IdControl].Client.Global.Size.f3();
 			n2f3_t effectiveSize = controlSliderSize - (controlTable.Placement[slider.IdThumb].Area.Size).f3();
 			n2f3_t currentValue = input.MouseCurrent.Position.f3();
-			const n2f3_t valueUnit = {1.0 / effectiveSize.x, 1.0 / effectiveSize.y};
+			cnst n2f3_t valueUnit = {1.0 / effectiveSize.x, 1.0 / effectiveSize.y};
 			currentValue -= controlSliderPos + controlTable.Placement[slider.IdThumb].Area.Size.f3() / 2.0;
 			currentValue.x *= valueUnit.x;
 			currentValue.y *= valueUnit.y;
-			if_fail_fe(sliderSetValue(gui, slider, (int64_t)((slider.Vertical ? currentValue.y : currentValue.x) * valueRange + slider.ValueLimits.Min)));
+			if_fail_fe(sliderSetValue(gui, slider, (::llc::s3_t)((slider.Vertical ? currentValue.y : currentValue.x) * valueRange + slider.ValueLimits.Min)));
 		}
 	}
 	else if(input.ButtonDown(0) && controlTable.States[slider.IdControl].IsPressed()) {
-		const int64_t valuePage = max((int64_t)1LL, (valueRange > 10) ? (int64_t)(valueRange * .1) : valueRange / 2);
-		const n2<int16_t> & controlButtonPosition = controlTable.Area[slider.IdThumb].Total.Global.Offset;
+		cnst ::llc::s3_t valuePage = max((::llc::s3_t)1LL, (valueRange > 10) ? (::llc::s3_t)(valueRange * .1) : valueRange / 2);
+		cnst n2<int16_t> & controlButtonPosition = controlTable.Area[slider.IdThumb].Total.Global.Offset;
 		if(slider.Vertical) {
-			const int64_t finalValue = slider.ValueCurrent + ((input.MouseCurrent.Position.y > controlButtonPosition.y) ? valuePage : -valuePage);
+			cnst ::llc::s3_t finalValue = slider.ValueCurrent + ((input.MouseCurrent.Position.y > controlButtonPosition.y) ? valuePage : -valuePage);
 			if_fail_fe(sliderSetValue(gui, slider, finalValue));
 		}
 		else {
-			const int64_t finalValue = slider.ValueCurrent + ((input.MouseCurrent.Position.x > controlButtonPosition.x) ? valuePage : -valuePage);
+			cnst ::llc::s3_t finalValue = slider.ValueCurrent + ((input.MouseCurrent.Position.x > controlButtonPosition.x) ? valuePage : -valuePage);
 			if_fail_fe(sliderSetValue(gui, slider, finalValue));
 		}
 	}

@@ -6,7 +6,7 @@
 
 namespace llc
 {
-	struct SGeometryBuffers {
+	stct SGeometryBuffers {
 		::llc::an3f2_t	Positions;
 		::llc::an3f2_t	Normals;
 		::llc::an2f2_t	TextureCoords;

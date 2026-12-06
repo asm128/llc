@@ -38,17 +38,17 @@
 
 namespace llc
 {
-	struct SRORSMPositionKeyframe {
+	stct SRORSMPositionKeyframe {
 		::llc::u2_t				Frame			= {};
 		::llc::n3f2_t			Position		= {};
 	};
 
-	struct SRORSMRotationKeyframe {
+	stct SRORSMRotationKeyframe {
 		::llc::u2_t				Frame			= {};
 		::llc::quatf2_t			Rotation		= {};
 	};
 
-	struct SRORSMTriangle {
+	stct SRORSMTriangle {
 		::llc::astatic<::llc::u1_t, 3>	VertexIndices		= {};
 		::llc::astatic<::llc::u1_t, 3>	AttributeIndices	= {};
 		::llc::u1_t					Texture				= {};
@@ -57,12 +57,12 @@ namespace llc
 		::llc::s2_t					SmoothGroup			= {};
 	};
 
-	struct SRORSMAttribute {
+	stct SRORSMAttribute {
 		::llc::n2f2_t			UV				= {};
 		::llc::u2_t				Color			= 0xFFFFFFFFU;
 	};
 
-	struct SRORSMNode {
+	stct SRORSMNode {
 		::llc::astsc_t<40>					Name				= {};
 		::llc::astsc_t<40>					ParentName			= {};
 		::llc::apod<::llc::u2_t>			Textures			= {};
@@ -79,14 +79,14 @@ namespace llc
 		::llc::apod<::llc::SRORSMRotationKeyframe>	RotationKeys	= {};
 	};
 
-	struct SRORSMVolumeBox {
+	stct SRORSMVolumeBox {
 		::llc::n3f2_t			Size			= {};
 		::llc::n3f2_t			Position		= {};
 		::llc::n3f2_t			Rotation		= {};
 		::llc::u2_t				Flags			= {};
 	};
 
-	struct SRORSM {
+	stct SRORSM {
 		::llc::u0_t							VersionMajor	= {};
 		::llc::u0_t							VersionMinor	= {};
 		::llc::u2_t							FrameCount		= {};
@@ -100,14 +100,14 @@ namespace llc
 	};
 
 	// Each byte view aliases the input supplied to roRSMViewLoad().
-	struct SRORSMNodeView {
+	stct SRORSMNodeView {
 		::llc::vcu0_t	Name, ParentName, Textures;
 		::llc::vcu0_t	Transform, Offset, Position, Rotation, RotationAxis, Scale;
 		::llc::vcu0_t	Vertices, Attributes, Triangles, PositionKeys, RotationKeys;
 		::llc::u2_t		TextureCount = 0, VertexCount = 0, AttributeCount = 0, TriangleCount = 0, PositionKeyCount = 0, RotationKeyCount = 0;
 	};
 
-	struct SRORSMView {
+	stct SRORSMView {
 		::llc::u0_t			VersionMajor = 0, VersionMinor = 0, Alpha = 0xFF;
 		::llc::u2_t			FrameCount = 0;
 		::llc::s2_t			ShadeType = 0;
@@ -116,13 +116,13 @@ namespace llc
 		::llc::aobj<SRORSMNodeView>	Nodes;
 	};
 
-	struct SRORSMFile {
+	stct SRORSMFile {
 		::llc::au0_t	Raw;
 		SRORSMView	View;
 
 		SRORSMFile() = default;
-		SRORSMFile(const SRORSMFile &) = delete;
-		SRORSMFile & operator=(const SRORSMFile &) = delete;
+		SRORSMFile(cnst SRORSMFile &) = delete;
+		SRORSMFile & operator=(cnst SRORSMFile &) = delete;
 	};
 
 	::llc::err_t	roRSMLoad		(::llc::SRORSM & output, ::llc::vcu0_t input);

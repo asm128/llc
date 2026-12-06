@@ -7,7 +7,7 @@
 
 nmsp llc
 {
-	struct SSocketConnection {
+	stct SSocketConnection {
 		auto_socket_close	Socket			= {};
 		SIPv4End			Address			= {};
 		u2_t				IdConnection	= u2_t(-1);

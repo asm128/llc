@@ -7,7 +7,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tpl_t struct line3 : public line<n3<_t>> {
+	tpl_t stct line3 : public line<n3<_t>> {
 		tydf	_t			T;
 		tydf	n3<T>		TVertex;
 

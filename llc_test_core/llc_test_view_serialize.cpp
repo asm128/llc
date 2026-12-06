@@ -355,16 +355,16 @@ sttc ::llc::err_t testLegacyView(::llc::ATestError & errors) {
 
 	::llc::view<cnst T> constView = {};
 	::llc::err_t constResult;
-	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_RESULT, (constResult = ::llc::viewPascal(constView, serialized)) != expectedSize, "%u-bit const result:%i, expected:%u.", bcof(T), constResult, expectedSize);
-	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constView.size() != elementCount, "%u-bit const count:%u, expected:%u.", bcof(T), constView.size(), elementCount);
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constView.begin() != reinterpret_cast<cnst T*>(&serialized[szof(elementCount)]), "%u-bit const begin:%p, expected:%p.", bcof(T), constView.begin(), &serialized[szof(elementCount)]);
+	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_RESULT, (constResult = ::llc::viewPascal(constView, serialized)) != expectedSize, "%u-bit cnst result:%i, expected:%u.", bcof(T), constResult, expectedSize);
+	LLC_TEST_REQUIREF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constView.size() != elementCount, "%u-bit cnst count:%u, expected:%u.", bcof(T), constView.size(), elementCount);
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constView.begin() != reinterpret_cast<cnst T*>(&serialized[szof(elementCount)]), "%u-bit cnst begin:%p, expected:%p.", bcof(T), constView.begin(), &serialized[szof(elementCount)]);
 	for(::llc::u2_t iElement = 0; iElement < elementCount; ++iElement)
-		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_VALUE, constView[iElement] != mutableView[iElement], "%u-bit const element:%u, value:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", bcof(T), iElement, ::llc::u3_t(constView[iElement]), ::llc::u3_t(mutableView[iElement]));
+		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_VALUE, constView[iElement] != mutableView[iElement], "%u-bit cnst element:%u, value:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", bcof(T), iElement, ::llc::u3_t(constView[iElement]), ::llc::u3_t(mutableView[iElement]));
 	::llc::view<cnst T> constFromMutableView = {};
 	::llc::err_t constFromMutableResult;
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_RESULT, (constFromMutableResult = ::llc::viewPascal(constFromMutableView, serialized)) != expectedSize, "%u-bit const-from-mutable result:%i, expected:%u.", bcof(T), constFromMutableResult, expectedSize);
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constFromMutableView.begin() != constView.begin(), "%u-bit const-from-mutable begin:%p, expected:%p.", bcof(T), constFromMutableView.begin(), constView.begin());
-	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constFromMutableView.size() != constView.size(), "%u-bit const-from-mutable count:%u, expected:%u.", bcof(T), constFromMutableView.size(), constView.size());
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_RESULT, (constFromMutableResult = ::llc::viewPascal(constFromMutableView, serialized)) != expectedSize, "%u-bit cnst-from-mutable result:%i, expected:%u.", bcof(T), constFromMutableResult, expectedSize);
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constFromMutableView.begin() != constView.begin(), "%u-bit cnst-from-mutable begin:%p, expected:%p.", bcof(T), constFromMutableView.begin(), constView.begin());
+	LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_CONST_ALIAS, constFromMutableView.size() != constView.size(), "%u-bit cnst-from-mutable count:%u, expected:%u.", bcof(T), constFromMutableView.size(), constView.size());
 
 	T mutableSentinel = T(0x6BU);
 	cnst T sentinel = mutableSentinel;
@@ -379,9 +379,9 @@ sttc ::llc::err_t testLegacyView(::llc::ATestError & errors) {
 		::llc::view<cnst T> preservedConst = {&sentinel, 1};
 		cnst ::llc::vcu0_t truncatedConst = {serialized.begin(), byteCount};
 		::llc::err_t truncatedConstResult;
-		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_RESULT, 0 <= (truncatedConstResult = ::llc::viewPascal(preservedConst, truncatedConst)), "%u-bit const legacy read accepted %u/%u bytes. result:%i.", bcof(T), byteCount, expectedSize, truncatedConstResult);
-		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_OUTPUT, preservedConst.begin() != &sentinel, "%u-bit const legacy read changed output begin at byte:%u. begin:%p, expected:%p.", bcof(T), byteCount, preservedConst.begin(), &sentinel);
-		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_OUTPUT, preservedConst.size() != 1, "%u-bit const legacy read changed output count at byte:%u. count:%u.", bcof(T), byteCount, preservedConst.size());
+		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_RESULT, 0 <= (truncatedConstResult = ::llc::viewPascal(preservedConst, truncatedConst)), "%u-bit cnst legacy read accepted %u/%u bytes. result:%i.", bcof(T), byteCount, expectedSize, truncatedConstResult);
+		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_OUTPUT, preservedConst.begin() != &sentinel, "%u-bit cnst legacy read changed output begin at byte:%u. begin:%p, expected:%p.", bcof(T), byteCount, preservedConst.begin(), &sentinel);
+		LLC_TEST_CHECKF(errors, VIEW_SERIALIZE_TEST_RESULT_LEGACY_TRUNCATED_CONST_OUTPUT, preservedConst.size() != 1, "%u-bit cnst legacy read changed output count at byte:%u. count:%u.", bcof(T), byteCount, preservedConst.size());
 	}
 
 	::llc::au0_t malformed;

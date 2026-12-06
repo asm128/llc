@@ -50,7 +50,7 @@ nmsp llc
     GDEFINE_ENUM_VALUE(GUI_CONTROL_METRICS_FLAG, XOffsetMax	, 1 << 10);
     GDEFINE_ENUM_VALUE(GUI_CONTROL_METRICS_FLAG, YOffsetMax	, 1 << 11);
 
-    struct SControlPlacement {
+    stct SControlPlacement {
         rect2s1_t					Area				= {{}, {16, 16}};
         rectu1_t					Margin				= {1, 1, 1, 1};
         rectu1_t					Border				= {1, 1, 1, 1};
@@ -91,7 +91,7 @@ nmsp llc
             ;
     }
 #pragma pack(push, 1)
-    struct SControlDraw {
+    stct SControlDraw {
         u0_t			ColorMode			: 2;
         u0_t			FrameOut			: 1;
         u0_t			NoBorder			: 1;	// skip drawing border area
@@ -146,34 +146,34 @@ nmsp llc
     GDEFINE_ENUM_VALUE(UI_CONTROL_AREA, CORNER_RIGHT_BOTTOM_BOTTOM, 19);
     GDEFINE_ENUM_VALUE(UI_CONTROL_AREA, COUNT, 20);
 #pragma pack(push, 1)
-    struct SControlRectangle {
+    stct SControlRectangle {
         rect2s1_t			Local				= {};
         rect2s1_t			Global				= {};
     };
-    struct SControlArea {
+    stct SControlArea {
         SControlRectangle	Total				= {};
         SControlRectangle	Client				= {};
         rect2s1_t			Text				= {};
         rect2s1_t			Rectangles	[GUI_CONTROL_AREA_OLD_COUNT]	= {};
         tri2s1_t			Triangles	[8]		= {};
     };
-    struct SControlConstraints {
+    stct SControlConstraints {
         n2cid				AttachSizeToControl	= {-1, -1};
         n2b8_t				AttachSizeToText	= {};
         rectcid				DockToControl		= {-1, -1, -1, -1};
         minmax2s1_t			SizeMinMax			= {{}, {0x7FFF, 0x7FFF}};
     };
-    struct SControlText {
+    stct SControlText {
         vcst_t				Text				= "";
         ALIGN				Align				= ALIGN_CENTER;
         minmaxu1_t			Selection			= {0, 1};
         s1_t				FontSelected		= -1;
     };
-    struct SControlTheme {
+    stct SControlTheme {
         astatic<astu2_t<UI_CONTROL_AREA_COUNT>, GUI_CONTROL_PALETTE_COUNT>
                             ColorCombos			= {};
     };
-    struct SControlImage {
+    stct SControlImage {
         n2s1_t				ImageOffset			= {};
         u0_t				ImageAlign			= ALIGN_CENTER;
         u0_t				ImageInvertX: 1;

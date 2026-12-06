@@ -9,7 +9,7 @@
 
 namespace {
 
-struct SRuntimeState {
+stct SRuntimeState {
 	llc::refcount_t		RenderThreadUsers	= 0;
 	llc::refcount_t		RenderFinished		= 0;
 	llc::SRuntimeModule	* MainModule		= 0;

@@ -12,7 +12,7 @@ LLC_USING_TYPEINT();
 
 stxp	double			ASTRONOMICAL_UNIT_SCALE		= 1.0 / 149597870700;
 
-llc::err_t   llc::planetarySystemSetup(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, const ::llc::SJSONReader & jsonData, ::llc::vcst_t imageFolder)	{
+llc::err_t   llc::planetarySystemSetup(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, cnst ::llc::SJSONReader & jsonData, ::llc::vcst_t imageFolder)	{
 	if_fail_fef(llc::planetarySystemSetup(planetarySystem.PlanetarySystem, jsonData), "%.*s", (int)jsonData.Reader.View[0].size(), jsonData.Reader.View[0].begin());
 	return ::llc::planetarySystemSetup(planetarySystem.PlanetarySystem, planetarySystem.EntityMap, engine, imageFolder);
 }
@@ -21,7 +21,7 @@ llc::err_t   llc::planetarySystemSetup(::llc::SEnginePlanetarySystem & planetary
 	return ::llc::planetarySystemSetup(planetarySystem.PlanetarySystem, planetarySystem.EntityMap, engine, imageFolder);
 }
 
-llc::err_t   llc::planetarySystemSetup(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
+llc::err_t   llc::planetarySystemSetup(cnst ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
 	stxp	uint8_t				MAX_COLORS				= 16;
 	stxp	::llc::astatic<::llc::bgra, MAX_COLORS>	PLANET_COLORS	=
 		{ ::llc::YELLOW
@@ -46,7 +46,7 @@ llc::err_t   llc::planetarySystemSetup(const ::llc::SPlanetarySystem & solarSyst
 	return 0;
 }
 
-sttc	::llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, const ::llc::vcst_t shaderName = "psOrbit") {	// Gravity cemters
+sttc	::llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psOrbit") {	// Gravity cemters
 	::llc::SParamsRingSide		params					= {{}, 32};
 	int32_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateRingFlat(params));
@@ -55,7 +55,7 @@ sttc	::llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, const ::llc::vcst
 	return iEntity;
 }
 
-sttc	::llc::err_t	createGravityCenter		(::llc::SEngine & engine, const ::llc::vcst_t shaderName = "psGravityCenter") {	// Gravity cemters
+sttc	::llc::err_t	createGravityCenter		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psGravityCenter") {	// Gravity cemters
 	::llc::SParamsSphere		params					= {{}, {8, 8}};
 	int32_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateSphere(params));
@@ -64,7 +64,7 @@ sttc	::llc::err_t	createGravityCenter		(::llc::SEngine & engine, const ::llc::vc
 	return iEntity;
 }
 
-sttc	::llc::err_t	createOrbiterBody		(::llc::SEngine & engine, const ::llc::vcst_t shaderName = "psSun") {	// Gravity cemters
+sttc	::llc::err_t	createOrbiterBody		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psSun") {	// Gravity cemters
 	::llc::SParamsSphere		params					= {{}, {32, 32}};
 	int32_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateSphere(params));
@@ -73,7 +73,7 @@ sttc	::llc::err_t	createOrbiterBody		(::llc::SEngine & engine, const ::llc::vcst
 	return iEntity;
 }
 
-llc::err_t   llc::planetarySystemCreateEntities(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
+llc::err_t   llc::planetarySystemCreateEntities(cnst ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
 	::llc::string				fileName				= {};
 
 	{	// Background sphere map
@@ -246,25 +246,25 @@ sttc	::llc::err_t	initCloud				(::llc::SEngine & engine, int32_t iEntity, bool i
 	return 0;
 }
 
-sttc	::llc::err_t	textureNumber			(::llc::g8bgra view, uint32_t number, const ::llc::SRasterFont & font) { 
+sttc	::llc::err_t	textureNumber			(::llc::g8bgra view, uint32_t number, cnst ::llc::SRasterFont & font) { 
 	::llc::string strNumber = {};
 	if_fail_fe(::llc::append_strings(strNumber, number));
-	const ::llc::rect2s1_t		targetRect				=
+	cnst ::llc::rect2s1_t		targetRect				=
 		{ {int16_t(view.metrics().x / 2 - (font.CharSize.x * strNumber.size()) / 2), int16_t(view.metrics().y / 2 - font.CharSize.y / 2)}
 		, font.CharSize.s1()
 		};
 	::llc::apod<::llc::n2u1_t>	coords;
 	::llc::textLineRaster(view.metrics(), font.CharSize, targetRect, font.Texture, strNumber, coords);
 	for(uint32_t iCoord = 0; iCoord < coords.size(); ++iCoord) {
-		const ::llc::n2u1_t			coord						= coords[iCoord];
+		cnst ::llc::n2u1_t			coord						= coords[iCoord];
 		view[coord.y][coord.x]	= ::llc::BLACK;
 	}
 	return 0; 
 }
 
 sttc	::llc::err_t	initSkin				(::llc::SEngine & engine, ::llc::rgbaf color, int32_t iOrbiter, int32_t iEntity) {
-	const ::llc::SEntity	& entity				= engine.Entities[iEntity];
-	const ::llc::SRenderNode	& renderNode			= engine.Scene->RenderNodes[entity.RenderNode];
+	cnst ::llc::SEntity	& entity				= engine.Entities[iEntity];
+	cnst ::llc::SRenderNode	& renderNode			= engine.Scene->RenderNodes[entity.RenderNode];
 	::llc::SSkin				& skin					= *engine.Scene->Graphics->Skins[renderNode.Skin];
 	::llc::SSurface				& surface				= *engine.Scene->Graphics->Surfaces[skin.Textures[0]];
 	::llc::SRenderMaterial		& material				= skin.Material;
@@ -272,29 +272,29 @@ sttc	::llc::err_t	initSkin				(::llc::SEngine & engine, ::llc::rgbaf color, int3
 	material.Color.Diffuse	= color;
   	material.Color.Ambient	= color * .1f;
 	::llc::g8bgra				view					= {(::llc::bgra*)surface.Data.begin(), surface.Desc.Dimensions.u2()};
-	const ::llc::SRasterFont	& font					= *engine.Scene->Graphics->Fonts.Fonts[8];
+	cnst ::llc::SRasterFont	& font					= *engine.Scene->Graphics->Fonts.Fonts[8];
 	textureNumber(view, iOrbiter, font);
 	return 0;
 }
 
 llc::err_t   llc::planetarySystemReset
-	( const ::llc::SPlanetarySystem				& solarSystem	
-	, const ::llc::SPlanetarySystemEntityMap	& entityMap
+	( cnst ::llc::SPlanetarySystem				& solarSystem	
+	, cnst ::llc::SPlanetarySystemEntityMap	& entityMap
 	, ::llc::SEngine							& engine		
-	, const ::llc::vc8bgra						& colors
+	, cnst ::llc::vc8bgra						& colors
 	) {
 	float						fFurthest				= 0;
-	solarSystem.Body.Values.max<float>(fFurthest, [](const ::llc::SCelestialBody & body){ return body.Orbit.Radius; });
-	const double				distanceScale			= 1.0 / fFurthest * 10;
-	const double				rotationUnit			= 23.9;
+	solarSystem.Body.Values.max<float>(fFurthest, [](cnst ::llc::SCelestialBody & body){ return body.Orbit.Radius; });
+	cnst double				distanceScale			= 1.0 / fFurthest * 10;
+	cnst double				rotationUnit			= 23.9;
 
 	for(uint32_t iOrbiter = 0; iOrbiter < solarSystem.Body.size(); ++iOrbiter) {
-		const ::llc::SCelestialBody	& body					= solarSystem.Body.Values[iOrbiter];
-		const bool					isStar					= solarSystem.Type[iOrbiter] == ::llc::CELESTIAL_BODY_Star;
-		const bool					isMoon					= solarSystem.Type[iOrbiter] == ::llc::CELESTIAL_BODY_Moon;
+		cnst ::llc::SCelestialBody	& body					= solarSystem.Body.Values[iOrbiter];
+		cnst bool					isStar					= solarSystem.Type[iOrbiter] == ::llc::CELESTIAL_BODY_Star;
+		cnst bool					isMoon					= solarSystem.Type[iOrbiter] == ::llc::CELESTIAL_BODY_Moon;
 		stxp	float				moonScale				= 25.f;
 		{
-			const uint32_t				iEntity					= entityMap.Orbits[iOrbiter];
+			cnst uint32_t				iEntity					= entityMap.Orbits[iOrbiter];
 			if_fail_fe(llc::initOrbiterOrbit(body, engine.Integrator, engine.GetRigidBody(iEntity), 1));
 
 			double						orbitRadius				= body.Orbit.Radius;// + body.Diameter * .0005;
@@ -303,22 +303,22 @@ llc::err_t   llc::planetarySystemReset
 			if_fail_fe(::initOrbit(engine, iOrbiter, iEntity, orbitRadius, distanceScale));
 		}
 		{
-			const uint32_t				iEntity					= entityMap.GravityCenters[iOrbiter];
+			cnst uint32_t				iEntity					= entityMap.GravityCenters[iOrbiter];
 			if_fail_fe(llc::initOrbiterCenter(body, engine.Integrator, engine.GetRigidBody(iEntity), distanceScale * (isMoon ? moonScale : 1)));
 			if_fail_fe(::initGravityCenter(engine, iEntity, isStar, body.Diameter, distanceScale * .0001, body.Detail.Planet.RingSystem));
 		}
 		{
-			const uint32_t				iEntity					= entityMap.Bodies[iOrbiter];
+			cnst uint32_t				iEntity					= entityMap.Bodies[iOrbiter];
 			if_fail_fe(llc::initOrbiterBody(body, engine.Integrator, engine.GetRigidBody(iEntity), rotationUnit));
 			if_fail_fe(::initBody(engine, iEntity, isStar, body.Detail.Planet.Subtype, body.Diameter, distanceScale * .0001 * (isMoon ? moonScale * .05 : 1), solarSystem.Shader[iOrbiter]));
 		}
 		if(::llc::EID_INVALID != entityMap.Clouds[iOrbiter]) {
-			const uint32_t				iEntity					= entityMap.Clouds[iOrbiter];
+			cnst uint32_t				iEntity					= entityMap.Clouds[iOrbiter];
 			if_fail_fe(llc::initOrbiterBody(body, engine.Integrator, engine.GetRigidBody(iEntity), rotationUnit));
 			if_fail_fe(::initCloud(engine, iEntity, isStar, body.Diameter, distanceScale * .0001 * (isMoon ? moonScale * .05 : 1)));
 		}
 		::llc::rgbaf				color					= colors[iOrbiter];
-		const ::llc::eid_t			entities[3]				= {entityMap.Orbits[iOrbiter], entityMap.GravityCenters[iOrbiter], entityMap.Bodies[iOrbiter]};
+		cnst ::llc::eid_t			entities[3]				= {entityMap.Orbits[iOrbiter], entityMap.GravityCenters[iOrbiter], entityMap.Bodies[iOrbiter]};
 		for(uint32_t i = 0; i < 3; ++i) {
 			color.a					= i ? (i == 2) ? 1 : .25f : .125f;
 			if_fail_fe(::initSkin(engine, color, iOrbiter, entities[i]));

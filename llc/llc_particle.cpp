@@ -23,7 +23,7 @@ llc::err_t   llc::SParticles3::Create				(n3f2_c & position, n3f2_c & direction,
 	return Speed.push_back(speed);
 }
 
-llc::err_t   llc::SParticles3::Save(::llc::au0_t & output) const { 
+llc::err_t   llc::SParticles3::Save(::llc::au0_t & output) cnst { 
 	if_fail_fe(llc::saveView(output, Position	)); 
 	if_fail_fe(llc::saveView(output, Direction	)); 
 	if_fail_fe(llc::saveView(output, Speed		)); 

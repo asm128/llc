@@ -45,13 +45,13 @@ sttc	::llc::err_t	hexFromByte		(u0_t byteValue, char * hexed)																{
 	return 0;
 }
 
-sttc	::llc::err_t	hexToByte		(const char* s, u0_t & byte)															{
+sttc	::llc::err_t	hexToByte		(cnst char* s, u0_t & byte)															{
 	char						temp [3]		= {s[0], s[1]};
 	if_fail_fe(llc::parseIntegerHexadecimal(::llc::vcst_t{temp}, byte));
 	return 0;
 }
 
-sttc	::llc::err_t	hexToByte		(const char* s, ::llc::s0_t & byte)															{
+sttc	::llc::err_t	hexToByte		(cnst char* s, ::llc::s0_t & byte)															{
 	char						temp [3]		= {s[0], s[1]};
 	if_fail_fe(llc::parseIntegerHexadecimal(::llc::vcst_t{temp}, byte));
 	return 0;
@@ -69,7 +69,7 @@ llc::err_t			llc::hexDecode					(::llc::vcst_t in_hexed	, ::llc::au0_t & out_bin
 	::llc::u2_t					offset							= out_binary.size();
 	::llc::u2_t					binarySize						= in_hexed.size() >> 1;
 	if_fail_fe(out_binary.resize(offset + binarySize));
-	const char					* pHexed						= in_hexed.begin();
+	cnst char					* pHexed						= in_hexed.begin();
 	u0_t						* pBinary						= out_binary.begin();
 	for(::llc::u2_t iByte = 0; iByte < binarySize; ++iByte)
 		hexToByte(&pHexed[iByte * 2], pBinary[offset + iByte]);
@@ -80,7 +80,7 @@ llc::err_t			llc::hexDecode					(::llc::vcst_t in_hexed	, ::llc::as0_t & out_bin
 	::llc::u2_t					offset							= out_binary.size();
 	::llc::u2_t					binarySize						= in_hexed.size() >> 1;
 	if_fail_fe(out_binary.resize(offset + binarySize));
-	const char					* pHexed						= in_hexed.begin();
+	cnst char					* pHexed						= in_hexed.begin();
 	s0_t						* pBinary						= out_binary.begin();
 	for(::llc::u2_t iByte = 0; iByte < binarySize; ++iByte)
 		hexToByte(&pHexed[iByte * 2], pBinary[offset + iByte]);
@@ -95,7 +95,7 @@ llc::err_t			llc::ardellEncode				(as2_t & cache, vcu0_c & input, u3_t key, bool
 			int32_t					t								= 100 * (1 + saltValue[i]) * rand() * (((int32_t)time(0)) + 1);
 			saltValue[i]		= t % 256;
 		}
-	const int32_t				keyFinal[8]						=
+	cnst int32_t				keyFinal[8]						=
 	{ (int32_t)(11 + (key % 233))
 	, (int32_t)( 7 + (key % 239))
 	, (int32_t)( 5 + (key % 241))
@@ -131,7 +131,7 @@ llc::err_t			llc::ardellEncode				(as2_t & cache, vcu0_c & input, u3_t key, bool
 
 llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, u3_t key, bool salt, ::llc::au0_t & output)		{
 	// Originally written by Gary Ardell as Visual Basic code. free from all copyright restrictions.
-	const int32_t				keyFinal[8]						=
+	cnst int32_t				keyFinal[8]						=
 		{ (int32_t)(11 + (key % 233))
 		, (int32_t)( 7 + (key % 239))
 		, (int32_t)( 5 + (key % 241))
@@ -150,10 +150,10 @@ llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, u3_t ke
 
 	::llc::u2_t					outputOffset					= output.size();
 	u2_c				finalStringSize					= salt ? n - 4 : n;
-	const ::llc::vcs2_t			finalValues						= {salt ? &sn[2] : sn, finalStringSize};
+	cnst ::llc::vcs2_t			finalValues						= {salt ? &sn[2] : sn, finalStringSize};
 	if_fail_fe(output.resize(outputOffset + finalStringSize));
 	u0_t						* outputFast					= output.begin();
-	const int32_t				* finalValuesFast				= finalValues.begin();
+	cnst int32_t				* finalValuesFast				= finalValues.begin();
 	for( i = 0; i < (int32_t)finalStringSize; ++i)
 		outputFast[outputOffset + i]	= (char)finalValuesFast[i];
 	return 0;

@@ -48,7 +48,7 @@ nmsp llc
 		return guiCreateControlList(controls, names, root, buttonSize, {}, controlAlign, textAlign, outIds);
 	}
 
-	struct SControlList {
+	stct SControlList {
 		cid_t			IdControl				= (cid_t)-1;
 		DIRECTION		Orientation				= DIRECTION_RIGHT;
 		cid_t			IndexParentList			= (cid_t)-1;
@@ -93,13 +93,13 @@ nmsp llc
 	stin	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<vstr_c> strings, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT)		{ return controlListCreate(gui, menu, view<vsc_c> {strings.begin(), strings.size()}, parent, orientation); }
 	stin	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<cnst string> strings, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT)	{ return controlListCreate(gui, menu, view<asc_c> {strings.begin(), strings.size()}, parent, orientation); }
 
-	struct SPaletteGrid {
+	stct SPaletteGrid {
 		cid_t			IdControl				= -1;
 		acid			IdControls				= {};
 		g8bgra			Colors					= {};
 	};
 
-	struct SEditBox {
+	stct SEditBox {
 		cid_t			IdControl				= -1;
 		acid			IdControls				= {};
 		g8bgra			Colors					= {};

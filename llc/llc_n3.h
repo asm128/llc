@@ -6,7 +6,7 @@
 namespace llc 
 {
 #pragma pack(push, 1)	// You can read about pragma pack() here: https://www.google.com/search?q=pragma+pack
-	tpl_t struct n3 {
+	tpl_t stct n3 {
 		tydf	_t			T;
 		T					x, y, z;
 
@@ -183,7 +183,7 @@ namespace llc
 			x					= (T)px;
 			return *this;
 		}
-	};	// struct n3
+	};	// stct n3
 	tydf	n3<uc_t>	n3uc_t;	tdcs	n3uc_t	n3uc_c;
 	tydf	n3<sc_t>	n3sc_t;	tdcs	n3sc_t	n3sc_c;
 	tydf	n3<u0_t>	n3u0_t;	tdcs	n3u0_t	n3u0_c;

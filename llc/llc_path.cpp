@@ -53,7 +53,7 @@ llc::err_t   llc::pathCreate				(::llc::vcst_t pathName, sc_c separator) {
 			if_true_fef(err != ERROR_ALREADY_EXISTS, "Failed to create directory: %s. hr: (%" LLC_FMT_U2 ")", folder, err);
 		}
 #else
-		struct stat st = {0};
+		stct stat st = {0};
 		if (stat(folder, &st) == -1) {
 			mkdir(folder, 0700);
 		}
@@ -250,7 +250,7 @@ llc::err_t   llc::pathNameCompose		(::llc::vcst_t path, ::llc::vcst_t fileName, 
 	rtrn ::llc::pathNameCompose(path, fileName, static_cast<::llc::asc_t &>(out_composed));
 }
 
-llc::err_t   llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<vcst_t> & output, ::llc::vcst_c extension)					{
+llc::err_t   llc::pathList				(cnst ::llc::SPathContents & input, ::llc::aobj<vcst_t> & output, ::llc::vcst_c extension)					{
 	llc_path_debug("extension=\"%.*s\"", (int)extension.size(), extension.begin());
 	for(::llc::u2_t iFile = 0; iFile < input.Files.size(); ++iFile) {
 		::llc::vcst_c			& fileName					= input.Files[iFile];
@@ -270,7 +270,7 @@ llc::err_t   llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<v
 	return 0;
 }
 
-llc::err_t   llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<string> & output, ::llc::vcst_c extension)					{
+llc::err_t   llc::pathList				(cnst ::llc::SPathContents & input, ::llc::aobj<string> & output, ::llc::vcst_c extension)					{
 	llc_path_debug("extension=\"%.*s\"", (int)extension.size(), extension.begin());
 	for(::llc::u2_t iFile = 0; iFile < input.Files.size(); ++iFile) {
 		::llc::vcst_c			& fileName					= input.Files[iFile];
@@ -287,7 +287,7 @@ llc::err_t   llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<s
 		}
 	}
 	for(::llc::u2_t iFolder = 0; iFolder < input.Folders.size(); ++iFolder	) {
-		const ::llc::SPathContents	& childPath	= input.Folders[iFolder];
+		cnst ::llc::SPathContents	& childPath	= input.Folders[iFolder];
 		if_fail_fef(llc::pathList(childPath, output, extension), "output.size()=%" LLC_FMT_U2 ", extension=%.*s", output.size(), (int)extension.size(), extension.begin());
 	}
 	return 0;
@@ -310,11 +310,11 @@ llc::err_t   llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<s
 
 
 #if !defined(LLC_ESP8266) // && !defined(LLC_ESP32) && !defined(LLC_ARDUINO) 
-stxp	const char		curDir	[]					= ".";
-stxp	const char		parDir	[]					= "..";
+stxp	cnst char		curDir	[]					= ".";
+stxp	cnst char		parDir	[]					= "..";
 #endif
 
-sttc ::llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, const ::llc::function<::llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension, ::llc::vcst_t entryName, bool isFolder) {
+sttc ::llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, cnst ::llc::function<::llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension, ::llc::vcst_t entryName, bool isFolder) {
 	if(0 == strcmp(entryName.begin(), curDir) || 0 == strcmp(entryName.begin(), parDir))
 		rtrn 0;
 	::llc::string				sPath						= {};
@@ -345,7 +345,7 @@ sttc ::llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathConten
 	rtrn 0;
 }
 
-sttc ::llc::err_t		pathListNative			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, const ::llc::function<::llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension) {
+sttc ::llc::err_t		pathListNative			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, cnst ::llc::function<::llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension) {
 	::llc::err_t				result						= 0;
 #ifdef LLC_WINDOWS
 	::llc::string				sPath						= {};
@@ -362,14 +362,14 @@ sttc ::llc::err_t		pathListNative			(::llc::vcst_t pathToList, ::llc::SPathConte
 #elif defined(LLC_ANDROID) || defined(LLC_LINUX)
 	DIR							* dir							= opendir(pathToList.begin());
 	if_true_fef(0 == dir, "Path not found: [%.*s].", (int)pathToList.size(), pathToList.begin());
-	struct dirent				* drnt						= nullptr;
+	stct dirent				* drnt						= nullptr;
 	while((drnt = readdir(dir))) {
 		cnst ::llc::vcst_t		entryName						= {drnt->d_name, (::llc::u2_t)-1};
 		bool					isFolder						= drnt->d_type == DT_DIR;
 		if(drnt->d_type == DT_UNKNOWN) {
 			::llc::string		entryPath;
 			if_fail_bef(result = ::llc::pathNameCompose(pathToList, entryName, entryPath), "%s", drnt->d_name);
-			struct stat			metadata						= {};
+			stct stat			metadata						= {};
 			if_fail_bef(result = lstat(entryPath.begin(), &metadata), "%s", entryPath.begin());
 			isFolder											= S_ISDIR(metadata.st_mode);
 		}

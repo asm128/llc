@@ -59,7 +59,7 @@ stxp ::llc::u0_t LINEAR_MAP_SUFFIX[] = {0xE8U, 0x5DU, 0x0AU, 0xC3U};
 
 using TLinearMap = ::llc::linear_map_pod<::llc::u2_t, ::llc::u3_t>;
 
-struct SLinearMapObject {
+stct SLinearMapObject {
 	::llc::u2_t Value = {};
 
 	::llc::err_t Save(::llc::au0_t & output) cnst { return ::llc::savePOD(output, Value); }
@@ -239,7 +239,7 @@ sttc ::llc::err_t testObjectLinearMap(::llc::ATestError & errors) {
 	LLC_TEST_REQUIREF(errors, LINEAR_MAP_TEST_RESULT_POBJ_CREATE_INDEX, (firstIndex = source.Create("first")) != 0, "First index:%i, expected:0.", firstIndex);
 	LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_CREATE_SIZE, source.Names.size() != source.Elements.size(), "Name count:%u, element count:%u.", source.Names.size(), source.Elements.size());
 	source[firstIndex]->Value = 100;
-	LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_CREATE_VALUE, 0 == source[firstIndex], "%s", "Created object remained null after non-const access.");
+	LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_CREATE_VALUE, 0 == source[firstIndex], "%s", "Created object remained null after non-cnst access.");
 	LLC_TEST_CHECKF(errors, LINEAR_MAP_TEST_RESULT_POBJ_CREATE_VALUE, source[firstIndex]->Value != 100, "Created value:%u, expected:100.", source[firstIndex]->Value);
 
 	::llc::err_t cloneIndex;

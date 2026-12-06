@@ -26,7 +26,7 @@ GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_TEXT         , 20, "A reuse
 GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_IMAGE        , 21, "A reused control slot must reset stale image state.");
 GDEFINE_ENUM_VALUED(CONTROL_TABLE_TEST_RESULT, REUSE_CHILDREN     , 22, "A reused control slot must discard stale children.");
 
-struct SControlInstance {
+stct SControlInstance {
 	::llc::SControlState					State		= {};
 	::llc::apod<::llc::STextState>		TextState	= {};
 	::llc::SControlPlacement			Placement	= {};

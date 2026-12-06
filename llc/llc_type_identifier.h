@@ -6,15 +6,15 @@
 
 namespace llc
 {
-	struct STypeIdentifier {
+	stct STypeIdentifier {
 		vcst_t					NameSpace				= {};
 		vcst_t					Name					= {};
 
 		inxp					STypeIdentifier			()			= default;
 		inxp					STypeIdentifier			(vcst_c & nameSpace, vcst_c & name)	: NameSpace(nameSpace), Name(name)	{}
 
-		inline	bool			operator==				(const STypeIdentifier & right)		const	noexcept	{ return NameSpace == right.NameSpace && Name == right.Name; }
-	};	// struct
+		inline	bool			operator==				(cnst STypeIdentifier & right)		csnx	{ return NameSpace == right.NameSpace && Name == right.Name; }
+	};	// stct
 } // namespace
 
 

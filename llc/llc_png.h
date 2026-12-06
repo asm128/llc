@@ -11,14 +11,14 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	struct SPNGChunk {
+	stct SPNGChunk {
 		u0_t			Type				[4]	= {};
 		u2_t			CRC						= {};
 		::llc::au0_t	Data					= {};
 	};
 
 
-	struct SPNGIHDR {
+	stct SPNGIHDR {
 		::llc::n2u2_t	Size					= {};
 		s0_t			BitDepth				= 0;
 		COLOR_TYPE		ColorType				= COLOR_TYPE_GRAYSCALE;
@@ -50,7 +50,7 @@ namespace llc
 	GDEFINE_ENUM_VALUE(PNG_TAG, acTL , 19);
 	GDEFINE_ENUM_VALUE(PNG_TAG, COUNT, 20);
 	
-	struct SPNGData {
+	stct SPNGData {
 		sc_t							Signature	[8]	= {};
 		::llc::aobj<SPNGChunk>			Chunks			;
 		::llc::au0_t					Deflated		;
@@ -65,8 +65,8 @@ namespace llc
 	};
 #pragma pack(pop)
 
-	u2_t					update_crc	(const ::llc::vcu0_t & buf, u2_t crc)		;
-	stin	u2_t			get_crc		(const ::llc::vcu0_t & buf)					{ return update_crc(buf, 0xffffffffL) ^ 0xffffffffL; }
+	u2_t					update_crc	(cnst ::llc::vcu0_t & buf, u2_t crc)		;
+	stin	u2_t			get_crc		(cnst ::llc::vcu0_t & buf)					{ return update_crc(buf, 0xffffffffL) ^ 0xffffffffL; }
 
 	::llc::err_t			pngDecode	(::llc::SPNGData & pngData, ::llc::g8bgra	out_View);
 	::llc::err_t			pngDecode	(::llc::SPNGData & pngData, ::llc::gu1_t	out_View);
@@ -79,23 +79,23 @@ namespace llc
 	::llc::err_t			pngDecode	(::llc::SPNGData & pngData, ::llc::imgu1_t	& out_Image);
 	::llc::err_t			pngDecode	(::llc::SPNGData & pngData, ::llc::imgu0_t	& out_Image);
 	
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcst_t	& filename	);
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcu0_t	& source	);
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcst_t	& filename	, ::llc::img8bgra & out_Texture)	;
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcu0_t	& source	, ::llc::img8bgra & out_Texture)	;
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	;
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	;
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data)	;
-	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data)	;
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcst_t	& filename	);
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcu0_t	& source	);
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcst_t	& filename	, ::llc::img8bgra & out_Texture)	;
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcu0_t	& source	, ::llc::img8bgra & out_Texture)	;
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	;
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	;
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data)	;
+	::llc::err_t			pngFileLoad	(::llc::SPNGData & pngData, cnst ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data)	;
 
-	::llc::err_t			pngFileWrite(const ::llc::gc8bgra & out_ImageView, ::llc::au0_t & out_Bytes);
+	::llc::err_t			pngFileWrite(cnst ::llc::gc8bgra & out_ImageView, ::llc::au0_t & out_Bytes);
 
-	stin	::llc::err_t	pngFileLoad	(const ::llc::vcst_t	& filename	, ::llc::img8bgra & out_Texture)					{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, filename	, out_Texture); }
-	stin	::llc::err_t	pngFileLoad	(const ::llc::vcu0_t	& source	, ::llc::img8bgra & out_Texture)					{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, source	, out_Texture); }
-	stin	::llc::err_t	pngFileLoad	(const ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, filename	, out_Data, out_View); }
-	stin	::llc::err_t	pngFileLoad	(const ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, source	, out_Data, out_View); }
-	stin	::llc::err_t	pngFileLoad	(const ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data)							{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, filename	, out_Data); }
-	stin	::llc::err_t	pngFileLoad	(const ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data)							{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, source	, out_Data); }
+	stin	::llc::err_t	pngFileLoad	(cnst ::llc::vcst_t	& filename	, ::llc::img8bgra & out_Texture)					{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, filename	, out_Texture); }
+	stin	::llc::err_t	pngFileLoad	(cnst ::llc::vcu0_t	& source	, ::llc::img8bgra & out_Texture)					{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, source	, out_Texture); }
+	stin	::llc::err_t	pngFileLoad	(cnst ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, filename	, out_Data, out_View); }
+	stin	::llc::err_t	pngFileLoad	(cnst ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View)	{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, source	, out_Data, out_View); }
+	stin	::llc::err_t	pngFileLoad	(cnst ::llc::vcst_t	& filename	, ::llc::au0_t & out_Data)							{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, filename	, out_Data); }
+	stin	::llc::err_t	pngFileLoad	(cnst ::llc::vcu0_t	& source	, ::llc::au0_t & out_Data)							{ ::llc::SPNGData tempCache; return pngFileLoad(tempCache, source	, out_Data); }
 } // namespace
 
 #endif // LLC_PNG_H_23627

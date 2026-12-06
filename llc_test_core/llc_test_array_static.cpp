@@ -14,7 +14,7 @@ GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, BYTE_COUNT				, 5, "array_static<>
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, BIT_COUNT				, 6, "array_static<> returned an incorrect bit count.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, BOUNDARIES				, 7, "array_static<> returned incorrect begin/end boundaries.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, MUTABLE_VIEW			, 8, "array_static<> did not expose its mutable element view.");
-GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_VIEW				, 9, "array_static<> did not expose its const element view.");
+GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_VIEW				, 9, "array_static<> did not expose its cnst element view.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, SUBSCRIPT_READ			, 10, "array_static<>::operator[] did not read the selected element.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, SUBSCRIPT_WRITE		, 11, "Mutable array_static<>::operator[] did not update its storage.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, INVALID_SUBSCRIPT		, 12, "array_static<>::operator[] accepted an index outside its extent.");
@@ -39,7 +39,7 @@ GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, END_BOUNDARY			, 37, "array_static
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_BEGIN_BOUNDARY	, 38, "Const array_static<>::begin() returned an incorrect boundary.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_END_BOUNDARY		, 39, "Const array_static<>::end() returned an incorrect boundary.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, MUTABLE_VIEW_SIZE		, 40, "The mutable array_static<> view has the wrong size.");
-GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_VIEW_SIZE		, 41, "The const array_static<> view has the wrong size.");
+GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_VIEW_SIZE		, 41, "The cnst array_static<> view has the wrong size.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_SUBSCRIPT_READ	, 42, "Const array_static<>::operator[] read the wrong value.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, REFLEXIVE_EQUALITY	, 43, "An array_static<> compared unequal to itself.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, EQUAL_INEQUALITY		, 44, "Equal array_static<> values compared unequal with operator!=.");
@@ -55,8 +55,8 @@ GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, SLICE_END_BEGIN		, 63, "The one-pa
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, SLICE_END_END			, 64, "The one-past-end slice has the wrong end boundary.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, SLICE_SELF_BEGIN		, 65, "The self-replacing slice has the wrong begin boundary.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, SLICE_SELF_END		, 66, "The self-replacing slice has the wrong end boundary.");
-GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_SLICE_BEGIN		, 67, "The const slice has the wrong begin boundary.");
-GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_SLICE_END		, 68, "The const slice has the wrong end boundary.");
+GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_SLICE_BEGIN		, 67, "The cnst slice has the wrong begin boundary.");
+GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, CONST_SLICE_END		, 68, "The cnst slice has the wrong end boundary.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, SLICE_FAILURE_SIZE	, 69, "A failed array_static<>::slice() changed its output size.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, FIND_THREE			, 70, "array_static<> find() returned the wrong index for value 3.");
 GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, FIND_OFFSET_THREE	, 71, "array_static<> find() returned the wrong index from offset 3.");
@@ -79,7 +79,7 @@ sttc ::llc::err_t testStaticStructure(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_STORAGE_LAYOUT, szof(data) != szof(T) * 5U , "object bytes:%u, expected:%u.", (::llc::u2_t)szof(data), (::llc::u2_t)(szof(T) * 5U));
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_STORAGE_BEGIN, data.Storage != data.begin() , "storage:%p, begin:%p.", data.Storage, data.begin());
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_MEMBER_SIZE, data.size() != 5 , "mutable size:%u, expected:5.", data.size());
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_MEMBER_SIZE, constData.size() != 5 , "const size:%u, expected:5.", constData.size());
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_MEMBER_SIZE, constData.size() != 5 , "cnst size:%u, expected:5.", constData.size());
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_FREE_SIZE, ::llc::size(data) != 5 , "free size mismatch. actual:%u, expected:5." , ::llc::size(data) );
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_BYTE_COUNT, data.byte_count() != szof(T) * 5U , "member byte count:%u, expected:%u.", data.byte_count(), (::llc::u2_t)(szof(T) * 5U));
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_FREE_BYTE_COUNT, ::llc::byte_count(data) != szof(T) * 5U , "free byte count:%u, expected:%u.", ::llc::byte_count(data), (::llc::u2_t)(szof(T) * 5U));
@@ -91,15 +91,15 @@ sttc ::llc::err_t testStaticStructure(::llc::ATestError & errors) {
 	// The one-past expression is the expected boundary under test for array_static::end().
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_BOUNDARIES, data.begin() != data.Storage , "mutable begin:%p, expected:%p.", data.begin(), data.Storage);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_END_BOUNDARY, data.end() != data.Storage + 5 , "mutable end:%p, expected:%p.", data.end(), data.Storage + 5);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_BEGIN_BOUNDARY, constData.begin() != data.Storage , "const begin:%p, expected:%p.", constData.begin(), data.Storage);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_END_BOUNDARY, constData.end() != data.Storage + 5 , "const end:%p, expected:%p.", constData.end(), data.Storage + 5);
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_BEGIN_BOUNDARY, constData.begin() != data.Storage , "cnst begin:%p, expected:%p.", constData.begin(), data.Storage);
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_END_BOUNDARY, constData.end() != data.Storage + 5 , "cnst end:%p, expected:%p.", constData.end(), data.Storage + 5);
 
 	::llc::view<T> mutableView = data;
 	::llc::view<cnst T> constView = constData;
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_MUTABLE_VIEW, mutableView.begin() != data.begin() , "mutable view begin:%p, expected:%p.", mutableView.begin(), data.begin());
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_MUTABLE_VIEW_SIZE, mutableView.size() != data.size() , "mutable view size:%u, expected:%u.", mutableView.size(), data.size());
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_VIEW, constView.begin() != constData.begin() , "const view begin:%p, expected:%p.", constView.begin(), constData.begin());
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_VIEW_SIZE, constView.size() != constData.size() , "const view size:%u, expected:%u.", constView.size(), constData.size());
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_VIEW, constView.begin() != constData.begin() , "cnst view begin:%p, expected:%p.", constView.begin(), constData.begin());
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_VIEW_SIZE, constView.size() != constData.size() , "cnst view size:%u, expected:%u.", constView.size(), constData.size());
 	mutableView[1] = T(7);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_MUTABLE_VIEW, data.Storage[1] != T(7) , "mutable view write mismatch. actual:%" LLC_FMT_S3 ", expected:7." , (::llc::s3_t)data.Storage[1] );
 	rtrn 0;
@@ -110,7 +110,7 @@ sttc ::llc::err_t testStaticSubscript(::llc::ATestError & errors) {
 	::llc::array_static<T, 5> data = {T(1), T(2), T(3), T(4), T(5)};
 	cnst ::llc::array_static<T, 5> & constData = data;
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SUBSCRIPT_READ, data[2] != T(3) , "mutable[2]:%" LLC_FMT_S3 ", expected:3.", (::llc::s3_t)data[2]);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SUBSCRIPT_READ, constData[3] != T(4) , "const[3]:%" LLC_FMT_S3 ", expected:4.", (::llc::s3_t)constData[3]);
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SUBSCRIPT_READ, constData[3] != T(4) , "cnst[3]:%" LLC_FMT_S3 ", expected:4.", (::llc::s3_t)constData[3]);
 	data[2] = T(9);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SUBSCRIPT_WRITE, data.Storage[2] != T(9) , "subscript write mismatch. storage[2]:%" LLC_FMT_S3 ", expected:9." , (::llc::s3_t)data.Storage[2] );
 #ifdef LLC_WINDOWS
@@ -163,9 +163,9 @@ sttc ::llc::err_t testStaticSlice(::llc::ATestError & errors) {
 	cnst ::llc::array_static<T, 5> & constData = data;
 	::llc::view<cnst T> constOutput;
 
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE, (result = constData.slice(constOutput, 1, 3)) != 3, "const slice result:%i, expected:3.", result);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE_BEGIN, constOutput.begin() != &constData[1] , "const slice begin:%p, expected:%p.", constOutput.begin(), &constData[1]);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE_END, constOutput.end() != &constData[4] , "const slice end:%p, expected:%p.", constOutput.end(), &constData[4]);
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE, (result = constData.slice(constOutput, 1, 3)) != 3, "cnst slice result:%i, expected:3.", result);
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE_BEGIN, constOutput.begin() != &constData[1] , "cnst slice begin:%p, expected:%p.", constOutput.begin(), &constData[1]);
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_CONST_SLICE_END, constOutput.end() != &constData[4] , "cnst slice end:%p, expected:%p.", constOutput.end(), &constData[4]);
 
 	T guard[] = {T(8), T(9)};
 	output = {guard, 2};
@@ -179,9 +179,9 @@ sttc ::llc::err_t testStaticSlice(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_SIZE, output.size() != 2 , "failed count slice size:%u, expected:2.", output.size());
 	constOutput = {guard, 2};
 
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_OFFSET, false == ::llc::failed((result = staticSliceExpectedFailure(constData, constOutput, 6))) , "const slice accepted offset 6 for extent 5. result:%i." , result );
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_STATE, constOutput.begin() != guard , "failed const slice begin:%p, expected:%p.", constOutput.begin(), guard);
-	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_SIZE, constOutput.size() != 2 , "failed const slice size:%u, expected:2.", constOutput.size());
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_INVALID_OFFSET, false == ::llc::failed((result = staticSliceExpectedFailure(constData, constOutput, 6))) , "cnst slice accepted offset 6 for extent 5. result:%i." , result );
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_STATE, constOutput.begin() != guard , "failed cnst slice begin:%p, expected:%p.", constOutput.begin(), guard);
+	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FAILURE_SIZE, constOutput.size() != 2 , "failed cnst slice size:%u, expected:2.", constOutput.size());
 	rtrn 0;
 }
 

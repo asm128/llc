@@ -43,7 +43,7 @@ namespace llc
 
             return INVALID_VALUE;
         }
-        err_t				get_value				(vcst_t name, T & value)		const	{
+        err_t				get_value				(vcst_t name, T & value)		cnst	{
             for(::llc::u2_t i=0, count = Names.size(); i<count; ++i)
                 if(name == Names[i]) {
                     value				= Values[i];
@@ -53,7 +53,7 @@ namespace llc
             value				= INVALID_VALUE;
             return -1;
         }
-        //err_t				get_value				(const char* name, T & value)				const			{
+        //err_t				get_value				(cnst char* name, T & value)				cnst			{
         //	for(::llc::u2_t i=0, count = Names.size(); i<count; ++i)
         //		if(0 == ::strcmp(name, Names[i].begin())) {
         //			value				= Values[i];
@@ -63,7 +63,7 @@ namespace llc
         //	value				= INVALID_VALUE;
         //	return -1;
         //}
-        T					get_value				(vcst_t name)					const			{
+        T					get_value				(vcst_t name)					cnst			{
             for(::llc::u2_t i=0, count = Names.size(); i<count; ++i) {
                 if(name == Names[i])
                     return Values[i];
@@ -71,7 +71,7 @@ namespace llc
             enum_printf("Enumeration value not found! Name: %.*s.", (int)name.size(), name.begin());
             return INVALID_VALUE;
         }
-        err_t				get_value_by_index		(::llc::u2_t index, T & value)					const			{
+        err_t				get_value_by_index		(::llc::u2_t index, T & value)					cnst			{
             if(index < Values.size()) {
                 value				= Values[index];
                 return 0;
@@ -80,11 +80,11 @@ namespace llc
             value				= INVALID_VALUE;
             return -1;
         }
-        T					get_value_by_index		(::llc::u2_t index)					const			{
+        T					get_value_by_index		(::llc::u2_t index)					cnst			{
             if_true_vwf(INVALID_VALUE, index >= Values.size(), "Enumeration index out of range! Index: 0x%" LLC_FMT_U2 ".", index);
             return Values[index];
         }
-        err_t				get_label_by_index		(::llc::u2_t index, vcst_t & value)		const			{
+        err_t				get_label_by_index		(::llc::u2_t index, vcst_t & value)		cnst			{
             if(index < Names.size()) {
                 value				= Names[index];
                 return 0;
@@ -93,13 +93,13 @@ namespace llc
             enum_printf("Enumeration index out of range! Index: 0x%" LLC_FMT_U2 ".", index);
             return -1;
         }
-        vcst_t			get_label_by_index		(::llc::u2_t index)					const			{
+        vcst_t			get_label_by_index		(::llc::u2_t index)					cnst			{
             if(index < Names.size())
                 return Names[index];
             enum_printf("Enumeration index out of range! Index: 0x%" LLC_FMT_U2 ".", index);
             return UNDEFINED_ENUM_VALUE_STR;
         }
-        err_t				get_value_index			(vcst_t name, int32_t & index)	const			{
+        err_t				get_value_index			(vcst_t name, int32_t & index)	cnst			{
             for(::llc::u2_t i=0, count = Names.size(); i < count; ++i)
                 if(name == Names[i]) {
                     index				= (int32_t)i;
@@ -108,7 +108,7 @@ namespace llc
             enum_printf("Enumeration value not found! Name: %.*s.", (int)name.size(), name.begin());
             return index				= -1;
         }
-        int32_t				get_value_index			(vcst_t name)					const			{
+        int32_t				get_value_index			(vcst_t name)					cnst			{
             for(::llc::u2_t i=0, count = Names.size(); i < count; ++i) {
                 if(name == Names[i])
                     return (int32_t)i;
@@ -116,7 +116,7 @@ namespace llc
             enum_printf("Enumeration value not found! Name: %.*s.", (int)name.size(), name.begin());
             return -1;
         }
-        err_t				get_value_index			(const T & value, int32_t & index)		const			{
+        err_t				get_value_index			(cnst T & value, int32_t & index)		cnst			{
             for(::llc::u2_t i=0, count = Names.size(); i < count; ++i)
                 if(value == Values[i]) {
                     index					= (int32_t)i;
@@ -125,7 +125,7 @@ namespace llc
             enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             return index					= -1;
         }
-        int32_t				get_value_index			(const T & value)				const			{
+        int32_t				get_value_index			(cnst T & value)				cnst			{
             for(::llc::u2_t i=0, count = Names.size(); i < count; ++i) {
                 if(value == Values[i])
                     return (int32_t)i;
@@ -133,7 +133,7 @@ namespace llc
             enum_printf("Enumeration value not found! Value: %llX.", (u3_t)value);
             return -1;
         }
-        err_t				get_value_name			(const T & value, vcst_t & name)	const			{
+        err_t				get_value_name			(cnst T & value, vcst_t & name)	cnst			{
             for(::llc::u2_t i=0, count = Values.size(); i < count; ++i)
                 if(value == Values[i]) {
                     name				= Names[i];
@@ -143,7 +143,7 @@ namespace llc
             name				= UNRESOLVED_ENUM_LABEL_STR;
             return -1;
         }
-        err_t				get_value_desc			(const T & value, vcst_t & name)	const			{
+        err_t				get_value_desc			(cnst T & value, vcst_t & name)	cnst			{
             for(::llc::u2_t i=0, count = Values.size(); i < count; ++i)
                 if(value == Values[i]) {
                     name				= Descriptions[i];
@@ -153,7 +153,7 @@ namespace llc
             name				= UNRESOLVED_ENUM_LABEL_STR;
             return -1;
         }
-        vcst_t	get_value_name			(const T & value)				const			{
+        vcst_t	get_value_name			(cnst T & value)				cnst			{
             for(::llc::u2_t i=0, count = Values.size(); i < count; ++i) {
                 if(value == Values[i])
                     return Names[i];
@@ -161,7 +161,7 @@ namespace llc
             enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             return UNRESOLVED_ENUM_LABEL_STR;
         }
-        vcst_t	get_value_desc			(const T & value)				const			{
+        vcst_t	get_value_desc			(cnst T & value)				cnst			{
             for(::llc::u2_t i=0, count = Values.size(); i < count; ++i) {
                 if(value == Values[i])
                     return Descriptions[i];
@@ -169,7 +169,7 @@ namespace llc
             enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             return UNRESOLVED_ENUM_LABEL_STR;
         }
-        err_t				add_value				(const T & value, vcst_t name, vcst_t title, vcst_t description)	{
+        err_t				add_value				(cnst T & value, vcst_t name, vcst_t title, vcst_t description)	{
             for(::llc::u2_t i=0, count = Names.size(); i < count; ++i)
                 if(Names[i] == name) {
                     if_true_fef(Values[i] != value, "Enumeration name already has another value! Type:'%.*s'. Name:'%.*s'. Previous:0x%llX. New:0x%llX."
@@ -202,7 +202,7 @@ namespace llc
             ::llc::u2_t				valueCount				= {};
             for(::llc::u2_t i=0; i < Values.size(); ++i)
                 valueCount += get_value_index(Values[i]) == (int32_t)i;
-            const T					value					= (T)valueCount;
+            cnst T					value					= (T)valueCount;
             ::llc::u2_t				newIndex				= Values.push_back(value);
             if_fail_fe(newIndex);
             if_fail_fe(Names.push_back(name));
@@ -213,11 +213,11 @@ namespace llc
         }
     };
 
-    tplt <tpnm TEnum>	inline	enum_definition<TEnum>&	get_enum	()					noexcept	{ return enum_definition<TEnum>::get();	}
-    tplt <tpnm TEnum>	inline	enum_definition<TEnum>&	get_enum	(const TEnum & )	noexcept	{ return enum_definition<TEnum>::get();	}
+    tplt <tpnm TEnum>	inline	enum_definition<TEnum>&	get_enum	()					nxpt	{ return enum_definition<TEnum>::get();	}
+    tplt <tpnm TEnum>	inline	enum_definition<TEnum>&	get_enum	(cnst TEnum & )	nxpt	{ return enum_definition<TEnum>::get();	}
 
     // This type is used to initialize an enumeration value.
-    tpl_t struct genum_value {
+    tpl_t stct genum_value {
         tdfT(_t);
 
         T					Value					= enum_definition<T>::INVALID_VALUE;
@@ -226,22 +226,22 @@ namespace llc
         vcst_t				Description				= INVALID_ENUM_VALUE_STR;
         //
         inxp				genum_value				()										= default;
-        inxp				genum_value				(const genum_value & other)				= default;
-                            genum_value				(const T & value)													: Value((T)value), Name(get_enum<T>().get_value_name(value))		{}
+        inxp				genum_value				(cnst genum_value & other)				= default;
+                            genum_value				(cnst T & value)													: Value((T)value), Name(get_enum<T>().get_value_name(value))		{}
 #ifndef LLC_ESP8266
-                            genum_value				(const T & value, vcst_t name)										: Value((T)value), Name(name), Title(name), Description(name)			{ get_enum<T>().add_value(value, name, name, name);			}
-                            genum_value				(const T & value, vcst_t name, vcst_t description)					: Value((T)value), Name(name), Title(name), Description(description)	{ get_enum<T>().add_value(value, name, name, description);	}
-                            genum_value				(const T & value, vcst_t name, vcst_t title, vcst_t description)	: Value((T)value), Name(name), Title(title), Description(description)	{ get_enum<T>().add_value(value, name, title, description);	}
+                            genum_value				(cnst T & value, vcst_t name)										: Value((T)value), Name(name), Title(name), Description(name)			{ get_enum<T>().add_value(value, name, name, name);			}
+                            genum_value				(cnst T & value, vcst_t name, vcst_t description)					: Value((T)value), Name(name), Title(name), Description(description)	{ get_enum<T>().add_value(value, name, name, description);	}
+                            genum_value				(cnst T & value, vcst_t name, vcst_t title, vcst_t description)	: Value((T)value), Name(name), Title(title), Description(description)	{ get_enum<T>().add_value(value, name, title, description);	}
 #else
-                            genum_value				(const T & value, vcst_t name)										: Value((T)value), Name(name), Title(name), Description(name)			{ }
-                            genum_value				(const T & value, vcst_t name, vcst_t description)					: Value((T)value), Name(name), Title(name), Description(description)	{ }
-                            genum_value				(const T & value, vcst_t name, vcst_t title, vcst_t description)	: Value((T)value), Name(name), Title(title), Description(description)	{ }
+                            genum_value				(cnst T & value, vcst_t name)										: Value((T)value), Name(name), Title(name), Description(name)			{ }
+                            genum_value				(cnst T & value, vcst_t name, vcst_t description)					: Value((T)value), Name(name), Title(name), Description(description)	{ }
+                            genum_value				(cnst T & value, vcst_t name, vcst_t title, vcst_t description)	: Value((T)value), Name(name), Title(title), Description(description)	{ }
 #endif
-        inxp	oper	const	T&				()			const	{ return Value; }
+        inxp	oper	cnst	T&				()			cnst	{ return Value; }
     };
 
     tplt <tpnm TEnum, size_t nameLen>
-    TEnum						get_value			(const char (&valueLabel)[nameLen])	{ return get_enum<TEnum>().get_value(vcst_t{valueLabel}); }
+    TEnum						get_value			(cnst char (&valueLabel)[nameLen])	{ return get_enum<TEnum>().get_value(vcst_t{valueLabel}); }
     tplt <tpnm TEnum>	TEnum	get_value			(vcst_t valueLabel)					{ return get_enum<TEnum>().get_value(valueLabel); }
 
     tplt <tpnm TEnum>	TEnum	get_value_camelcased(vcst_t uncased)					{
@@ -258,9 +258,9 @@ namespace llc
     tplTndsi	view<vcst_c>    get_value_labels    ()						nxpt	{ return get_enum<T>().Names; }
     tplTndsi	view<vcst_c>    get_value_names	    ()						nxpt	{ return get_enum<T>().Names; }
     tplTndsi	view<vcst_c>    get_value_descs	    ()						nxpt	{ return get_enum<T>().Names; }
-    tplTndsi	int32_t		    get_value_index	    (const T & statusBit)			{ return get_enum<T>().get_value_index(statusBit); }
+    tplTndsi	int32_t		    get_value_index	    (cnst T & statusBit)			{ return get_enum<T>().get_value_index(statusBit); }
     tplTndsi	sc_c*		    get_enum_namep	    ()						nxpt	{ return get_enum<T>().Name.begin();	}
-    tplTndsi	sc_c*		    get_enum_namep	    (const T & )			nxpt	{ return get_enum<T>().Name.begin();	}
+    tplTndsi	sc_c*		    get_enum_namep	    (cnst T & )			nxpt	{ return get_enum<T>().Name.begin();	}
 
     tplTstct genum_value_auto {
         T		Value				= enum_definition<T>::INVALID_VALUE;
@@ -269,12 +269,12 @@ namespace llc
         vcst_t	Description			= INVALID_ENUM_VALUE_STR;
         //
         inxp	genum_value_auto	()									= default;
-        inxp	genum_value_auto	(const genum_value_auto & other)	= default;
+        inxp	genum_value_auto	(cnst genum_value_auto & other)	= default;
                 genum_value_auto	(vcst_t name)													: Value((T)0), Name(name), Title(name), Description(name)			{ get_enum<T>().add_value_auto(name, name, name);			Value = get_value<T>(name); }
                 genum_value_auto	(vcst_t name, vcst_t description)							: Value((T)0), Name(name), Title(name), Description(description)	{ get_enum<T>().add_value_auto(name, name, description);		Value = get_value<T>(name); }
                 genum_value_auto	(vcst_t name, vcst_t title, vcst_t description)	: Value((T)0), Name(name), Title(title), Description(description)	{ get_enum<T>().add_value_auto(name, title, description);	Value = get_value<T>(name); }
 
-        inxp	oper	cnst T&		()			const	{ return Value; }
+        inxp	oper	cnst T&		()			cnst	{ return Value; }
     };
 
 } // namespace
@@ -283,56 +283,56 @@ namespace llc
 #define GDEFINE_ENUM_TYPE(EnumName, IntType)																							\
     enum EnumName : IntType {};																											\
     sttc	::llc::u2_c		__sei_##EnumName##enumInit	= ::llc::enum_definition<EnumName>::init(#EnumName);					\
-    sinx	EnumName		oper &	(EnumName  a, EnumName b)	noexcept	{ return (EnumName)		(a & (IntType)b);				}	\
-    sinx	EnumName		oper ~	(EnumName  a)				noexcept	{ return (EnumName)		(~(IntType)a);					}	\
-    sinx	EnumName		oper ^	(EnumName  a, EnumName b)	noexcept	{ return (EnumName)		(a ^ (IntType)b);				}	\
-    stin	EnumName&		oper |=	(EnumName &a, EnumName b)	noexcept	{ return (EnumName&)	( ((IntType&)a) |= (IntType)b); }	\
-    stin	EnumName&		oper &=	(EnumName &a, EnumName b)	noexcept	{ return (EnumName&)	( ((IntType&)a) &= (IntType)b); }	\
-    stin	EnumName&		oper ^=	(EnumName &a, EnumName b)	noexcept	{ return (EnumName&)	( ((IntType&)a) ^= (IntType)b); }	\
-    sinx	EnumName		oper |	(EnumName  a, EnumName b)	noexcept	{ return (EnumName)		(a | (IntType)b);				}
+    sinx	EnumName		oper &	(EnumName  a, EnumName b)	nxpt	{ return (EnumName)		(a & (IntType)b);				}	\
+    sinx	EnumName		oper ~	(EnumName  a)				nxpt	{ return (EnumName)		(~(IntType)a);					}	\
+    sinx	EnumName		oper ^	(EnumName  a, EnumName b)	nxpt	{ return (EnumName)		(a ^ (IntType)b);				}	\
+    stin	EnumName&		oper |=	(EnumName &a, EnumName b)	nxpt	{ return (EnumName&)	( ((IntType&)a) |= (IntType)b); }	\
+    stin	EnumName&		oper &=	(EnumName &a, EnumName b)	nxpt	{ return (EnumName&)	( ((IntType&)a) &= (IntType)b); }	\
+    stin	EnumName&		oper ^=	(EnumName &a, EnumName b)	nxpt	{ return (EnumName&)	( ((IntType&)a) ^= (IntType)b); }	\
+    sinx	EnumName		oper |	(EnumName  a, EnumName b)	nxpt	{ return (EnumName)		(a | (IntType)b);				}
 //
 #define GDEFINE_ENUM_STRUCT(EnumName, IntType)																								\
-    struct EnumName {																														\
+    stct EnumName {																														\
         IntType				Value			;																								\
         inline	oper		IntType&		()			nxpt	{ return Value; }															\
-        inxp	oper		const IntType&	()	const	nxpt	{ return Value; }															\
+        inxp	oper		cnst IntType&	()	csnx	{ return Value; }															\
     };																																		\
     sttc	::llc::u2_c		__sei_##EnumName##enumInit	= ::llc::enum_definition<EnumName>::init(#EnumName);								\
-    sinx	EnumName		oper &	(EnumName  a, EnumName b)	noexcept	{ return {a & (IntType)b};				}	\
-    sinx	EnumName		oper ~	(EnumName  a)				noexcept	{ return {~(IntType)a};					}	\
-    sinx	EnumName		oper ^	(EnumName  a, EnumName b)	noexcept	{ return {a ^ (IntType)b};				}	\
-    stin	EnumName&		oper |=	(EnumName &a, EnumName b)	noexcept	{ return (EnumName&)	{ ((IntType&)a) |= (IntType)b}; }	\
-    stin	EnumName&		oper &=	(EnumName &a, EnumName b)	noexcept	{ return (EnumName&)	{ ((IntType&)a) &= (IntType)b}; }	\
-    stin	EnumName&		oper ^=	(EnumName &a, EnumName b)	noexcept	{ return (EnumName&)	{ ((IntType&)a) ^= (IntType)b}; }	\
-    sinx	EnumName		oper |	(EnumName  a, EnumName b)	noexcept	{ return (EnumName)		{a | (IntType)b};				}
+    sinx	EnumName		oper &	(EnumName  a, EnumName b)	nxpt	{ return {a & (IntType)b};				}	\
+    sinx	EnumName		oper ~	(EnumName  a)				nxpt	{ return {~(IntType)a};					}	\
+    sinx	EnumName		oper ^	(EnumName  a, EnumName b)	nxpt	{ return {a ^ (IntType)b};				}	\
+    stin	EnumName&		oper |=	(EnumName &a, EnumName b)	nxpt	{ return (EnumName&)	{ ((IntType&)a) |= (IntType)b}; }	\
+    stin	EnumName&		oper &=	(EnumName &a, EnumName b)	nxpt	{ return (EnumName&)	{ ((IntType&)a) &= (IntType)b}; }	\
+    stin	EnumName&		oper ^=	(EnumName &a, EnumName b)	nxpt	{ return (EnumName&)	{ ((IntType&)a) ^= (IntType)b}; }	\
+    sinx	EnumName		oper |	(EnumName  a, EnumName b)	nxpt	{ return (EnumName)		{a | (IntType)b};				}
 //
 #ifdef LLC_ATMEL
 #	define GDEFINE_ENUM_VALUE(EnumName, ValueName, EnumValue)					\
-    stxp	const EnumName	EnumName##_##ValueName	= (EnumName)(EnumValue);	\
-    //sttc	const EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), {szof(#ValueName) - 1, F(#ValueName)})
+    stxp	cnst EnumName	EnumName##_##ValueName	= (EnumName)(EnumValue);	\
+    //sttc	cnst EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), {szof(#ValueName) - 1, F(#ValueName)})
 
 #	define GDEFINE_ENUM_VALUED(EnumName, ValueName, EnumValue, EnumDescription)		\
-    stxp	const EnumName	EnumName##_##ValueName	= (EnumName)(EnumValue);		\
-    //sttc	const EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), {szof(#ValueName) - 1, F(#ValueName)})
+    stxp	cnst EnumName	EnumName##_##ValueName	= (EnumName)(EnumValue);		\
+    //sttc	cnst EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), {szof(#ValueName) - 1, F(#ValueName)})
 
 #	define GDEFINE_ENUM_VALTD(EnumName, ValueName, EnumValue, EnumTitle, EnumDescription)	\
-    stxp	const EnumName	EnumName##_##ValueName	= (EnumName)(EnumValue);				\
-    //sttc	const EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), {szof(#ValueName) - 1, F(#ValueName)})
+    stxp	cnst EnumName	EnumName##_##ValueName	= (EnumName)(EnumValue);				\
+    //sttc	cnst EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), {szof(#ValueName) - 1, F(#ValueName)})
     
 #else
 #	define GDEFINE_ENUM_VALUE(EnumName, ValueName, EnumValue)							\
-    stxp	const EnumName	EnumName##_##ValueName			= (EnumName)(EnumValue);	\
-    sttc	const EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), #ValueName)
+    stxp	cnst EnumName	EnumName##_##ValueName			= (EnumName)(EnumValue);	\
+    sttc	cnst EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), #ValueName)
 
-#	define GDEFINE_ENUM_AVALUE(EnumName, ValueName) sttc	const EnumName	EnumName##_##ValueName	= (EnumName)::llc::genum_value_auto<EnumName>(#ValueName)
+#	define GDEFINE_ENUM_AVALUE(EnumName, ValueName) sttc	cnst EnumName	EnumName##_##ValueName	= (EnumName)::llc::genum_value_auto<EnumName>(#ValueName)
 
 #	define GDEFINE_ENUM_VALUED(EnumName, ValueName, EnumValue, EnumDescription)				\
-    stxp	const EnumName	EnumName##_##ValueName			= (EnumName)(EnumValue);	\
-    sttc	const EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), #ValueName, EnumDescription)
+    stxp	cnst EnumName	EnumName##_##ValueName			= (EnumName)(EnumValue);	\
+    sttc	cnst EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), #ValueName, EnumDescription)
 
 #	define GDEFINE_ENUM_VALTD(EnumName, ValueName, EnumValue, EnumTitle, EnumDescription)				\
-    stxp	const EnumName	EnumName##_##ValueName			= (EnumName)(EnumValue);	\
-    sttc	const EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), #ValueName, EnumTitle, EnumDescription)
+    stxp	cnst EnumName	EnumName##_##ValueName			= (EnumName)(EnumValue);	\
+    sttc	cnst EnumName	__sei_##EnumName##_##ValueName	= (EnumName)::llc::genum_value<EnumName>((EnumName)(EnumValue), #ValueName, EnumTitle, EnumDescription)
 #endif
 
 #define GDEFINE_FLAG_TYPE		GDEFINE_ENUM_TYPE
@@ -353,28 +353,28 @@ namespace llc
 
 namespace llc
 {
-    tpl_t struct SLLCEnumValue {
+    tpl_t stct SLLCEnumValue {
         _t			Value;
         vcst_c		Name;
     };
 }
 #define LLC_ENUM_BEGIN(EnumName, IntType)																							\
-    struct EnumName {																												\
+    stct EnumName {																												\
         IntType									Value; 																				\
         stxp	vcst_c							Name	= #EnumName;														\
                                                                                                                                     \
         inxp									EnumName(IntType value = -1)		: Value(value) {}								\
                                                                                                                                     \
-        inxp	oper							IntType	()				cnst nxpt	{ return Value;	}								\
-        inxp	EnumName						oper ~	()				cnst nxpt	{ return {IntType(~Value)};				}		\
-        inxp	EnumName						oper &	(EnumName b)	cnst nxpt	{ return {IntType(Value & b.Value)};	}		\
-        inxp	EnumName						oper ^	(EnumName b)	cnst nxpt	{ return {IntType(Value ^ b.Value)};	}		\
-        inxp	EnumName						oper |	(EnumName b)	cnst nxpt	{ return {IntType(Value | b.Value)};	}		\
+        inxp	oper							IntType	()				csnx	{ return Value;	}								\
+        inxp	EnumName						oper ~	()				csnx	{ return {IntType(~Value)};				}		\
+        inxp	EnumName						oper &	(EnumName b)	csnx	{ return {IntType(Value & b.Value)};	}		\
+        inxp	EnumName						oper ^	(EnumName b)	csnx	{ return {IntType(Value ^ b.Value)};	}		\
+        inxp	EnumName						oper |	(EnumName b)	csnx	{ return {IntType(Value | b.Value)};	}		\
         inln	EnumName&						oper |=	(EnumName b)	nxpt		{ return *this = {IntType(Value |= b.Value)}; }	\
         inln	EnumName&						oper &=	(EnumName b)	nxpt		{ return *this = {IntType(Value &= b.Value)}; }	\
         inln	EnumName&						oper ^=	(EnumName b)	nxpt		{ return *this = {IntType(Value ^= b.Value)}; }	\
                                                                                                                                     \
-        ::llc::vcst_t 						getEnumName		()		cnst nxpt		{ return Name; }								\
+        ::llc::vcst_t 						getEnumName		()		csnx		{ return Name; }								\
         ::llc::vcst_t 						getValueName	()				cnst	{ return getValueName(Value); }					\
         ::llc::vcst_t 						getValueName	(IntType value)	cnst	{												\
             for(::llc::u2_t i=0, count = ::llc::size(Values); i < count; ++i) {														\

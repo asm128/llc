@@ -7,7 +7,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tpl_t struct quad3 : public quad<n3<_t>> {
+	tpl_t stct quad3 : public quad<n3<_t>> {
 		tydf	_t			T;
 		tydf	n3<T>		TVertex;
 

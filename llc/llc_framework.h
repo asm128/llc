@@ -14,7 +14,7 @@
 
 nmsp llc
 {
-	struct SFrameworkDetail {
+	stct SFrameworkDetail {
 #if defined(LLC_WINDOWS)
 #elif defined(LLC_XCB)
 		xcb_connection_t			* XCBConnection			= {};
@@ -39,11 +39,11 @@ nmsp llc
 #endif
 	};
 
-	struct SFrameworkSettings {
+	stct SFrameworkSettings {
 		b8_t						GUIZoom					: 1;
 	};
 
-	struct SFramework : SFrameTimer {
+	stct SFramework : SFrameTimer {
 		SRuntimeValues		& RuntimeValues			;
 		vcst_t				FileNameJSONConfig		= "llc_config.json";
 		pobj<SGUI>			GUI						= {};
@@ -65,7 +65,7 @@ nmsp llc
 			if(fileNameJSONConfig.size())	// Attempt to load config file.
 				if_fail_w(jsonFileRead(JSONConfig, fileNameJSONConfig));
 		}
-	}; // struct
+	}; // stct
 
 	err_t 			updateFramework			(SFramework & framework);
 	err_t 			mainWindowCreate		(SWindow & mainWindow, SRuntimeValuesDetail & runtimeValues, pobj<SInput> & displayInput);

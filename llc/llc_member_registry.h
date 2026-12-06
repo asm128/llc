@@ -11,7 +11,7 @@
 #define LLCM_NAME(_memberName)	_llc_info_##_memberName##_	// This mangles the member name for use as the type name.
 
 #define LLCM(_nameSpace, _memberType, _memberName, _dataTypeId, _displayName, _memberDescription)				\
-	struct LLCM_NAME(_memberName)	{				\
+	stct LLCM_NAME(_memberName)	{				\
 		tydf _nameSpace::_memberType	TMember;	\
 		sinx ::llc::sc_c*				get_member_namespace	()	nxpt { rtrn #_nameSpace;					}	\
 		sinx ::llc::sc_c*				get_member_type_name	()	nxpt { rtrn #_memberType;					}	\
@@ -38,16 +38,16 @@
 
 namespace llc {
 #pragma pack(push, 1)
-	tplt <tpnm... _tArgs>	struct member_registry {
-		sinx	u2_c								get_member_count				()							noexcept	{ return (::llc::u2_t)sizeof...(_tArgs); }
-		stin	cnst view<cnst STypeIdentifier	>&	get_types						()										{ stcs STypeIdentifier	results[] = {{{_tArgs::get_member_namespace(), (::llc::u2_t)-1}, {_tArgs::get_member_type_name(), (::llc::u2_t)-1}}...,	{}}; sttc const view<const STypeIdentifier	> results_view = {get_member_count(), results}; return results_view; }
-		stin	cnst view<cnst label			>&	get_names						()										{ stcs label				results[] = {{_tArgs::get_member_name			(), (::llc::u2_t)-1}...,	""}; sttc const view<const label			> results_view = {get_member_count(), results}; return results_view; }
-		stin	cnst view<cnst label			>&	get_display_names				()										{ stcs label				results[] = {{_tArgs::get_member_display_name	(), (::llc::u2_t)-1}...,	""}; sttc const view<const label			> results_view = {get_member_count(), results}; return results_view; }
-		stin	cnst view<cnst label			>&	get_descriptions				()										{ stcs label				results[] = {{_tArgs::get_member_description	(), (::llc::u2_t)-1}...,	""}; sttc const view<const label			> results_view = {get_member_count(), results}; return results_view; }
-		stin	cnst view<cnst DATA_TYPE		>	get_data_type_ids				()							noexcept	{ stcs DATA_TYPE			results[] = {_tArgs::get_member_data_type_id	()...,	DATA_TYPE_UNKNOWN}; return {get_member_count(), results}; }
-		stin	cnst view<u2_c					>&	get_member_sizes				()								noexcept	{ sttc u2_c				results[] = {(::llc::u2_t)_tArgs::get_member_size	()...,	0}; sttc const view<const ::llc::u2_t				> results_view = {get_member_count(), results}; return results_view; }
-	}; // struct
-#	define LLCM_NAMED_REGISTRY(registryName, ...)	tydf ::llc::member_registry<__VA_ARGS__> TRegistry;		sttc	const TRegistry&	get_member_registry	()	{ sttc const TRegistry registryName; return registryName;	}
+	tplt <tpnm... _tArgs>	stct member_registry {
+		sinx	u2_c								get_member_count				()							nxpt	{ return (::llc::u2_t)sizeof...(_tArgs); }
+		stin	cnst view<cnst STypeIdentifier	>&	get_types						()										{ stcs STypeIdentifier	results[] = {{{_tArgs::get_member_namespace(), (::llc::u2_t)-1}, {_tArgs::get_member_type_name(), (::llc::u2_t)-1}}...,	{}}; sttc cnst view<cnst STypeIdentifier	> results_view = {get_member_count(), results}; return results_view; }
+		stin	cnst view<cnst label			>&	get_names						()										{ stcs label				results[] = {{_tArgs::get_member_name			(), (::llc::u2_t)-1}...,	""}; sttc cnst view<cnst label			> results_view = {get_member_count(), results}; return results_view; }
+		stin	cnst view<cnst label			>&	get_display_names				()										{ stcs label				results[] = {{_tArgs::get_member_display_name	(), (::llc::u2_t)-1}...,	""}; sttc cnst view<cnst label			> results_view = {get_member_count(), results}; return results_view; }
+		stin	cnst view<cnst label			>&	get_descriptions				()										{ stcs label				results[] = {{_tArgs::get_member_description	(), (::llc::u2_t)-1}...,	""}; sttc cnst view<cnst label			> results_view = {get_member_count(), results}; return results_view; }
+		stin	cnst view<cnst DATA_TYPE		>	get_data_type_ids				()							nxpt	{ stcs DATA_TYPE			results[] = {_tArgs::get_member_data_type_id	()...,	DATA_TYPE_UNKNOWN}; return {get_member_count(), results}; }
+		stin	cnst view<u2_c					>&	get_member_sizes				()								nxpt	{ sttc u2_c				results[] = {(::llc::u2_t)_tArgs::get_member_size	()...,	0}; sttc cnst view<cnst ::llc::u2_t				> results_view = {get_member_count(), results}; return results_view; }
+	}; // stct
+#	define LLCM_NAMED_REGISTRY(registryName, ...)	tydf ::llc::member_registry<__VA_ARGS__> TRegistry;		sttc	cnst TRegistry&	get_member_registry	()	{ sttc cnst TRegistry registryName; return registryName;	}
 
 	tplTinln	auto &	get_member_registry()	{ return T::get_member_registry(); }
 #pragma pack(pop)

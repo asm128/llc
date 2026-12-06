@@ -8,17 +8,17 @@ namespace llc
 {
 
 	tplt <tpnm _tElement>
-	struct SRecyclableElementContainer {
+	stct SRecyclableElementContainer {
 		::llc::view_bit<::llc::u3_t>	Unused;
 		::llc::aobj<_tElement>		Elements;
 		::llc::au3_t				UnusedData;
 
-		inxp	const _tElement&	operator[]					(::llc::u2_t index)			const				{ return Elements[index]; }
+		inxp	cnst _tElement&	operator[]					(::llc::u2_t index)			cnst				{ return Elements[index]; }
 		inxp	_tElement&			operator[]					(::llc::u2_t index)								{ return Elements[index]; }
 
-		inxp	::llc::u2_t			size						()							const	noexcept	{ return Elements.size(); }
-		llc::err_t				push_back					(const _tElement & toPush)						{
-			const ::llc::cid_t				elemIndex					= (::llc::cid_t)Elements.push_back(toPush);
+		inxp	::llc::u2_t			size						()							csnx	{ return Elements.size(); }
+		llc::err_t				push_back					(cnst _tElement & toPush)						{
+			cnst ::llc::cid_t				elemIndex					= (::llc::cid_t)Elements.push_back(toPush);
 			if_true_fef(failed(elemIndex), "%s", "Failed to add element to container! Out of memory?");
 			stxp	::llc::u2_t				boolContainerElementSize	= sizeof(::llc::u3_t) * ::llc::BYTE_SIZE;
 			if_fail_fe(UnusedData.resize((elemIndex + 1) / boolContainerElementSize + 1));
@@ -30,13 +30,13 @@ namespace llc
 
 #define LLC_DESKTOP_RECYCLABLE(elementType_token)	::llc::SRecyclableElementContainer<::llc::S##elementType_token>		elementType_token##s
 
-	struct SDesktopItems {
+	stct SDesktopItems {
 		LLC_DESKTOP_RECYCLABLE(Viewport);
 		LLC_DESKTOP_RECYCLABLE(PaletteGrid);
 		LLC_DESKTOP_RECYCLABLE(ControlList);
 	};
 
-	struct SDesktop {
+	stct SDesktop {
 		::llc::cid_t				IdControl					= -1;
 		::llc::SDesktopItems		Items						= {};
 		::llc::aobj<::llc::acid>	Children					= {}; // Keep track of control list hierarchy.

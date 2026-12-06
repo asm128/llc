@@ -55,7 +55,7 @@
 nmsp llc
 {
 #pragma pack(push, 1)
-	struct SModuleBase {
+	stct SModuleBase {
 		void	* Handle	= {};
 	};
 #pragma pack(pop)

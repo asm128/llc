@@ -30,7 +30,7 @@ GDEFINE_ENUM_VALUED(BIT_VIEW_TEST_RESULT, REVERSE_RESULT			, 18, "reverse_bits()
 GDEFINE_ENUM_VALUED(BIT_VIEW_TEST_RESULT, REVERSE_VALUE			, 19, "reverse_bits() produced the wrong logical bit order.");
 GDEFINE_ENUM_VALUED(BIT_VIEW_TEST_RESULT, REVERSE_OUTSIDE			, 20, "reverse_bits() modified bits outside the logical view.");
 GDEFINE_ENUM_VALUED(BIT_VIEW_TEST_RESULT, INVALID_CONSTRUCTION		, 21, "view_bit accepted invalid backing storage or an excessive bit count.");
-GDEFINE_ENUM_VALUED(BIT_VIEW_TEST_RESULT, INVALID_SUBSCRIPT		, 22, "view_bit accepted an out-of-range mutable or const subscript.");
+GDEFINE_ENUM_VALUED(BIT_VIEW_TEST_RESULT, INVALID_SUBSCRIPT		, 22, "view_bit accepted an out-of-range mutable or cnst subscript.");
 GDEFINE_ENUM_VALUED(BIT_VIEW_TEST_RESULT, INVALID_ITERATOR			, 23, "A bit iterator accepted an invalid boundary operation.");
 
 stxp ::llc::u3_t BIT_RANDOM_SEED	= 0x4249545649455753ULL;
@@ -148,7 +148,7 @@ sttc ::llc::err_t testConstIteration(::llc::ATestError & errors, _dataValues (&d
 	::llc::u2_t count = 0;
 	for(; read != readOnly.end(); ++read, ++count)
 		(void)(bool)*read;
-	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_CONST_ITERATION, count != 10 , "%u-bit backing type, const iteration stopped at the wrong position. count:%u, expected:10." , ::llc::u2_t(szof(_dataValues) * 8), count );
+	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_CONST_ITERATION, count != 10 , "%u-bit backing type, cnst iteration stopped at the wrong position. count:%u, expected:10." , ::llc::u2_t(szof(_dataValues) * 8), count );
 	return 0;
 }
 
@@ -239,11 +239,11 @@ sttc ::llc::err_t testInvalid(::llc::ATestError & errors) {
 	::llc::view_bit<T> bits{data, 1};
 	cnst ::llc::view_bit<T> readOnly{data, 1};
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_SUBSCRIPT, !::llc::testThrows([&]() { (void)bits[bits.size()]; }) , "%u-bit mutable view accepted index:%u for size:%u." , ELEMENT_BITS, bits.size(), bits.size() );
-	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_SUBSCRIPT, !::llc::testThrows([&]() { (void)readOnly[readOnly.size()]; }) , "%u-bit const view accepted index:%u for size:%u." , ELEMENT_BITS, readOnly.size(), readOnly.size() );
+	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_SUBSCRIPT, !::llc::testThrows([&]() { (void)readOnly[readOnly.size()]; }) , "%u-bit cnst view accepted index:%u for size:%u." , ELEMENT_BITS, readOnly.size(), readOnly.size() );
 	auto mutableEnd = bits.end();
 	cnst auto constEnd = readOnly.end();
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_ITERATOR, !::llc::testThrows([&]() { (void)*mutableEnd; }) , "%u-bit mutable iterator dereferenced end index:%u, limit:%u." , ELEMENT_BITS, mutableEnd.Index(), mutableEnd.Limit() );
-	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_ITERATOR, !::llc::testThrows([&]() { (void)*constEnd; }) , "%u-bit const iterator dereferenced end index:%u, limit:%u." , ELEMENT_BITS, constEnd.Index(), constEnd.Limit() );
+	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_ITERATOR, !::llc::testThrows([&]() { (void)*constEnd; }) , "%u-bit cnst iterator dereferenced end index:%u, limit:%u." , ELEMENT_BITS, constEnd.Index(), constEnd.Limit() );
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_ITERATOR, !::llc::testThrows([&]() { (void)(bool)mutableEnd; }) , "%u-bit iterator converted end index:%u to bool." , ELEMENT_BITS, mutableEnd.Index() );
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_INVALID_ITERATOR, !::llc::testThrows([&]() { ++mutableEnd; }) , "%u-bit iterator incremented end index:%u, limit:%u." , ELEMENT_BITS, mutableEnd.Index(), mutableEnd.Limit() );
 	auto mutableBegin = bits.begin();

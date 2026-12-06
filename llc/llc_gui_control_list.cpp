@@ -84,7 +84,7 @@ llc::err_t 		llc::controlListInitialize	(SGUI & gui, SControlList& menu)								
 }
 
 llc::err_t		llc::controlListArrange	(SGUI & gui, SControlList & menu)													{
-	const SRasterFont	& selectedFont			= *gui.Fonts[in_range(gui.Controls.Text[menu.IdControl].FontSelected, (int16_t)0, (int16_t)gui.Fonts.size()) ? gui.Controls.Text[menu.IdControl].FontSelected : gui.SelectedFont];
+	cnst SRasterFont	& selectedFont			= *gui.Fonts[in_range(gui.Controls.Text[menu.IdControl].FontSelected, (int16_t)0, (int16_t)gui.Fonts.size()) ? gui.Controls.Text[menu.IdControl].FontSelected : gui.SelectedFont];
 	for(u2_t iItem = 0; iItem < menu.IdControls.size(); ++iItem) {
 		cnst cid_t		idControl				= menu.IdControls[iItem];
 		SControlConstraints	& controlConstraints	= gui.Controls.Constraints	[idControl];
@@ -173,7 +173,7 @@ llc::err_t 		llc::paletteGridColorsSet	(SGUI & gui, SPaletteGrid & palette, cnst
 	if_fail_fe(palette.IdControls.resize(colors.size()));
 	palette.Colors			= colors;
 
-	const n2f3_t				targetSize		= gui.Controls.Area[palette.IdControl].Client.Local.Size.f3(); //{256.0, 256.0};
+	cnst n2f3_t				targetSize		= gui.Controls.Area[palette.IdControl].Client.Local.Size.f3(); //{256.0, 256.0};
 	n2f3_t						controlSize		= {targetSize.x / colors.metrics().x, targetSize.y / colors.metrics().y};
 
 	for(u2_t y = 0; y < gridMetrics.y; ++y)

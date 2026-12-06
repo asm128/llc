@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	tplT struct sphere {
+	tplT stct sphere {
 		f3_t	Radius;
 		n3<T>	Center;
 

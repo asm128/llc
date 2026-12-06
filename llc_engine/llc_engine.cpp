@@ -13,7 +13,7 @@
 
 // Same tokenization and numeric facilities as the retained OBJ reader.
 tplt<tpnm TCallback>
-sttc llc::err_t modelLines(llc::vcst_t text, const TCallback & callback) {
+sttc llc::err_t modelLines(llc::vcst_t text, cnst TCallback & callback) {
 	llc::aobj<llc::vcst_t> lines, words, fields, parts;
 	if_fail_fe(llc::split(text, '\n', lines));
 	rtrn lines.for_each([&](llc::vcst_t line) -> llc::err_t {
@@ -44,16 +44,16 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 	aobj<SGeometryBuffers> geometry;
 	apod<bgra> colors;
 	minmax<n3f2_t> bounds = {};
-	auto triangleAdd = [&](const SSTLTriangle & triangle, bgra color) -> err_t {
+	auto triangleAdd = [&](cnst SSTLTriangle & triangle, bgra color) -> err_t {
 		err_t group = colors.find(color);
 		if(group < 0) {
 			if_fail_fe(group = colors.push_back(color));
 			if_fail_fe(geometry.push_back({}));
 		}
 		auto & mesh = geometry[group];
-		const n3f2_t vertices[] = {triangle.Triangle.A, triangle.Triangle.C, triangle.Triangle.B};
-		rtrn view<const n3f2_t>{vertices}.for_each([&](const n3f2_t & vertex) -> err_t {
-			const n3f2_t position = {vertex.x, vertex.z, vertex.y};
+		cnst n3f2_t vertices[] = {triangle.Triangle.A, triangle.Triangle.C, triangle.Triangle.B};
+		rtrn view<cnst n3f2_t>{vertices}.for_each([&](cnst n3f2_t & vertex) -> err_t {
+			cnst n3f2_t position = {vertex.x, vertex.z, vertex.y};
 			bounds.Min.x = min(bounds.Min.x, position.x); bounds.Max.x = max(bounds.Max.x, position.x);
 			bounds.Min.y = min(bounds.Min.y, position.y); bounds.Max.y = max(bounds.Max.y, position.y);
 			bounds.Min.z = min(bounds.Min.z, position.z); bounds.Max.z = max(bounds.Max.z, position.z);
@@ -66,7 +66,7 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 	if(extension == ".stl") {
 		SSTLFile file;
 		if_fail_fe(stlFileLoad(fileName, file));
-		if_fail_fe(file.Triangles.for_each([&](const SSTLTriangle & triangle) { rtrn triangleAdd(triangle, bgra{0xFFC0C0C0}); }));
+		if_fail_fe(file.Triangles.for_each([&](cnst SSTLTriangle & triangle) { rtrn triangleAdd(triangle, bgra{0xFFC0C0C0}); }));
 	}
 	else {
 		string raw;
@@ -80,13 +80,13 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 			if_fail_fe(jsonParse(reader, text, numberOptions));
 			rtrn jsonObjectGetDecimal(reader, 0, value);
 		};
-		auto vectorRead = [&](const aobj<vcst_t> & fields, n3f2_t & value) -> err_t {
+		auto vectorRead = [&](cnst aobj<vcst_t> & fields, n3f2_t & value) -> err_t {
 			if_true_fe(fields.size() < 4);
 			if_fail_fe(decimal(fields[1], value.x));
 			if_fail_fe(decimal(fields[2], value.y));
 			rtrn decimal(fields[3], value.z);
 		};
-		if_fail_fe(::modelLines(raw, [&](const aobj<vcst_t> & fields) -> err_t {
+		if_fail_fe(::modelLines(raw, [&](cnst aobj<vcst_t> & fields) -> err_t {
 			if(fields[0] != "mtllib") rtrn 0;
 			if_true_fe(fields.size() != 2);
 			vcst_t folder; string materialPath, materialText;
@@ -94,7 +94,7 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 			if_fail_fe(pathNameCompose(folder, fields[1], materialPath));
 			if_fail_fe(fileToMemory(materialPath, materialText));
 			err_t current = -1;
-			rtrn ::modelLines(materialText, [&](const aobj<vcst_t> & values) -> err_t {
+			rtrn ::modelLines(materialText, [&](cnst aobj<vcst_t> & values) -> err_t {
 				if(values[0] == "newmtl") {
 					if_true_fe(values.size() != 2);
 					if_fail_fe(current = materials.push_back(label(values[1]), bgra{0xFFC0C0C0}));
@@ -110,10 +110,10 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 		}));
 		an3f2_t positions;
 		bgra color = {0xFFC0C0C0};
-		if_fail_fe(::modelLines(raw, [&](const aobj<vcst_t> & fields) -> err_t {
+		if_fail_fe(::modelLines(raw, [&](cnst aobj<vcst_t> & fields) -> err_t {
 			if(fields[0] == "usemtl") {
 				if_true_fe(fields.size() != 2);
-				const err_t material = materials.Keys.find(fields[1]);
+				cnst err_t material = materials.Keys.find(fields[1]);
 				if_fail_fe(material);
 				color = materials.Values[material];
 			}
@@ -143,8 +143,8 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 		}));
 	}
 	if_true_fe(!geometry.size());
-	const n3f2_t center = (bounds.Min + bounds.Max) * .5;
-	const n3f2_t halfSizes = (bounds.Max - bounds.Min) * .5;
+	cnst n3f2_t center = (bounds.Min + bounds.Max) * .5;
+	cnst n3f2_t halfSizes = (bounds.Max - bounds.Min) * .5;
 	err_t root;
 	if_fail_fe(root = Entities.Create());
 	Entities.Names[root] = label(fileName);
@@ -174,13 +174,13 @@ llc::err_t llc::SEngine::CreateEntityFromFile(vcst_t fileName) {
 
 llc::err_t   llc::updateEntityTransforms			
 	( ::llc::u2_t								iEntity
-	, const ::llc::SEntity			& entity
-	, const ::llc::SVirtualEntityManager	& managedEntities	
+	, cnst ::llc::SEntity			& entity
+	, cnst ::llc::SVirtualEntityManager	& managedEntities	
 	, ::llc::SRigidBodyIntegrator			& integrator		
 	, ::llc::SRenderNodeManager				& renderNodes
 	)
 {
-	const ::llc::pau2_t			& children				= managedEntities.Children[iEntity];
+	cnst ::llc::pau2_t			& children				= managedEntities.Children[iEntity];
 	if(-1 != entity.RenderNode) {
 		::llc::SRenderNodeConstants	& transforms			= renderNodes.Transforms[entity.RenderNode];
 		::llc::m4f2_t				& worldTransform		= transforms.Model;
@@ -191,7 +191,7 @@ llc::err_t   llc::updateEntityTransforms
 		}
 
 		if(-1 != entity.Parent) {
-			const ::llc::SEntity	& entityParent			= managedEntities.Entities[entity.Parent];
+			cnst ::llc::SEntity	& entityParent			= managedEntities.Entities[entity.Parent];
 			if(-1 != entityParent.RenderNode)
 				worldTransform			= worldTransform * renderNodes.Transforms[entityParent.RenderNode].Model;
 			else if(-1 != entityParent.RigidBody) {
@@ -206,7 +206,7 @@ llc::err_t   llc::updateEntityTransforms
 		::llc::m4f2_t							& worldTransform				= integrator.TransformsLocal[entity.RigidBody];
 		integrator.GetTransform(entity.RigidBody, worldTransform);
 		if(-1 != entity.Parent) {
-			const ::llc::SEntity				& entityParent					= managedEntities.Entities[entity.Parent];
+			cnst ::llc::SEntity				& entityParent					= managedEntities.Entities[entity.Parent];
 			if(-1 != entityParent.RenderNode)
 				worldTransform						= worldTransform * renderNodes.Transforms[entityParent.RenderNode].Model;
 			else if(-1 != entityParent.RigidBody) {
@@ -216,7 +216,7 @@ llc::err_t   llc::updateEntityTransforms
 	}
 	if(children) {
 		for(::llc::u2_t iChild = 0; iChild < children->size(); ++iChild) {
-			const ::llc::u2_t								iChildEntity					= (*children)[iChild];
+			cnst ::llc::u2_t								iChildEntity					= (*children)[iChild];
 			::llc::updateEntityTransforms(iChildEntity, managedEntities.Entities[iChildEntity], managedEntities, integrator, renderNodes);
 		}
 	}
@@ -264,15 +264,15 @@ llc::err_t   llc::SEngine::CreateCamera() {
 	return iEntity;
 }
 
-llc::err_t   llc::SEngine::CreateBox			(const ::llc::SParamsBox & params, ::llc::vcst_t entityName)	{
+llc::err_t   llc::SEngine::CreateBox			(cnst ::llc::SParamsBox & params, ::llc::vcst_t entityName)	{
 	return CreateEntityFromGeometry(entityName, params.HalfSizes, true, params, ParamsBox
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			return ::llc::geometryBuildBox(geometry, params); 
 		});
 }
 
-llc::err_t   llc::SEngine::CreateCylinder		(const ::llc::SParamsCylinderWall & params, ::llc::vcst_t entityName)	{
-	const float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
+llc::err_t   llc::SEngine::CreateCylinder		(cnst ::llc::SParamsCylinderWall & params, ::llc::vcst_t entityName)	{
+	cnst float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, params.Height * .5f, radius}, true, params, ParamsCylinder
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			if_fail_fe(llc::geometryBuildCylinder(geometry, params));
@@ -280,14 +280,14 @@ llc::err_t   llc::SEngine::CreateCylinder		(const ::llc::SParamsCylinderWall & p
 		});
 }
 
-llc::err_t   llc::SEngine::CreateSphere		(const ::llc::SParamsSphere & params, ::llc::vcst_t entityName)	{ 
+llc::err_t   llc::SEngine::CreateSphere		(cnst ::llc::SParamsSphere & params, ::llc::vcst_t entityName)	{ 
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{params.Radius, params.Radius, params.Radius}, true, params, ParamsSphere
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			return ::llc::geometryBuildSphere(geometry, params); 
 		});
 }
 
-llc::err_t   llc::SEngine::CreateGrid		(const ::llc::SParamsGrid & params, ::llc::vcst_t entityName)	{ 
+llc::err_t   llc::SEngine::CreateGrid		(cnst ::llc::SParamsGrid & params, ::llc::vcst_t entityName)	{ 
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{params.Size.x * .5f, 0, params.Size.y * .5f}, true, params, ParamsGrid
 		, [params](::llc::SGeometryBuffers & geometry) {
 			if_fail_fe(llc::geometryBuildGrid(geometry, params));
@@ -295,8 +295,8 @@ llc::err_t   llc::SEngine::CreateGrid		(const ::llc::SParamsGrid & params, ::llc
 		});
 }
 
-llc::err_t   llc::SEngine::CreateHelixHalf	(const ::llc::SParamsHelix & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
+llc::err_t   llc::SEngine::CreateHelixHalf	(cnst ::llc::SParamsHelix & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, params.Length * .5f, radius}, true, params, ParamsHelix
 		, [params](::llc::SGeometryBuffers & geometry) {
 			if_fail_fe(llc::geometryBuildHelixHalf(geometry, params));
@@ -304,8 +304,8 @@ llc::err_t   llc::SEngine::CreateHelixHalf	(const ::llc::SParamsHelix & params, 
 		});
 }
 
-llc::err_t   llc::SEngine::CreateHelix		(const ::llc::SParamsHelix & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
+llc::err_t   llc::SEngine::CreateHelix		(cnst ::llc::SParamsHelix & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, params.Length * .5f, radius}, true, params, ParamsHelix
 		, [params](::llc::SGeometryBuffers & geometry) {
 			if_fail_fe(llc::geometryBuildHelix(geometry, params));
@@ -313,8 +313,8 @@ llc::err_t   llc::SEngine::CreateHelix		(const ::llc::SParamsHelix & params, ::l
 		});
 }
 
-llc::err_t   llc::SEngine::CreateFigure0		(const ::llc::SParamsHelix & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
+llc::err_t   llc::SEngine::CreateFigure0		(cnst ::llc::SParamsHelix & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, params.Length * .5f, radius}, true, params, ParamsHelix
 		, [params](::llc::SGeometryBuffers & geometry) {
 			if_fail_fe(llc::geometryBuildHelix(geometry, params));
@@ -322,8 +322,8 @@ llc::err_t   llc::SEngine::CreateFigure0		(const ::llc::SParamsHelix & params, :
 		});
 }
 
-llc::err_t   llc::SEngine::CreateCylinderWall(const ::llc::SParamsCylinderWall & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
+llc::err_t   llc::SEngine::CreateCylinderWall(cnst ::llc::SParamsCylinderWall & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= ::llc::max(params.Radius.Min, params.Radius.Max);
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, params.Height * .5f, radius}, true, params, ParamsCylinderWall
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			if_fail_fe(llc::geometryBuildCylinderWall(geometry, params));
@@ -331,8 +331,8 @@ llc::err_t   llc::SEngine::CreateCylinderWall(const ::llc::SParamsCylinderWall &
 		});
 }
 
-llc::err_t   llc::SEngine::CreateCircleSide		(const ::llc::SParamsCircle & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= params.Radius;
+llc::err_t   llc::SEngine::CreateCircleSide		(cnst ::llc::SParamsCircle & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= params.Radius;
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, 0, radius}, true, params, ParamsCircleSide
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			if_fail_fe(llc::geometryBuildCircleSide(geometry, params));
@@ -340,8 +340,8 @@ llc::err_t   llc::SEngine::CreateCircleSide		(const ::llc::SParamsCircle & param
 		});
 }
 
-llc::err_t   llc::SEngine::CreateDisc		(const ::llc::SParamsDisc & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= params.Radius;
+llc::err_t   llc::SEngine::CreateDisc		(cnst ::llc::SParamsDisc & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= params.Radius;
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, 0, radius}, true, params, ParamsDisc
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			if_fail_fe(llc::geometryBuildDisc(geometry, params));
@@ -349,16 +349,16 @@ llc::err_t   llc::SEngine::CreateDisc		(const ::llc::SParamsDisc & params, ::llc
 		});
 }
 
-llc::err_t   llc::SEngine::CreateRingSide	(const ::llc::SParamsRingSide & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= params.Radius.Max;
+llc::err_t   llc::SEngine::CreateRingSide	(cnst ::llc::SParamsRingSide & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= params.Radius.Max;
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, radius, radius}, true, params, ParamsRingSide
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			if_fail_fe(llc::geometryBuildRingSide(geometry, params));
 			return 0;
 		});
 }
-llc::err_t   llc::SEngine::CreateRingFlat	(const ::llc::SParamsRingSide & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= params.Radius.Max;
+llc::err_t   llc::SEngine::CreateRingFlat	(cnst ::llc::SParamsRingSide & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= params.Radius.Max;
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, radius, radius}, true, params, ParamsRingFlat
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			if_fail_fe(llc::geometryBuildRingFlat(geometry, params));
@@ -366,8 +366,8 @@ llc::err_t   llc::SEngine::CreateRingFlat	(const ::llc::SParamsRingSide & params
 		});
 }
 
-llc::err_t   llc::SEngine::CreateTube		(const ::llc::SParamsTube & params, ::llc::vcst_t entityName)	{ 
-	const float					radius							= ::llc::max(params.RadiusYMax.Max, params.RadiusYMin.Max);
+llc::err_t   llc::SEngine::CreateTube		(cnst ::llc::SParamsTube & params, ::llc::vcst_t entityName)	{ 
+	cnst float					radius							= ::llc::max(params.RadiusYMax.Max, params.RadiusYMin.Max);
 	return CreateEntityFromGeometry(entityName, ::llc::n3f2_t{radius, radius, radius}, true, params, ParamsTube
 		, [params](::llc::SGeometryBuffers & geometry) { 
 			if_fail_fe(llc::geometryBuildRing(geometry, params));
@@ -375,7 +375,7 @@ llc::err_t   llc::SEngine::CreateTube		(const ::llc::SParamsTube & params, ::llc
 		});
 }
 
-llc::err_t   llc::SEngine::CreateImageFromFile(const ::llc::vcst_t & fileFolder, const ::llc::vcst_t & fileName) {
+llc::err_t   llc::SEngine::CreateImageFromFile(cnst ::llc::vcst_t & fileFolder, cnst ::llc::vcst_t & fileName) {
 	sc_t						filePath	[2048]				= {};
 	if_fail_fe(sprintf_s(filePath, "%.*s/%.*s", (int)fileFolder.size(), fileFolder.begin(), (int)fileName.size(), fileName.begin()));
 	int32_t						index							= Images.Keys.find(filePath);

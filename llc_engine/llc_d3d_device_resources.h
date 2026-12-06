@@ -32,13 +32,13 @@ namespace DX
 	};
 
 	// Provides an interface for an application that owns DeviceResources to be notified of the device being lost or created.
-	struct IDeviceNotify {
+	stct IDeviceNotify {
 		virtual void			OnDeviceLost				() = 0;
 		virtual ::llc::err_t	OnDeviceRestored			() = 0;
 	};
 
 	// Controls all the DirectX device resources
-	struct D3DDeviceResources {
+	stct D3DDeviceResources {
 		HWND					m_window					= 0;	// Cached reference to the Window.
 		DEVMODE					DeviceMode					= {sizeof(DEVMODE)};
 
@@ -257,31 +257,31 @@ namespace DX
 			m_outputSize.y									= std::max(1.0f, DX::ConvertDipsToPixels(m_logicalSize.y, m_effectiveDpi));
 		}
 
-		::llc::n2f2_t							GetOutputSize				()	const									{ return m_outputSize; }	// The size of the render target, in pixels.
-		::llc::n2f2_t							GetLogicalSize				()	const									{ return m_logicalSize; }	// The size of the render target, in dips.
-		float									GetDpi						()	const									{ return m_effectiveDpi; }
+		::llc::n2f2_t							GetOutputSize				()	cnst									{ return m_outputSize; }	// The size of the render target, in pixels.
+		::llc::n2f2_t							GetLogicalSize				()	cnst									{ return m_logicalSize; }	// The size of the render target, in dips.
+		float									GetDpi						()	cnst									{ return m_effectiveDpi; }
 
 		// D3D Accessors.
-		ID3D11Device3*							GetD3DDevice				()	const									{ return m_d3dDevice.get(); }
-		ID3D11DeviceContext3*					GetD3DDeviceContext			()	const									{ return m_d3dContext.get(); }
-		IDXGISwapChain3*						GetSwapChain				()	const									{ return m_swapChain.get(); }
-		D3D_FEATURE_LEVEL						GetDeviceFeatureLevel		()	const									{ return m_d3dFeatureLevel; }
-		ID3D11RenderTargetView1*				GetBackBufferRenderTargetView()	const									{ return m_d3dRenderTargetView.get(); }
-		ID3D11DepthStencilView*					GetDepthStencilView			()	const									{ return m_d3dDepthStencilView.get(); }
-		D3D11_VIEWPORT							GetScreenViewport			()	const									{ return m_screenViewport; }
-		DirectX::XMFLOAT4X4						GetOrientationTransform3D	()	const									{ return m_orientationTransform3D; }
+		ID3D11Device3*							GetD3DDevice				()	cnst									{ return m_d3dDevice.get(); }
+		ID3D11DeviceContext3*					GetD3DDeviceContext			()	cnst									{ return m_d3dContext.get(); }
+		IDXGISwapChain3*						GetSwapChain				()	cnst									{ return m_swapChain.get(); }
+		D3D_FEATURE_LEVEL						GetDeviceFeatureLevel		()	cnst									{ return m_d3dFeatureLevel; }
+		ID3D11RenderTargetView1*				GetBackBufferRenderTargetView()	cnst									{ return m_d3dRenderTargetView.get(); }
+		ID3D11DepthStencilView*					GetDepthStencilView			()	cnst									{ return m_d3dDepthStencilView.get(); }
+		D3D11_VIEWPORT							GetScreenViewport			()	cnst									{ return m_screenViewport; }
+		DirectX::XMFLOAT4X4						GetOrientationTransform3D	()	cnst									{ return m_orientationTransform3D; }
 
 		// D2D Accessors.
-		ID2D1Factory3*							GetD2DFactory				()	const									{ return m_d2dFactory.get(); }
-		ID2D1Device2*							GetD2DDevice				()	const									{ return m_d2dDevice.get(); }
-		ID2D1DeviceContext2*					GetD2DDeviceContext			()	const									{ return m_d2dContext.get(); }
-		ID2D1Bitmap1*							GetD2DTargetBitmap			()	const									{ return m_d2dTargetBitmap.get(); }
-		IDWriteFactory3*						GetDWriteFactory			()	const									{ return m_dwriteFactory.get(); }
-		IWICImagingFactory2*					GetWicImagingFactory		()	const									{ return m_wicFactory.get(); }
-		D2D1::Matrix3x2F						GetOrientationTransform2D	()	const									{ return m_orientationTransform2D; }
+		ID2D1Factory3*							GetD2DFactory				()	cnst									{ return m_d2dFactory.get(); }
+		ID2D1Device2*							GetD2DDevice				()	cnst									{ return m_d2dDevice.get(); }
+		ID2D1DeviceContext2*					GetD2DDeviceContext			()	cnst									{ return m_d2dContext.get(); }
+		ID2D1Bitmap1*							GetD2DTargetBitmap			()	cnst									{ return m_d2dTargetBitmap.get(); }
+		IDWriteFactory3*						GetDWriteFactory			()	cnst									{ return m_dwriteFactory.get(); }
+		IWICImagingFactory2*					GetWicImagingFactory		()	cnst									{ return m_wicFactory.get(); }
+		D2D1::Matrix3x2F						GetOrientationTransform2D	()	cnst									{ return m_orientationTransform2D; }
 
 		void									RegisterDeviceNotify		(DX::IDeviceNotify * deviceNotify)			{ m_deviceNotify = deviceNotify; }
-		::llc::err_t							SetLogicalSize				(const ::llc::n2f2_t & logicalSize)			{ if (m_logicalSize			!= logicalSize			) { m_logicalSize			= logicalSize;			if_fail_fe(CreateSizeDependentResources()); } return 0; } 
+		::llc::err_t							SetLogicalSize				(cnst ::llc::n2f2_t & logicalSize)			{ if (m_logicalSize			!= logicalSize			) { m_logicalSize			= logicalSize;			if_fail_fe(CreateSizeDependentResources()); } return 0; } 
 		::llc::err_t							SetCurrentOrientation		(::llc::GRID_ROTATION currentOrientation)	{ if (m_currentOrientation	!= currentOrientation	) { m_currentOrientation	= currentOrientation;	if_fail_fe(CreateSizeDependentResources()); } return 0; } 
 		::llc::err_t							SetDpi						(float dpi)									{
 			if (dpi != m_dpi) {

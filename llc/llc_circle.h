@@ -6,7 +6,7 @@
 namespace llc
 {
 #pragma pack(push, 1)	// You can read about pragma pack() here: https://www.google.com/search?q=pragma+pack
-	tpl_t struct circle { 
+	tpl_t stct circle { 
 		tydf	_t		T;
 		f3_t			Radius; 
 		::llc::n2<T>	Center; 

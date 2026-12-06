@@ -8,7 +8,7 @@
 namespace llc 
 {
 #pragma pack(push, 1)
-	tpl_t struct n2 {
+	tpl_t stct n2 {
 		tydf	_t			T;
 		T					x, y;
 
@@ -153,7 +153,7 @@ namespace llc
 			return index;
 		}
 
-	};	// struct n2
+	};	// stct n2
 	tydf	n2<b8_t>	n2b8_t;	tdcs	n2b8_t	n2b8_c;
 	tydf	n2<sc_t>	n2sc_t;	tdcs	n2sc_t	n2sc_c;
 	tydf	n2<u0_t>	n2u0_t;	tdcs	n2u0_t	n2u0_c;

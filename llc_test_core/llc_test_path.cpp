@@ -88,13 +88,13 @@ tydf ::llc::err_t (*TPathTransform)(::llc::vcst_t, ::llc::string &, ::llc::sc_c)
 tydf ::llc::err_t (*TPathSlice)(::llc::vcst_t, ::llc::vcst_t &);
 tydf ::llc::err_t (*TPathFindSlash)(::llc::vcst_t);
 
-static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "Path string views must expose const characters.");
-static_assert(::llc::is_cnst<::llc::vcs0_t::T>::Value, "File byte views must expose const bytes.");
+static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "Path string views must expose cnst characters.");
+static_assert(::llc::is_cnst<::llc::vcs0_t::T>::Value, "File byte views must expose cnst bytes.");
 static_assert(requires {
 	static_cast<TFileToString>(&::llc::fileToMemory);
 	static_cast<TFileFromBytes>(&::llc::fileFromMemory);
 	static_cast<TFileFromString>(&::llc::fileFromMemory);
-	}, "File memory operations must preserve their string and const-view contracts.");
+	}, "File memory operations must preserve their string and cnst-view contracts.");
 static_assert(requires {
 	static_cast<TPathCreate>(&::llc::pathCreate);
 	static_cast<TPathListOwned>(&::llc::pathList);
@@ -160,7 +160,7 @@ stct SPathListFixture {
 						~SPathListFixture	() { std::error_code error; std::filesystem::remove_all(Root.begin(), error); }
 };
 
-sttc SPathListCounts pathListCounts(const ::llc::SPathContents & pathContents) {
+sttc SPathListCounts pathListCounts(cnst ::llc::SPathContents & pathContents) {
 	SPathListCounts		counts		= {pathContents.Files.size(), pathContents.Folders.size()};
 	for(cnst ::llc::SPathContents & child : pathContents.Folders) {
 		cnst SPathListCounts	childCounts	= ::pathListCounts(child);
