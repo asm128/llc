@@ -31,7 +31,7 @@ namespace llc
 	tydf FEventHandlerConst<EVENT_RASTER>	FRasterEventConst;
 
 	tpl_tstin	err_t	eventEnqueueChild	(apobj<SEventSystem> & queue, EVENT_RASTER eventType, _t & eventData)	{ 
-		rtrn eventEnqueueChild(queue, SYSTEM_EVENT_Raster, eventType, eventData); 
+		rtrn eventEnqueueChild(queue, EVENT_SYSTEM_Raster, eventType, eventData); 
 	}
 
 	stin	err_t	eventEnqueueRasterClear			(apobj<SEventSystem> & queue, u0_t key)	{ return eventEnqueueChild(queue, EVENT_RASTER_Clear			, key); }

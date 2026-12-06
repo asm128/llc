@@ -20,7 +20,7 @@ sttc ::llc::err_t controlTableFrameworkEventPost(::llc::SControlTable & controls
 	cnst ::llc::err_t iData = ::llc::jsonObjectValueGet(source, (::llc::u2_t)iEvent, "Data");
 	if(0 <= iData)
 		if_fail_fe(::llc::cttiValueLoad(source, (::llc::u2_t)iData, eventData));
-	rtrn ::llc::eventEnqueueChild(controls.EventQueue, ::llc::SYSTEM_EVENT_Framework, eventType, ::llc::vcu0_t{eventData});
+	rtrn ::llc::eventEnqueueChild(controls.EventQueue, ::llc::EVENT_SYSTEM_Framework, eventType, ::llc::vcu0_t{eventData});
 }
 
 llc::err_t llc::controlTableScriptUpdate(SControlTable & controls) {
