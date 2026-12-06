@@ -1,8 +1,6 @@
 #include "llc_event_system.h"
 
 #include "llc_bit.h"
-#include "llc_ctti_enum.h"
-#include "llc_ctti_stct.h"
 
 #define llc_gui_printf verbose_printf
 
@@ -20,7 +18,7 @@ nmsp llc
 	tydf	view<cid_t>		vcid;
 	tydf	view<ccid_t>	vccid;
 
-	CTTI_ENUM(GUI_CONTROL_FLAG,
+	//CTTI_ENUM(GUI_CONTROL_FLAG,
 	enum GUI_CONTROL_FLAG : u1_t
 		{ GUI_CONTROL_FLAG_Hidden	= 0x01U	// Prevents from drawing the control and its children
 		, GUI_CONTROL_FLAG_Disabled	= 0x02U	// Prevents the control from responding to user interaction
@@ -33,7 +31,7 @@ nmsp llc
 		, GUI_CONTROL_FLAG_Action	= 0x100U
 		, GUI_CONTROL_FLAG_Unused	= 0xFFFFU
 		};
-	);
+	//);
 	stxp	GUI_CONTROL_FLAG	GUI_CONTROL_FLAG_All	= GUI_CONTROL_FLAG_Unused;
 	inxp	GUI_CONTROL_FLAG	setFlag			(GUI_CONTROL_FLAG & state, cnst GUI_CONTROL_FLAG mask, b8_t value)	nxpt	{ return state = bit_set_masked(state, mask, GUI_CONTROL_FLAG_Hidden	, value); }
 
@@ -64,19 +62,19 @@ nmsp llc
 	inxp	GUI_CONTROL_FLAG	setUpdated		(GUI_CONTROL_FLAG & state, cnst GUI_CONTROL_FLAG mask, b8_t value)	nxpt	{ return state = bit_set_masked(state, mask, GUI_CONTROL_FLAG_Updated	, value); }
 	inxp	GUI_CONTROL_FLAG	setAction		(GUI_CONTROL_FLAG & state, cnst GUI_CONTROL_FLAG mask, b8_t value)	nxpt	{ return state = bit_set_masked(state, mask, GUI_CONTROL_FLAG_Action	, value); }
 
-	CTTI_ENUM(EVENT_GUI_CONTROL,
+	//CTTI_ENUM(EVENT_GUI_CONTROL,
 	enum EVENT_GUI_CONTROL : u0_t
 		{ EVENT_GUI_CONTROL_StateChange = 2
 		};
-	);
+	//);
 
-	CTTI_STCT(SChangeControlState,
+	//CTTI_STCT(SChangeControlState,
 	struct SChangeControlState { 
 		cid_t				Id		= -1; 
 		GUI_CONTROL_FLAG	Clear	= {}; 
 		GUI_CONTROL_FLAG	Set		= {};
 	};
-	);
+	//);
 
 	stin	llc::err_t eventEnqueueGuiControlStateChange(apobj<SEventSystem> & queue, cid_t iControl, GUI_CONTROL_FLAG oldState, GUI_CONTROL_FLAG newState) {
 		SChangeControlState			stateChange				= {iControl};
@@ -103,7 +101,7 @@ nmsp llc
 		return state;
 	}
 
-	CTTI_STCT(SControlState,
+	//CTTI_STCT(SControlState,
 	struct SControlState {
 		cid_t				Parent			= -1;
 		GUI_CONTROL_FLAG	Flag			= {};
@@ -130,7 +128,7 @@ nmsp llc
 		inxp	b8_t		IsAction		()	csnx	{ return isAction   (Flag, Mask); }
 		inxp	b8_t		IsUnused		()	csnx	{ return isUnused   (Flag); }
 	};
-	);
+	//);
 	stxp	size_t SIZEOF_SCONTROL	= sizeof(SControlState);
 #pragma pack(pop)
 
