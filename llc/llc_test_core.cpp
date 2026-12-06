@@ -29,8 +29,6 @@ sttc u3_t TestSeedOverride = {};
 sttc bool TestSeedOverrideEnabled = false;
 u3_t testSeed(u3_t fallback) { rtrn TestSeedOverrideEnabled ? TestSeedOverride : fallback; }
 
-STestLogCapture::~STestLogCapture() { close(); }
-
 llc::err_t STestLogCapture::open(::llc::vcst_t fileName) {
 	if_true_fe(Active);
 	if_true_fe(0 == fileName.size());
@@ -273,13 +271,11 @@ llc::err_t llc::test_reporting(ATestError & errors, ::llc::vcst_t outputFolder) 
 	::fflush(stderr);
 	if_fail_fe(outer.close());
 
-	::llc::au0_t outerBytes, innerBytes;
+	::llc::string	outerBytes, innerBytes;
 	if_fail_fe(::llc::fileToMemory(outerPath, outerBytes));
 	if_fail_fe(::llc::fileToMemory(innerPath, innerBytes));
-	stxp ::llc::sc_c expectedOuter[] = "stdout\nstderr\nframework\nrestored\n";
-	stxp ::llc::sc_c expectedInner[] = "inner-out\ninner-err\n";
-	::llc::vcu0_c outerExpected = {(::llc::u0_c*)expectedOuter, ::llc::size(expectedOuter) - 1};
-	::llc::vcu0_c innerExpected = {(::llc::u0_c*)expectedInner, ::llc::size(expectedInner) - 1};
+	stxp ::llc::vcst_c outerExpected = "stdout\nstderr\nframework\nrestored\n";
+	stxp ::llc::vcst_c innerExpected = "inner-out\ninner-err\n";
 	LLC_TEST_CHECK(errors, TEST_REPORT_RESULT_OUTER_TEXT, outerBytes != outerExpected);
 	LLC_TEST_CHECK(errors, TEST_REPORT_RESULT_INNER_TEXT, innerBytes != innerExpected);
 

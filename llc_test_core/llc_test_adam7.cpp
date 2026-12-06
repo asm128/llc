@@ -1,6 +1,8 @@
 #include "llc_adam7.h"
 #include "llc_test_core.h"
 
+usns llc;
+
 GDEFINE_ENUM_TYPE(ADAM7_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ADAM7_TEST_RESULT, SCALE_RESULT	, 1, "adam7ScaleIndex() rejected a valid pass.");
 GDEFINE_ENUM_VALUED(ADAM7_TEST_RESULT, SCALE_MULTIPLIER	, 2, "adam7ScaleIndex() returned the wrong multiplier.");

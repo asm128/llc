@@ -27,11 +27,11 @@ namespace llc
 
 	u3_t testSeed(u3_t fallback);
 
-	tplt<tpnm TEnum>			err_t testResultRecord(ATestError & errors, TEnum value, bool failed) {
+	tplt<tpnm TEnum>			err_t testResultRecord(ATestError & errors, TEnum value, bool failedRun) {
 		vcst_c enumName = get_enum_name(value);
 		for(u2_t iError = 0; iError < errors.size(); ++iError)
 			if(errors[iError].Value == (s3_t)value && errors[iError].EnumName == enumName) {
-				failed ? ++errors[iError].Count : ++errors[iError].SuccessCount;
+				failedRun ? ++errors[iError].Count : ++errors[iError].SuccessCount;
 				return 0;
 			}
 		err_c result = errors.push_back
@@ -39,8 +39,8 @@ namespace llc
 			, enumName
 			, get_value_name(value)
 			, get_value_desc(value)
-			, failed ? 1U : 0U
-			, failed ? 0U : 1U
+			, failedRun ? 1U : 0U
+			, failedRun ? 0U : 1U
 			});
 		return failed(result) ? result : 0;
 	}
@@ -101,10 +101,13 @@ namespace llc
 		s2_t SavedStdOut = -1;
 		s2_t SavedStdErr = -1;
 		bool Active = false;
+
+		~STestLogCapture() { close(); }
 		STestLogCapture() = default;
-		~STestLogCapture();
 		STestLogCapture(cnst STestLogCapture &) = delete;
+
 		STestLogCapture & operator=(cnst STestLogCapture &) = delete;
+
 		err_t open(vcst_t fileName);
 		err_t close();
 	};
