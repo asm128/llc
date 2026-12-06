@@ -1,28 +1,24 @@
-#include "llc_event_input.h"
-#include "llc_gui_control_state.h"
-#include "llc_system_key.h"
+#include "llc_enum.h"
+#include "llc_gui_control_flag.h"
+#include "llc_gui_keyboard.h"
 
 #ifndef LLC_VIRTUAL_KEYBOARD_H_23627
 #define LLC_VIRTUAL_KEYBOARD_H_23627
 
-namespace llc
+nmsp llc
 {
-	stct SVirtualKeyboardCharacter {
-		::llc::cid_t	IdControl	= ::llc::CID_INVALID;
-		::llc::u2_t	Character	= {};
-	};
-	stct SVirtualKeyboardCommand {
-		::llc::cid_t		IdControl	= ::llc::CID_INVALID;
-		::llc::SYSTEM_KEY	Key			= {};
-	};
+	tydf SGUIKeyboardEvent SVirtualKeyboardEvent;
 
-	stct SVirtualKeyboard {
-		::llc::cid_t						IdRoot		= ::llc::CID_INVALID;
-		::llc::apod<::llc::SVirtualKeyboardCharacter>	Characters	= {};
-		::llc::apod<::llc::SVirtualKeyboardCommand>	Commands	= {};
-	};
+	struct SVirtualKeyboard {
+		cid_t						IdRoot		= -1;
+		acid						IdKeys		= {};
+		au0_t						Keys		= {};
 
-	::llc::err_t	virtualKeyboardHandleEvent	(cnst ::llc::SVirtualKeyboard & keyboard, ::llc::cid_t iControl, ::llc::TQueueSystemEvent & events);
-} // namespace llc
+		apod<SVirtualKeyboardEvent>	Events		= {};
+	};
+	err_t 		virtualKeyboardHandleEvent	(cnst SVirtualKeyboard & vk, cid_t iControl, apod<SVirtualKeyboardEvent> & events);
+
+	//stin	llc::err_t virtualKeyboardHandleEvent	(SVirtualKeyboard & vk, cid_t iControl) { return virtualKeyboardHandleEvent(vk, iControl, vk.Events); }
+} // nmsp 
 
 #endif // LLC_VIRTUAL_KEYBOARD_H_23627
