@@ -3,6 +3,8 @@
 #include "llc_expression.h"
 #include "llc_parse.h"
 
+usns llc;
+
 llc::err_t			llc::jsonExpressionResolve				(vcst_c & expression, cnst STokenizerBase<JSON_TYPE> & inputJSON, u2_t indexNodeJSON, vcst_t & output, cnst SExpressionParseOptions & options)								{
     SExpressionReader	reader;
     if_fail_fef(expressionReaderParse(reader, expression, options), "Failed to read JSONeN expression: '%.*s'.", LLC_VIEW_ARGS(expression));
