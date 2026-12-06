@@ -362,7 +362,7 @@
 // // 	case I2C_MODE_IT  : result = HAL_I2C_Receive_IT (host.PlatformHandle, address, memAddSize, data.begin(), data.size(), timeout);
 // // 	case I2C_MODE_DMA : result = HAL_I2C_Receive_DMA(host.PlatformHandle, address, memAddSize, data.begin(), data.size(), timeout);
 // // 	default:
-// // 		error_printf("Unsupported operation mode: %i", (int32_t)mode);
+// // 		error_printf("Unsupported operation mode: %i", (::llc::s2_t)mode);
 // // 	}
 // // 	return ::llc::error_t_from_hal_status(result);
 // // #elif defined(LLC_ESP32)
@@ -380,7 +380,7 @@
 // // 	case I2C_MODE_IT  : result = HAL_I2C_Transmit_IT (host.Handle, address, memAddSize, data.begin(), data.size(), timeout);
 // // 	case I2C_MODE_DMA : result = HAL_I2C_Transmit_DMA(host.Handle, address, memAddSize, data.begin(), data.size(), timeout);
 // // 	default:
-// // 	  error_printf("Unsupported operation mode: %i", (int32_t)mode);
+// // 	  error_printf("Unsupported operation mode: %i", (::llc::s2_t)mode);
 // // 	}
 // // 	return ::llc::error_t_from_hal_status(result);
 // // #elif defined(LLC_ESP32)

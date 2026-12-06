@@ -43,7 +43,7 @@ namespace llc
 
 		::llc::err_t				Clone			(::llc::u2_t index)												{
 			if_true_fef(index >= size(), "Invalid index:%u. Element count:%u.", index, size());
-			int32_t							iNew;
+			::llc::s2_t							iNew;
 			if_fail_fef(iNew = Create(Names[index]), "index: %i", index);
 			cnst TPObj						& srcElement	= Elements[index];
 			if(srcElement) {

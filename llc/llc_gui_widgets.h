@@ -88,7 +88,7 @@ namespace llc {
 		if_fail_fe(tuner.IdIncrease = controlCreateChild(gui, tuner.IdControl));
 		SControlTable & controlTable = gui.Controls;
 		controlTable.Placement[tuner.IdControl].Margin = {};
-		for(int32_t iControl = tuner.IdDecrease; iControl < tuner.IdIncrease + 1; ++iControl) {
+		for(::llc::s2_t iControl = tuner.IdDecrease; iControl < tuner.IdIncrease + 1; ++iControl) {
 			SControlPlacement & controlButton = controlTable.Placement[iControl];
 			controlButton.Align = (iControl == tuner.IdDecrease) ? ALIGN_CENTER_LEFT : ALIGN_CENTER_RIGHT;
 			controlTable.Text[iControl].Text = (iControl == tuner.IdDecrease) ? "-" : "+";

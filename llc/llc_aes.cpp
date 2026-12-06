@@ -459,8 +459,8 @@ llc::err_t   llc::aesDecode		(vcu0_c & messageEncrypted, vcu0_c & iv, vcu0_c & e
 		if_fail_fe(outputDecrypted.resize(outputDecrypted.size() - ::llc::AES_SIZEBLOCK));
 	}
 	else {
-		cnst int32_t											padCunt									= outputDecrypted[outputDecrypted.size() - 1];
-		cnst int32_t											sizeOriginal							= outputDecrypted.size() - padCunt;
+		cnst ::llc::s2_t											padCunt									= outputDecrypted[outputDecrypted.size() - 1];
+		cnst ::llc::s2_t											sizeOriginal							= outputDecrypted.size() - padCunt;
 		if_fail_fe(outputDecrypted.resize(sizeOriginal));
 	}
 	return 0;

@@ -11,7 +11,7 @@ llc::err_t   llc::SParticles3::IntegrateSpeed		(double secondsLastFrame)	{
 	return 0;
 }
 
-llc::err_t   llc::SParticles3::Remove				(int32_t iParticle)	{
+llc::err_t   llc::SParticles3::Remove				(::llc::s2_t iParticle)	{
 	Position	.remove_unordered(iParticle);
 	Direction	.remove_unordered(iParticle);
 	return Speed.remove_unordered(iParticle);

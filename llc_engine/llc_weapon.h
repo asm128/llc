@@ -204,7 +204,7 @@ namespace llc
 		WEAPON_LOAD		Type				= {};	//= WEAPON_LOAD_Bullet;
 		DAMAGE_TYPE		DamageType			= {};	//= WEAPON_DAMAGE_Pierce;
 		::llc::u1_t		ParticleCount		= 1;	//= 1;
-		int32_t			Damage				= 1;	//= 1;
+		::llc::s2_t			Damage				= 1;	//= 1;
 		float			Stability			= 1;	//= 1.0;
 		float			Lifetime			= .5f;	//= 0;
 		float			Speed				= {};	//= 150;
@@ -223,7 +223,7 @@ namespace llc
 			if(0 == Shot.ParticleCount) 
 				return shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
 
-			cnst int32_t		indexFirst			= shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
+			cnst ::llc::s2_t		indexFirst			= shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
 			cnst ::llc::u2_t		stop				= ::llc::u2_t(Shot.ParticleCount - 1);
 			for(::llc::u2_t iDebris = 0; iDebris < stop; ++iDebris)
 				shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
@@ -251,7 +251,7 @@ namespace llc
 		::llc::aobj<::llc::SShots >	Shots			= {};	// One per weapon
 		::llc::apobj<::llc::an3f2_t>	WeaponTargets	= {};	// One per weapon
 
-		int32_t						Clear					()		{ ::llc::clear(Weapons, Shots, WeaponTargets); return 0; }
+		::llc::s2_t						Clear					()		{ ::llc::clear(Weapons, Shots, WeaponTargets); return 0; }
 		::llc::err_t				Save					(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::saveView(output, Weapons));
 			info_printf("Saved %s, %i", "Weapons", Weapons.size());

@@ -269,7 +269,7 @@ llc::err_t	llc::fileFromMemory			(vcst_c & usfileName, vcu0_c & fileInMemory, bo
 #	endif // LLC_ESP32 || LLC_ESP8266
 #else // !LLC_ARDUINO
 	::FILE				* fp				= 0;
-	cnst int32_t				fileErr				= llc::fopen_s(fp, fileName, append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
+	cnst ::llc::s2_t				fileErr				= llc::fopen_s(fp, fileName, append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
 	if_true_vwf((fileErr > 0) ? -fileErr : fileErr, 0 != fileErr || 0 == fp, "Failed to create '%.*s' for %s.", LLC_VIEW_ARGS(fileName), append ? "appending" : "writing");
 	if(fileInMemory.size() != fwrite(fileInMemory.begin(), 1, fileInMemory.size(), fp)) {
 		error_printf("Failed to write '%.*s'. Disk full? File size: %" LLC_FMT_U2 ".", LLC_VIEW_ARGS(fileName), fileInMemory.size());

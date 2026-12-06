@@ -114,7 +114,7 @@ llc::err_t   llc::printCelestialBody	(cnst ::llc::SCelestialBody & body, ::llc::
 	return ::llc::get_value_camelcased<::llc::PLANET_TYPE>(bodyType);
 }
 
-llc::err_t   llc::loadPlanet		(::llc::SDetailPlanet & body, cnst ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody) { 
+llc::err_t   llc::loadPlanet		(::llc::SDetailPlanet & body, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody) { 
 	::llc::vcst_t					subtype;
 	if_fail_w(::llc::jsonObjectGetAsString (jsonData, jsonIndexStellarBody, "subtype"				, subtype					));
 	body.Subtype			= ::llc::bodySubtypeFromString(subtype);
@@ -131,7 +131,7 @@ llc::err_t   llc::loadPlanet		(::llc::SDetailPlanet & body, cnst ::llc::SJSONRea
 	return 0; 
 }
 
-llc::err_t   llc::loadStar		(::llc::SDetailStar & body, cnst ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody) { 
+llc::err_t   llc::loadStar		(::llc::SDetailStar & body, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody) { 
 	if_fail_w(::llc::jsonObjectGetAsInteger(jsonData, jsonIndexStellarBody, "gm"						, body.Gm					));
 	if_fail_w(::llc::jsonObjectGetAsInteger(jsonData, jsonIndexStellarBody, "volume"					, body.Volume				));
 	if_fail_w(::llc::jsonObjectGetAsInteger(jsonData, jsonIndexStellarBody, "volumetric_mean_radius"	, body.VolumetricMeanRadius	));
@@ -151,7 +151,7 @@ llc::err_t   llc::loadStar		(::llc::SDetailStar & body, cnst ::llc::SJSONReader 
 	return 0; 
 }
 
-llc::err_t   llc::loadCelestialBody(::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type, cnst ::llc::SJSONReader & jsonData, int32_t jsonIndexStellarBody) { 
+llc::err_t   llc::loadCelestialBody(::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody) { 
 	if_fail_w(::llc::jsonObjectGetAsDecimal(jsonData, jsonIndexStellarBody, "escape_velocity"		, body.EscapeVelocity		));
 	if_fail_w(::llc::jsonObjectGetAsDecimal(jsonData, jsonIndexStellarBody, "mass"					, body.Mass					));
 	if_fail_w(::llc::jsonObjectGetAsInteger(jsonData, jsonIndexStellarBody, "diameter"				, body.Diameter				));

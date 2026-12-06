@@ -63,7 +63,7 @@ namespace llc
 		::llc::n3f2_t		AccumulatedForce				= {0, 0, 0};
 		::llc::n3f2_t		AccumulatedTorque				= {0, 0, 0};
 
-		int32_t				ClearAccumulators				()	{ AccumulatedForce = AccumulatedTorque = {}; return 0; }
+		::llc::s2_t				ClearAccumulators				()	{ AccumulatedForce = AccumulatedTorque = {}; return 0; }
 	};
 
 	stct SBodyVolume {
@@ -71,8 +71,8 @@ namespace llc
 	};
 #pragma pack(pop)
 	void				updateTransform					(::llc::SBodyCenter & bodyTransform, ::llc::m4f2_t & transformLocal);
-	int32_t				integrateForces					(double duration, ::llc::SBodyFrame & bodyFrame, ::llc::SBodyForces & bodyForce, cnst ::llc::SBodyMass & bodyMass);
-	int32_t				integratePosition				(double duration, double durationHalfSquared, ::llc::SBodyFlags & bodyFlags, ::llc::SBodyCenter & bodyTransform, cnst ::llc::SBodyForces & bodyForces);
+	::llc::s2_t				integrateForces					(double duration, ::llc::SBodyFrame & bodyFrame, ::llc::SBodyForces & bodyForce, cnst ::llc::SBodyMass & bodyMass);
+	::llc::s2_t				integratePosition				(double duration, double durationHalfSquared, ::llc::SBodyFlags & bodyFlags, ::llc::SBodyCenter & bodyTransform, cnst ::llc::SBodyForces & bodyForces);
 	void				transformInertiaTensor			(::llc::m3a3f2_t & iitWorld, cnst ::llc::m3a3f2_t & iitBody, cnst ::llc::m4f2_t &rotmat);
 
 
@@ -93,22 +93,22 @@ namespace llc
 		inline	::llc::err_t				Load							(::llc::vcst_t & input)			{ return Load(*((::llc::vcu0_t*)&input)); }
 		inline	::llc::err_t				Save							(::llc::as0_t & output)	cnst	{ return Save(*((::llc::apod<u0_t>*)&output)); }
 
-		int32_t 							ZeroCenters						()	{ return Centers.fill({}); }
-		int32_t 							ZeroForces						()	{ return Forces.fill({}); }
-		int32_t 							ZeroFrames						()	{ return Frames.fill({}); }
+		::llc::s2_t 							ZeroCenters						()	{ return Centers.fill({}); }
+		::llc::s2_t 							ZeroForces						()	{ return Forces.fill({}); }
+		::llc::s2_t 							ZeroFrames						()	{ return Frames.fill({}); }
 
-		int32_t 							Reset							()	{
+		::llc::s2_t 							Reset							()	{
 			ZeroForces();
 			ZeroCenters();
 			return ZeroFrames();
 		}
 		
-		int32_t 							Clear							()	{
+		::llc::s2_t 							Clear							()	{
 			::llc::clear(Frames, Flags, Forces, Masses, Centers, BoundingVolumes, TransformsLocal);
 			return 0;
 		}
 
-		int32_t 							Clone							(::llc::u2_t iBody)	{
+		::llc::s2_t 							Clone							(::llc::u2_t iBody)	{
 			Frames					.push_back(::llc::SBodyFrame		{Frames				[iBody]});
 			Flags					.push_back(::llc::SBodyFlags		{Flags				[iBody]});
 			Forces					.push_back(::llc::SBodyForces		{Forces				[iBody]});
@@ -118,7 +118,7 @@ namespace llc
 			return TransformsLocal	.push_back(::llc::m4f2_t				{TransformsLocal	[iBody]});
 		}
 
-		int32_t 							Create							()	{
+		::llc::s2_t 							Create							()	{
 			Frames					.push_back({});
 			Flags					.push_back({});
 			Forces					.push_back({});
@@ -128,7 +128,7 @@ namespace llc
 			return TransformsLocal	.push_back(MatrixIdentity4);
 		}
 
-		int32_t 							Delete							(::llc::u2_t iBody)	{
+		::llc::s2_t 							Delete							(::llc::u2_t iBody)	{
 			Frames					.remove_unordered(iBody);
 			Flags					.remove_unordered(iBody);
 			Forces					.remove_unordered(iBody);
@@ -138,7 +138,7 @@ namespace llc
 			return TransformsLocal	.remove_unordered(iBody);
 		}
 
-		int32_t 							Create							(::llc::u2_t bodyCount)	{
+		::llc::s2_t 							Create							(::llc::u2_t bodyCount)	{
 			cnst ::llc::u2_t							indexFirstBody					= Centers.size();
 			cnst ::llc::u2_t							newSize							= indexFirstBody + bodyCount;
 			if_fail_fe(Frames				.resize(newSize, {}));				
@@ -151,7 +151,7 @@ namespace llc
 			return indexFirstBody;
 		}
 
-		int32_t 							GetTransform					(::llc::u2_t iBody, ::llc::m4f2_t	& transform)	{
+		::llc::s2_t 							GetTransform					(::llc::u2_t iBody, ::llc::m4f2_t	& transform)	{
 			::llc::SBodyFlags						& bodyFlags						= Flags				[iBody];
 			::llc::m4f2_t							& bodyTransformLocal			= TransformsLocal	[iBody];
 			if(false == bodyFlags.UpdatedTransform || false == bodyFlags.UpdatedTensorWorld) {
@@ -181,7 +181,7 @@ namespace llc
 			bodyFlags.Active					= true;
 		}
 
-		int32_t								Integrate						(double duration)	{
+		::llc::s2_t								Integrate						(double duration)	{
 			cnst double							durationHalfSquared				= duration * duration * 0.5;
 			::llc::m4f2_t							dummy;
 			for(::llc::u2_t iBody = 0; iBody < Flags.size(); ++iBody) {

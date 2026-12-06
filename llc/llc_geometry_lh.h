@@ -16,8 +16,8 @@ namespace llc
 
 	stct SImageTag {
 		 COLOR_TYPE	ColorType;
-		 int32_t	Index;
-		 int32_t	Palette;
+		 ::llc::s2_t	Index;
+		 ::llc::s2_t	Palette;
 	};
 #pragma pack(pop)
 
@@ -85,7 +85,7 @@ namespace llc
 	stct SModelNode {
 		::llc::as2_t						VertexBuffers	= {};
 		::llc::as2_t						Images			= {};
-		int32_t								IndexBuffer		= -1;
+		::llc::s2_t								IndexBuffer		= -1;
 		::llc::SGeometryGroupModes			Modes			= {};
 		::llc::rangeu1_t					RangeIndex		= {};
 		::llc::rangeu1_t					RangeVertex		= {};

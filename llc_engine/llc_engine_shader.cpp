@@ -127,8 +127,8 @@ sttc	::llc::rgbaf	shaderSampleNearest	(cnst ::llc::gc8bgra & surface, cnst ::llc
 	cnst ::llc::n2u2_t		metrics					= surface.metrics();
 	if(0 == metrics.x || 0 == metrics.y)
 		return {};
-	cnst auto				wrap						= [](int32_t coord, ::llc::u2_t size) { cnst int32_t wrapped = coord % (int32_t)size; return (::llc::u2_t)(wrapped < 0 ? wrapped + size : wrapped); };
-	return ::llc::rgbaf{surface[wrap((int32_t)(uv.y * metrics.y), metrics.y)][wrap((int32_t)(uv.x * metrics.x), metrics.x)]};
+	cnst auto				wrap						= [](::llc::s2_t coord, ::llc::u2_t size) { cnst ::llc::s2_t wrapped = coord % (::llc::s2_t)size; return (::llc::u2_t)(wrapped < 0 ? wrapped + size : wrapped); };
+	return ::llc::rgbaf{surface[wrap((::llc::s2_t)(uv.y * metrics.y), metrics.y)][wrap((::llc::s2_t)(uv.x * metrics.x), metrics.x)]};
 }
 
 sttc	::llc::rgbaf	shaderSample			(cnst ::llc::gc8bgra & surface, cnst ::llc::n2f2_t & uv) {
@@ -136,11 +136,11 @@ sttc	::llc::rgbaf	shaderSample			(cnst ::llc::gc8bgra & surface, cnst ::llc::n2f
 	if(0 == metrics.x || 0 == metrics.y)
 		return {};
 	cnst ::llc::n2f2_t		texel					= {uv.x * metrics.x - .5f, uv.y * metrics.y - .5f};
-	cnst int32_t				x0						= (int32_t)::floor(texel.x);
-	cnst int32_t				y0						= (int32_t)::floor(texel.y);
+	cnst ::llc::s2_t				x0						= (::llc::s2_t)::floor(texel.x);
+	cnst ::llc::s2_t				y0						= (::llc::s2_t)::floor(texel.y);
 	cnst float				factorX					= texel.x - x0;
 	cnst float				factorY					= texel.y - y0;
-	cnst auto				wrap						= [](int32_t coord, ::llc::u2_t size) { cnst int32_t wrapped = coord % (int32_t)size; return (::llc::u2_t)(wrapped < 0 ? wrapped + size : wrapped); };
+	cnst auto				wrap						= [](::llc::s2_t coord, ::llc::u2_t size) { cnst ::llc::s2_t wrapped = coord % (::llc::s2_t)size; return (::llc::u2_t)(wrapped < 0 ? wrapped + size : wrapped); };
 	cnst ::llc::u2_t			x[2]						= {wrap(x0, metrics.x), wrap(x0 + 1, metrics.x)};
 	cnst ::llc::u2_t			y[2]						= {wrap(y0, metrics.y), wrap(y0 + 1, metrics.y)};
 	cnst ::llc::rgbaf		row[2]						=

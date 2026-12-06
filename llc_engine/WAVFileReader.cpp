@@ -84,7 +84,7 @@ namespace
 		::llc::u2_t				Size;
 		::llc::u1_t				UnityNote;
 		int16_t					FineTune;
-		int32_t					Gain;
+		::llc::s2_t					Gain;
 		::llc::u2_t				Options;
 		::llc::u2_t				LoopCount;
 	};

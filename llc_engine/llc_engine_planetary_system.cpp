@@ -48,7 +48,7 @@ llc::err_t   llc::planetarySystemSetup(cnst ::llc::SPlanetarySystem & solarSyste
 
 sttc	::llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psOrbit") {	// Gravity cemters
 	::llc::SParamsRingSide		params					= {{}, 32};
-	int32_t						iEntity;
+	::llc::s2_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateRingFlat(params));
 	if_fail_fe(engine.SetColorDiffuse	(iEntity, {1.0f, 1.0f, 1.0f, .5}));
 	if_fail_fe(engine.SetShader		(iEntity, ::llc::psOrbit, shaderName));
@@ -57,7 +57,7 @@ sttc	::llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, cnst ::llc::vcst_
 
 sttc	::llc::err_t	createGravityCenter		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psGravityCenter") {	// Gravity cemters
 	::llc::SParamsSphere		params					= {{}, {8, 8}};
-	int32_t						iEntity;
+	::llc::s2_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateSphere(params));
 	if_fail_fe(engine.SetColorDiffuse	(iEntity, {.0f, 0.0f, 1.0f, .5f}));
 	if_fail_fe(engine.SetShader		(iEntity, ::llc::psGravityCenter, shaderName));
@@ -66,7 +66,7 @@ sttc	::llc::err_t	createGravityCenter		(::llc::SEngine & engine, cnst ::llc::vcs
 
 sttc	::llc::err_t	createOrbiterBody		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psSun") {	// Gravity cemters
 	::llc::SParamsSphere		params					= {{}, {32, 32}};
-	int32_t						iEntity;
+	::llc::s2_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateSphere(params));
 	if_fail_fe(engine.SetColorDiffuse	(iEntity, {1.0f, 1.0f, 1.0f, 1.0f}));
 	if_fail_fe(engine.SetShader		(iEntity, ::llc::psSphereSolid, shaderName));
@@ -82,7 +82,7 @@ llc::err_t   llc::planetarySystemCreateEntities(cnst ::llc::SPlanetarySystem & s
 		if_fail_fe(engine.SetColorDiffuse(entityMap.Background, {1.0f, 1.0f, 1.0f, .999f}));
 		if_fail_fe(engine.SetShader(entityMap.Background, ::llc::psBackgroundMilkyWay, "psBackgroundMilkyWay"));
 		::llc::append_strings(fileName, "black", ".png");
-		int32_t						iImage;
+		::llc::s2_t						iImage;
 		if_fail_fe(iImage = engine.CreateImageFromFile(imageFolder, fileName));
 		::llc::SRenderNode			& renderNode			= engine.Scene->RenderNodes[engine.GetRenderNode(entityMap.Background)];
 		if_fail_fe(engine.Scene->Graphics->Skins[renderNode.Skin]->Textures.insert(0, iImage));
@@ -105,14 +105,14 @@ llc::err_t   llc::planetarySystemCreateEntities(cnst ::llc::SPlanetarySystem & s
 		else
 			::llc::append_strings(fileName, solarSystem.Body.Keys[iOrbiter], "_color.png");
 
-		int32_t						iImage;
+		::llc::s2_t						iImage;
 		if_fail_fe(iImage = engine.CreateImageFromFile(imageFolder, fileName));
 		
 		::llc::SRenderNode			& renderNode			= engine.Scene->RenderNodes[engine.GetRenderNode(entityMap.Bodies[iOrbiter])];
 		::llc::SSkin				& skin					= *engine.Scene->Graphics->Skins[renderNode.Skin];
 		if_fail_fe(skin.Textures.insert(0, iImage));
 		if(solarSystem.ImageLight[iOrbiter].size()) {
-			int32_t						iImageLight;
+			::llc::s2_t						iImageLight;
 			if_fail_fe(iImageLight = engine.CreateImageFromFile(imageFolder, solarSystem.ImageLight[iOrbiter]));
 			if(skin.Textures.size() > 1)
 				skin.Textures[1]	= iImageLight;
@@ -132,7 +132,7 @@ llc::err_t   llc::planetarySystemCreateEntities(cnst ::llc::SPlanetarySystem & s
 			if_fail_fe(engine.SetRotation(iClouds, {0, 1.0f, .5f}));
 			if_fail_fe(engine.SetColorDiffuse(iClouds, {1, 1, 1, .999f}));
 			if_fail_fe(engine.SetShader(iClouds, ::llc::psCloud, "psCloud"));
-			int32_t						iImageColor, iImageAlpha;
+			::llc::s2_t						iImageColor, iImageAlpha;
 			if_fail_fe(iImageColor = engine.CreateImageFromFile(imageFolder, solarSystem.ImageCloudColor[iOrbiter]));
 			if_fail_fe(iImageAlpha = engine.CreateImageFromFile(imageFolder, solarSystem.ImageCloudAlpha[iOrbiter]));
 			::llc::SRenderNode			& renderNode			= engine.Scene->RenderNodes[engine.GetRenderNode(iClouds)];
@@ -173,7 +173,7 @@ llc::err_t   llc::planetarySystemCreateEntities(cnst ::llc::SPlanetarySystem & s
 	return 0;
 }
 
-sttc	::llc::err_t	initOrbit				(::llc::SEngine & engine, int32_t iOrbiter, int32_t iEntity, double radius, double distanceScale) {
+sttc	::llc::err_t	initOrbit				(::llc::SEngine & engine, ::llc::s2_t iOrbiter, ::llc::s2_t iEntity, double radius, double distanceScale) {
 	if_fail_fe(engine.SetPhysicsActive(iEntity, iOrbiter));
 	if_fail_fe(engine.SetCollides	(iEntity, false));
 
@@ -189,7 +189,7 @@ sttc	::llc::err_t	initOrbit				(::llc::SEngine & engine, int32_t iOrbiter, int32
 
 stxp	::llc::n3f3_t	SUN_SCALE				= {.00625f, .00625f, .00625f};
 
-sttc	::llc::err_t	initGravityCenter		(::llc::SEngine & engine, int32_t iEntity, bool isStar, double diameter, double distanceScale, bool ) {
+sttc	::llc::err_t	initGravityCenter		(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, double diameter, double distanceScale, bool ) {
 	if_fail_fe(engine.SetPhysicsActive(iEntity, true));
 	if_fail_fe(engine.SetCollides		(iEntity, false));
 
@@ -201,7 +201,7 @@ sttc	::llc::err_t	initGravityCenter		(::llc::SEngine & engine, int32_t iEntity, 
 	return 0;
 }
 
-sttc	::llc::err_t	initBody				(::llc::SEngine & engine, int32_t iEntity, bool isStar, ::llc::PLANET_TYPE subtype, double diameter, double distanceScale, ::llc::vcst_t shaderOverride) {
+sttc	::llc::err_t	initBody				(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, ::llc::PLANET_TYPE subtype, double diameter, double distanceScale, ::llc::vcst_t shaderOverride) {
 	if_fail_fe(engine.SetPhysicsActive(iEntity, false == isStar));
 	if_fail_fe(engine.SetCollides		(iEntity, false));
 
@@ -237,7 +237,7 @@ sttc	::llc::err_t	initBody				(::llc::SEngine & engine, int32_t iEntity, bool is
 	return 0;
 }
 
-sttc	::llc::err_t	initCloud				(::llc::SEngine & engine, int32_t iEntity, bool isStar, double diameter, double distanceScale) {
+sttc	::llc::err_t	initCloud				(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, double diameter, double distanceScale) {
 	::llc::n3f3_t				scale					= {diameter, diameter, diameter};
 	scale					= isStar ? SUN_SCALE : scale * distanceScale;
 	scale					*= 1.01;
@@ -262,7 +262,7 @@ sttc	::llc::err_t	textureNumber			(::llc::g8bgra view, ::llc::u2_t number, cnst 
 	return 0; 
 }
 
-sttc	::llc::err_t	initSkin				(::llc::SEngine & engine, ::llc::rgbaf color, int32_t iOrbiter, int32_t iEntity) {
+sttc	::llc::err_t	initSkin				(::llc::SEngine & engine, ::llc::rgbaf color, ::llc::s2_t iOrbiter, ::llc::s2_t iEntity) {
 	cnst ::llc::SEntity	& entity				= engine.Entities[iEntity];
 	cnst ::llc::SRenderNode	& renderNode			= engine.Scene->RenderNodes[entity.RenderNode];
 	::llc::SSkin				& skin					= *engine.Scene->Graphics->Skins[renderNode.Skin];

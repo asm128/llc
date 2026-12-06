@@ -6,7 +6,7 @@
 #	endif
 #	include <Windows.h>
 
-::llc::apod<char>		llc::getWindowsErrorAsString	(cnst int32_t lastError)					{	// Get the error message, if any.
+::llc::apod<char>		llc::getWindowsErrorAsString	(cnst ::llc::s2_t lastError)					{	// Get the error message, if any.
 	if(0 == lastError)
 		return {};
 	char						* messageBuffer					= nullptr;

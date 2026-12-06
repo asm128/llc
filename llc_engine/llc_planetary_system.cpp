@@ -13,14 +13,14 @@ llc::err_t   llc::planetarySystemSetup	(::llc::SPlanetarySystem & solarSystem, c
 	cnst ::llc::view<vcst_c>		jsonView					= jsonData.Reader.View;
 	::llc::aobj<vcst_t>				bodyParentNames;
 
-	int32_t							iFurthest					= 0;
+	::llc::s2_t							iFurthest					= 0;
 	float							fFurthest					= 0;
 
 	for(::llc::u2_t iPlanet = 0; iPlanet < stellarBodyIndices.size(); ++iPlanet) {
-		cnst int32_t				jsonIndexStellarBody		= stellarBodyIndices[iPlanet];
-		int32_t						indexProperty;
+		cnst ::llc::s2_t				jsonIndexStellarBody		= stellarBodyIndices[iPlanet];
+		::llc::s2_t						indexProperty;
 		cnst auto					loadStringProperty			= [&jsonData, &jsonView, jsonIndexStellarBody](::llc::aobj<::llc::vcst_t> & values, ::llc::vcst_t propertyName) -> ::llc::err_t {
-			int32_t					indexValue;
+			::llc::s2_t					indexValue;
 			if_failed(indexValue = ::llc::jsonObjectValueGet(jsonData, jsonIndexStellarBody + 2, propertyName))
 				return values.push_back({});
 			return values.push_back(::llc::label(jsonView[indexValue]));

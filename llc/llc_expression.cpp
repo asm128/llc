@@ -166,13 +166,13 @@ sttc	llc::err_t	expressionReaderProcessDocCharacter		(::llc::SReaderState<::llc:
 #define skip_if_escaping()		if(true == stateReader.Flags.Escaping) break
     switch(stateReader.CharCurrent) {
     case '"'	:case '\''	:
-        if_true_fef(stateReader.Flags.ExpectingSeparator, "Separator expected, found: %c (%i).", stateReader.CharCurrent, (int32_t)stateReader.CharCurrent);
+        if_true_fef(stateReader.Flags.ExpectingSeparator, "Separator expected, found: %c (%i).", stateReader.CharCurrent, (::llc::s2_t)stateReader.CharCurrent);
         if_fail_fef(::llc::readerOpenLevel(stateReader, tokens, false, ::llc::EXPRESSION_READER_TYPE_LITERAL, stateReader.IndexCurrentChar), "Failed to open string at index %i", stateReader.IndexCurrentChar);	// skip the " character in order to set the begin the string
         stateReader.Flags.InsideString				= true;
         stateDoc.ClosingQuotes						= stateReader.CharCurrent;
         break;
     default	:
-        if_true_fef(stateReader.Flags.ExpectingSeparator, "Separator expected, found: %c (%i).", stateReader.CharCurrent, (int32_t)stateReader.CharCurrent);
+        if_true_fef(stateReader.Flags.ExpectingSeparator, "Separator expected, found: %c (%i).", stateReader.CharCurrent, (::llc::s2_t)stateReader.CharCurrent);
         if( ::llc::EXPRESSION_READER_TYPE_TERM_KEY		== stateReader.CurrentElement->Type
          || ::llc::EXPRESSION_READER_TYPE_TERM_INDEX	== stateReader.CurrentElement->Type
          || ::llc::EXPRESSION_READER_TYPE_TERM_ANY		== stateReader.CurrentElement->Type

@@ -127,7 +127,7 @@ namespace llc
 		typedef	_tParticleType	TParticleType;
 
 		TParticleType			Binding										= {};
-		int32_t					IndexParticlePhysics						= -1;
+		::llc::s2_t					IndexParticlePhysics						= -1;
 	};
 
 	tplt<tpnm _tParticleType, tpnm _tCoord>
@@ -168,7 +168,7 @@ namespace llc
 		::llc::err_t					IntegrateSpeed		(double secondsLastFrame);
 
 		::llc::err_t					Create				(n3f2_c & position, n3f2_c & direction, float speed);
-		::llc::err_t					Remove				(int32_t iParticle);
+		::llc::err_t					Remove				(::llc::s2_t iParticle);
 
 		::llc::err_t					Load				(::llc::vcu0_t & input);
 		::llc::err_t					Save				(::llc::au0_t & output)	cnst;

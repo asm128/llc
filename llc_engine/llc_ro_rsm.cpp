@@ -4,7 +4,7 @@
 
 using namespace ropp;
 
-int32_t ropp::BuildMeshGeometryFromRSM( cnst RSM_FILE_DATA* in_RSMData, ::llc::u2_t* inout_nVertexCount, 
+::llc::s2_t ropp::BuildMeshGeometryFromRSM( cnst RSM_FILE_DATA* in_RSMData, ::llc::u2_t* inout_nVertexCount, 
 										Vector3* out_pVertices, Vector2* out_pTexCoord, 
 										Vector3* out_pNormals, ::llc::u2_t* inout_nIndexCount, 
 										bool* b32BitIndices, void* out_pIndices, 

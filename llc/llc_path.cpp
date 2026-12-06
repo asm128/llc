@@ -38,7 +38,7 @@ llc::err_t   llc::pathCreate				(::llc::vcst_t pathName, sc_c separator) {
 		++offsetBar;
 		offsetBar				= ::llc::find(separator, pathName, offsetBar);
 		if(0 == offsetBar) {
-			if(offsetBar == (int32_t)pathName.size() - 1)
+			if(offsetBar == (::llc::s2_t)pathName.size() - 1)
 				break;
 			continue;
 		}
@@ -64,8 +64,8 @@ llc::err_t   llc::pathCreate				(::llc::vcst_t pathName, sc_c separator) {
 }
 
 llc::err_t   llc::findLastSlash			(::llc::vcst_t path)		{
-	int32_t						indexOfStartOfFileName0		= ::llc::rfind('\\', path);
-	int32_t						indexOfStartOfFileName1		= ::llc::rfind('/', path);
+	::llc::s2_t						indexOfStartOfFileName0		= ::llc::rfind('\\', path);
+	::llc::s2_t						indexOfStartOfFileName1		= ::llc::rfind('/', path);
 	return
 		(-1 == indexOfStartOfFileName1) ? indexOfStartOfFileName0 :
 		(-1 == indexOfStartOfFileName0) ? indexOfStartOfFileName1 :
@@ -338,7 +338,7 @@ sttc ::llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathConten
 		verbose_printf("Directory: %s.", sPath.begin());
 	}
 	else {
-		int32_t						indexFile;
+		::llc::s2_t						indexFile;
 		if_fail_fef(indexFile = pathContents.Files.push_back(sPath), "%s", "Failed to push path to output list");
 		verbose_printf("File %" LLC_FMT_U2 ": %s.", indexFile, sPath.begin());
 	}

@@ -23,10 +23,10 @@ llc::err_t   llc::tcpipAddress		(::llc::vcst_t strIP, ::llc::u2_t & address, ::l
 	::llc::SJSONReader			reader					= {};
 	if_fail_fef(llc::jsonParse(reader, strIP), "Failed to parse ip from string: '%.*s'.", (int)strIP.size(), strIP.begin());
 	ipv4					= 0;
-	{ int32_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 0)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 0); }
-	{ int32_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 1)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 1); }
-	{ int32_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 2)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 2); }
-	{ int32_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 3)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 3); }
+	{ ::llc::s2_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 0)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 0); }
+	{ ::llc::s2_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 1)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 1); }
+	{ ::llc::s2_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 2)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 2); }
+	{ ::llc::s2_t iToken; u0_t value; if_fail_fe(iToken = ::llc::jsonArrayValueGet(reader, 0, 3)); if_fail_fe(::llc::jsonObjectGetInteger(reader, iToken, value)); ipv4 |= ::llc::byte_to<::llc::u2_t>(value, 3); }
 	return 0;
 }
 
@@ -238,7 +238,7 @@ llc::err_t   llc::tcpipAddress	(cnst char* szHostName, ::llc::u1_t portRequested
 		(void)sockaddr_ipv4	;
 		//DWORD dwRetval;
 #if defined(LLC_WINDOWS)
-		int32_t						iRetval;
+		::llc::s2_t						iRetval;
 		DWORD						ipbufferlength									= 46;
 #else
 		::llc::u2_t					ipbufferlength									= 46;

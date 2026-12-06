@@ -89,11 +89,11 @@ namespace llc
 
 	stct SSpaceshipCore {
 		// Generally constants, little or no variation during level gameplay
-		int32_t				Team			= {};
+		::llc::s2_t				Team			= {};
 		::llc::gaugemaxf2_t	Nitro			= {};
 
 		// Variable, may change at any time during 
-		int32_t				Health			= {};
+		::llc::s2_t				Health			= {};
 		::llc::u2_t			AvailableNitros	= {};
 		double				TimePlayed		= {};
 	};
@@ -136,13 +136,13 @@ namespace llc
 		::llc::apod<::llc::SSpaceshipOrbiter>	Orbiters					= {};	// One per orbiter	
 		::llc::apapod<::llc::SHIP_ACTION	>	ShipOrbiterActionQueue		= {};
 
-		int32_t						Clear				()	{
+		::llc::s2_t						Clear				()	{
 			::llc::clear(ShipScores, ShipCores, ShipParts, Orbiters, ShipOrbiterActionQueue);
 			return 0;
 		}
 
-		int32_t						GetShipHealth		(::llc::u2_t iShipCore)				{ 
-			int32_t							totalHealth			= 0;
+		::llc::s2_t						GetShipHealth		(::llc::u2_t iShipCore)				{ 
+			::llc::s2_t							totalHealth			= 0;
 			::llc::vcu1_t					shipCoreParts		= ShipParts[iShipCore];
 			for(::llc::u2_t iShipCorePart = 0, countParts = shipCoreParts.size(); iShipCorePart < countParts; ++iShipCorePart)
 				totalHealth += Orbiters[shipCoreParts[iShipCorePart]].Health.Value;
@@ -150,8 +150,8 @@ namespace llc
 			return totalHealth;
 		}
 
-		int32_t						GetTeamHealth		(int32_t teamId) {
-			int32_t							totalHealth			= 0;
+		::llc::s2_t						GetTeamHealth		(::llc::s2_t teamId) {
+			::llc::s2_t							totalHealth			= 0;
 			for(::llc::u2_t iShipCore = 0, countShips = ShipCores.size(); iShipCore < countShips; ++iShipCore) {
 				if(ShipCores[iShipCore].Team != teamId) 
 					continue;

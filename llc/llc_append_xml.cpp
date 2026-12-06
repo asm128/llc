@@ -28,7 +28,7 @@ llc::err_t	llc::appendXmlAttr			(asc_t & output, vcst_c & attrName, vcst_c & att
 		;
 }
 llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes, cnst FAppend & funcAppend) {
-	int32_t			result						= 0;
+	::llc::s2_t			result						= 0;
 
 					{ s2_t _result; if_fail_fe(_result = appendXmlTagOpening(output, tagName, tagAttributes)); 	result += _result; }
 	if(funcAppend)	{ s2_t _result; if_fail_fe(_result = funcAppend(output));											result += _result; }
@@ -36,22 +36,22 @@ llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, vcst_c & tagAt
 	return result;
 }
 llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes, cnst function<llc::err_t()> & funcAppend) {
-	int32_t			result						= 0;
+	::llc::s2_t			result						= 0;
 
-					{ int32_t _result; if_fail_fe(_result = appendXmlTagOpening(output, tagName, tagAttributes)); 	result += _result; }
-	if(funcAppend)	{ int32_t _result; if_fail_fe(_result = funcAppend());												result += _result; }
-					{ int32_t _result; if_fail_fe(_result = appendXmlTagClosing(output, tagName)); 					result += _result; }
+					{ ::llc::s2_t _result; if_fail_fe(_result = appendXmlTagOpening(output, tagName, tagAttributes)); 	result += _result; }
+	if(funcAppend)	{ ::llc::s2_t _result; if_fail_fe(_result = funcAppend());												result += _result; }
+					{ ::llc::s2_t _result; if_fail_fe(_result = appendXmlTagClosing(output, tagName)); 					result += _result; }
 	return result;
 }
 llc::err_t	llc::appendXmlTag			(asc_t & output, vcst_c & tagName, cnst function<err_t()> & funcAppendAttrs, cnst function<llc::err_t()> & funcAppend) {
-	int32_t			result						= 0;
+	::llc::s2_t			result						= 0;
 	if(!funcAppendAttrs)
 		return appendXmlTag(output, tagName, vcst_t{}, funcAppend);
 
-					{ int32_t _result; if_fail_fe(_result = append_strings(output, '<', tagName, ' '));	result += _result; }
-					{ int32_t _result; if_fail_fe(_result = funcAppendAttrs());								result += _result; }
-					{ int32_t _result; if_fail_fe(_result = append_string(output, " >"));						result += _result; }
-	if(funcAppend)	{ int32_t _result; if_fail_fe(_result = funcAppend());									result += _result; }
-					{ int32_t _result; if_fail_fe(_result = appendXmlTagClosing(output, tagName));		result += _result; }
+					{ ::llc::s2_t _result; if_fail_fe(_result = append_strings(output, '<', tagName, ' '));	result += _result; }
+					{ ::llc::s2_t _result; if_fail_fe(_result = funcAppendAttrs());								result += _result; }
+					{ ::llc::s2_t _result; if_fail_fe(_result = append_string(output, " >"));						result += _result; }
+	if(funcAppend)	{ ::llc::s2_t _result; if_fail_fe(_result = funcAppend());									result += _result; }
+					{ ::llc::s2_t _result; if_fail_fe(_result = appendXmlTagClosing(output, tagName));		result += _result; }
 	return result;
 }

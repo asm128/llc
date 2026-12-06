@@ -96,7 +96,7 @@ namespace llc
 		// This function messes up with the Entities array so be careful of not having any references to its contents or it may end up trying to access invalid memory
 		::llc::err_t				Clone				(::llc::u2_t iEntitySource, bool cloneSkin, bool cloneSurfaces, bool cloneShaders) {
 			cnst ::llc::SEntity		entitySource		= Entities[iEntitySource];
-			int32_t							iEntityNew			= Entities.Create();
+			::llc::s2_t							iEntityNew			= Entities.Create();
 			::llc::SEntity			& entityNew			= Entities[iEntityNew];
 			entityNew.RenderNode		= Scene->Clone(entitySource.RenderNode, cloneSkin, cloneSurfaces, cloneShaders);
 			entityNew.RigidBody			= ((::llc::u2_t)entitySource.RigidBody < Integrator.Flags.size()) ? Integrator.Clone(entitySource.RigidBody) : (::llc::u2_t)-1;
@@ -194,13 +194,13 @@ namespace llc
 			, ::llc::linear_map_pod<_tParams, ::llc::u2_t>	& recycleRenderNodeMap
 			, cnst TGeometryFunc						& funcGeometry
 			) {
-			int32_t							iEntity				= Entities.Create();
+			::llc::s2_t							iEntity				= Entities.Create();
 			Entities.Names[iEntity]		= name;
 
 			::llc::SEntity					& entity			= Entities[iEntity];
 			Integrator.BoundingVolumes[entity.RigidBody = Integrator.Create()].HalfSizes = halfSizes;
 
-			int32_t							reuse				= recycleRenderNodeMap.Keys.find([params](cnst _tParams & value) { return params == value; }, 0);
+			::llc::s2_t							reuse				= recycleRenderNodeMap.Keys.find([params](cnst _tParams & value) { return params == value; }, 0);
 			if(recycleRenderNodeMap.size() > (::llc::u2_t)reuse)
 				entity.RenderNode		= Scene->Clone(recycleRenderNodeMap.Values[reuse], true, true, true);
 			else {

@@ -10,15 +10,15 @@
 
 namespace llc
 {
-	tpl_vtArgs	err_t			clear					(_tArgs&&... args)				nxpt	{ cnst int32_t results[] = {args.clear()..., 0}; for(cnst int32_t result : results) if(result < 0) rtrn result; rtrn 0; }
+	tpl_vtArgs	err_t			clear					(_tArgs&&... args)				nxpt	{ cnst ::llc::s2_t results[] = {args.clear()..., 0}; for(cnst ::llc::s2_t result : results) if(result < 0) rtrn result; rtrn 0; }
 	tpl_vtArgs	err_t			resize					(u2_t newSize, _tArgs&&... args)		{
 		u2_c					oldSizes	[]			= {args.size	()..., 0};
 		cnst ::llc::err_t			results		[]			= {args.resize	(newSize)..., 0};
 		for(u2_t i = 0; i < ::llc::size(results); ++i)
 			if_failed(results[i]) {
-				error_printf("Failed to set container %" LLC_FMT_S2 " to size: %" LLC_FMT_S2 ". Out of memory?", i, (int32_t)newSize);
-				int32_t							j						= 0;
-				cnst int32_t					dummy	[]				= {args.resize(oldSizes[j++])..., 0};
+				error_printf("Failed to set container %" LLC_FMT_S2 " to size: %" LLC_FMT_S2 ". Out of memory?", i, (::llc::s2_t)newSize);
+				::llc::s2_t							j						= 0;
+				cnst ::llc::s2_t					dummy	[]				= {args.resize(oldSizes[j++])..., 0};
 				(void)dummy;
 				return -1;
 			}
@@ -29,9 +29,9 @@ namespace llc
 		cnst ::llc::err_t			results		[]			= {args.resize	(newSize,{})..., 0};
 		for(u2_t i = 0; i < ::llc::size(results); ++i)
 			if_failed(results[i]) {
-				error_printf("Failed to set container %" LLC_FMT_S2 " to size: %" LLC_FMT_S2 ". Out of memory?", i, (int32_t)newSize);
-				int32_t							j						= 0;
-				cnst int32_t					dummy	[]				= {args.resize(oldSizes[j++])..., 0};
+				error_printf("Failed to set container %" LLC_FMT_S2 " to size: %" LLC_FMT_S2 ". Out of memory?", i, (::llc::s2_t)newSize);
+				::llc::s2_t							j						= 0;
+				cnst ::llc::s2_t					dummy	[]				= {args.resize(oldSizes[j++])..., 0};
 				(void)dummy;
 				return -1;
 			}

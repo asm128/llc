@@ -66,7 +66,7 @@ namespace llc
 //		}	
 		::llc::err_t			read			(cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<T()> & funcNext) {
 			u2_c			stop			= mAx - Count;
-			int32_t					readCount		= 0; 
+			::llc::s2_t					readCount		= 0; 
 			while(readCount < stop)
 			switch(cnst err_t funcRemainingResult = funcRemaining()) {
 			case 0:
@@ -81,7 +81,7 @@ namespace llc
 
 		::llc::err_t			read		(::llc::u2_t countToRead, cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<T()> & funcNext) {
 			u2_c			stop			= ::llc::min(countToRead, mAx - Count);
-			for(int32_t readCount = 0; readCount < stop; ++readCount) {
+			for(::llc::s2_t readCount = 0; readCount < stop; ++readCount) {
 				if_true_vef(-readCount, 0 >= funcRemaining(), "%" LLC_FMT_S2 " < %" LLC_FMT_S2, readCount, countToRead);
 				if_fail_vef(-readCount, push_back(funcNext()), "%" LLC_FMT_S2, readCount);
 			}
@@ -100,7 +100,7 @@ namespace llc
 	tplt<::llc::u2_t _maxCount>	using aciru64	= ::llc::acir<u3_t , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciri8 	= ::llc::acir<int8_t   , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciri16	= ::llc::acir<int16_t  , _maxCount>; 
-	tplt<::llc::u2_t _maxCount>	using aciri32	= ::llc::acir<int32_t  , _maxCount>; 
+	tplt<::llc::u2_t _maxCount>	using aciri32	= ::llc::acir<::llc::s2_t  , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using aciri64	= ::llc::acir<::llc::s3_t  , _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using acirf32	= ::llc::acir<f2_t, _maxCount>; 
 	tplt<::llc::u2_t _maxCount>	using acirf64	= ::llc::acir<f3_t, _maxCount>; 

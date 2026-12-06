@@ -35,11 +35,11 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t					grid_scale_alpha			(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<int32_t> & dstPos, cnst ::llc::n2<int32_t> & dstSize) {
-		cnst ::llc::n2<int32_t>			srcSize						= {(int)src.metrics().x	, (int)src.metrics().y	};
-		for(int y = dstPos.y, yStop = ::llc::min(dstPos.y + dstSize.y, (int32_t)dst.metrics().y); y < yStop; ++y) {
-			::llc::n2<int32_t>					sourcePixelCoord			= {0, (int)((y - (double)dstPos.y) / dstSize.y * (double)srcSize.y)};
-			for(int x = dstPos.x, xStop = ::llc::min(dstPos.x + dstSize.x, (int32_t)dst.metrics().x); x < xStop; ++x) {
+	::llc::err_t					grid_scale_alpha			(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<::llc::s2_t> & dstPos, cnst ::llc::n2<::llc::s2_t> & dstSize) {
+		cnst ::llc::n2<::llc::s2_t>			srcSize						= {(int)src.metrics().x	, (int)src.metrics().y	};
+		for(int y = dstPos.y, yStop = ::llc::min(dstPos.y + dstSize.y, (::llc::s2_t)dst.metrics().y); y < yStop; ++y) {
+			::llc::n2<::llc::s2_t>					sourcePixelCoord			= {0, (int)((y - (double)dstPos.y) / dstSize.y * (double)srcSize.y)};
+			for(int x = dstPos.x, xStop = ::llc::min(dstPos.x + dstSize.x, (::llc::s2_t)dst.metrics().x); x < xStop; ++x) {
 				sourcePixelCoord.x				= (int)((x - (double)dstPos.x) / dstSize.x * (double)srcSize.x);
 				T									& colorDst					= dst[y][x];
 				cnst T								& colorSrc					= src[sourcePixelCoord.y][sourcePixelCoord.x];
@@ -50,11 +50,11 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<int32_t> & dstPos, cnst ::llc::n2<int32_t> & dstSize) {
-		cnst ::llc::n2<int32_t>			srcSize						= {(int)src.metrics().x	, (int)src.metrics().y	};
-		for(int y = dstPos.y, yStop = ::llc::min(dstPos.y + dstSize.y, (int32_t)dst.metrics().y); y < yStop; ++y) {
-			::llc::n2<int32_t>					sourcePixelCoord			= {0, (int)((y - (double)dstPos.y) / dstSize.y * (double)srcSize.y)};
-			for(int x = dstPos.x, xStop = ::llc::min(dstPos.x + dstSize.x, (int32_t)dst.metrics().x); x < xStop; ++x) {
+	::llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<::llc::s2_t> & dstPos, cnst ::llc::n2<::llc::s2_t> & dstSize) {
+		cnst ::llc::n2<::llc::s2_t>			srcSize						= {(int)src.metrics().x	, (int)src.metrics().y	};
+		for(int y = dstPos.y, yStop = ::llc::min(dstPos.y + dstSize.y, (::llc::s2_t)dst.metrics().y); y < yStop; ++y) {
+			::llc::n2<::llc::s2_t>					sourcePixelCoord			= {0, (int)((y - (double)dstPos.y) / dstSize.y * (double)srcSize.y)};
+			for(int x = dstPos.x, xStop = ::llc::min(dstPos.x + dstSize.x, (::llc::s2_t)dst.metrics().x); x < xStop; ++x) {
 				sourcePixelCoord.x				= (int)((x - (double)dstPos.x) / dstSize.x * (double)srcSize.x);
 				dst[y][x]						= src[sourcePixelCoord.y][sourcePixelCoord.x];
 			}

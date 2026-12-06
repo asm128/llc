@@ -29,13 +29,13 @@ namespace llc
 	stin	::llc::err_t	initOrbiterBody		(cnst ::llc::SOrbiter & bodyData, ::llc::SBodyCenter	& planetCenter, ::llc::SBodyForces & planetForces, double rotationUnit) {
 		return ::llc::initOrbiterBody(planetCenter, planetForces, bodyData.Body.AxialTilt, bodyData.Body.RotationPeriod, rotationUnit);
 	}
-	stin	::llc::err_t	initOrbiterOrbit	(cnst ::llc::SOrbiter & bodyData, ::llc::SRigidBodyIntegrator & integrator, int32_t rigidBodyIndex, double rotationUnit) {
+	stin	::llc::err_t	initOrbiterOrbit	(cnst ::llc::SOrbiter & bodyData, ::llc::SRigidBodyIntegrator & integrator, ::llc::s2_t rigidBodyIndex, double rotationUnit) {
 		return ::llc::initOrbiterOrbit(integrator.Centers[rigidBodyIndex], integrator.Forces[rigidBodyIndex], bodyData.Orbit.AxialTilt, bodyData.Orbit.RotationPeriod, rotationUnit); 
 	}
-	stin	::llc::err_t	initOrbiterCenter	(cnst ::llc::SOrbiter & bodyData, ::llc::SRigidBodyIntegrator & integrator, int32_t rigidBodyIndex, double distanceScale) {
+	stin	::llc::err_t	initOrbiterCenter	(cnst ::llc::SOrbiter & bodyData, ::llc::SRigidBodyIntegrator & integrator, ::llc::s2_t rigidBodyIndex, double distanceScale) {
 		return ::llc::initOrbiterCenter(integrator.Centers[rigidBodyIndex], bodyData.Orbit.AxialTilt, bodyData.Orbit.Radius, distanceScale);
 	}
-	stin	::llc::err_t	initOrbiterBody		(cnst ::llc::SOrbiter & bodyData, ::llc::SRigidBodyIntegrator & integrator, int32_t rigidBodyIndex, double rotationUnit) {
+	stin	::llc::err_t	initOrbiterBody		(cnst ::llc::SOrbiter & bodyData, ::llc::SRigidBodyIntegrator & integrator, ::llc::s2_t rigidBodyIndex, double rotationUnit) {
 		return ::llc::initOrbiterOrbit(integrator.Centers[rigidBodyIndex], integrator.Forces[rigidBodyIndex], bodyData.Body.AxialTilt, bodyData.Body.RotationPeriod, rotationUnit);
 	}
 

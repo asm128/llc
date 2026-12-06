@@ -225,7 +225,7 @@ llc::err_t   llc::updateEntityTransforms
 }
 
 llc::err_t   llc::SEngine::CreateLight(::llc::LIGHT_TYPE type) {
-	int32_t							iEntity				= this->Entities.Create();
+	::llc::s2_t							iEntity				= this->Entities.Create();
 	::llc::SEntity			& entity			= Entities[iEntity];
 	entity.RenderNode			= Scene->RenderNodes.Create();
 
@@ -244,7 +244,7 @@ llc::err_t   llc::SEngine::CreateLight(::llc::LIGHT_TYPE type) {
 }
 
 llc::err_t   llc::SEngine::CreateCamera() {
-	int32_t						iEntity						= this->Entities.Create();
+	::llc::s2_t						iEntity						= this->Entities.Create();
 	::llc::SEntity				& entity					= Entities[iEntity];
 	entity.RenderNode		= Scene->RenderNodes.Create();
 	entity.RigidBody		= this->Integrator.Create();
@@ -258,7 +258,7 @@ llc::err_t   llc::SEngine::CreateCamera() {
 	Scene->RenderNodes.Cameras		[entity.RenderNode]->push_back(camera);
 	Scene->RenderNodes.Transforms	[entity.RenderNode]		= {};
 
-	int32_t						iSphere;
+	::llc::s2_t						iSphere;
 	if_fail_fe(iSphere = CreateSphere({}, "Camera reference"));
 	if_fail_fe(Entities.SetParent(iSphere, iEntity));
 	return iEntity;
@@ -378,7 +378,7 @@ llc::err_t   llc::SEngine::CreateTube		(cnst ::llc::SParamsTube & params, ::llc:
 llc::err_t   llc::SEngine::CreateImageFromFile(cnst ::llc::vcst_t & fileFolder, cnst ::llc::vcst_t & fileName) {
 	sc_t						filePath	[2048]				= {};
 	if_fail_fe(sprintf_s(filePath, "%.*s/%.*s", (int)fileFolder.size(), fileFolder.begin(), (int)fileName.size(), fileName.begin()));
-	int32_t						index							= Images.Keys.find(filePath);
+	::llc::s2_t						index							= Images.Keys.find(filePath);
 	if(index != -1)
 		return Images.Values[index];
 
@@ -392,7 +392,7 @@ llc::err_t   llc::SEngine::CreateImageFromFile(cnst ::llc::vcst_t & fileFolder, 
 }
 
 //
-//	int32_t						iEntity					= CreateBox();
+//	::llc::s2_t						iEntity					= CreateBox();
 //	::llc::SEntity		& entity				= Entities[iEntity];
 //	::llc::SRenderNode			& renderNode			= Scene->RenderNodes[entity.RenderNode];
 //
@@ -428,7 +428,7 @@ llc::err_t   llc::SEngine::CreateImageFromFile(cnst ::llc::vcst_t & fileFolder, 
 //		slice.Slice				= {offsetIndex, 6};
 //		offsetIndex				+= slice.Slice.Count;
 //
-//		int32_t						iFaceEntity				= Entities.Create();
+//		::llc::s2_t						iFaceEntity				= Entities.Create();
 //		::llc::u2_t					iFaceRenderNode			= Scene->RenderNodes.Create();
 //		::llc::SEntity		& faceEntity			= Entities[iFaceEntity];
 //		::llc::SRenderNode			& faceRenderNode		= Scene->RenderNodes.RenderNodes[iFaceRenderNode];

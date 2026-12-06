@@ -6,7 +6,7 @@
 namespace llc
 {
 #ifdef LLC_WINDOWS
-	apod<char>	getWindowsErrorAsString	(cnst int32_t lastError); // Get the error message, if any.
+	apod<char>	getWindowsErrorAsString	(cnst ::llc::s2_t lastError); // Get the error message, if any.
 	err_t		wcstombs				(apod<char> & output, cnst view<wchar_t> input);
 	err_t		mbstowcs				(apod<wchar_t> & output, vcs0_t input);
 #endif

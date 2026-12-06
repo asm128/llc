@@ -91,31 +91,31 @@ llc::err_t			llc::ardellEncode				(as2_t & cache, vcu0_c & input, u3_t key, bool
 	// Originally written by Gary Ardell as Visual Basic code. free from all copyright restrictions.
 	char						saltValue		[4]				= {};
 	if (salt)
-		for (int32_t i = 0; i < 4; i++) {
-			int32_t					t								= 100 * (1 + saltValue[i]) * rand() * (((int32_t)time(0)) + 1);
+		for (::llc::s2_t i = 0; i < 4; i++) {
+			::llc::s2_t					t								= 100 * (1 + saltValue[i]) * rand() * (((::llc::s2_t)time(0)) + 1);
 			saltValue[i]		= t % 256;
 		}
-	cnst int32_t				keyFinal[8]						=
-	{ (int32_t)(11 + (key % 233))
-	, (int32_t)( 7 + (key % 239))
-	, (int32_t)( 5 + (key % 241))
-	, (int32_t)( 3 + (key % 251))
+	cnst ::llc::s2_t				keyFinal[8]						=
+	{ (::llc::s2_t)(11 + (key % 233))
+	, (::llc::s2_t)( 7 + (key % 239))
+	, (::llc::s2_t)( 5 + (key % 241))
+	, (::llc::s2_t)( 3 + (key % 251))
 	};
-	int32_t						n								= salt ? input.size() + 4 : input.size();
+	::llc::s2_t						n								= salt ? input.size() + 4 : input.size();
 	if_fail_fe(cache.resize(n));
-	int32_t						* sn							= cache.begin();
+	::llc::s2_t						* sn							= cache.begin();
 	if(salt) {
-		for(int32_t i = 0; i < 2; ++i)
+		for(::llc::s2_t i = 0; i < 2; ++i)
 			sn[i]					= saltValue[i];
-		for(int32_t i = 0; i < n - 4; ++i)
+		for(::llc::s2_t i = 0; i < n - 4; ++i)
 			sn[2 + i]				= input[i];
-		for(int32_t i = 0; i < 2; ++i)
+		for(::llc::s2_t i = 0; i < 2; ++i)
 			sn[2 + n + i]			= saltValue[2 + i];
 	}
 	else
-		for(int32_t i = 0; i < n; ++i)
+		for(::llc::s2_t i = 0; i < n; ++i)
 			sn[i]					= input[i];
-	int32_t						i;
+	::llc::s2_t						i;
 	for(i = 1		; i  < n; ++i) sn[i] = sn[i] ^ sn[i - 1] ^ ((keyFinal[0] * sn[i - 1]) % 256);
 	for(i = n - 2	; i >= 0; --i) sn[i] = sn[i] ^ sn[i + 1] ^  (keyFinal[1] * sn[i + 1]) % 256 ;
 	for(i = 2		; i  < n; ++i) sn[i] = sn[i] ^ sn[i - 2] ^  (keyFinal[2] * sn[i - 1]) % 256 ;
@@ -131,17 +131,17 @@ llc::err_t			llc::ardellEncode				(as2_t & cache, vcu0_c & input, u3_t key, bool
 
 llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, u3_t key, bool salt, ::llc::au0_t & output)		{
 	// Originally written by Gary Ardell as Visual Basic code. free from all copyright restrictions.
-	cnst int32_t				keyFinal[8]						=
-		{ (int32_t)(11 + (key % 233))
-		, (int32_t)( 7 + (key % 239))
-		, (int32_t)( 5 + (key % 241))
-		, (int32_t)( 3 + (key % 251))
+	cnst ::llc::s2_t				keyFinal[8]						=
+		{ (::llc::s2_t)(11 + (key % 233))
+		, (::llc::s2_t)( 7 + (key % 239))
+		, (::llc::s2_t)( 5 + (key % 241))
+		, (::llc::s2_t)( 3 + (key % 251))
 		};
-	int32_t						n								= (int32_t)input.size();
+	::llc::s2_t						n								= (::llc::s2_t)input.size();
 
 	if_fail_fe(cache.resize(n));
-	int32_t						* sn							= cache.begin();
-	int32_t						i;
+	::llc::s2_t						* sn							= cache.begin();
+	::llc::s2_t						i;
 	for(i = 0		; i  < n	; ++i)	sn[i]			= input[i];
 	for(i = 0		; i  < n - 2; ++i)	sn[i]			= sn[i] ^ sn[i + 2] ^ (keyFinal[3] * sn[i + 1]) % 256;
 	for(i = n - 1	; i >= 2	; --i)	sn[i]			= sn[i] ^ sn[i - 2] ^ (keyFinal[2] * sn[i - 1]) % 256;
@@ -153,8 +153,8 @@ llc::err_t			llc::ardellDecode				(::llc::as2_t & cache, vcu0_c & input, u3_t ke
 	cnst ::llc::vcs2_t			finalValues						= {salt ? &sn[2] : sn, finalStringSize};
 	if_fail_fe(output.resize(outputOffset + finalStringSize));
 	u0_t						* outputFast					= output.begin();
-	cnst int32_t				* finalValuesFast				= finalValues.begin();
-	for( i = 0; i < (int32_t)finalStringSize; ++i)
+	cnst ::llc::s2_t				* finalValuesFast				= finalValues.begin();
+	for( i = 0; i < (::llc::s2_t)finalStringSize; ++i)
 		outputFast[outputOffset + i]	= (char)finalValuesFast[i];
 	return 0;
 }

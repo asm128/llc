@@ -59,7 +59,7 @@ namespace llc																								\
 		::llc::SRuntimeState			& runtimeState		= *(::llc::SRuntimeState*)pRuntimeState;			\
 		if_true_ref(!runtimeState.Application, "Main module is null:(%s)\"%s\"", #_mainClass, _moduleTitle);	\
 		llc_sync_increment(runtimeState.RenderThreadUsers);														\
-		int32_t							result				= 0;									\
+		::llc::s2_t							result				= 0;									\
 		/*::llc::sleep(1);*/																					\
 		while(result = llc_sync_compare_exchange(runtimeState.RenderThreadUsers, 0, 1) - 1 && result != -1) {	\
 			::draw(*runtimeState.Application);																	\

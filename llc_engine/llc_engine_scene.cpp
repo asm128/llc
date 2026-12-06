@@ -57,7 +57,7 @@ sttc	::llc::err_t	transformTriangles
 	, cnst ::llc::SEngineScene				& scene
 	, cnst ::llc::SEngineSceneConstants	& constants
 	, cnst ::llc::SRenderNodeConstants		& transforms
-	, int32_t								iRenderNode
+	, ::llc::s2_t								iRenderNode
 	) {
 	cnst ::llc::SRenderNode	& renderNode			= scene.RenderNodes.RenderNodes[iRenderNode];
 	cnst ::llc::SGeometryMesh	& mesh					= *scene.Graphics->Meshes[renderNode.Mesh];

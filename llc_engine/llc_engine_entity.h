@@ -50,11 +50,11 @@ namespace llc
 		}
 
 		inline	::llc::err_t			GetIndexParent	(::llc::eid_t id)					cnst	{ return Entities[id].Parent; }
-		inline	::llc::err_t			GetIndexChild	(::llc::eid_t id, int32_t iChild)	cnst	{ return (*Children[id])[iChild]; }
+		inline	::llc::err_t			GetIndexChild	(::llc::eid_t id, ::llc::s2_t iChild)	cnst	{ return (*Children[id])[iChild]; }
 		inline	cnst ::llc::SEntity&	GetParent		(::llc::eid_t id)					cnst	{ return Entities[GetIndexParent(id)]; }
-		inline	cnst ::llc::SEntity&	GetChild		(::llc::eid_t id, int32_t iChild)	cnst	{ return Entities[GetIndexChild	(id, iChild)]; }
+		inline	cnst ::llc::SEntity&	GetChild		(::llc::eid_t id, ::llc::s2_t iChild)	cnst	{ return Entities[GetIndexChild	(id, iChild)]; }
 		inline	SEntity&				GetParent		(::llc::eid_t id)							{ return Entities[GetIndexParent(id)]; }
-		inline	SEntity&				GetChild		(::llc::eid_t id, int32_t iChild)			{ return Entities[GetIndexChild	(id, iChild)]; }
+		inline	SEntity&				GetChild		(::llc::eid_t id, ::llc::s2_t iChild)			{ return Entities[GetIndexChild	(id, iChild)]; }
 		inline	::llc::err_t			GetChildCount	(::llc::u2_t iEntity)					cnst	{ cnst ::llc::papod<::llc::eid_t> & children = Children[iEntity]; return children ? children->size() : 0; }
 		inline	::llc::vceid			GetChildren		(::llc::u2_t iEntity)					cnst	{ cnst ::llc::papod<::llc::eid_t> & children = Children[iEntity]; return children ? ::llc::vceid{*children} : ::llc::vceid{}; }
 		inline	::llc::veid				GetChildren		(::llc::u2_t iEntity)							{ ::llc::papod<::llc::eid_t> & children = Children[iEntity]; return children ? *children : ::llc::veid{}; }
@@ -64,13 +64,13 @@ namespace llc
 			if_true_fef(idParent != ::llc::EID_INVALID && idParent >= Entities.size(), "Invalid parent for entity %i, %i", id, idParent);
 			::llc::eid_t						& oldParent		= Entities[id].Parent;
 			if(oldParent < Entities.size() && Children[oldParent]) {
-				cnst int32_t						oldIndex		= Children[oldParent]->find(id);
+				cnst ::llc::s2_t						oldIndex		= Children[oldParent]->find(id);
 				if(oldIndex >= 0) {
 					if_fail_fef(Children[oldParent]->remove(oldIndex), "oldParent: %i, oldIndex: %i.", oldParent, oldIndex);
 				}
 			}
 			oldParent						= idParent;
-			return (0 > (int32_t)idParent) ? 0 : Children[idParent]->push_back(id);
+			return (0 > (::llc::s2_t)idParent) ? 0 : Children[idParent]->push_back(id);
 		}
 
 		::llc::err_t					Save			(::llc::au0_t & output) cnst { 

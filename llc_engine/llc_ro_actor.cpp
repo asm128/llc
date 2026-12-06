@@ -43,7 +43,7 @@ void ropp::CleanSPRData( SPR_FILE_DATA& SPRData )
 	}
 }
 
-int32_t ropp::LoadSPRDataFromFile( cnst wchar_t* pFilename, SPR_FILE_DATA* pSPRData )
+::llc::s2_t ropp::LoadSPRDataFromFile( cnst wchar_t* pFilename, SPR_FILE_DATA* pSPRData )
 {
 	if( 0 == pFilename || 0 == pSPRData )
 		return -1; // invalid args
@@ -140,7 +140,7 @@ int32_t ropp::LoadSPRDataFromFile( cnst wchar_t* pFilename, SPR_FILE_DATA* pSPRD
 	return 0;
 };
 
-int32_t ropp::LoadSPRDataFromMemory( cnst char* pBuffer, SPR_FILE_DATA* pSPRData )
+::llc::s2_t ropp::LoadSPRDataFromMemory( cnst char* pBuffer, SPR_FILE_DATA* pSPRData )
 {
 	if( 0 == pBuffer || 0 == pSPRData )
 		return -1; // error
@@ -286,7 +286,7 @@ void ropp::CleanACTData( ACT_FILE_DATA& ActData )
 };
 
 
-int32_t ropp::LoadACTDataFromFile( cnst wchar_t* pFilename, ropp::ACT_FILE_DATA* pACTData )
+::llc::s2_t ropp::LoadACTDataFromFile( cnst wchar_t* pFilename, ropp::ACT_FILE_DATA* pACTData )
 {
 	if( 0 == pFilename || 0 == pACTData )
 		return -1; // invalid args
@@ -410,7 +410,7 @@ int32_t ropp::LoadACTDataFromFile( cnst wchar_t* pFilename, ropp::ACT_FILE_DATA*
 }
 
 
-int32_t ropp::LoadACTDataFromFile( cnst char* pFilename, ropp::ACT_FILE_DATA* pACTData )
+::llc::s2_t ropp::LoadACTDataFromFile( cnst char* pFilename, ropp::ACT_FILE_DATA* pACTData )
 {
 	if( 0 == pFilename || 0 == pACTData )
 		return -1; // invalid args

@@ -73,16 +73,16 @@ namespace ropp
 	{
 	// TODO investigate. imf files are related to this data
 		::llc::u2_t	Unknown;	//???			4			??? ignored
-		int32_t		CenterX;	//			4			??? offset in the frame (center is 0,0)
-		int32_t		CenterY;	//			4			??? offset in the frame (center is 0,0)
+		::llc::s2_t		CenterX;	//			4			??? offset in the frame (center is 0,0)
+		::llc::s2_t		CenterY;	//			4			??? offset in the frame (center is 0,0)
 		::llc::u2_t	nAttribute;	//		4			???
 	}ACT_PIVOT_DATA;
 
 	// this structure contains info about how to map the frames from the images
 	typedef stct _ACT_FRAME_DATA
 	{
-		int32_t		CenterX;		// offset in the frame (center is 0,0?) 
-		int32_t		CenterY;		// 
+		::llc::s2_t		CenterX;		// offset in the frame (center is 0,0?) 
+		::llc::s2_t		CenterY;		// 
 		::llc::u2_t	nFrameIndex;	// frame index in the sprite texture
 		::llc::u2_t	bMirror;		// If non zero the image is mirrored along the vertical axis
 		::llc::u2_t	nColor;			// RGBA color (for blending?) (default 0xFFFFFFFF)
@@ -96,8 +96,8 @@ namespace ropp
 
 	typedef stct _ACT_SPRITE_DATA
 	{
-		int32_t			Range1[4];	//RECT{left,top,right,bottom} ?
-		int32_t			Range2[4];
+		::llc::s2_t			Range1[4];	//RECT{left,top,right,bottom} ?
+		::llc::s2_t			Range2[4];
 		::llc::u2_t		nFrameCount;	// Number of sprite frame (max=1000) (int)
 		ACT_FRAME_DATA*	lstFrameData;	// 
 //		{ >= v2.0 (set to -1 on v2.0)
@@ -137,16 +137,16 @@ namespace ropp
 
 	void CleanSPRData( SPR_FILE_DATA& pSPRData );
 
-	int32_t LoadSPRDataFromFile( cnst wchar_t* pFilename, SPR_FILE_DATA* pSPRData );
-	int32_t LoadSPRDataFromMemory( cnst char* pBuffer, SPR_FILE_DATA* pSPRData );
+	::llc::s2_t LoadSPRDataFromFile( cnst wchar_t* pFilename, SPR_FILE_DATA* pSPRData );
+	::llc::s2_t LoadSPRDataFromMemory( cnst char* pBuffer, SPR_FILE_DATA* pSPRData );
 	
-	int32_t	LoadACTDataFromFile( cnst wchar_t* pFilename, ACT_FILE_DATA* pACTData );
-	int32_t	LoadACTDataFromFile( cnst char* pFilename, ACT_FILE_DATA* pACTData );
+	::llc::s2_t	LoadACTDataFromFile( cnst wchar_t* pFilename, ACT_FILE_DATA* pACTData );
+	::llc::s2_t	LoadACTDataFromFile( cnst char* pFilename, ACT_FILE_DATA* pACTData );
 	void	CleanACTData( ACT_FILE_DATA& ActData );
 
-	int32_t BuildTexelsFromPaletteImage( cnst PALETTE_IMAGE_RLE_DATA* pRLEData, 
+	::llc::s2_t BuildTexelsFromPaletteImage( cnst PALETTE_IMAGE_RLE_DATA* pRLEData, 
 		cnst ::llc::u2_t* pPalette, ::llc::u2_t* out_nTexelCount, ::llc::u2_t* out_pColors );
-	int32_t BuildTexelsFromRGBAImage( cnst RGBA_IMAGE_DATA* pRGBAData, 
+	::llc::s2_t BuildTexelsFromRGBAImage( cnst RGBA_IMAGE_DATA* pRGBAData, 
 		::llc::u2_t* out_pColors, ::llc::u2_t* out_nTexelCount );
 } // namespace
 

@@ -5,8 +5,8 @@
 #include <algorithm>
 
 llc::err_t   llc::pixelBlend			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::llc::bgra color)	{
-	if( (position.x >= 0 && position.x < (int32_t)pixels.metrics().x)
-	 && (position.y >= 0 && position.y < (int32_t)pixels.metrics().y)
+	if( (position.x >= 0 && position.x < (::llc::s2_t)pixels.metrics().x)
+	 && (position.y >= 0 && position.y < (::llc::s2_t)pixels.metrics().y)
 	) {
 		::llc::bgra					& targetPixel	= pixels[position.y][position.x];
 		::llc::rgbaf				srcPixel		= targetPixel;
@@ -17,8 +17,8 @@ llc::err_t   llc::pixelBlend			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::
 }
 
 llc::err_t   llc::setPixel			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::llc::bgra color)	{
-	if( (position.x >= 0 && position.x < (int32_t)pixels.metrics().x)
-	 && (position.y >= 0 && position.y < (int32_t)pixels.metrics().y)
+	if( (position.x >= 0 && position.x < (::llc::s2_t)pixels.metrics().x)
+	 && (position.y >= 0 && position.y < (::llc::s2_t)pixels.metrics().y)
 	) {
 		::llc::bgra					& targetPixel = pixels[position.y][position.x];
 		targetPixel				= {color.b, color.g, color.r, (u0_t)::llc::clamped(targetPixel.a + (::llc::u2_t)color.a, 0U, 255U)};
@@ -28,7 +28,7 @@ llc::err_t   llc::setPixel			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::ll
 }
 
 llc::err_t   llc::drawRectangle		(::llc::g8bgra pixels, ::llc::rect2<int16_t> rectangle, ::llc::bgra color)	{
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	for(int16_t y = 0; y < (int16_t)rectangle.Size.y; ++y)
 	for(int16_t x = 0; x < (int16_t)rectangle.Size.x; ++x)
 		countPixels += ::llc::setPixel(pixels, {(int16_t)(rectangle.Offset.x + x), (int16_t)(rectangle.Offset.y + y)}, color);
@@ -36,7 +36,7 @@ llc::err_t   llc::drawRectangle		(::llc::g8bgra pixels, ::llc::rect2<int16_t> re
 }
 
 llc::err_t   llc::drawCircle			(::llc::g8bgra pixels, ::llc::circle<int16_t> circle, ::llc::bgra color)	{
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	for(int16_t y = (int16_t)-circle.Radius; y < (int16_t)circle.Radius; ++y)
 	for(int16_t x = (int16_t)-circle.Radius; x < (int16_t)circle.Radius; ++x) {
 		::llc::n2s1_t				position			= {x, y};
@@ -48,16 +48,16 @@ llc::err_t   llc::drawCircle			(::llc::g8bgra pixels, ::llc::circle<int16_t> cir
 
 // https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm
 llc::err_t   llc::drawLine       	(::llc::g8bgra pixels, ::llc::line2s1_t line, ::llc::bgra color)	{
-	int32_t						countPixels				= 0;
-	int32_t						dx						= (int32_t)fabs(line.B.x - line.A.x);
-	int32_t						sx						= (int32_t)line.A.x < line.B.x ? 1 : -1;
-	int32_t						dy						= (int32_t)-fabs(line.B.y - line.A.y);
-	int32_t						sy						= (int32_t)line.A.y < line.B.y ? 1 : -1;
-	int32_t						err						= dx + dy;  /* error value e_xy */
+	::llc::s2_t						countPixels				= 0;
+	::llc::s2_t						dx						= (::llc::s2_t)fabs(line.B.x - line.A.x);
+	::llc::s2_t						sx						= (::llc::s2_t)line.A.x < line.B.x ? 1 : -1;
+	::llc::s2_t						dy						= (::llc::s2_t)-fabs(line.B.y - line.A.y);
+	::llc::s2_t						sy						= (::llc::s2_t)line.A.y < line.B.y ? 1 : -1;
+	::llc::s2_t						err						= dx + dy;  /* error value e_xy */
 	while (true) {   /* loop */
 		if (line.A.x == line.B.x && line.A.y == line.B.y)
 			break;
-		int32_t						e2						= 2 * err;
+		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= dy) {
 			err						+= dy; /* e_xy+e_x > 0 */
 			line.A.x				+= (int16_t)sx;
@@ -76,21 +76,21 @@ llc::err_t   llc::drawLine       	(::llc::g8bgra pixels, ::llc::line2s1_t line, 
 
 // https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm
 llc::err_t   llc::drawLine       	(cnst ::llc::n2u1_t offscreenMetrics, ::llc::line2s1_t line, ::llc::apod<::llc::n2s1_t> & pixelCoords)	{
-	int32_t						dx						= (int32_t)fabs(line.B.x - line.A.x);
-	int32_t						sx						= (int32_t)line.A.x < line.B.x ? 1 : -1;
-	int32_t						dy						= (int32_t)-fabs(line.B.y - line.A.y );
-	int32_t						sy						= (int32_t)line.A.y < line.B.y ? 1 : -1;
-	int32_t						err						= dx + dy;  /* error value e_xy */
+	::llc::s2_t						dx						= (::llc::s2_t)fabs(line.B.x - line.A.x);
+	::llc::s2_t						sx						= (::llc::s2_t)line.A.x < line.B.x ? 1 : -1;
+	::llc::s2_t						dy						= (::llc::s2_t)-fabs(line.B.y - line.A.y );
+	::llc::s2_t						sy						= (::llc::s2_t)line.A.y < line.B.y ? 1 : -1;
+	::llc::s2_t						err						= dx + dy;  /* error value e_xy */
 	pixelCoords.push_back({line.A.x, line.A.y});
 	while (true) {   /* loop */
 		if (line.A.x == line.B.x && line.A.y == line.B.y)
 			break;
-		int32_t						e2						= 2 * err;
+		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= dy) {
 			err						+= dy; /* e_xy+e_x > 0 */
 			line.A.x				+= (int16_t)sx;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			)
 				pixelCoords.push_back({line.A.x, line.A.y});
 
@@ -98,8 +98,8 @@ llc::err_t   llc::drawLine       	(cnst ::llc::n2u1_t offscreenMetrics, ::llc::l
 		if (e2 <= dx) { /* e_xy+e_y < 0 */
 			err						+= dx;
 			line.A.y				+= (int16_t)sy;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			)
 				pixelCoords.push_back({line.A.x, line.A.y});
 		}
@@ -116,17 +116,17 @@ llc::err_t   llc::drawLine
 	, ::llc::apod<::llc::n3f2_t>	& pixelCoords
 	, ::llc::grid<::llc::u2_t>	depthBuffer
 	) {
-	::llc::line2s2_t				line					= {{(int32_t)lineFloat.A.x, (int32_t)lineFloat.A.y}, {(int32_t)lineFloat.B.x, (int32_t)lineFloat.B.y}};
-	int32_t						xDiff					= (int32_t)fabs(line.B.x - line.A.x);
-	int32_t						yDiff					= (int32_t)-fabs(line.B.y - line.A.y);
-	int32_t						sx						= (int32_t)line.A.x < line.B.x ? 1 : -1;
-	int32_t						sy						= (int32_t)line.A.y < line.B.y ? 1 : -1;
-	int32_t						err						= xDiff + yDiff;  /* error value e_xy */
+	::llc::line2s2_t				line					= {{(::llc::s2_t)lineFloat.A.x, (::llc::s2_t)lineFloat.A.y}, {(::llc::s2_t)lineFloat.B.x, (::llc::s2_t)lineFloat.B.y}};
+	::llc::s2_t						xDiff					= (::llc::s2_t)fabs(line.B.x - line.A.x);
+	::llc::s2_t						yDiff					= (::llc::s2_t)-fabs(line.B.y - line.A.y);
+	::llc::s2_t						sx						= (::llc::s2_t)line.A.x < line.B.x ? 1 : -1;
+	::llc::s2_t						sy						= (::llc::s2_t)line.A.y < line.B.y ? 1 : -1;
+	::llc::s2_t						err						= xDiff + yDiff;  /* error value e_xy */
 
 	bool						yAxis					= fabs(yDiff) > xDiff;
 	::llc::vu2_t					depthBufferRow			= {};
-	if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-	 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+	if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+	 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 	 && lineFloat.A.z >= 0 && lineFloat.A.z <= 1
 	) {
 		depthBufferRow			= depthBuffer[line.A.y];
@@ -134,7 +134,7 @@ llc::err_t   llc::drawLine
 		::llc::u2_t					intZ					= ::llc::u2_t((double)0xFFFFFFFU * lineFloat.A.z);
 		if( depthCell > intZ ) {
 			depthCell				= intZ;
-			//pixelCoords.push_back({(int32_t)line.A.x, (int32_t)line.A.y});
+			//pixelCoords.push_back({(::llc::s2_t)line.A.x, (::llc::s2_t)line.A.y});
 			pixelCoords.push_back(lineFloat.A);
 		}
 	}
@@ -144,12 +144,12 @@ llc::err_t   llc::drawLine
 	while (true) {   /* loop */
 		if (line.A.x == line.B.x && line.A.y == line.B.y)
 			break;
-		int32_t						e2						= 2 * err;
+		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= yDiff) {
 			err						+= yDiff; /* e_xy+e_x > 0 */
 			line.A.x				+= sx;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			) {
 				depthBufferRow			= depthBuffer[line.A.y];
 				cnst double				factor					= 1.0 / (yAxis ? factorUnit * line.A.y : factorUnit * line.A.x);
@@ -170,8 +170,8 @@ llc::err_t   llc::drawLine
 		if (e2 <= xDiff) { /* e_xy+e_y < 0 */
 			err						+= xDiff;
 			line.A.y				+= sy;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			) {
 				depthBufferRow					= depthBuffer[line.A.y];
 				cnst double				factor					= 1.0 / (yAxis ? factorUnit * line.A.y : factorUnit * line.A.x);
@@ -218,7 +218,7 @@ llc::err_t   llc::drawTriangle		(::llc::g8bgra pixels, cnst ::llc::tri2<int16_t>
 	maxY							= ::std::min(maxY, int16_t(int16_t(pixels.metrics().y)	- 1));
 
 	// Rasterize
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	::llc::n2s1_t				p;
 	for (p.y = minY; p.y <= maxY; ++p.y) 
 	for (p.x = minX; p.x <= maxX; ++p.x) {
@@ -250,8 +250,8 @@ llc::err_t   llc::drawTriangle
 	// Clip against screen bounds
 	minX					= ::std::max(minX, (int16_t)0);
 	minY					= ::std::max(minY, (int16_t)0);
-	maxX					= ::std::min(maxX, (int16_t)((int32_t)targetSize.x - 1));
-	maxY					= ::std::min(maxY, (int16_t)((int32_t)targetSize.y - 1));
+	maxX					= ::std::min(maxX, (int16_t)((::llc::s2_t)targetSize.x - 1));
+	maxY					= ::std::min(maxY, (int16_t)((::llc::s2_t)targetSize.y - 1));
 
 	// Rasterize
 	cnst ::llc::n2f2_t			edgeBC					= {triangle.C.x - triangle.B.x, triangle.C.y - triangle.B.y};
@@ -310,8 +310,8 @@ llc::err_t   llc::drawTriangle
 	// Clip against screen bounds
 	minX					= ::std::max(minX, (int16_t)0);
 	minY					= ::std::max(minY, (int16_t)0);
-	maxX					= ::std::min(maxX, (int16_t)((int32_t)targetSize.x - 1));
-	maxY					= ::std::min(maxY, (int16_t)((int32_t)targetSize.y - 1));
+	maxX					= ::std::min(maxX, (int16_t)((::llc::s2_t)targetSize.x - 1));
+	maxY					= ::std::min(maxY, (int16_t)((::llc::s2_t)targetSize.y - 1));
 
 	// Rasterize
 	::llc::n2s1_t p;
@@ -355,7 +355,7 @@ llc::err_t   llc::drawPixels
 	cnst ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
 	double						lightFactorDirectional	= normal.Dot(lightVector);
 	(void)lightFactorDirectional;
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
 		::llc::n2s1_t				pixelCoord				= pixelCoords		[iPixelCoord];
 		cnst ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
@@ -494,7 +494,7 @@ llc::err_t   llc::drawQuadTriangle
 
 	double						lightFactor			= normal.Dot(lightVector);
 
-	int32_t						countPixels			= 0;
+	::llc::s2_t						countPixels			= 0;
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
 		::llc::n2s1_t				pixelCoord			= pixelCoords[iPixelCoord];
@@ -525,7 +525,7 @@ llc::err_t   llc::drawTriangle
 		return 0;
 
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
 		cnst ::llc::n2s1_t			pixelCoord				= pixelCoords		[iPixelCoord];
 		cnst ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
@@ -559,7 +559,7 @@ llc::err_t   llc::drawTriangle
 	)
 		return 0;
 
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
 	cnst ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
@@ -603,7 +603,7 @@ llc::err_t   llc::drawTriangle
 	)
 		return 0;
 
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	::llc::transform(triangleWorld, matrixTransform);
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
 
