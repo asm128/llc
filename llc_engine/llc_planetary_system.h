@@ -24,7 +24,7 @@ namespace llc
 			if_fail_fe(Body.Save(output));
 			if_fail_fe(llc::saveView(output, Type));
 			if_fail_fe(llc::saveView(output, Parent));
-			for(uint32_t iBody = 0; iBody < Body.size(); ++iBody) {
+			for(::llc::u2_t iBody = 0; iBody < Body.size(); ++iBody) {
 				if_fail_fe(llc::saveView(output, ImageColor[iBody]));
 				if_fail_fe(llc::saveView(output, ImageLight[iBody]));
 				if_fail_fe(llc::saveView(output, ImageCloudColor[iBody]));
@@ -38,7 +38,7 @@ namespace llc
 			if_fail_fe(Body.Load(input));
 			if_fail_fe(llc::loadView(input, Type));
 			if_fail_fe(llc::loadView(input, Parent));
-			for(uint32_t iBody = 0; iBody < Body.size(); ++iBody) {
+			for(::llc::u2_t iBody = 0; iBody < Body.size(); ++iBody) {
 				::llc::vcst_t imageColor = {}, imageLight = {}, imageCloudColor = {}, imageCloudAlpha = {}, shader = {};
 				if_fail_fe(llc::loadLabel(input, imageColor));
 				if_fail_fe(llc::loadLabel(input, imageLight));

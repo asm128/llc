@@ -16,7 +16,7 @@ llc::err_t   llc::planetarySystemSetup	(::llc::SPlanetarySystem & solarSystem, c
 	int32_t							iFurthest					= 0;
 	float							fFurthest					= 0;
 
-	for(uint32_t iPlanet = 0; iPlanet < stellarBodyIndices.size(); ++iPlanet) {
+	for(::llc::u2_t iPlanet = 0; iPlanet < stellarBodyIndices.size(); ++iPlanet) {
 		cnst int32_t				jsonIndexStellarBody		= stellarBodyIndices[iPlanet];
 		int32_t						indexProperty;
 		cnst auto					loadStringProperty			= [&jsonData, &jsonView, jsonIndexStellarBody](::llc::aobj<::llc::vcst_t> & values, ::llc::vcst_t propertyName) -> ::llc::err_t {
@@ -52,7 +52,7 @@ llc::err_t   llc::planetarySystemSetup	(::llc::SPlanetarySystem & solarSystem, c
 		if_fail_fe(loadStringProperty(solarSystem.Shader			, "shader"));
 	}
 
-	for(uint32_t iPlanet = 0; iPlanet < solarSystem.Body.Keys.size(); ++iPlanet)
+	for(::llc::u2_t iPlanet = 0; iPlanet < solarSystem.Body.Keys.size(); ++iPlanet)
 		if_fail_fe(solarSystem.Parent.push_back(solarSystem.Body.Keys.find(bodyParentNames[iPlanet])));
 
 	return iFurthest;

@@ -23,10 +23,10 @@ using namespace DirectX;
 
 #ifndef MAKEFOURCC
 #	define MAKEFOURCC(ch0, ch1, ch2, ch3) \
-		(static_cast<uint32_t>(static_cast<uint8_t>(ch0)) \
-		| (static_cast<uint32_t>(static_cast<uint8_t>(ch1)) << 8) \
-		| (static_cast<uint32_t>(static_cast<uint8_t>(ch2)) << 16) \
-		| (static_cast<uint32_t>(static_cast<uint8_t>(ch3)) << 24))
+		(static_cast<::llc::u2_t>(static_cast<::llc::u0_t>(ch0)) \
+		| (static_cast<::llc::u2_t>(static_cast<::llc::u0_t>(ch1)) << 8) \
+		| (static_cast<::llc::u2_t>(static_cast<::llc::u0_t>(ch2)) << 16) \
+		| (static_cast<::llc::u2_t>(static_cast<::llc::u0_t>(ch3)) << 24))
 #endif /* defined(MAKEFOURCC) */
 
 namespace
@@ -44,74 +44,74 @@ namespace
 	}
 
 	// .WAV files
-	stxp	uint32_t		FOURCC_RIFF_TAG			= MAKEFOURCC('R', 'I', 'F', 'F');
-	stxp	uint32_t		FOURCC_FORMAT_TAG		= MAKEFOURCC('f', 'm', 't', ' ');
-	stxp	uint32_t		FOURCC_DATA_TAG			= MAKEFOURCC('d', 'a', 't', 'a');
-	stxp	uint32_t		FOURCC_WAVE_FILE_TAG	= MAKEFOURCC('W', 'A', 'V', 'E');
-	stxp	uint32_t		FOURCC_XWMA_FILE_TAG	= MAKEFOURCC('X', 'W', 'M', 'A');
-	stxp	uint32_t		FOURCC_DLS_SAMPLE		= MAKEFOURCC('w', 's', 'm', 'p');
-	stxp	uint32_t		FOURCC_MIDI_SAMPLE		= MAKEFOURCC('s', 'm', 'p', 'l');
-	stxp	uint32_t		FOURCC_XWMA_DPDS		= MAKEFOURCC('d', 'p', 'd', 's');
-	stxp	uint32_t		FOURCC_XMA_SEEK			= MAKEFOURCC('s', 'e', 'e', 'k');
+	stxp	::llc::u2_t		FOURCC_RIFF_TAG			= MAKEFOURCC('R', 'I', 'F', 'F');
+	stxp	::llc::u2_t		FOURCC_FORMAT_TAG		= MAKEFOURCC('f', 'm', 't', ' ');
+	stxp	::llc::u2_t		FOURCC_DATA_TAG			= MAKEFOURCC('d', 'a', 't', 'a');
+	stxp	::llc::u2_t		FOURCC_WAVE_FILE_TAG	= MAKEFOURCC('W', 'A', 'V', 'E');
+	stxp	::llc::u2_t		FOURCC_XWMA_FILE_TAG	= MAKEFOURCC('X', 'W', 'M', 'A');
+	stxp	::llc::u2_t		FOURCC_DLS_SAMPLE		= MAKEFOURCC('w', 's', 'm', 'p');
+	stxp	::llc::u2_t		FOURCC_MIDI_SAMPLE		= MAKEFOURCC('s', 'm', 'p', 'l');
+	stxp	::llc::u2_t		FOURCC_XWMA_DPDS		= MAKEFOURCC('d', 'p', 'd', 's');
+	stxp	::llc::u2_t		FOURCC_XMA_SEEK			= MAKEFOURCC('s', 'e', 'e', 'k');
 
 #pragma pack(push,1)
 	stct RIFFChunk {
-		uint32_t				Tag;
-		uint32_t				Size;
+		::llc::u2_t				Tag;
+		::llc::u2_t				Size;
 	};
 
 	stct RIFFChunkHeader {
-		uint32_t				Tag;
-		uint32_t				Size;
-		uint32_t				Riff;
+		::llc::u2_t				Tag;
+		::llc::u2_t				Size;
+		::llc::u2_t				Riff;
 	};
 
 	stct DLSLoop {
-		stxp	uint32_t		LOOP_TYPE_FORWARD		= 0x00000000;
-		stxp	uint32_t		LOOP_TYPE_RELEASE		= 0x00000001;
+		stxp	::llc::u2_t		LOOP_TYPE_FORWARD		= 0x00000000;
+		stxp	::llc::u2_t		LOOP_TYPE_RELEASE		= 0x00000001;
 
-		uint32_t				Size;
-		uint32_t				LoopType;
-		uint32_t				LoopStart;
-		uint32_t				LoopLength;
+		::llc::u2_t				Size;
+		::llc::u2_t				LoopType;
+		::llc::u2_t				LoopStart;
+		::llc::u2_t				LoopLength;
 	};
 
 	stct RIFFDLSSample
 	{
-		stxp	uint32_t		OPTIONS_NOTRUNCATION	= 0x00000001;
-		stxp	uint32_t		OPTIONS_NOCOMPRESSION	= 0x00000002;
+		stxp	::llc::u2_t		OPTIONS_NOTRUNCATION	= 0x00000001;
+		stxp	::llc::u2_t		OPTIONS_NOCOMPRESSION	= 0x00000002;
 
-		uint32_t				Size;
-		uint16_t				UnityNote;
+		::llc::u2_t				Size;
+		::llc::u1_t				UnityNote;
 		int16_t					FineTune;
 		int32_t					Gain;
-		uint32_t				Options;
-		uint32_t				LoopCount;
+		::llc::u2_t				Options;
+		::llc::u2_t				LoopCount;
 	};
 
 	stct MIDILoop {
-		stxp	uint32_t		LOOP_TYPE_FORWARD		= 0x00000000;
-		stxp	uint32_t		LOOP_TYPE_ALTERNATING	= 0x00000001;
-		stxp	uint32_t		LOOP_TYPE_BACKWARD		= 0x00000002;
+		stxp	::llc::u2_t		LOOP_TYPE_FORWARD		= 0x00000000;
+		stxp	::llc::u2_t		LOOP_TYPE_ALTERNATING	= 0x00000001;
+		stxp	::llc::u2_t		LOOP_TYPE_BACKWARD		= 0x00000002;
 
-		uint32_t				CuePointId;
-		uint32_t				Type;
-		uint32_t				Start;
-		uint32_t				End;
-		uint32_t				Fraction;
-		uint32_t				PlayCount;
+		::llc::u2_t				CuePointId;
+		::llc::u2_t				Type;
+		::llc::u2_t				Start;
+		::llc::u2_t				End;
+		::llc::u2_t				Fraction;
+		::llc::u2_t				PlayCount;
 	};
 
 	stct RIFFMIDISample {
-		uint32_t				ManufacturerId;
-		uint32_t				ProductId;
-		uint32_t				SamplePeriod;
-		uint32_t				UnityNode;
-		uint32_t				PitchFraction;
-		uint32_t				SMPTEFormat;
-		uint32_t				SMPTEOffset;
-		uint32_t				LoopCount;
-		uint32_t				SamplerData;
+		::llc::u2_t				ManufacturerId;
+		::llc::u2_t				ProductId;
+		::llc::u2_t				SamplePeriod;
+		::llc::u2_t				UnityNode;
+		::llc::u2_t				PitchFraction;
+		::llc::u2_t				SMPTEFormat;
+		::llc::u2_t				SMPTEOffset;
+		::llc::u2_t				LoopCount;
+		::llc::u2_t				SamplerData;
 	};
 #pragma pack(pop)
 
@@ -123,9 +123,9 @@ namespace
 	static_assert(36 == sizeof(RIFFMIDISample)	, "structure size mismatch");
 
 	//---------------------------------------------------------------------------------
-	cnst RIFFChunk* FindChunk(::llc::vcu0_t data, _In_ uint32_t tag) nxpt {
-		cnst uint8_t* ptr = data.begin();
-		cnst uint8_t* end = data.end();
+	cnst RIFFChunk* FindChunk(::llc::vcu0_t data, _In_ ::llc::u2_t tag) nxpt {
+		cnst ::llc::u0_t* ptr = data.begin();
+		cnst ::llc::u0_t* end = data.end();
 		while (end > (ptr + sizeof(RIFFChunk))) {
 			auto header = reinterpret_cast<cnst RIFFChunk*>(ptr);
 			if (header->Tag == tag)
@@ -142,9 +142,9 @@ namespace
 	//---------------------------------------------------------------------------------
 	HRESULT WaveFindFormatAndData(::llc::vcu0_t wavData, _Outptr_ cnst WAVEFORMATEX* * pwfx, ::llc::vcu0_t & data, _Out_ bool & dpds, _Out_ bool & seek) nxpt {
 		dpds = seek = false;
-		if_true_ve(E_FAIL, wavData.size() < (sizeof(RIFFChunk) * 2 + sizeof(uint32_t) + sizeof(WAVEFORMAT)));
+		if_true_ve(E_FAIL, wavData.size() < (sizeof(RIFFChunk) * 2 + sizeof(::llc::u2_t) + sizeof(WAVEFORMAT)));
 
-		cnst uint8_t* wavEnd = wavData.begin() + wavData.size();
+		cnst ::llc::u0_t* wavEnd = wavData.begin() + wavData.size();
 
 		// Locate RIFF 'WAVE'
 		auto riffChunk = FindChunk(wavData, FOURCC_RIFF_TAG);
@@ -154,13 +154,13 @@ namespace
 		if_true_ve(E_FAIL, (riffHeader->Riff != FOURCC_WAVE_FILE_TAG && riffHeader->Riff != FOURCC_XWMA_FILE_TAG));
 
 		// Locate 'fmt '
-		auto ptr = reinterpret_cast<cnst uint8_t*>(riffHeader) + sizeof(RIFFChunkHeader);
+		auto ptr = reinterpret_cast<cnst ::llc::u0_t*>(riffHeader) + sizeof(RIFFChunkHeader);
 		if_true_ve(HRESULT_FROM_WIN32(ERROR_HANDLE_EOF), ((ptr + sizeof(RIFFChunk)) > wavEnd));
 
 		auto fmtChunk = FindChunk({ptr, riffHeader->Size}, FOURCC_FORMAT_TAG);
 		if_true_ve(E_FAIL, (!fmtChunk || fmtChunk->Size < sizeof(PCMWAVEFORMAT)));
 
-		ptr = reinterpret_cast<cnst uint8_t*>(fmtChunk) + sizeof(RIFFChunk);
+		ptr = reinterpret_cast<cnst ::llc::u0_t*>(fmtChunk) + sizeof(RIFFChunk);
 		if_true_ve(HRESULT_FROM_WIN32(ERROR_HANDLE_EOF), (ptr + fmtChunk->Size > wavEnd));
 
 		auto wf = reinterpret_cast<cnst WAVEFORMAT*>(ptr);
@@ -235,11 +235,11 @@ namespace
 		}
 
 		// Locate 'data'
-		ptr = reinterpret_cast<cnst uint8_t*>(riffHeader) + sizeof(RIFFChunkHeader);
+		ptr = reinterpret_cast<cnst ::llc::u0_t*>(riffHeader) + sizeof(RIFFChunkHeader);
 		if_true_ve(HRESULT_FROM_WIN32(ERROR_HANDLE_EOF), ((ptr + sizeof(RIFFChunk)) > wavEnd));
 		auto dataChunk = FindChunk({ptr, riffChunk->Size}, FOURCC_DATA_TAG);
 		if_true_ve(HRESULT_FROM_WIN32(ERROR_INVALID_DATA), (!dataChunk || !dataChunk->Size));
-		ptr = reinterpret_cast<cnst uint8_t*>(dataChunk) + sizeof(RIFFChunk);
+		ptr = reinterpret_cast<cnst ::llc::u0_t*>(dataChunk) + sizeof(RIFFChunk);
 		if_true_ve(HRESULT_FROM_WIN32(ERROR_HANDLE_EOF), (ptr + dataChunk->Size > wavEnd));
 		*pwfx = reinterpret_cast<cnst WAVEFORMATEX*>(wf);
 		data = {ptr, dataChunk->Size};
@@ -248,14 +248,14 @@ namespace
 
 
 	//---------------------------------------------------------------------------------
-	HRESULT WaveFindLoopInfo(::llc::vcu0_t wavData, _Out_ uint32_t* pLoopStart, _Out_ uint32_t* pLoopLength) nxpt {
-		if (wavData.size() < (sizeof(RIFFChunk) + sizeof(uint32_t)))
+	HRESULT WaveFindLoopInfo(::llc::vcu0_t wavData, _Out_ ::llc::u2_t* pLoopStart, _Out_ ::llc::u2_t* pLoopLength) nxpt {
+		if (wavData.size() < (sizeof(RIFFChunk) + sizeof(::llc::u2_t)))
 			return E_FAIL;
 
 		*pLoopStart = 0;
 		*pLoopLength = 0;
 
-		cnst uint8_t			* wavEnd		= wavData.end();
+		cnst ::llc::u0_t			* wavEnd		= wavData.end();
 
 		// Locate RIFF 'WAVE'
 		cnst RIFFChunk			* riffChunk		= FindChunk(wavData, FOURCC_RIFF_TAG);
@@ -269,13 +269,13 @@ namespace
 		if_true_fe(riffHeader->Riff != FOURCC_WAVE_FILE_TAG);
 
 		// Locate 'wsmp' (DLS Chunk)
-		cnst uint8_t			* ptr			= ((cnst uint8_t*)riffHeader) + sizeof(RIFFChunkHeader);
+		cnst ::llc::u0_t			* ptr			= ((cnst ::llc::u0_t*)riffHeader) + sizeof(RIFFChunkHeader);
 		if ((ptr + sizeof(RIFFChunk)) > wavEnd)
 			return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
 
 		auto dlsChunk = FindChunk({ptr, riffChunk->Size}, FOURCC_DLS_SAMPLE);
 		if (dlsChunk) {
-			ptr = ((cnst uint8_t*)dlsChunk) + sizeof(RIFFChunk);
+			ptr = ((cnst ::llc::u0_t*)dlsChunk) + sizeof(RIFFChunk);
 			if (ptr + dlsChunk->Size > wavEnd)
 				return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
 
@@ -284,7 +284,7 @@ namespace
 
 				if (dlsChunk->Size >= (dlsSample->Size + dlsSample->LoopCount * sizeof(DLSLoop))) {
 					cnst DLSLoop			* loops			= (cnst DLSLoop*)(ptr + dlsSample->Size);
-					for (uint32_t j = 0; j < dlsSample->LoopCount; ++j) {
+					for (::llc::u2_t j = 0; j < dlsSample->LoopCount; ++j) {
 						if ((loops[j].LoopType == DLSLoop::LOOP_TYPE_FORWARD || loops[j].LoopType == DLSLoop::LOOP_TYPE_RELEASE)) {
 							// Return 'forward' loop
 							*pLoopStart = loops[j].LoopStart;
@@ -299,7 +299,7 @@ namespace
 		// Locate 'smpl' (Sample Chunk)
 		cnst RIFFChunk			* midiChunk		= FindChunk({ptr, riffChunk->Size}, FOURCC_MIDI_SAMPLE);
 		if (midiChunk) {
-			ptr					= ((cnst uint8_t*)midiChunk) + sizeof(RIFFChunk);
+			ptr					= ((cnst ::llc::u0_t*)midiChunk) + sizeof(RIFFChunk);
 			if (ptr + midiChunk->Size > wavEnd)
 				return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
 
@@ -308,7 +308,7 @@ namespace
 
 				if (midiChunk->Size >= (sizeof(RIFFMIDISample) + midiSample->LoopCount * sizeof(MIDILoop))) {
 					auto loops = (cnst MIDILoop*)(ptr + sizeof(RIFFMIDISample));
-					for (uint32_t j = 0; j < midiSample->LoopCount; ++j) {
+					for (::llc::u2_t j = 0; j < midiSample->LoopCount; ++j) {
 						if (loops[j].Type == MIDILoop::LOOP_TYPE_FORWARD) {
 							// Return 'forward' loop
 							*pLoopStart = loops[j].Start;
@@ -325,13 +325,13 @@ namespace
 
 
 	//---------------------------------------------------------------------------------
-	HRESULT WaveFindTable(::llc::vcu0_t wavData, _In_ uint32_t tag, _Outptr_result_maybenull_ cnst uint32_t* * pData, _Out_ uint32_t * dataCount) nxpt {
-		if_true_ve(E_FAIL, wavData.size() < (sizeof(RIFFChunk) + sizeof(uint32_t)));
+	HRESULT WaveFindTable(::llc::vcu0_t wavData, _In_ ::llc::u2_t tag, _Outptr_result_maybenull_ cnst ::llc::u2_t* * pData, _Out_ ::llc::u2_t * dataCount) nxpt {
+		if_true_ve(E_FAIL, wavData.size() < (sizeof(RIFFChunk) + sizeof(::llc::u2_t)));
 
 		*pData				= nullptr;
 		*dataCount			= 0;
 							
-		cnst uint8_t			* wavEnd		= wavData.end();
+		cnst ::llc::u0_t			* wavEnd		= wavData.end();
 
 		// Locate RIFF 'WAVE'
 		auto					riffChunk		= FindChunk(wavData, FOURCC_RIFF_TAG);
@@ -343,20 +343,20 @@ namespace
 			return E_FAIL;
 
 		// Locate tag
-		auto					ptr				= (cnst uint8_t*)(riffHeader) + sizeof(RIFFChunkHeader);
+		auto					ptr				= (cnst ::llc::u0_t*)(riffHeader) + sizeof(RIFFChunkHeader);
 		if ((ptr + sizeof(RIFFChunk)) > wavEnd)
 			return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
 
 		auto					tableChunk		= FindChunk({ptr, riffChunk->Size}, tag);
 		if (tableChunk) {
-			ptr					= reinterpret_cast<cnst uint8_t*>(tableChunk) + sizeof(RIFFChunk);
+			ptr					= reinterpret_cast<cnst ::llc::u0_t*>(tableChunk) + sizeof(RIFFChunk);
 			if (ptr + tableChunk->Size > wavEnd)
 				return HRESULT_FROM_WIN32(ERROR_HANDLE_EOF);
 
-			if ((tableChunk->Size % sizeof(uint32_t)) != 0)
+			if ((tableChunk->Size % sizeof(::llc::u2_t)) != 0)
 				return E_FAIL;
 
-			*pData				= reinterpret_cast<cnst uint32_t*>(ptr);
+			*pData				= reinterpret_cast<cnst ::llc::u2_t*>(ptr);
 			*dataCount			= tableChunk->Size / 4;
 		}
 

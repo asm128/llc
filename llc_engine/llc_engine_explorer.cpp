@@ -58,7 +58,7 @@ static	::llc::cid_t	menuInit		(::llc::SGUI & gui, ::llc::acid & idButtons) {
 	}
 	else {
 		::llc::guiProcessControls(gui, controlsToProcess, [&](::llc::cid_t iControl) {
-			//uint32_t					offsetControl				= editor.Dialogs[::llc::EDITOR_APP_DIALOG_Menu];
+			//::llc::u2_t					offsetControl				= editor.Dialogs[::llc::EDITOR_APP_DIALOG_Menu];
 			editor.UI.InputBox.SetText(gui, gui.Controls.Text[iControl].Text);
 			editor.UI.InputBox.Edit(gui, true);
 			return 0;

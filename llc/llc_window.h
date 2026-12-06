@@ -97,7 +97,7 @@ namespace llc
 
 	stct SWindow {
 		typedef	bgra					TTexel;
-		typedef	rt<TTexel, uint32_t>	TOffscreen;
+		typedef	rt<TTexel, ::llc::u2_t>	TOffscreen;
 
 		SWindowPlatformDetail			PlatformDetail			= {};
 		apobj<SEventSystem>				EventQueue				= {};

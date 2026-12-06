@@ -26,7 +26,7 @@
 // 1.4 - alpha added to header
 // 1.5 - position animation for each node instead of global(?)
 //
-// the file seems to end with a uint32_t with te value 0xcccccccc
+// the file seems to end with a ::llc::u2_t with te value 0xcccccccc
 #include "llc_apod_n2.h"
 #include "llc_apod_n3.h"
 #include "llc_array.h"

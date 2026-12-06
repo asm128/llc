@@ -7,7 +7,7 @@
 
 namespace llc
 {
-	GDEFINE_ENUM_TYPE(SOUND_BUFFER_MODE, uint8_t);
+	GDEFINE_ENUM_TYPE(SOUND_BUFFER_MODE, ::llc::u0_t);
 	GDEFINE_ENUM_VALUE(SOUND_BUFFER_MODE, Loop				,   0);
 	GDEFINE_ENUM_VALUE(SOUND_BUFFER_MODE, Discard			,   1);
 	GDEFINE_ENUM_VALUE(SOUND_BUFFER_MODE, Bitfield			, 100);
@@ -23,7 +23,7 @@ namespace llc
 		SSoundBufferDescription						Desc			= {};
 		::llc::au0_t									Data			= {};
 
-		::llc::err_t								Save			(::llc::apod<uint8_t> & output)	const	{ 
+		::llc::err_t								Save			(::llc::apod<::llc::u0_t> & output)	const	{ 
 			if_fail_fe(llc::savePOD	(output, Desc));
 			if_fail_fe(llc::saveView(output, Data));
 			return 0; 

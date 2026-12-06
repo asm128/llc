@@ -31,7 +31,7 @@ namespace llc
 #define LLC_END_POD(_structName)																							\
 	public:																													\
 		sinx	::llc::vcsc_t	llc_type_name			()	nxpt	{ rtrn {::llc::size(#_structName) - 1, #_structName}; }	\
-		sinx	uint32_t		llc_type_name_len		()	nxpt	{ rtrn ::llc::size(#_structName) - 1; }					\
+		sinx	::llc::u2_t		llc_type_name_len		()	nxpt	{ rtrn ::llc::size(#_structName) - 1; }					\
 	};																														\
 	sttc	cnst int	llc_tr_##_structName	= ::llc::STypeRegistrator<_structName>();
 

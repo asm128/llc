@@ -10,7 +10,7 @@ namespace llc
 	stxp	double	SCALE_DAY_MINUTES_TO_RADIANS	= SCALE_DAY_SECONDS_TO_RADIANS * 60;
 
 	::llc::n3f2_t	calcSunPosition					();
-	double			calcSunlightFactor				(double daylightRatioExtra = .5, uint32_t daylightOffsetMinutes = 90);
+	double			calcSunlightFactor				(double daylightRatioExtra = .5, ::llc::u2_t daylightOffsetMinutes = 90);
 } // namespace
 
 #endif // LLC_SUN_H_23627

@@ -27,9 +27,9 @@
 
 namespace llc
 {
-	stxp uint8_t		INPUTCHANNELS	= 1;// number of source channels
-	stxp uint8_t		OUTPUTCHANNELS	= 8;// maximum number of destination channels supported in this sample
-	stxp uint8_t		NUM_PRESETS		= 30;
+	stxp ::llc::u0_t		INPUTCHANNELS	= 1;// number of source channels
+	stxp ::llc::u0_t		OUTPUTCHANNELS	= 8;// maximum number of destination channels supported in this sample
+	stxp ::llc::u0_t		NUM_PRESETS		= 30;
 
 	// Constants to define our world space
 	stxp int32_t		XMIN			= -10;
@@ -52,8 +52,8 @@ namespace llc
 		float					EmitterAzimuths			[INPUTCHANNELS]                     = {};
 		float					MatrixCoefficients		[INPUTCHANNELS * OUTPUTCHANNELS]    = {};
 
-		uint32_t				ChannelMask				= 0;
-		uint32_t				nChannels				= 0;
+		::llc::u2_t				ChannelMask				= 0;
+		::llc::u2_t				nChannels				= 0;
 		X3DAUDIO_DSP_SETTINGS	dspSettings				= {};
 		bool					Playing					= false;
 
@@ -79,12 +79,12 @@ namespace llc
 		X3DAUDIO_HANDLE			x3DInstance				= {};
 		int						nFrameToApply3DAudio	= 0;
 
-		::llc::apod<uint8_t>	WaveData;
+		::llc::apod<::llc::u0_t>	WaveData;
 		IXAudio2SourceVoice		* SourceVoice			= 0;
 
 
-		uint32_t				ChannelMask				= 0;
-		uint32_t				nChannels				= 0;
+		::llc::u2_t				ChannelMask				= 0;
+		::llc::u2_t				nChannels				= 0;
 		X3DAUDIO_DSP_SETTINGS	dspSettings				= {};
 
 		X3DAUDIO_LISTENER		listener				= {};
@@ -100,8 +100,8 @@ namespace llc
 		bool					Playing					= false;
 		float					FrequencyRatio			= 1.0f;
 #ifdef USING_XAUDIO2_7_DIRECTX
-		uint32_t				SampleRateOriginal		= 0;
-		uint32_t				SampleRateCurrent		= 0;
+		::llc::u2_t				SampleRateOriginal		= 0;
+		::llc::u2_t				SampleRateCurrent		= 0;
 #endif
 
 		FLOAT32					emitterAzimuths			[INPUTCHANNELS]                     = {};

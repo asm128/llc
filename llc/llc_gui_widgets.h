@@ -22,7 +22,7 @@ namespace llc {
 		sc_t ValueString[64] = {};
 		TCallback FuncValueFormat = [](vcsc_t & format, ::llc::s3_t, cnst minmax<::llc::s3_t> &) mutable { format = vcst_t("%lli"); return 0; };
 		TCallback FuncGetString = [this](vcsc_t & inouts, ::llc::s3_t value, cnst minmax<::llc::s3_t> &) {
-			inouts = {ValueString, (uint32_t)snprintf(ValueString, size(ValueString) - 2, inouts.begin(), value)};
+			inouts = {ValueString, (::llc::u2_t)snprintf(ValueString, size(ValueString) - 2, inouts.begin(), value)};
 			return 0;
 		};
 	};
@@ -38,7 +38,7 @@ namespace llc {
 		sc_t ValueString[64] = {};
 		TCallback FuncValueFormat = [this](vcsc_t & format, _tValue, cnst minmax<_tValue> &) mutable { format = vcst_t("%lli"); return 0; };
 		TCallback FuncGetString = [this](vcsc_t & inouts, _tValue value, cnst minmax<_tValue> &) {
-			inouts = {ValueString, (uint32_t)snprintf(ValueString, size(ValueString) - 2, inouts.begin(), value)};
+			inouts = {ValueString, (::llc::u2_t)snprintf(ValueString, size(ValueString) - 2, inouts.begin(), value)};
 			return 0;
 		};
 
@@ -58,7 +58,7 @@ namespace llc {
 
 		err_t Update(SGUI & gui, view<cnst pobj<SEventSystem>> eventsIn) {
 			SControlTable & controlTable = gui.Controls;
-			for(uint32_t iEvent = 0; iEvent < eventsIn.size(); ++iEvent) {
+			for(::llc::u2_t iEvent = 0; iEvent < eventsIn.size(); ++iEvent) {
 				if(eventsIn[iEvent]->Type == SYSTEM_EVENT_GUI) {
 					eventExtractAndHandle<EVENT_GUI_CONTROL>(*eventsIn[iEvent], [this, &gui, &controlTable](cnst SEventView<EVENT_GUI_CONTROL> & eventGui) {
 						switch(eventGui.Type) {

@@ -15,7 +15,7 @@ llc::err_t llc::checkBoxUpdate(SGUI & gui, SCheckBox & checkbox) {
 			if_fail_e(pngFileLoad("../llc_data/images/cross.png", imageCross));
 #endif
 			checkbox.ImageCross.resize(imageCross.metrics());
-			for(uint32_t iTexel = 0; iTexel < imageCross.Texels.size(); ++iTexel) {
+			for(::llc::u2_t iTexel = 0; iTexel < imageCross.Texels.size(); ++iTexel) {
 				if(imageCross.Texels[iTexel] == (bgra)BLACK)
 					checkbox.ImageCross.View[iTexel] = true;
 				else {
@@ -42,7 +42,7 @@ llc::cid_t llc::sliderCreate(SGUI & gui, SSlider & slider) {
 	controlTable.Draw[slider.IdThumb].UseNewPalettes = true;
 	controlTable.Draw[slider.IdThumb].ColorMode = GUI_COLOR_MODE_3D;
 	SControlText & tunerText = controlTable.Text[slider.IdControl];
-	tunerText.Text = {slider.ValueString, (uint32_t)snprintf(slider.ValueString, size(slider.ValueString) - 2, "%lli", (long long int)slider.ValueCurrent)};
+	tunerText.Text = {slider.ValueString, (::llc::u2_t)snprintf(slider.ValueString, size(slider.ValueString) - 2, "%lli", (long long int)slider.ValueCurrent)};
 	return slider.IdControl;
 }
 

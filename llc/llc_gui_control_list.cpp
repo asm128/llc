@@ -111,7 +111,7 @@ llc::err_t		llc::controlListArrange	(SGUI & gui, SControlList & menu)											
 	SControlPlacement			& controlMenu			= gui.Controls.Placement[menu.IdControl];
 	controlMenu.Area.Size	= {};
 	n2u0_c						fontCharSize			= selectedFont.CharSize;
-	for(uint32_t iItem = 0; iItem < menu.IdControls.size(); ++iItem) {
+	for(::llc::u2_t iItem = 0; iItem < menu.IdControls.size(); ++iItem) {
 		u2_c						idControl			= menu.IdControls		[iItem];
 		SControlPlacement			& control			= gui.Controls.Placement[idControl];
 		SControlText				& controlText		= gui.Controls.Text		[idControl];

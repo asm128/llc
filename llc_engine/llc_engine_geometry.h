@@ -17,10 +17,10 @@ namespace llc
 	::llc::err_t			createBuffers
 		( SRenderBufferManager			& bufferManager 
 		, cnst ::llc::SGeometryBuffers	& geometry
-		, uint32_t						& iIndicesVertex
-		, uint32_t						& iVertices
-		, uint32_t						& iNormals
-		, uint32_t						& iUV
+		, ::llc::u2_t						& iIndicesVertex
+		, ::llc::u2_t						& iVertices
+		, ::llc::u2_t						& iNormals
+		, ::llc::u2_t						& iUV
 		);
 
 } // namespace

@@ -4,8 +4,8 @@
 sttc	float			shaderRand			(cnst ::llc::n2f2_t & uv);
 sttc	::llc::rgbaf	shaderSampleNearest	(cnst ::llc::gc8bgra & surface, cnst ::llc::n2f2_t & uv);
 sttc	::llc::rgbaf	shaderSample			(cnst ::llc::gc8bgra & surface, cnst ::llc::n2f2_t & uv);
-sttc	::llc::rgbaf	shaderSampleNearest	(cnst ::llc::SPSIn & inPS, uint32_t iSurface, cnst ::llc::n2f2_t & uv);
-sttc	::llc::rgbaf	shaderSample			(cnst ::llc::SPSIn & inPS, uint32_t iSurface, cnst ::llc::n2f2_t & uv);
+sttc	::llc::rgbaf	shaderSampleNearest	(cnst ::llc::SPSIn & inPS, ::llc::u2_t iSurface, cnst ::llc::n2f2_t & uv);
+sttc	::llc::rgbaf	shaderSample			(cnst ::llc::SPSIn & inPS, ::llc::u2_t iSurface, cnst ::llc::n2f2_t & uv);
 sttc	::llc::rgbaf	shaderSample			(cnst ::llc::SPSIn & inPS, cnst ::llc::n2f2_t & uv);
 
 ::llc::rgbaf			llc::lightCalcSpecular	(::llc::n3f2_t gEyePosW, float specularPower, ::llc::rgbaf specularLight, ::llc::rgbaf specularMaterial, ::llc::n3f2_t posW, ::llc::n3f2_t normalW, ::llc::n3f2_t lightVecW) {
@@ -127,7 +127,7 @@ sttc	::llc::rgbaf	shaderSampleNearest	(cnst ::llc::gc8bgra & surface, cnst ::llc
 	cnst ::llc::n2u2_t		metrics					= surface.metrics();
 	if(0 == metrics.x || 0 == metrics.y)
 		return {};
-	cnst auto				wrap						= [](int32_t coord, uint32_t size) { cnst int32_t wrapped = coord % (int32_t)size; return (uint32_t)(wrapped < 0 ? wrapped + size : wrapped); };
+	cnst auto				wrap						= [](int32_t coord, ::llc::u2_t size) { cnst int32_t wrapped = coord % (int32_t)size; return (::llc::u2_t)(wrapped < 0 ? wrapped + size : wrapped); };
 	return ::llc::rgbaf{surface[wrap((int32_t)(uv.y * metrics.y), metrics.y)][wrap((int32_t)(uv.x * metrics.x), metrics.x)]};
 }
 
@@ -140,9 +140,9 @@ sttc	::llc::rgbaf	shaderSample			(cnst ::llc::gc8bgra & surface, cnst ::llc::n2f
 	cnst int32_t				y0						= (int32_t)::floor(texel.y);
 	cnst float				factorX					= texel.x - x0;
 	cnst float				factorY					= texel.y - y0;
-	cnst auto				wrap						= [](int32_t coord, uint32_t size) { cnst int32_t wrapped = coord % (int32_t)size; return (uint32_t)(wrapped < 0 ? wrapped + size : wrapped); };
-	cnst uint32_t			x[2]						= {wrap(x0, metrics.x), wrap(x0 + 1, metrics.x)};
-	cnst uint32_t			y[2]						= {wrap(y0, metrics.y), wrap(y0 + 1, metrics.y)};
+	cnst auto				wrap						= [](int32_t coord, ::llc::u2_t size) { cnst int32_t wrapped = coord % (int32_t)size; return (::llc::u2_t)(wrapped < 0 ? wrapped + size : wrapped); };
+	cnst ::llc::u2_t			x[2]						= {wrap(x0, metrics.x), wrap(x0 + 1, metrics.x)};
+	cnst ::llc::u2_t			y[2]						= {wrap(y0, metrics.y), wrap(y0 + 1, metrics.y)};
 	cnst ::llc::rgbaf		row[2]						=
 		{ ::llc::interpolate_linear(::llc::rgbaf{surface[y[0]][x[0]]}, ::llc::rgbaf{surface[y[0]][x[1]]}, factorX)
 		, ::llc::interpolate_linear(::llc::rgbaf{surface[y[1]][x[0]]}, ::llc::rgbaf{surface[y[1]][x[1]]}, factorX)
@@ -150,11 +150,11 @@ sttc	::llc::rgbaf	shaderSample			(cnst ::llc::gc8bgra & surface, cnst ::llc::n2f
 	return ::llc::interpolate_linear(row[0], row[1], factorY);
 }
 
-sttc	::llc::rgbaf	shaderSampleNearest	(cnst ::llc::SPSIn & inPS, uint32_t iSurface, cnst ::llc::n2f2_t & uv) {
+sttc	::llc::rgbaf	shaderSampleNearest	(cnst ::llc::SPSIn & inPS, ::llc::u2_t iSurface, cnst ::llc::n2f2_t & uv) {
 	return iSurface < inPS.Surfaces.size() ? ::shaderSampleNearest(inPS.Surfaces[iSurface], uv) : ::llc::WHITE;
 }
 
-sttc	::llc::rgbaf	shaderSample			(cnst ::llc::SPSIn & inPS, uint32_t iSurface, cnst ::llc::n2f2_t & uv) {
+sttc	::llc::rgbaf	shaderSample			(cnst ::llc::SPSIn & inPS, ::llc::u2_t iSurface, cnst ::llc::n2f2_t & uv) {
 	return iSurface < inPS.Surfaces.size() ? ::shaderSample(inPS.Surfaces[iSurface], uv) : ::llc::WHITE;
 }
 
@@ -178,7 +178,7 @@ sttc	::llc::rgbaf	shaderPlanet			(cnst ::llc::SEngineSceneConstants & constants,
 	else {
 		cnst ::llc::rgbaf		surfaceColor				= ::shaderSample(inPS, {relativeToCenter.x * 2.f + .5f, relativeToCenter.y * 2.f + .5f});
 		if(0 != surfaceColor.r + surfaceColor.g + surfaceColor.b) {
-			shade			= 0 != ((uint32_t)(::shaderRand(inPS.WeightedUV * diffuseFactor) * 10) % 2);
+			shade			= 0 != ((::llc::u2_t)(::shaderRand(inPS.WeightedUV * diffuseFactor) * 10) % 2);
 			ambientFactor	= .35f;
 		}
 		else {
@@ -278,7 +278,7 @@ llc::err_t   llc::psSphereMeridian
 		cnst ::llc::rgbaf			surfaceColor			= ::shaderSample(inPS, {relativeToCenter.x * 2.f + .5f, relativeToCenter.y * 2.f + .5f});
 		if(0 != surfaceColor.r + surfaceColor.g + surfaceColor.b) {
 			materialColor		= ::llc::WHITE;
-			shade				= 0 != ((uint32_t)(::shaderRand(inPS.WeightedUV * diffuseFactor) * 10) % 2);
+			shade				= 0 != ((::llc::u2_t)(::shaderRand(inPS.WeightedUV * diffuseFactor) * 10) % 2);
 			ambientFactor		= .35f;
 		}
 		else {

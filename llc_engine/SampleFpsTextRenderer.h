@@ -38,15 +38,15 @@ namespace llc
 		}
 
 		// Updates the text to be displayed.
-		::llc::err_t									Update							(double /*frameSeconds*/, double /*totalSeconds*/, uint32_t framesPerSecond) {
+		::llc::err_t									Update							(double /*frameSeconds*/, double /*totalSeconds*/, ::llc::u2_t framesPerSecond) {
 			// Update display text.
-			uint32_t											fps								= framesPerSecond;
+			::llc::u2_t											fps								= framesPerSecond;
 			Text											= (fps > 0) ? std::to_wstring(fps) + L" FPS" : L" - FPS";
 
 			::llc::pcom<IDWriteTextLayout>						textLayout;
 			constexpr float										w								= 240.0f; // Max width of the input text.
 			constexpr float										h								= 50.0f;// Max height of the input text.
-			llc_hrcall(DeviceResources->GetDWriteFactory()->CreateTextLayout(Text.c_str(), (uint32_t) Text.length(), TextFormat, w, h, &textLayout));
+			llc_hrcall(DeviceResources->GetDWriteFactory()->CreateTextLayout(Text.c_str(), (::llc::u2_t) Text.length(), TextFormat, w, h, &textLayout));
 			if_fail_fe(textLayout.as(TextLayout));
 			llc_hrcall(TextLayout->GetMetrics(&TextMetrics));
 			return 0;

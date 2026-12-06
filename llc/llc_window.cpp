@@ -126,10 +126,10 @@ llc::err_t   llc::fullScreenEnter		(::llc::SWindow & window) {
 	MONITORINFO					monitor_info				= {sizeof(monitor_info)};
 	RECT						windowsRect					= {};
 	if_true_fef(FALSE == GetWindowRect(windowHandle, &windowsRect), "Cannot get window rect for hWnd(0x%x)", windowHandle);
-	window.WindowedWindowRect.Top		= (uint16_t)windowsRect.top		;
-	window.WindowedWindowRect.Left		= (uint16_t)windowsRect.left	;
-	window.WindowedWindowRect.Right		= (uint16_t)windowsRect.right	;
-	window.WindowedWindowRect.Bottom	= (uint16_t)windowsRect.bottom	;
+	window.WindowedWindowRect.Top		= (::llc::u1_t)windowsRect.top		;
+	window.WindowedWindowRect.Left		= (::llc::u1_t)windowsRect.left	;
+	window.WindowedWindowRect.Right		= (::llc::u1_t)windowsRect.right	;
+	window.WindowedWindowRect.Bottom	= (::llc::u1_t)windowsRect.bottom	;
 	if_true_fef(FALSE == GetMonitorInfoA(MonitorFromWindow(windowHandle, MONITOR_DEFAULTTOPRIMARY), &monitor_info), "Cannot get MONITORINFO for hWnd(0x%x)", windowHandle);
 
 	cnst DWORD					style						= GetWindowLong(windowHandle, GWL_STYLE);
@@ -141,8 +141,8 @@ llc::err_t   llc::fullScreenEnter		(::llc::SWindow & window) {
 	);
 
 	window.Size				= 
-		{ uint16_t(monitor_info.rcMonitor.right - monitor_info.rcMonitor.left)
-		, uint16_t(monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top)
+		{ ::llc::u1_t(monitor_info.rcMonitor.right - monitor_info.rcMonitor.left)
+		, ::llc::u1_t(monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top)
 		};
 #elif defined(LLC_XCB)
 	xcb_get_geometry_reply_t * geometry = xcb_get_geometry_reply(window.PlatformDetail.Connection, xcb_get_geometry(window.PlatformDetail.Connection, window.PlatformDetail.IdDrawable), 0);
@@ -584,9 +584,9 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 
 #if defined(LLC_WINDOWS)
 ::llc::err_t			drawBuffer				(::HDC hdc, ::llc::SWindowPlatformDetail & offscreenDetail, int width, int height, cnst ::llc::g8bgra& colorArray)				{
-	cnst uint32_t				bytesToCopy				= sizeof(::RGBQUAD) * colorArray.size();
+	cnst ::llc::u2_t				bytesToCopy				= sizeof(::RGBQUAD) * colorArray.size();
 	::llc::n2u1_c				metricsSource			= colorArray.metrics().u1();
-	::llc::n2u1_c				prevSize				= {(uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth, (uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight};
+	::llc::n2u1_c				prevSize				= {(::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth, (::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight};
 	if( metricsSource.x != offscreenDetail.BitmapInfo.bmiHeader.biWidth 
 	 || metricsSource.y != offscreenDetail.BitmapInfo.bmiHeader.biHeight
 	 || width  != offscreenDetail.BitmapInfo.bmiHeader.biWidth 
@@ -616,16 +616,16 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 		if_true_fef(0 == (offscreenDetail.IntermediateBitmap		= ::CreateDIBSection(offscreenDetail.IntermediateDeviceContext, &offscreenDetail.BitmapInfo, DIB_RGB_COLORS, (void**) &pixelBits, NULL, 0)), "%s", "Failed to create intermediate dib section.");
 		offscreenDetail.PixelBits							= {pixelBits, colorArray.area()};
 	}
-	cnst uint32_t lineWidth	= metricsSource.x * sizeof(::llc::bgra);
-	cnst uint32_t lastLine		= metricsSource.y - 1;
+	cnst ::llc::u2_t lineWidth	= metricsSource.x * sizeof(::llc::bgra);
+	cnst ::llc::u2_t lastLine		= metricsSource.y - 1;
 	cnst ::llc::bgra									* dest										= colorArray.begin();
-	for(uint32_t y = 0, yMax = metricsSource.y; y < yMax; ++y)
+	for(::llc::u2_t y = 0, yMax = metricsSource.y; y < yMax; ++y)
 		memcpy(&offscreenDetail.PixelBits[y * metricsSource.x], &dest[(lastLine - y) * metricsSource.x], lineWidth);
 
 	::HBITMAP									hBmpOld										= (::HBITMAP)::SelectObject(offscreenDetail.IntermediateDeviceContext, offscreenDetail.IntermediateBitmap);    // <- altering state
 	if_true_ef(FALSE == ::BitBlt(hdc, 0, 0
-		, ::llc::min(metricsSource.x, (uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth)
-		, ::llc::min(metricsSource.y, (uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight)
+		, ::llc::min(metricsSource.x, (::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth)
+		, ::llc::min(metricsSource.y, (::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight)
 		, offscreenDetail.IntermediateDeviceContext, 0, 0, SRCCOPY)
 		, "%s", "Not sure why would this happen but probably due to mismanagement of the target size or the system resources. I've had it failing when I acquired the device too much and never released it."
 	);

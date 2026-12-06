@@ -122,9 +122,9 @@ namespace llc
 				VertexBuffer				= d3dBuffer;
 			}
 			{
-				constexpr uint16_t			indices[]							= {0, 1, 2, 1, 3, 2};
+				constexpr ::llc::u1_t			indices[]							= {0, 1, 2, 1, 3, 2};
 				D3D11_SUBRESOURCE_DATA		vertexBufferData					= {indices};
-				D3D11_BUFFER_DESC			vertexBufferDesc					= {sizeof(uint16_t) * 6};
+				D3D11_BUFFER_DESC			vertexBufferDesc					= {sizeof(::llc::u1_t) * 6};
 				vertexBufferDesc.BindFlags	= D3D11_BIND_INDEX_BUFFER;
 				::llc::pcom<ID3D11Buffer>	d3dBuffer;
 				llc_hrcall(d3dDevice->CreateBuffer(&vertexBufferDesc, &vertexBufferData, &d3dBuffer));

@@ -14,7 +14,7 @@ namespace llc
 	typedef	uint64_t				tileid_t;
 	typedef	::llc::img<tileid_t>	tilegrid;
 
-	GDEFINE_ENUM_TYPE (TILE_FLAG, uint8_t);
+	GDEFINE_ENUM_TYPE (TILE_FLAG, ::llc::u0_t);
 	GDEFINE_ENUM_VALUE(TILE_FLAG, Walk, 1);
 	GDEFINE_ENUM_VALUE(TILE_FLAG, Shot, 2);
 
@@ -54,7 +54,7 @@ namespace llc
 			if_fail_fe(llc::saveView(output, Coords)); 
 			if_fail_fe(llc::saveView(output, Stamps)); 
 			if_fail_fe(llc::savePOD (output, Blocks.size())); 
-			for(uint32_t iMap = 0; iMap < Blocks.size(); ++iMap) {
+			for(::llc::u2_t iMap = 0; iMap < Blocks.size(); ++iMap) {
 				if_fail_fe(Blocks[iMap] ? Blocks[iMap]->Save(output) : STileBlock{}.Save(output));
 			}
 			return 0; 
@@ -63,10 +63,10 @@ namespace llc
 			if_fail_fe(llc::loadPOD (input, Config)); 
 			if_fail_fe(llc::loadView(input, Coords)); 
 			if_fail_fe(llc::loadView(input, Stamps)); 
-			uint32_t					blockCount			= {};
+			::llc::u2_t					blockCount			= {};
 			if_fail_fe(llc::loadPOD (input, blockCount)); 
 			if_fail_fe(Blocks.reserve(blockCount));
-			for(uint32_t iMap = 0; iMap < blockCount; ++iMap) {
+			for(::llc::u2_t iMap = 0; iMap < blockCount; ++iMap) {
 				::llc::pobj<STileBlock>		block;
 				if_fail_fe(block->Load(input));
 				if(0 == block->Tiles.size())

@@ -21,10 +21,10 @@ namespace DirectX
 	stct WAVData {		
 		cnst WAVEFORMATEX		* WaveFormat			= 0;
 		::llc::vcu0_t				AudioView				= {};
-		uint32_t				LoopStart				= 0;
-		uint32_t				LoopLength				= 0;
-		cnst uint32_t			* Seek					= 0;	// Note: XMA Seek data is Big-Endian
-		uint32_t				SeekCount				= 0;
+		::llc::u2_t				LoopStart				= 0;
+		::llc::u2_t				LoopLength				= 0;
+		cnst ::llc::u2_t			* Seek					= 0;	// Note: XMA Seek data is Big-Endian
+		::llc::u2_t				SeekCount				= 0;
 	};						
 							
 	HRESULT					LoadWAVAudioInMemoryEx	(::llc::vcu0_t wavData, WAVData & result) nxpt;

@@ -5,7 +5,7 @@
 #include "llc_file.h"
 
 llc::err_t   llc::d3dCreateBuffersFromEngineMeshes		(ID3D11Device * pDevice, cnst ::llc::SMeshManager & engineMeshes, cnst ::llc::SRenderBufferManager & engineBuffers, ::llc::array_com<ID3D11Buffer> & indexBuffers, ::llc::array_com<ID3D11Buffer> & vertexBuffers)	{
-	for(uint32_t iMesh = 0; iMesh < engineMeshes.size(); ++iMesh) {
+	for(::llc::u2_t iMesh = 0; iMesh < engineMeshes.size(); ++iMesh) {
 		cnst ::llc::pobj<::llc::SGeometryMesh>		& mesh									= engineMeshes[iMesh];
 		if(!mesh)
 			continue;
@@ -14,8 +14,8 @@ llc::err_t   llc::d3dCreateBuffersFromEngineMeshes		(ID3D11Device * pDevice, cns
 		::llc::apobj<::llc::SRenderBuffer>			engineBufferVertices;
 		::llc::au2_t						layoutOffsets;
 
-		uint32_t										vertexSize					= 0;
-		for(uint32_t iBuffer = 0; iBuffer < mesh->GeometryBuffers.size(); ++iBuffer) {
+		::llc::u2_t										vertexSize					= 0;
+		for(::llc::u2_t iBuffer = 0; iBuffer < mesh->GeometryBuffers.size(); ++iBuffer) {
 			cnst ::llc::pobj<::llc::SRenderBuffer>		& buffer								= engineBuffers[mesh->GeometryBuffers[iBuffer]];
 			if(buffer->Desc.Usage == ::llc::BUFFER_USAGE_Index) {
 				engineBufferIndices							= buffer;
@@ -26,9 +26,9 @@ llc::err_t   llc::d3dCreateBuffersFromEngineMeshes		(ID3D11Device * pDevice, cns
 			vertexSize									+= buffer->Desc.Format.TotalBytes();
 
 		}
-		::llc::apod<uint8_t>						packed;
-		for(uint32_t iValue = 0, valueCount = engineBufferVertices[0]->Data.size() / engineBufferVertices[0]->Desc.Format.TotalBytes(); iValue < valueCount; ++iValue) {
-			for(uint32_t iBuffer = 0; iBuffer < engineBufferVertices.size(); ++iBuffer) {
+		::llc::apod<::llc::u0_t>						packed;
+		for(::llc::u2_t iValue = 0, valueCount = engineBufferVertices[0]->Data.size() / engineBufferVertices[0]->Desc.Format.TotalBytes(); iValue < valueCount; ++iValue) {
+			for(::llc::u2_t iBuffer = 0; iBuffer < engineBufferVertices.size(); ++iBuffer) {
 				cnst ::llc::SRenderBuffer						& buffer					= *engineBufferVertices[iBuffer];
 				::llc::vcu0_t							value						= {&buffer.Data[iValue * buffer.Desc.Format.TotalBytes()], buffer.Desc.Format.TotalBytes()};
 				packed.append(value);
@@ -48,12 +48,12 @@ llc::err_t   llc::d3dCreateBuffersFromEngineMeshes		(ID3D11Device * pDevice, cns
 			indexBufferDesc.BindFlags	= D3D11_BIND_INDEX_BUFFER;
 			::llc::au1_t						indices;
 			cnst SDataTypeID				indexFormat				= engineBufferIndices->Desc.Format;
-			cnst uint32_t					indexSize				= engineBufferIndices->Desc.Format.TotalBytes();
+			cnst ::llc::u2_t					indexSize				= engineBufferIndices->Desc.Format.TotalBytes();
 			//if(engineBufferIndices->Desc.Format.TotalBytes() == 4) 
 			//else 
 			if(indexSize == 1) {
 				if_fail_fe(indices.resize(engineBufferIndices->Data.size()));
-				indices.enumerate([engineBufferIndices](uint32_t & i, uint16_t & value){ value = engineBufferIndices->Data[i]; return 0; }, 0);
+				indices.enumerate([engineBufferIndices](::llc::u2_t & i, ::llc::u1_t & value){ value = engineBufferIndices->Data[i]; return 0; }, 0);
 				indexBufferData.pSysMem	= indices.begin();
 				indexBufferDesc.ByteWidth = indices.byte_count();
 			}
@@ -68,7 +68,7 @@ llc::err_t   llc::d3dCreateBuffersFromEngineMeshes		(ID3D11Device * pDevice, cns
 }
 
 llc::err_t   llc::d3dCreateTexturesFromEngineSurfaces	(ID3D11Device* pDevice, cnst ::llc::SSurfaceManager & engineSurfaces, ::llc::array_com<ID3D11ShaderResourceView> & shaderResourceViews) {
-	for(uint32_t iSurface = 0; iSurface < engineSurfaces.size(); ++iSurface) {
+	for(::llc::u2_t iSurface = 0; iSurface < engineSurfaces.size(); ++iSurface) {
 		cnst ::llc::SSurface						& surface			= *engineSurfaces[iSurface];
 		D3D11_TEXTURE2D_DESC						desc				= {surface.Desc.Dimensions.x, surface.Desc.Dimensions.y, 1, 1, DXGI_FORMAT_B8G8R8A8_UNORM, {1, 0}, D3D11_USAGE_DEFAULT, D3D11_BIND_SHADER_RESOURCE};
 		D3D11_SUBRESOURCE_DATA						initData			= {};
@@ -94,7 +94,7 @@ llc::err_t   llc::d3dCreateTexturesFromEngineSurfaces	(ID3D11Device* pDevice, cn
 
 //
 llc::err_t   llc::d3dCreatePixelShadersFromEngineShaders	(ID3D11Device* pDevice, cnst ::llc::SShaderManager & engineShaders, ::llc::array_com<ID3D11PixelShader> & pixelShaders) {
-	for(uint32_t iShader = 0; iShader < engineShaders.size(); ++iShader) {
+	for(::llc::u2_t iShader = 0; iShader < engineShaders.size(); ++iShader) {
 		cnst ::llc::vcst_t								shaderName				= engineShaders.Names[iShader];
 
 		// After the pixel shader file is loaded, create the shader.

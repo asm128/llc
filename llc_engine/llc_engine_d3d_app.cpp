@@ -8,11 +8,11 @@ llc::err_t   llc::d3dGUIDraw		(::DX::D3DDeviceResources & d3dResources, ::llc::S
 	D3D11_MAPPED_SUBRESOURCE	mappedTexture				= {};
 	llc_hrcall(d3dResources.GetD3DDeviceContext()->Map(guiStuff.Texture2D.get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mappedTexture));
 	if(mappedTexture.pData) {
-		for(uint32_t y = 0; y < guiStuff.RenderTarget.metrics().y; ++y) {
+		for(::llc::u2_t y = 0; y < guiStuff.RenderTarget.metrics().y; ++y) {
 			::llc::vcbgra			scanLineSrc					= guiStuff.RenderTarget[y];
 			::llc::vbgra			scanLineDst					= {(::llc::bgra*)(&((sc_t*)mappedTexture.pData)[y * mappedTexture.RowPitch]), scanLineSrc.size()};
 			memcpy(scanLineDst.begin(), scanLineSrc.begin(), scanLineSrc.byte_count());
-			//for(uint32_t x = 0; x < scanLineDst.size(); ++x)
+			//for(::llc::u2_t x = 0; x < scanLineDst.size(); ++x)
 			//	 scanLineDst.begin()[x].a	= scanLineDst.begin()[x].a;
 		}
 	}
@@ -41,7 +41,7 @@ llc::err_t   llc::d3dGUIDraw		(::DX::D3DDeviceResources & d3dResources, ::llc::S
 	return 0;
 }
 
-sttc	::llc::err_t	getNodeTransform		(cnst ::llc::SRenderNodeManager & nodeManager, uint32_t iNode, cnst ::llc::SEngineSceneConstants & constants, ::llc::SRenderNodeConstants	& nodeConstants) {
+sttc	::llc::err_t	getNodeTransform		(cnst ::llc::SRenderNodeManager & nodeManager, ::llc::u2_t iNode, cnst ::llc::SEngineSceneConstants & constants, ::llc::SRenderNodeConstants	& nodeConstants) {
 	nodeConstants			= nodeManager.Transforms[iNode];
 
 	nodeConstants.Model					= nodeManager.BaseTransforms[iNode].Model * nodeConstants.Model;
@@ -77,15 +77,15 @@ llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, c
 	if_fail_fe(engineScene.BuildRenderList(cameraPosition, cameraFront, renderList));
 	cnst ::llc::au2_t						& solid							= renderList.Solid;
 	cnst ::llc::au2_t						& alpha							= renderList.Alpha;
-	for(uint32_t iSolid = 0; iSolid < solid.size(); ++iSolid) {
-		uint32_t								iNode							= solid[iSolid];
+	for(::llc::u2_t iSolid = 0; iSolid < solid.size(); ++iSolid) {
+		::llc::u2_t								iNode							= solid[iSolid];
 		::llc::SRenderNodeConstants				nodeConstants;
 		getNodeTransform(engineScene.RenderNodes, iNode, constants, nodeConstants);
 		
 		cnst ::llc::SRenderNode				& node							= engineScene.RenderNodes.RenderNodes[iNode];
 		cnst ::llc::SGeometryMesh				& mesh							= *engineScene.Graphics->Meshes[node.Mesh];
 
-		uint32_t				indexCount			= 0;
+		::llc::u2_t				indexCount			= 0;
 		if(mesh.GeometryBuffers.size() > 0) {
 			auto					pindices			= engineScene.Graphics->Buffers[mesh.GeometryBuffers[0]];
 			indexCount			= pindices->Data.size() / pindices->Desc.Format.TotalBytes();
@@ -98,14 +98,14 @@ llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, c
 		verbose_printf("Drawing node %i, mesh %i, slice %i, mesh name: %s", iNode, node.Mesh, node.Slice, engineScene.Graphics->Meshes.Names[node.Mesh].begin());
 		if_fail_fe(d3dScene.Render(node.Mesh, slice.Slice, skin.Textures, node.Shader, skin.Material.Color.Diffuse.a != 1.0f, nodeConstants));
 	}
-	for(uint32_t iAlpha  = 0; iAlpha < alpha.size(); ++iAlpha) {
-		uint32_t								iNode							= alpha[iAlpha];
+	for(::llc::u2_t iAlpha  = 0; iAlpha < alpha.size(); ++iAlpha) {
+		::llc::u2_t								iNode							= alpha[iAlpha];
 		::llc::SRenderNodeConstants				nodeConstants;
 		getNodeTransform(engineScene.RenderNodes, iNode, constants, nodeConstants);
 		
 		cnst ::llc::SRenderNode				& node							= engineScene.RenderNodes.RenderNodes[iNode];
 		cnst ::llc::SGeometryMesh				& mesh							= *engineScene.Graphics->Meshes[node.Mesh];
-		uint32_t				indexCount			= 0;
+		::llc::u2_t				indexCount			= 0;
 		if(mesh.GeometryBuffers.size() > 0) {
 			auto					pindices			= engineScene.Graphics->Buffers[mesh.GeometryBuffers[0]];
 			indexCount			= pindices->Data.size() / pindices->Desc.Format.TotalBytes();
