@@ -55,31 +55,31 @@ nmsp  llc
     GDEFINE_ENUM_VALUE(COMMAND, Write             , RESULT_Write             * -1);
 	tplt<tpnm _t>
 	stin	err_t eventEnqueueChild	(apobj<SEventSystem> & queue, RESULT eventType, _t & eventData)	{ 
-		return eventEnqueueChild(queue, SYSTEM_EVENT_Device, eventType, eventData); 
+		return eventEnqueueChild(queue, EVENT_SYSTEM_Device, eventType, eventData); 
 	}
 
 #pragma pack(push, 1)
 	stct SDeviceResult {
-		cnst SYSTEM_EVENT	SystemEvent 	= {};
+		cnst EVENT_SYSTEM	SystemEvent 	= {};
 		cnst u0_t			TailWidth		: 2;
 		cnst u0_t			Multiplier		: 6;
 		RESULT				DeviceEvent		= {};
 
 		cxpr						SDeviceResult	(RESULT deviceEvent = RESULT_Error)
-			: SystemEvent {SYSTEM_EVENT_Device}
+			: SystemEvent {EVENT_SYSTEM_Device}
 			, TailWidth   {uint_tail_width<u2_t>((u2_t)szof(RESULT))}
 			, Multiplier  {uint_tail_multiplier<u2_t>((u2_t)szof(RESULT))}
 			, DeviceEvent {deviceEvent}
 			{}
 	};
 	stct SDeviceCommand {
-		cnst SYSTEM_EVENT	SystemEvent 	= {};
+		cnst EVENT_SYSTEM	SystemEvent 	= {};
 		u0_c				TailWidth		: 2;
 		u0_c				Multiplier		: 6;
 		COMMAND				DeviceEvent		= {};
 
 		cxpr						SDeviceCommand	(COMMAND deviceEvent = COMMAND_Ok)
-			: SystemEvent {SYSTEM_EVENT_Device}
+			: SystemEvent {EVENT_SYSTEM_Device}
 			, TailWidth   {uint_tail_width<u2_t>((u2_t)szof(COMMAND))}
 			, Multiplier  {uint_tail_multiplier<u2_t>((u2_t)szof(COMMAND))}
 			, DeviceEvent {deviceEvent}
@@ -95,10 +95,10 @@ nmsp  llc
 	tydf FEventHandler     <COMMAND>	FEventCommand;
 	tydf FEventHandlerConst<COMMAND>	FEventCommandConst;
 
-	//stin	llc::err_t eventEnqueueRuntimeInit			(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, SYSTEM_EVENT_Runtime, EVENT_RUNTIME_Init			, EVENT_RUNTIME_Init			); }
-	//stin	llc::err_t eventEnqueueRuntimeExit			(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, SYSTEM_EVENT_Runtime, EVENT_RUNTIME_Exit			, EVENT_RUNTIME_Exit			); }
-	//stin	llc::err_t eventEnqueueRuntimeProcessQueue	(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, SYSTEM_EVENT_Runtime, EVENT_RUNTIME_Process_queue, EVENT_RUNTIME_Process_queue); }
-	//stin	llc::err_t eventEnqueueRuntimeProcessEvent	(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, SYSTEM_EVENT_Runtime, EVENT_RUNTIME_Process_event, EVENT_RUNTIME_Process_event); }
+	//stin	llc::err_t eventEnqueueRuntimeInit			(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, EVENT_SYSTEM_Runtime, EVENT_RUNTIME_Init			, EVENT_RUNTIME_Init			); }
+	//stin	llc::err_t eventEnqueueRuntimeExit			(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, EVENT_SYSTEM_Runtime, EVENT_RUNTIME_Exit			, EVENT_RUNTIME_Exit			); }
+	//stin	llc::err_t eventEnqueueRuntimeProcessQueue	(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, EVENT_SYSTEM_Runtime, EVENT_RUNTIME_Process_queue, EVENT_RUNTIME_Process_queue); }
+	//stin	llc::err_t eventEnqueueRuntimeProcessEvent	(TQueueSystemEvent & queue)	{ return eventEnqueueChild(queue, EVENT_SYSTEM_Runtime, EVENT_RUNTIME_Process_event, EVENT_RUNTIME_Process_event); }
 
 	enum OPCODE_SET : u0_t
 		{ OPCODE_SET_UNKNOWN

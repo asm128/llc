@@ -551,7 +551,7 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 	::llc::view<::llc::pobj<::llc::SEventSystem>> events = displayInstance.EventQueue;
 	if_fail_fe(events.for_each([&displayInstance](cnst ::llc::pobj<::llc::SEventSystem> & event) -> llc::err_t {
 		if_null_fe(event.get_ref());
-		if(event->Type != ::llc::SYSTEM_EVENT_Screen)
+		if(event->Type != ::llc::EVENT_SYSTEM_Screen)
 			rtrn 0;
 		rtrn ::llc::eventExtractAndHandle<::llc::EVENT_SCREEN>(*event, [&displayInstance](cnst ::llc::SScreenEventView & eventScreen) -> llc::err_t {
 			if(eventScreen.Type == ::llc::EVENT_SCREEN_SaveFramebuffer) {

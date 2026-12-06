@@ -59,7 +59,7 @@ namespace llc {
 		err_t Update(SGUI & gui, view<cnst pobj<SEventSystem>> eventsIn) {
 			SControlTable & controlTable = gui.Controls;
 			for(::llc::u2_t iEvent = 0; iEvent < eventsIn.size(); ++iEvent) {
-				if(eventsIn[iEvent]->Type == SYSTEM_EVENT_GUI) {
+				if(eventsIn[iEvent]->Type == EVENT_SYSTEM_GUI) {
 					eventExtractAndHandle<EVENT_GUI_CONTROL>(*eventsIn[iEvent], [this, &gui, &controlTable](cnst SEventView<EVENT_GUI_CONTROL> & eventGui) {
 						switch(eventGui.Type) {
 						default: break;

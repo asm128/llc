@@ -104,7 +104,7 @@ llc::err_t 		llc::updateFramework						(SFramework& framework)													{
 	}
 	for(u2_t iEvent = 0; iEvent < gui.Controls.EventQueue.size(); ++iEvent) {
 		cnst pobj<SEventSystem> & event = gui.Controls.EventQueue[iEvent];
-		if(0 == event.get_ref() || SYSTEM_EVENT_Framework != event->Type)
+		if(0 == event.get_ref() || EVENT_SYSTEM_Framework != event->Type)
 			continue;
 		SEView<APPLICATION_STATE> state = {};
 		if_fail_fe(event->ExtractChild(state));

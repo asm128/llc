@@ -45,7 +45,7 @@ nmsp llc
 		SChangeTextState stateChange = {iControl, iCharacter};
 		stateChange.Clear = bit_clear(oldState, newState);
 		stateChange.Set = bit_clear(newState, oldState);
-		return eventEnqueueChild(queue, SYSTEM_EVENT_GUI, EVENT_GUI_TEXT_StateChange, stateChange);
+		return eventEnqueueChild(queue, EVENT_SYSTEM_GUI, EVENT_GUI_TEXT_StateChange, stateChange);
 	}
 
 	stct STextState {

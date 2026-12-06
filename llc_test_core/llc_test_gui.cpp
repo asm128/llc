@@ -205,7 +205,7 @@ sttc llc::err_t testGUITextCore(::llc::ATestError & errors) {
 
 sttc llc::err_t testGUIStateEvent(::llc::ATestError & errors, cnst ::llc::TQueueSystemEvent & queue, ::llc::u2_c iEvent, ::llc::cid_t expectedId, ::llc::GUI_CONTROL_FLAG expectedClear, ::llc::GUI_CONTROL_FLAG expectedSet) {
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue.size() <= iEvent || 0 == queue[iEvent].get_ref(), "Event:%u queue size:%u.", iEvent, queue.size());
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue[iEvent]->Type != ::llc::SYSTEM_EVENT_GUI, "Event:%u parent type:%u.", iEvent, (::llc::u2_t)queue[iEvent]->Type);
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue[iEvent]->Type != ::llc::EVENT_SYSTEM_GUI, "Event:%u parent type:%u.", iEvent, (::llc::u2_t)queue[iEvent]->Type);
 	::llc::SEView<::llc::EVENT_GUI_CONTROL> childEvent = {};
 	llc::err_t dispatchResult;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, ::llc::failed((dispatchResult = ::llc::eventExtractAndHandle<::llc::EVENT_GUI_CONTROL>(*queue[iEvent], [&childEvent](cnst ::llc::SEView<::llc::EVENT_GUI_CONTROL> & eventView) { childEvent = eventView; rtrn 0; }))) || childEvent.Type != ::llc::EVENT_GUI_CONTROL_StateChange, "Event:%u dispatch:%i child:%u.", iEvent, dispatchResult, (::llc::u2_t)childEvent.Type);

@@ -42,7 +42,7 @@ llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc
 	::llc::TQueueSystemEvent	reconnectEvents = {};
 	::llc::pobj<::llc::au0_t>	truncatedPayload;
 	::llc::pobj<::llc::au0_t>	malformedPayload;
-	::llc::SEventSystem		malformedEvent = {::llc::SYSTEM_EVENT_Command};
+	::llc::SEventSystem		malformedEvent = {::llc::EVENT_SYSTEM_Command};
 	::SClientServerDispatchState	dispatch = {};
 	llc::err_t			result = 0;
 	llc::err_t			waitResult = -1;
@@ -117,11 +117,11 @@ llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc
 	if(::llc::failed(waitResult))
 		goto cleanup;
 
-	result = ::llc::eventEnqueueChild(clientEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Write, "client-0-a");
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Read, "client-0-b"));
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Ok, "client-0-c"));
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Connected, "client-1-a"));
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Disconnected, "client-1-b"));
+	result = ::llc::eventEnqueueChild(clientEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Write, "client-0-a");
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Read, "client-0-b"));
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Ok, "client-0-c"));
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Connected, "client-1-a"));
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Disconnected, "client-1-b"));
 	result = ::llc::min(result, clientEvents[0].for_each([&clients](cnst ::llc::pobj<::llc::SEventSystem> & event) {
 		::llc::pobj<::llc::au0_t> payload;
 		if_null_fe(payload.create());
@@ -217,8 +217,8 @@ llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc
 	if(::llc::failed(waitResult))
 		goto cleanup;
 
-	result = ::llc::eventEnqueueChild(serverEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Write, "server-0");
-	result = ::llc::min(result, ::llc::eventEnqueueChild(serverEvents[1], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Read, "server-1"));
+	result = ::llc::eventEnqueueChild(serverEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Write, "server-0");
+	result = ::llc::min(result, ::llc::eventEnqueueChild(serverEvents[1], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Read, "server-1"));
 	result = ::llc::min(result, server->QueueToSend.resize(2));
 	result = ::llc::min(result, serverEvents[0].for_each([&server](cnst ::llc::pobj<::llc::SEventSystem> & event) {
 		::llc::pobj<::llc::au0_t> payload;
@@ -308,7 +308,7 @@ llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc
 	if(::llc::failed(waitResult))
 		goto cleanup;
 
-	result = ::llc::eventEnqueueChild(truncatedEvents, ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Write, "truncated");
+	result = ::llc::eventEnqueueChild(truncatedEvents, ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Write, "truncated");
 	if(0 == truncatedPayload.create()) {
 		result = -1;
 		goto cleanup;
@@ -424,7 +424,7 @@ llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc
 	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_RECONNECT, ::llc::failed(waitResult), "Connect result:%i, wait:%i, server clients:%u.", result, waitResult, server->SocketServer.Clients.size());
 	if(::llc::failed(waitResult))
 		goto cleanup;
-	result = ::llc::eventEnqueueChild(reconnectEvents, ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Ok, "reconnected");
+	result = ::llc::eventEnqueueChild(reconnectEvents, ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Ok, "reconnected");
 	result = ::llc::min(result, reconnectEvents.for_each([&clients](cnst ::llc::pobj<::llc::SEventSystem> & event) {
 		::llc::pobj<::llc::au0_t> payload;
 		if_null_fe(payload.create());

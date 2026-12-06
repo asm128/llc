@@ -100,7 +100,7 @@ llc::err_t		llc::SInputBox::Update	(SGUI & gui, cnst SVirtualKeyboard & virtualK
 		cnst pobj<SEventSystem> & systemEvent = frameEvents[iEvent];
 		if(0 == systemEvent.get_ref())
 			continue;
-		if(SYSTEM_EVENT_Text == systemEvent->Type) {
+		if(EVENT_SYSTEM_Text == systemEvent->Type) {
 			if_fail_fe(eventExtractAndHandle<EVENT_TEXT>(*systemEvent, [this, &gui](cnst SEventView<EVENT_TEXT> & eventText) {
 				if(EVENT_TEXT_Char != eventText.Type || eventText.Data.size() < sizeof(u2_t) || Text.size() >= MaxLength)
 					return 0;
@@ -115,7 +115,7 @@ llc::err_t		llc::SInputBox::Update	(SGUI & gui, cnst SVirtualKeyboard & virtualK
 				return 0;
 			}));
 		}
-		else if(SYSTEM_EVENT_Keyboard == systemEvent->Type) {
+		else if(EVENT_SYSTEM_Keyboard == systemEvent->Type) {
 			if_fail_fe(eventExtractAndHandle<EVENT_KEYBOARD>(*systemEvent, [&handleEdit](cnst SEventView<EVENT_KEYBOARD> & eventKeyboard) {
 				if(EVENT_KEYBOARD_Down != eventKeyboard.Type || 0 == eventKeyboard.Data.size())
 	return 0;
