@@ -133,7 +133,7 @@ namespace llc
             enum_printf("Enumeration value not found! Value: %llX.", (u3_t)value);
             return -1;
         }
-        err_t				get_value_label			(const T & value, vcst_t & name)	const			{
+        err_t				get_value_name			(const T & value, vcst_t & name)	const			{
             for(::llc::u2_t i=0, count = Values.size(); i < count; ++i)
                 if(value == Values[i]) {
                     name				= Names[i];
@@ -153,7 +153,7 @@ namespace llc
             name				= UNRESOLVED_ENUM_LABEL_STR;
             return -1;
         }
-        vcst_t	get_value_label			(const T & value)				const			{
+        vcst_t	get_value_name			(const T & value)				const			{
             for(::llc::u2_t i=0, count = Values.size(); i < count; ++i) {
                 if(value == Values[i])
                     return Names[i];
@@ -250,10 +250,10 @@ namespace llc
         return get_enum<TEnum>().get_value(camelCased);
     }
     tplTndsi	u2_t		    get_value_count	    ()						nxpt	{ return get_enum<T>().Values.size(); }
-    tplTndsi	vcst_t		    get_value_name	    (cnst T & statusBit)			{ return get_enum<T>().get_value_label(statusBit); }
+    tplTndsi	vcst_t		    get_value_name	    (cnst T & statusBit)			{ return get_enum<T>().get_value_name(statusBit); }
     tplTndsi	vcst_t		    get_value_desc	    (cnst T & statusBit)			{ return get_enum<T>().get_value_desc (statusBit); }
     tplTndsi	vcst_t		    get_enum_name	    (cnst T & )			    nxpt	{ return get_enum<T>().Name;			}
-    tplTndsi	sc_c*		    get_value_namep	    (cnst T & statusBit)			{ return get_enum<T>().get_value_label(statusBit).begin(); }
+    tplTndsi	sc_c*		    get_value_namep	    (cnst T & statusBit)			{ return get_enum<T>().get_value_name(statusBit).begin(); }
     tplTndsi	sc_c*		    get_value_descp	    (cnst T & statusBit)			{ return get_enum<T>().get_value_desc (statusBit).begin(); }
     tplTndsi	view<vcst_c>    get_value_labels    ()						nxpt	{ return get_enum<T>().Names; }
     tplTndsi	view<vcst_c>    get_value_names	    ()						nxpt	{ return get_enum<T>().Names; }

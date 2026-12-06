@@ -84,15 +84,6 @@ nmsp llc
         if_fail_fe(controlSetParent(controls, iControl, iParent));
         return 0;
     }
-    stct SControlColors {
-        papod<bgra>				Palette					= {};
-        papod<SControlTheme>	ControlThemes			= {};
-
-        asts1_t<GUI_CONTROL_PALETTE_COUNT>	DefaultColors			= {};
-
-        apod<asttc<bgra, UI_CONTROL_AREA_COUNT>>
-                                Palettes;
-    };
 
 
 	tydf	FError

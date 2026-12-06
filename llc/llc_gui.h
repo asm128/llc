@@ -1,8 +1,7 @@
 #include "llc_gui_control_table.h"
-#include "llc_input.h"
-#include "llc_font.h"
+#include "llc_gui_control_theme.h"
 
-#include "llc_ascii_color.h"
+#include "llc_input.h"
 
 #ifndef LLC_GUI_H_23627
 #define LLC_GUI_H_23627

@@ -161,12 +161,12 @@ nmsp llc
     sttc	err_t	readerCloseType				(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, TToken type, s2_t indexCurrentChar) {
         if_null_fef(stateReader.CurrentElement, "%s", "No reader element is open.");
         if_true_fef((u2_t)stateReader.IndexCurrentElement >= tokens.size(), "Invalid reader element index: %i. Token count: %u.", stateReader.IndexCurrentElement, tokens.size());
-        if_true_fef(type != stateReader.CurrentElement->Type, "Invalid type to close: %s. Current type: %s.", get_value_label(type).begin(), get_value_label(stateReader.CurrentElement->Type).begin());
+        if_true_fef(type != stateReader.CurrentElement->Type, "Invalid type to close: %s. Current type: %s.", get_value_name(type).begin(), get_value_name(stateReader.CurrentElement->Type).begin());
         if_true_fef(indexCurrentChar < (s2_t)stateReader.CurrentElement->Span.Begin, "Invalid reader span: %u..%i.", stateReader.CurrentElement->Span.Begin, indexCurrentChar);
         stateReader.CurrentElement->Span.End						= indexCurrentChar;
         stateReader.IndexCurrentElement								= stateReader.CurrentElement->ParentIndex;
         stateReader.CurrentElement									= (-1 != stateReader.IndexCurrentElement) ? &tokens[stateReader.IndexCurrentElement] : nullptr;
-        llc_reader_info_printf("Closing reader type: %s. Parent type: %s. Nest level: %i.", get_value_label(type).begin(), stateReader.CurrentElement ? get_value_label(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
+        llc_reader_info_printf("Closing reader type: %s. Parent type: %s. Nest level: %i.", get_value_name(type).begin(), stateReader.CurrentElement ? get_value_name(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
         --stateReader.NestLevel;
         stateReader.Flags.DoneReading = 0 == stateReader.NestLevel;
         if(stateReader.Flags.DoneReading)
@@ -192,7 +192,7 @@ nmsp llc
         stateReader.CurrentElement		        = &tokens[stateReader.IndexCurrentElement];
         ++stateReader.NestLevel;
         stateReader.Flags.DoneReading = false;
-        llc_reader_info_printf("Entering reader type: %s. Parent type: %s. Nest level: %u.", get_value_label(stateReader.CurrentElement->Type).begin(), stateReader.CurrentElement ? get_value_label(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
+        llc_reader_info_printf("Entering reader type: %s. Parent type: %s. Nest level: %u.", get_value_name(stateReader.CurrentElement->Type).begin(), stateReader.CurrentElement ? get_value_name(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
         return 0;
     }
 
