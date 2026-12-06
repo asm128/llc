@@ -441,9 +441,9 @@ sttc ::llc::err_t	initHandles						(::brt::SProcessHandles & handles) {
 				(*clientResponses)[iMessage]->clear();
 				if_fail_fef(::readFromPipe(process, iohandles, *(*clientResponses)[iMessage]), "iClient: %u, iMessage: %u.", iClient, iMessage);
 #if defined(LLC_WINDOWS)
-				safe_closehandle(process.StartInfo.hStdError	);
-				safe_closehandle(process.StartInfo.hStdInput	);
-				safe_closehandle(process.StartInfo.hStdOutput	);
+				::llc::safe_closehandle(process.StartInfo.hStdError	);
+				::llc::safe_closehandle(process.StartInfo.hStdInput	);
+				::llc::safe_closehandle(process.StartInfo.hStdOutput	);
 #elif defined(LLC_LINUX)
 				::closeDescriptor(process.StartInfo.hStdError	);
 				::closeDescriptor(process.StartInfo.hStdInput	);
@@ -462,8 +462,8 @@ sttc ::llc::err_t	initHandles						(::brt::SProcessHandles & handles) {
 				receivedPerClient[iClient][iMessage]	= {};
 #if defined(LLC_WINDOWS)
 				::brt::SProcess						& process				= app.ClientProcesses[iClient];
-				safe_closehandle(process.ProcessInfo.hProcess	);
-				safe_closehandle(process.ProcessInfo.hThread	);
+				::llc::safe_closehandle(process.ProcessInfo.hProcess	);
+				::llc::safe_closehandle(process.ProcessInfo.hThread	);
 #endif
 
 			}
