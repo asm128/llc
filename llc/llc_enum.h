@@ -44,7 +44,7 @@ namespace llc
             return INVALID_VALUE;
         }
         err_t				get_value				(vcst_t name, T & value)		cnst	{
-            for(::llc::u2_t i=0, count = Names.size(); i<count; ++i)
+            for(u2_t i=0, count = Names.size(); i<count; ++i)
                 if(name == Names[i]) {
                     value				= Values[i];
                     return 0;
@@ -54,7 +54,7 @@ namespace llc
             return -1;
         }
         //err_t				get_value				(cnst char* name, T & value)				cnst			{
-        //	for(::llc::u2_t i=0, count = Names.size(); i<count; ++i)
+        //	for(u2_t i=0, count = Names.size(); i<count; ++i)
         //		if(0 == ::strcmp(name, Names[i].begin())) {
         //			value				= Values[i];
         //			return 0;
@@ -64,14 +64,14 @@ namespace llc
         //	return -1;
         //}
         T					get_value				(vcst_t name)					cnst			{
-            for(::llc::u2_t i=0, count = Names.size(); i<count; ++i) {
+            for(u2_t i=0, count = Names.size(); i<count; ++i) {
                 if(name == Names[i])
                     return Values[i];
             }
             enum_printf("Enumeration value not found! Name: %.*s.", (int)name.size(), name.begin());
             return INVALID_VALUE;
         }
-        err_t				get_value_by_index		(::llc::u2_t index, T & value)					cnst			{
+        err_t				get_value_by_index		(u2_t index, T & value)					cnst			{
             if(index < Values.size()) {
                 value				= Values[index];
                 return 0;
@@ -80,11 +80,11 @@ namespace llc
             value				= INVALID_VALUE;
             return -1;
         }
-        T					get_value_by_index		(::llc::u2_t index)					cnst			{
+        T					get_value_by_index		(u2_t index)					cnst			{
             if_true_vwf(INVALID_VALUE, index >= Values.size(), "Enumeration index out of range! Index: 0x%" LLC_FMT_U2 ".", index);
             return Values[index];
         }
-        err_t				get_label_by_index		(::llc::u2_t index, vcst_t & value)		cnst			{
+        err_t				get_label_by_index		(u2_t index, vcst_t & value)		cnst			{
             if(index < Names.size()) {
                 value				= Names[index];
                 return 0;
@@ -93,48 +93,48 @@ namespace llc
             enum_printf("Enumeration index out of range! Index: 0x%" LLC_FMT_U2 ".", index);
             return -1;
         }
-        vcst_t			get_label_by_index		(::llc::u2_t index)					cnst			{
+        vcst_t			get_label_by_index		(u2_t index)					cnst			{
             if(index < Names.size())
                 return Names[index];
             enum_printf("Enumeration index out of range! Index: 0x%" LLC_FMT_U2 ".", index);
             return UNDEFINED_ENUM_VALUE_STR;
         }
-        err_t				get_value_index			(vcst_t name, ::llc::s2_t & index)	cnst			{
-            for(::llc::u2_t i=0, count = Names.size(); i < count; ++i)
+        err_t				get_value_index			(vcst_t name, s2_t & index)	cnst			{
+            for(u2_t i=0, count = Names.size(); i < count; ++i)
                 if(name == Names[i]) {
-                    index				= (::llc::s2_t)i;
+                    index				= (s2_t)i;
                     return index;
                 }
             enum_printf("Enumeration value not found! Name: %.*s.", (int)name.size(), name.begin());
             return index				= -1;
         }
-        ::llc::s2_t				get_value_index			(vcst_t name)					cnst			{
-            for(::llc::u2_t i=0, count = Names.size(); i < count; ++i) {
+        s2_t				get_value_index			(vcst_t name)					cnst			{
+            for(u2_t i=0, count = Names.size(); i < count; ++i) {
                 if(name == Names[i])
-                    return (::llc::s2_t)i;
+                    return (s2_t)i;
             }
             enum_printf("Enumeration value not found! Name: %.*s.", (int)name.size(), name.begin());
             return -1;
         }
-        err_t				get_value_index			(cnst T & value, ::llc::s2_t & index)		cnst			{
-            for(::llc::u2_t i=0, count = Names.size(); i < count; ++i)
+        err_t				get_value_index			(cnst T & value, s2_t & index)		cnst			{
+            for(u2_t i=0, count = Names.size(); i < count; ++i)
                 if(value == Values[i]) {
-                    index					= (::llc::s2_t)i;
+                    index					= (s2_t)i;
                     return 0;
                 }
             enum_printf("Enumeration value not found! Value: 0x%llX.", (u3_t)value);
             return index					= -1;
         }
-        ::llc::s2_t				get_value_index			(cnst T & value)				cnst			{
-            for(::llc::u2_t i=0, count = Names.size(); i < count; ++i) {
+        s2_t				get_value_index			(cnst T & value)				cnst			{
+            for(u2_t i=0, count = Names.size(); i < count; ++i) {
                 if(value == Values[i])
-                    return (::llc::s2_t)i;
+                    return (s2_t)i;
             }
             enum_printf("Enumeration value not found! Value: %llX.", (u3_t)value);
             return -1;
         }
         err_t				get_value_name			(cnst T & value, vcst_t & name)	cnst			{
-            for(::llc::u2_t i=0, count = Values.size(); i < count; ++i)
+            for(u2_t i=0, count = Values.size(); i < count; ++i)
                 if(value == Values[i]) {
                     name				= Names[i];
                     return 0;
@@ -144,7 +144,7 @@ namespace llc
             return -1;
         }
         err_t				get_value_desc			(cnst T & value, vcst_t & name)	cnst			{
-            for(::llc::u2_t i=0, count = Values.size(); i < count; ++i)
+            for(u2_t i=0, count = Values.size(); i < count; ++i)
                 if(value == Values[i]) {
                     name				= Descriptions[i];
                     return 0;
@@ -154,7 +154,7 @@ namespace llc
             return -1;
         }
         vcst_t	get_value_name			(cnst T & value)				cnst			{
-            for(::llc::u2_t i=0, count = Values.size(); i < count; ++i) {
+            for(u2_t i=0, count = Values.size(); i < count; ++i) {
                 if(value == Values[i])
                     return Names[i];
             }
@@ -162,7 +162,7 @@ namespace llc
             return UNRESOLVED_ENUM_LABEL_STR;
         }
         vcst_t	get_value_desc			(cnst T & value)				cnst			{
-            for(::llc::u2_t i=0, count = Values.size(); i < count; ++i) {
+            for(u2_t i=0, count = Values.size(); i < count; ++i) {
                 if(value == Values[i])
                     return Descriptions[i];
             }
@@ -170,28 +170,28 @@ namespace llc
             return UNRESOLVED_ENUM_LABEL_STR;
         }
         err_t				add_value				(cnst T & value, vcst_t name, vcst_t title, vcst_t description)	{
-            for(::llc::u2_t i=0, count = Names.size(); i < count; ++i)
+            for(u2_t i=0, count = Names.size(); i < count; ++i)
                 if(Names[i] == name) {
                     if_true_fef(Values[i] != value, "Enumeration name already has another value! Type:'%.*s'. Name:'%.*s'. Previous:0x%llX. New:0x%llX."
                         , (int)Name.size(), Name.begin(), (int)name.size(), name.begin(), (u3_t)Values[i], (u3_t)value
                         );
                     return -1;
                 }
-            ::llc::u2_t				newIndex				= Values.push_back(value);
+            u2_t				newIndex				= Values.push_back(value);
             if_fail_fe(newIndex);
             if_fail_fe(Names.push_back(name));
             if_fail_fe(Titles.push_back(title));
             if_fail_fe(Descriptions.push_back(description));
             verbose_printf("Added new value to enumeration definition. Enum name: %.*s. Index: %.02u, Value: 0x%llX. Value name: %.*s."
                 , (int)Name.size(), Name.begin()
-                , (::llc::u2_t)newIndex
+                , (u2_t)newIndex
                 , (u3_t)value
                 , (int)name.size(), name.begin()
                 );
             return newIndex;
         }
         err_t				add_value_auto			(vcst_t name, vcst_t title, vcst_t description)	{
-            for(::llc::u2_t i=0, count = Names.size(); i < count; ++i) {
+            for(u2_t i=0, count = Names.size(); i < count; ++i) {
                 if_true_fef(name == Names[i], "Enumeration value already defined! Type: '%.*s'. Value: 0x%llX. Previous name: %.*s. New name: %.*s. Second definition ignored..."
                     , (int)Name		.size(), Name		.begin()
                     , (u3_t)Values[i]
@@ -199,16 +199,16 @@ namespace llc
                     , (int)name		.size(), name		.begin()
                     );
             }
-            ::llc::u2_t				valueCount				= {};
-            for(::llc::u2_t i=0; i < Values.size(); ++i)
-                valueCount += get_value_index(Values[i]) == (::llc::s2_t)i;
+            u2_t				valueCount				= {};
+            for(u2_t i=0; i < Values.size(); ++i)
+                valueCount += get_value_index(Values[i]) == (s2_t)i;
             cnst T					value					= (T)valueCount;
-            ::llc::u2_t				newIndex				= Values.push_back(value);
+            u2_t				newIndex				= Values.push_back(value);
             if_fail_fe(newIndex);
             if_fail_fe(Names.push_back(name));
             if_fail_fe(Titles.push_back(title));
             if_fail_fe(Descriptions.push_back(description));
-            verbose_printf("Added new value to enumeration definition. Enum name: %.*s. Index: %.02u, Value: 0x%llX. Value name: %.*s.", (int)Name.size(), Name.begin(), (::llc::u2_t)newIndex, (u3_t)value, (int)name.size(), name.begin());
+            verbose_printf("Added new value to enumeration definition. Enum name: %.*s. Index: %.02u, Value: 0x%llX. Value name: %.*s.", (int)Name.size(), Name.begin(), (u2_t)newIndex, (u3_t)value, (int)name.size(), name.begin());
             return newIndex;
         }
     };
@@ -253,12 +253,13 @@ namespace llc
     tplTndsi	vcst_t		    get_value_name	    (cnst T & statusBit)			{ return get_enum<T>().get_value_name(statusBit); }
     tplTndsi	vcst_t		    get_value_desc	    (cnst T & statusBit)			{ return get_enum<T>().get_value_desc (statusBit); }
     tplTndsi	vcst_t		    get_enum_name	    (cnst T & )			    nxpt	{ return get_enum<T>().Name;			}
+    tplTndsi	vcst_t		    get_enum_name	    ()			            nxpt	{ return get_enum<T>().Name;			}
     tplTndsi	sc_c*		    get_value_namep	    (cnst T & statusBit)			{ return get_enum<T>().get_value_name(statusBit).begin(); }
     tplTndsi	sc_c*		    get_value_descp	    (cnst T & statusBit)			{ return get_enum<T>().get_value_desc (statusBit).begin(); }
     tplTndsi	view<vcst_c>    get_value_labels    ()						nxpt	{ return get_enum<T>().Names; }
     tplTndsi	view<vcst_c>    get_value_names	    ()						nxpt	{ return get_enum<T>().Names; }
     tplTndsi	view<vcst_c>    get_value_descs	    ()						nxpt	{ return get_enum<T>().Names; }
-    tplTndsi	::llc::s2_t		    get_value_index	    (cnst T & statusBit)			{ return get_enum<T>().get_value_index(statusBit); }
+    tplTndsi	s2_t		    get_value_index	    (cnst T & statusBit)			{ return get_enum<T>().get_value_index(statusBit); }
     tplTndsi	sc_c*		    get_enum_namep	    ()						nxpt	{ return get_enum<T>().Name.begin();	}
     tplTndsi	sc_c*		    get_enum_namep	    (cnst T & )			nxpt	{ return get_enum<T>().Name.begin();	}
 
