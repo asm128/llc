@@ -41,23 +41,23 @@ llc::err_t 		llc::debug_print_prefix				(s0_t severity, sc_c * path, ::llc::u2_t
 }
 
 #if defined(LLC_WINDOWS)
-sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen) 	{  u2_t iChar = 0; for(; iChar < textLen; ++iChar) { sc_c buf[2] = {text[iChar], 0}; OutputDebugStringA(buf); } return (::llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
-sttc	llc::err_t default_log_print		(sc_c * text)						{ OutputDebugStringA(text); return (::llc::err_t)fprintf(stderr, "%s", text); }
+sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen) 	{  u2_t iChar = 0; for(; iChar < textLen; ++iChar) { sc_c buf[2] = {text[iChar], 0}; OutputDebugStringA(buf); } return (llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ OutputDebugStringA(text); return (llc::err_t)fprintf(stderr, "%s", text); }
 #elif defined(LLC_ANDROID)
 sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen)	{ LOGI("%.*s", (int)textLen, text); return textLen; }
-sttc	llc::err_t default_log_print		(sc_c * text)						{ LOGI("%s", text); return (::llc::err_t)strlen(text); }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ LOGI("%s", text); return (llc::err_t)strlen(text); }
 #elif defined(LLC_ARDUINO)
 sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen)	{ return Serial ? Serial.write(text, textLen) : textLen; }
-sttc	llc::err_t default_log_print		(sc_c * text)						{ return Serial ? Serial.print(text) : (::llc::err_t)strlen(text); }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ return Serial ? Serial.print(text) : (llc::err_t)strlen(text); }
 #else
-sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen)	{ return (::llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
-sttc	llc::err_t default_log_print		(sc_c * text)						{ return (::llc::err_t)fprintf(stderr, "%s", text); }
+sttc	llc::err_t default_log_write		(sc_c * text, ::llc::u2_t textLen)	{ return (llc::err_t)fprintf(stderr, "%.*s", (int)textLen, text); }
+sttc	llc::err_t default_log_print		(sc_c * text)						{ return (llc::err_t)fprintf(stderr, "%s", text); }
 #endif
 
 ::llc::log_write_t		llc_log_write					= default_log_write;
 ::llc::log_print_t		llc_log_print					= default_log_print;
 
-::llc::err_t llc::getLogCallbacks(log_print_t & funcLogPrint, log_write_t & funcLogWrite) {
+llc::err_t llc::getLogCallbacks(log_print_t & funcLogPrint, log_write_t & funcLogWrite) {
 	funcLogPrint = ::llc_log_print;
 	funcLogWrite = ::llc_log_write;
 	return 0;
@@ -66,7 +66,7 @@ sttc	llc::err_t default_log_print		(sc_c * text)						{ return (::llc::err_t)fpr
 llc::err_t 		llc::log_print					(sc_c * text)						{ return (llc_log_print && text) ? ::llc_log_print(text) : 0; }
 llc::err_t 		llc::log_write					(sc_c * text, ::llc::u2_t textLen)	{ return (llc_log_write && text && textLen) ? ::llc_log_write(text, textLen) : 0; }
 #ifdef LLC_LOG_ARDUINO_FLASHSTRINGHELPER
-llc::err_t 		llc::log_print_P				(cnst __FlashStringHelper * text)		{ return (Serial && text) ? (::llc::err_t)Serial.print(text) : 0; }
+llc::err_t 		llc::log_print_P				(cnst __FlashStringHelper * text)		{ return (Serial && text) ? (llc::err_t)Serial.print(text) : 0; }
 #endif
 
 llc::err_t 		llc::setupDefaultLogCallbacks	()	{ return setupLogCallbacks(default_log_print, default_log_write); }

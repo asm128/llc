@@ -39,7 +39,7 @@ stxp ::llc::u2_t BIT_RANDOM_COUNT	= 128;
 // Pointer arithmetic in this suite verifies the element and one-past storage boundaries exposed by bit_iterator<>.
 
 tplT 
-sttc ::llc::err_t testPartialWidth(::llc::ATestError & errors) {
+sttc llc::err_t testPartialWidth(::llc::ATestError & errors) {
 	T					data[2]		= {};
 	::llc::u2_c			bitCount	= szof(T) * 8 + 3;
 	::llc::view_bit<T>	bits		{data, bitCount};
@@ -63,7 +63,7 @@ sttc ::llc::err_t testPartialWidth(::llc::ATestError & errors) {
 }
 
 tplt<tpnm _dataValues, size_t _dataSize>
-sttc ::llc::err_t testPartial(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
+sttc llc::err_t testPartial(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
 	stxp ::llc::u2_t ELEMENT_BITS			= szof(_dataValues) * 8;
 	stxp ::llc::u2_t BIT_COUNT				= 10;
 	static_assert(_dataSize * ELEMENT_BITS >= BIT_COUNT, "10-bit view exceeds its backing storage.");
@@ -91,7 +91,7 @@ sttc ::llc::err_t testPartial(::llc::ATestError & errors, _dataValues (&data)[_d
 }
 
 tplt<tpnm _dataValues, size_t _dataSize>
-sttc ::llc::err_t testSixBits(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
+sttc llc::err_t testSixBits(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
 	stxp ::llc::u2_t ELEMENT_BITS = szof(_dataValues) * 8;
 	::llc::view_bit<_dataValues> sixBits{data, 6};
 	auto it = sixBits.begin();
@@ -108,7 +108,7 @@ sttc ::llc::err_t testSixBits(::llc::ATestError & errors, _dataValues (&data)[_d
 }
 
 tplt<tpnm _dataValues, size_t _dataSize>
-sttc ::llc::err_t testEmpty(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
+sttc llc::err_t testEmpty(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
 	{
 		::llc::view_bit<_dataValues> empty;
 		cnst auto begin = empty.begin();
@@ -129,7 +129,7 @@ sttc ::llc::err_t testEmpty(::llc::ATestError & errors, _dataValues (&data)[_dat
 }
 
 tplT 
-sttc ::llc::err_t testIteratorPosition(::llc::ATestError & errors) {
+sttc llc::err_t testIteratorPosition(::llc::ATestError & errors) {
 	T equalBits = 0;
 	::llc::view_bit<T> positions{&equalBits, 2};
 	auto first = positions.begin();
@@ -142,7 +142,7 @@ sttc ::llc::err_t testIteratorPosition(::llc::ATestError & errors) {
 }
 
 tplt<tpnm _dataValues, size_t _dataSize>
-sttc ::llc::err_t testConstIteration(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
+sttc llc::err_t testConstIteration(::llc::ATestError & errors, _dataValues (&data)[_dataSize]) {
 	cnst ::llc::view_bit<_dataValues> readOnly{data, 10};
 	auto read = readOnly.begin();
 	::llc::u2_t count = 0;
@@ -153,7 +153,7 @@ sttc ::llc::err_t testConstIteration(::llc::ATestError & errors, _dataValues (&d
 }
 
 tplT 
-sttc ::llc::err_t testRandom(::llc::ATestError & errors) {
+sttc llc::err_t testRandom(::llc::ATestError & errors) {
 	stxp ::llc::u2_t DATA_COUNT	= 8;
 	stxp ::llc::u2_t ELEMENT_BITS	= szof(T) * 8;
 	stxp ::llc::u2_t MAX_BITS		= DATA_COUNT * ELEMENT_BITS;
@@ -197,13 +197,13 @@ sttc ::llc::err_t testRandom(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testReverseBits(::llc::ATestError & errors) {
+sttc llc::err_t testReverseBits(::llc::ATestError & errors) {
 	stxp ::llc::u2_t ELEMENT_BITS	= szof(T) * 8;
 	T data[2]		= {T(0x5AU), T(0xC3U)};
 	T original[2]	= {data[0], data[1]};
 	::llc::u2_c bitCount = ELEMENT_BITS + 3;
 	::llc::view_bit<T> bits{data, bitCount};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_RESULT, (result = ::llc::reverse_bits(bits)) , "%u-bit reverse_bits() returned:%i for %u bits." , ELEMENT_BITS, result, bitCount );
 	for(::llc::u2_t iBit = 0; iBit < bitCount; ++iBit) {
 		::llc::u2_c sourceBit = bitCount - 1 - iBit;
@@ -218,10 +218,10 @@ sttc ::llc::err_t testReverseBits(::llc::ATestError & errors) {
 	T unchanged = T(0xA5U);
 	cnst T expectedUnchanged = unchanged;
 	::llc::view_bit<T> empty{&unchanged, 0};
-	::llc::err_t emptyResult;
+	llc::err_t emptyResult;
 	if_fail_e(emptyResult = ::llc::reverse_bits(empty));
 	::llc::view_bit<T> single{&unchanged, 1};
-	::llc::err_t singleResult;
+	llc::err_t singleResult;
 	if_fail_e(singleResult = ::llc::reverse_bits(single));
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_RESULT, emptyResult , "%u-bit empty reverse result:%i, expected:0.", ELEMENT_BITS, emptyResult);
 	LLC_TEST_CHECKF(errors, BIT_VIEW_TEST_RESULT_REVERSE_RESULT, singleResult , "%u-bit single-bit reverse result:%i, expected:0.", ELEMENT_BITS, singleResult);
@@ -230,7 +230,7 @@ sttc ::llc::err_t testReverseBits(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testInvalid(::llc::ATestError & errors) {
+sttc llc::err_t testInvalid(::llc::ATestError & errors) {
 #ifdef LLC_WINDOWS
 	stxp ::llc::u2_t ELEMENT_BITS = szof(T) * 8;
 	T data[2] = {};
@@ -259,7 +259,7 @@ sttc ::llc::err_t testInvalid(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testType(::llc::ATestError & errors) {
+sttc llc::err_t testType(::llc::ATestError & errors) {
 	T data[2] = {(T)0xA5U, (T)0x02U};
 	if_fail_fe(testPartial			(errors, data));
 	if_fail_fe(testSixBits			(errors, data));
@@ -273,7 +273,7 @@ sttc ::llc::err_t testType(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testTypeLogged(::llc::ATestError & errors) {
+sttc llc::err_t testTypeLogged(::llc::ATestError & errors) {
 	cnst ::llc::u2_t checkCount = testCheckCount(errors);
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testType<T>(errors));
@@ -283,7 +283,7 @@ sttc ::llc::err_t testTypeLogged(::llc::ATestError & errors) {
 	return 0;
 }
 
-::llc::err_t test_view_bit(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_view_bit(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testTypeLogged<::llc::u0_t>(errors));
 	if_fail_fe(testTypeLogged<::llc::u1_t>(errors));

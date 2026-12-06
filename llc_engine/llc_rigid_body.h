@@ -88,10 +88,10 @@ namespace llc
 		stxp	::llc::m4f2_t				MatrixIdentity4					= {1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
 		stxp	::llc::m3a3f2_t				MatrixIdentity3					= {1,0,0,0,1,0,0,0,1};
 
-		::llc::err_t						Load							(::llc::vcu0_t & input);
-		::llc::err_t						Save							(::llc::au0_t & output)	cnst;
-		inline	::llc::err_t				Load							(::llc::vcst_t & input)			{ return Load(*((::llc::vcu0_t*)&input)); }
-		inline	::llc::err_t				Save							(::llc::as0_t & output)	cnst	{ return Save(*((::llc::apod<u0_t>*)&output)); }
+		llc::err_t						Load							(::llc::vcu0_t & input);
+		llc::err_t						Save							(::llc::au0_t & output)	cnst;
+		inline	llc::err_t				Load							(::llc::vcst_t & input)			{ return Load(*((::llc::vcu0_t*)&input)); }
+		inline	llc::err_t				Save							(::llc::as0_t & output)	cnst	{ return Save(*((::llc::apod<u0_t>*)&output)); }
 
 		::llc::s2_t 							ZeroCenters						()	{ return Centers.fill({}); }
 		::llc::s2_t 							ZeroForces						()	{ return Forces.fill({}); }

@@ -18,7 +18,7 @@ GDEFINE_ENUM_VALUED(BLOCK_TEST_RESULT, BLOCK_RANGE			, 11, "blockRecordIndices()
 GDEFINE_ENUM_VALUED(BLOCK_TEST_RESULT, OUTPUT_STABILITY		, 12, "A failed record-address conversion changed its output.");
 GDEFINE_ENUM_VALUED(BLOCK_TEST_RESULT, FULL_WIDTH			, 13, "Record-address conversion discarded high identifier bits.");
 
-sttc ::llc::err_t testBlockRoundTrips(::llc::ATestError & errors) {
+sttc llc::err_t testBlockRoundTrips(::llc::ATestError & errors) {
 	cnst ::llc::u2_t blockSizes[] = {1, 2, 3, 7, 255, 256, 65535, ::llc::u2_t(-1)};
 	cnst ::llc::u2_t blockIds[] = {0, 1, 2, 255, 65535, 0x7FFFFFFF, ::llc::u2_t(-1)};
 	for(::llc::u2_t iSize = 0; iSize < ::llc::size(blockSizes); ++iSize)
@@ -29,18 +29,18 @@ sttc ::llc::err_t testBlockRoundTrips(::llc::ATestError & errors) {
 			cnst ::llc::SRecordMap expected = {blockIds[iBlock], recordIndices[iRecord]};
 			cnst ::llc::u3_t expectedId = ::llc::u3_t(expected.IdBlock) * blockSize + expected.IndexRecord;
 			::llc::u3_t encoded = ::llc::u3_t(-1);
-			::llc::err_t encodeResult;
+			llc::err_t encodeResult;
 			LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_ID_RESULT, ::llc::failed((encodeResult = ::llc::blockRecordId(expected, blockSize, encoded))), "Block:%u, record:%u, size:%u, result:%i.", expected.IdBlock, expected.IndexRecord, blockSize, encodeResult);
 			LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_ID_VALUE, encoded != expectedId, "Block:%u, record:%u, size:%u, id:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", expected.IdBlock, expected.IndexRecord, blockSize, encoded, expectedId);
 
 			::llc::SRecordMap decoded = {17, 19};
-			::llc::err_t decodeResult;
+			llc::err_t decodeResult;
 			LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_INDICES_RESULT, ::llc::failed((decodeResult = ::llc::blockRecordIndices(expectedId, blockSize, decoded))), "Id:%" LLC_FMT_U3 ", size:%u, result:%i.", expectedId, blockSize, decodeResult);
 			LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_BLOCK_INDEX, decoded.IdBlock != expected.IdBlock, "Id:%" LLC_FMT_U3 ", size:%u, block:%u, expected:%u.", expectedId, blockSize, decoded.IdBlock, expected.IdBlock);
 			LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_RECORD_INDEX, decoded.IndexRecord != expected.IndexRecord, "Id:%" LLC_FMT_U3 ", size:%u, record:%u, expected:%u.", expectedId, blockSize, decoded.IndexRecord, expected.IndexRecord);
 
 			::llc::u3_t roundTrip = {};
-			::llc::err_t roundTripResult;
+			llc::err_t roundTripResult;
 			LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_ID_RESULT, ::llc::failed((roundTripResult = ::llc::blockRecordId(decoded, blockSize, roundTrip))), "Decoded block:%u, record:%u, size:%u, result:%i.", decoded.IdBlock, decoded.IndexRecord, blockSize, roundTripResult);
 			LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_ROUND_TRIP, roundTrip != expectedId, "Id:%" LLC_FMT_U3 ", round trip:%" LLC_FMT_U3 ", size:%u.", expectedId, roundTrip, blockSize);
 		}
@@ -48,46 +48,46 @@ sttc ::llc::err_t testBlockRoundTrips(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBlockFailures(::llc::ATestError & errors) {
+sttc llc::err_t testBlockFailures(::llc::ATestError & errors) {
 	cnst ::llc::SRecordMap originalMap = {17, 19};
 	::llc::SRecordMap outputMap = originalMap;
-	::llc::err_t zeroDecodeResult;
+	llc::err_t zeroDecodeResult;
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_ZERO_BLOCK_SIZE, (zeroDecodeResult = ::llc::blockRecordIndices(37, 0, outputMap)) != -1, "Decode result:%i, expected:%i.", zeroDecodeResult, -1);
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_OUTPUT_STABILITY, outputMap.IdBlock != originalMap.IdBlock, "Failed decode block:%u, expected unchanged:%u.", outputMap.IdBlock, originalMap.IdBlock);
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_OUTPUT_STABILITY, outputMap.IndexRecord != originalMap.IndexRecord, "Failed decode record:%u, expected unchanged:%u.", outputMap.IndexRecord, originalMap.IndexRecord);
 
 	::llc::u3_t outputId = 0x123456789ABCDEF0ULL;
 	cnst ::llc::u3_t originalId = outputId;
-	::llc::err_t zeroEncodeResult;
+	llc::err_t zeroEncodeResult;
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_ZERO_BLOCK_SIZE, (zeroEncodeResult = ::llc::blockRecordId({17, 0}, 0, outputId)) != -1, "Encode result:%i, expected:%i.", zeroEncodeResult, -1);
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_OUTPUT_STABILITY, outputId != originalId, "Failed zero-size encode changed id:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", outputId, originalId);
 
-	::llc::err_t recordRangeResult;
+	llc::err_t recordRangeResult;
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_RECORD_RANGE, (recordRangeResult = ::llc::blockRecordId({17, 8}, 8, outputId)) != -1, "Record-range result:%i, expected:%i.", recordRangeResult, -1);
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_OUTPUT_STABILITY, outputId != originalId, "Failed record-range encode changed id:%" LLC_FMT_U3 ", expected:%" LLC_FMT_U3 ".", outputId, originalId);
 
 	outputMap = originalMap;
-	::llc::err_t blockRangeResult;
+	llc::err_t blockRangeResult;
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_BLOCK_RANGE, (blockRangeResult = ::llc::blockRecordIndices(0x100000000ULL, 1, outputMap)) != ::llc::OS_OVERRUN, "Block-range result:%i, expected:%i.", blockRangeResult, ::llc::OS_OVERRUN);
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_OUTPUT_STABILITY, outputMap.IdBlock != originalMap.IdBlock, "Failed block-range decode changed block:%u, expected:%u.", outputMap.IdBlock, originalMap.IdBlock);
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_OUTPUT_STABILITY, outputMap.IndexRecord != originalMap.IndexRecord, "Failed block-range decode changed record:%u, expected:%u.", outputMap.IndexRecord, originalMap.IndexRecord);
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBlockFullWidth(::llc::ATestError & errors) {
+sttc llc::err_t testBlockFullWidth(::llc::ATestError & errors) {
 	cnst ::llc::u3_t expectedId = 0x8000000000001234ULL;
 	cnst ::llc::u2_t blockSize = ::llc::u2_t(-1);
 	::llc::SRecordMap indices = {};
-	::llc::err_t decodeResult;
+	llc::err_t decodeResult;
 	LLC_TEST_REQUIREF(errors, BLOCK_TEST_RESULT_FULL_WIDTH, ::llc::failed((decodeResult = ::llc::blockRecordIndices(expectedId, blockSize, indices))), "High-bit id:%" LLC_FMT_U3 ", size:%u, result:%i.", expectedId, blockSize, decodeResult);
 	::llc::u3_t actualId = {};
-	::llc::err_t encodeResult;
+	llc::err_t encodeResult;
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_FULL_WIDTH, ::llc::failed((encodeResult = ::llc::blockRecordId(indices, blockSize, actualId))), "Decoded block:%u, record:%u, size:%u, result:%i.", indices.IdBlock, indices.IndexRecord, blockSize, encodeResult);
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_FULL_WIDTH, actualId != expectedId, "High-bit id:%" LLC_FMT_U3 ", round trip:%" LLC_FMT_U3 ".", expectedId, actualId);
 	rtrn 0;
 }
 
-::llc::err_t test_block(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_block(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_TYPE_LAYOUT, sizeof(::llc::SRecordMap) != sizeof(::llc::u2_t) * 2, "SRecordMap size:%u, expected:%u.", (::llc::u2_t)sizeof(::llc::SRecordMap), (::llc::u2_t)(sizeof(::llc::u2_t) * 2));
 	cnst ::llc::SRecordMap defaultMap = {};
 	LLC_TEST_CHECKF(errors, BLOCK_TEST_RESULT_DEFAULT_VALUE, defaultMap.IdBlock, "Default block:%u, expected:0.", defaultMap.IdBlock);

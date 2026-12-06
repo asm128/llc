@@ -70,7 +70,7 @@ llc::err_t test_view_serialize	(::llc::ATestError & errors, [[maybe_unused]] vcs
 llc::err_t test_view_stream		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_vox				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_voxel			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
-//::llc::err_t test_app			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
-//::llc::err_t test_runtime_module	(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder);
+//llc::err_t test_app			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+//llc::err_t test_runtime_module	(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder);
 
 #endif // LLC_TEST_CORE_SUITES_H

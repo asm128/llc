@@ -125,9 +125,9 @@ namespace llc
 		SRORSMFile & operator=(cnst SRORSMFile &) = delete;
 	};
 
-	::llc::err_t	roRSMLoad		(::llc::SRORSM & output, ::llc::vcu0_t input);
-	::llc::err_t	roRSMViewLoad	(::llc::vcu0_t input, ::llc::SRORSMView & output);
-	::llc::err_t	roRSMViewLoad	(::llc::vcst_t filename, ::llc::SRORSMFile & file);
+	llc::err_t	roRSMLoad		(::llc::SRORSM & output, ::llc::vcu0_t input);
+	llc::err_t	roRSMViewLoad	(::llc::vcu0_t input, ::llc::SRORSMView & output);
+	llc::err_t	roRSMViewLoad	(::llc::vcst_t filename, ::llc::SRORSMFile & file);
 } // namespace
 
 #endif // LLC_RO_MODEL_H_23627

@@ -12,20 +12,20 @@ GDEFINE_ENUM_VALUED(BLOCK_CONTAINER_TEST_RESULT, INITIALIZATION		, 5, "A block c
 GDEFINE_ENUM_VALUED(BLOCK_CONTAINER_TEST_RESULT, NTS_TERMINATOR		, 6, "block_container_nts<> did not append a terminator outside the returned view.");
 
 tplt<tpnm TCall>
-sttc ::llc::err_t blockContainerExpectedFailure(TCall call) {
+sttc llc::err_t blockContainerExpectedFailure(TCall call) {
 	rtrn call();
 }
 
 tplT 
-sttc ::llc::err_t testBlockContainerType(::llc::ATestError & errors) {
+sttc llc::err_t testBlockContainerType(::llc::ATestError & errors) {
 	::llc::block_container<T, 4> blocks = {};
 	cnst T firstData[]	= {T(1), T(2)};
 	cnst T secondData[]	= {T(3)};
 	cnst T thirdData[]	= {T(4), T(5)};
 	::llc::view<cnst T> first = {}, second = {}, third = {};
-	::llc::err_t firstBlock;
-	::llc::err_t secondBlock;
-	::llc::err_t thirdBlock;
+	llc::err_t firstBlock;
+	llc::err_t secondBlock;
+	llc::err_t thirdBlock;
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, ::llc::failed((firstBlock = blocks.push_sequence(firstData, ::llc::size(firstData), first))) , "First push_sequence() failed:%i." , firstBlock );
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, ::llc::failed((secondBlock = blocks.push_sequence(secondData, ::llc::size(secondData), second))) , "Second push_sequence() failed:%i." , secondBlock );
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, ::llc::failed((thirdBlock = blocks.push_sequence(thirdData, ::llc::size(thirdData), third))) , "Third push_sequence() failed:%i." , thirdBlock );
@@ -37,7 +37,7 @@ sttc ::llc::err_t testBlockContainerType(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_STORAGE, third != thirdData , "Third stored sequence differs. size:%u, expected:%u." , third.size(), ::llc::u2_t(::llc::size(thirdData)) );
 
 	::llc::view<T> reserved = {};
-	::llc::err_t reservedBlock;
+	llc::err_t reservedBlock;
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, ::llc::failed((reservedBlock = blocks.reserve(1, reserved))) , "reserve() failed with result:%i." , reservedBlock );
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, reserved.size() != 1 , "reserve() returned view size:%u, expected:1." , reserved.size() );
 	reserved[0] = T(6);
@@ -47,7 +47,7 @@ sttc ::llc::err_t testBlockContainerType(::llc::ATestError & errors) {
 
 	cnst T oversized[] = {T(7), T(8), T(9), T(10), T(11)};
 	::llc::view<cnst T> rejected = first;
-	::llc::err_t oversizedResult;
+	llc::err_t oversizedResult;
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_BOUNDS, false == ::llc::failed((oversizedResult = ::blockContainerExpectedFailure([&]() { rtrn blocks.push_sequence(oversized, ::llc::size(oversized), rejected); }))) , "Oversized push result:%i, expected failure." , oversizedResult );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_BOUNDS, rejected.begin() != first.begin() , "Oversized push changed output begin:%p, expected:%p." , rejected.begin(), first.begin() );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_BOUNDS, rejected.size() != first.size() , "Oversized push changed output size:%u, expected:%u." , rejected.size(), first.size() );
@@ -81,7 +81,7 @@ sttc ::llc::err_t testBlockContainerType(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testBlockContainerTypeLogged(::llc::ATestError & errors) {
+sttc llc::err_t testBlockContainerTypeLogged(::llc::ATestError & errors) {
 	cnst ::llc::u2_t checkCount = testCheckCount(errors);
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(::testBlockContainerType<T>(errors));
@@ -92,11 +92,11 @@ sttc ::llc::err_t testBlockContainerTypeLogged(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBlockContainerNTS(::llc::ATestError & errors) {
+sttc llc::err_t testBlockContainerNTS(::llc::ATestError & errors) {
 	::llc::block_container_nts<5> strings = {};
 	::llc::vcst_t first = {}, second = {};
-	::llc::err_t firstBlock;
-	::llc::err_t secondBlock;
+	llc::err_t firstBlock;
+	llc::err_t secondBlock;
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, ::llc::failed((firstBlock = strings.push_sequence("four", 4, first))) , "First NTS push failed:%i." , firstBlock );
 	LLC_TEST_REQUIREF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, ::llc::failed((secondBlock = strings.push_sequence("x", 1, second))) , "Second NTS push failed:%i." , secondBlock );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_PLACEMENT, firstBlock , "First NTS block index:%i, expected:0." , firstBlock );
@@ -111,14 +111,14 @@ sttc ::llc::err_t testBlockContainerNTS(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_NTS_TERMINATOR, second.begin()[second.size()] , "Second NTS terminator:%i, expected:0." , second.begin()[second.size()] );
 
 	::llc::vcst_t rejected = first;
-	::llc::err_t oversizedResult;
+	llc::err_t oversizedResult;
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_BOUNDS, false == ::llc::failed((oversizedResult = ::blockContainerExpectedFailure([&]() { rtrn strings.push_sequence("12345", 5, rejected); }))) , "Oversized NTS push result:%i, expected failure." , oversizedResult );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_BOUNDS, rejected.begin() != first.begin() , "Oversized NTS push changed output begin:%p, expected:%p." , rejected.begin(), first.begin() );
 	LLC_TEST_CHECKF(errors, BLOCK_CONTAINER_TEST_RESULT_BOUNDS, rejected.size() != first.size() , "Oversized NTS push changed output size:%u, expected:%u." , rejected.size(), first.size() );
 	rtrn 0;
 }
 
-::llc::err_t test_block_container(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_block_container(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testBlockContainerTypeLogged<::llc::u0_t>(errors));
 	if_fail_fe(::testBlockContainerTypeLogged<::llc::u1_t>(errors));
 	if_fail_fe(::testBlockContainerTypeLogged<::llc::u2_t>(errors));

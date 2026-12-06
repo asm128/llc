@@ -88,7 +88,7 @@ namespace llc
 
 		::llc::u2_t							size			()											cnst	{ return RenderNodes.size(); }
 
-		::llc::err_t						Save			(::llc::apod<u0_t> & output) cnst { 
+		llc::err_t						Save			(::llc::apod<u0_t> & output) cnst { 
 			if_fail_fe(llc::saveView(output, RenderNodes	));
 			if_fail_fe(llc::saveView(output, Flags			));
 			if_fail_fe(llc::saveView(output, Transforms		));
@@ -113,7 +113,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t						Load			(::llc::vcu0_t & input) {
+		llc::err_t						Load			(::llc::vcu0_t & input) {
 			if_fail_fe(llc::loadView(input, RenderNodes		));
 			if_fail_fe(llc::loadView(input, Flags			));
 			if_fail_fe(llc::loadView(input, Transforms		));
@@ -154,7 +154,7 @@ namespace llc
 			}
 			return 0;
 		}
-		::llc::err_t						Create		()	{
+		llc::err_t						Create		()	{
 			if_fail_fe(Transforms		.push_back({}));
 			if_fail_fe(BaseTransforms	.push_back({}));
 			if_fail_fe(Lights			.push_back({}));
@@ -163,7 +163,7 @@ namespace llc
 			return RenderNodes.push_back({(::llc::u2_t)-1});
 		}
 
-		::llc::err_t						Clone		(::llc::u2_t iNode)	{
+		llc::err_t						Clone		(::llc::u2_t iNode)	{
 			if_fail_fe(Transforms		.push_back(::llc::SRenderNodeConstants					{Transforms		[iNode]}));
 			if_fail_fe(BaseTransforms	.push_back(::llc::SRenderNodeConstants					{BaseTransforms	[iNode]}));
 			if_fail_fe(Lights			.push_back(::llc::pobj<::llc::apod<::llc::SLight	>>	{Lights			[iNode]}));
@@ -172,7 +172,7 @@ namespace llc
 			return RenderNodes.push_back(::llc::SRenderNode{RenderNodes	[iNode]});
 		}
 
-		::llc::err_t						Delete		(::llc::u2_t indexNode)	{
+		llc::err_t						Delete		(::llc::u2_t indexNode)	{
 			if_fail_fe(Transforms			.remove_unordered(indexNode));
 			if_fail_fe(BaseTransforms		.remove_unordered(indexNode));
 			if_fail_fe(Lights				.remove_unordered(indexNode));

@@ -69,7 +69,7 @@ static_assert([]() constexpr {
 }());
 static_assert([](::llc::vcst_t text) constexpr { rtrn text.size(); }("hello") == 5);
 
-sttc ::llc::err_t testStringArrayScan(::llc::ATestError & errors) {
+sttc llc::err_t testStringArrayScan(::llc::ATestError & errors) {
 	for(auto testCase : StringArrayCases) {
 		cnst auto & constCase = testCase;
 		cnst ::llc::vcst_t expected = {testCase.Storage, testCase.Length};
@@ -117,7 +117,7 @@ sttc bool stringMismatch(cnst TString & value, ::llc::vcst_t expected) {
 }
 
 tplt<tpnm T, ::llc::u2_t N>
-sttc ::llc::err_t testNumericStrValue(::llc::ATestError & errors, T value, ::llc::vcst_t expected) {
+sttc llc::err_t testNumericStrValue(::llc::ATestError & errors, T value, ::llc::vcst_t expected) {
 	auto				storage	= ::llc::str(value);
 	auto				text	= ::llc::str(storage);
 	always_printf("STR numeric conversion: source width:%u bits; expected:'%.*s'; actual:'%.*s' (%u bytes); text:%s.", (::llc::u2_t)bcof(T), LLC_VIEW_ARGS(expected), LLC_VIEW_ARGS(text), text.size(), stringMismatch(text, expected) ? "FAIL" : "PASS");
@@ -129,7 +129,7 @@ sttc ::llc::err_t testNumericStrValue(::llc::ATestError & errors, T value, ::llc
 	rtrn 0;
 }
 
-sttc ::llc::err_t testNumericStr(::llc::ATestError & errors) {
+sttc llc::err_t testNumericStr(::llc::ATestError & errors) {
 	if_fail_fe((testNumericStrValue<::llc::u0_t,   5>(errors,   0, "0")));
 	if_fail_fe((testNumericStrValue<::llc::u0_t,   5>(errors,   9, "9")));
 	if_fail_fe((testNumericStrValue<::llc::u0_t,   5>(errors,  10, "10")));
@@ -186,7 +186,7 @@ sttc ::llc::err_t testNumericStr(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testCharacterCase(::llc::ATestError & errors) {
+sttc llc::err_t testCharacterCase(::llc::ATestError & errors) {
 	::llc::sc_t		lowerCharacter		= 'a';
 	::llc::sc_t		upperCharacter		= 'Z';
 	::llc::sc_t		digitCharacter		= '7';
@@ -208,7 +208,7 @@ sttc ::llc::err_t testCharacterCase(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CHARACTER_LOWERCASE, '7' != digitCharacter , "tolower('7'):%c, expected:7.", digitCharacter);
 
 	::llc::sc_t		upperStorage[]		= {'a', 'Z', 0, 'm', '-', '7'};
-	::llc::err_t upperResult;
+	llc::err_t upperResult;
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_UPPERCASE, (upperResult = ::llc::toupper({upperStorage})) , "Uppercase view result:%i.", upperResult);
 	::llc::sc_c expectedUpper[] = {'A', 'Z', 0, 'M', '-', '7'};
 	for(::llc::u2_t iCharacter = 0; iCharacter < ::llc::size(expectedUpper); ++iCharacter) {
@@ -216,7 +216,7 @@ sttc ::llc::err_t testCharacterCase(::llc::ATestError & errors) {
 	}
 
 	::llc::sc_t		lowerStorage[]		= {'A', 'z', 0, 'M', '_', '7'};
-	::llc::err_t lowerResult;
+	llc::err_t lowerResult;
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_VIEW_LOWERCASE, (lowerResult = ::llc::tolower({lowerStorage})) , "Lowercase view result:%i.", lowerResult);
 	::llc::sc_c expectedLower[] = {'a', 'z', 0, 'm', '_', '7'};
 	for(::llc::u2_t iCharacter = 0; iCharacter < ::llc::size(expectedLower); ++iCharacter) {
@@ -224,17 +224,17 @@ sttc ::llc::err_t testCharacterCase(::llc::ATestError & errors) {
 	}
 
 	::llc::view<::llc::sc_t> emptyView = {};
-	::llc::err_t emptyUpperResult;
-	::llc::err_t emptyLowerResult;
+	llc::err_t emptyUpperResult;
+	llc::err_t emptyLowerResult;
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_CASE_VIEW, (emptyUpperResult = ::llc::toupper(emptyView)) , "Empty uppercase view result:%i.", emptyUpperResult);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_EMPTY_LOWER_CASE_VIEW, (emptyLowerResult = ::llc::tolower(emptyView)) , "Empty lowercase view result:%i.", emptyLowerResult);
 	rtrn 0;
 }
 
-sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
+sttc llc::err_t testStringFunctions(::llc::ATestError & errors) {
 	::llc::sc_c		digits[]			= {'4', '2', '9', 'x'};
 	::llc::u3_t		parsedValue		= {};
-	::llc::err_t parsedCount;
+	llc::err_t parsedCount;
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT, 3 != (parsedCount = ::llc::stoull({digits}, parsedValue)) , "Parsed count:%i, expected:3.", parsedCount);
 	LLC_TEST_CHECKF(errors, STR_TEST_RESULT_STRING_TO_UINT_VALUE, 429 != parsedValue , "Parsed value:%" LLC_FMT_U3 ", expected:429.", parsedValue);
 
@@ -252,14 +252,14 @@ sttc ::llc::err_t testStringFunctions(::llc::ATestError & errors) {
 		};
 	for(::llc::u2_t iCase = 0; iCase < ::llc::size(cases); ++iCase) {
 		::llc::string actual = {};
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE_RESULT, ::llc::failed((result = ::llc::camelCase(cases[iCase].Input, actual))) , "Case:%u, result:%i, input:'%.*s'." , iCase, result, LLC_VIEW_ARGS(cases[iCase].Input));
 		LLC_TEST_CHECKF(errors, STR_TEST_RESULT_CAMEL_CASE, stringMismatch(actual, cases[iCase].Expected) , "Case:%u, input:'%.*s', actual:'%.*s', expected:'%.*s'." , iCase , LLC_VIEW_ARGS(cases[iCase].Input) , LLC_VIEW_ARGS(actual) , LLC_VIEW_ARGS(cases[iCase].Expected) );
 	}
 	rtrn 0;
 }
 
-::llc::err_t test_str(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_str(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testStringArrayScan(errors));
 	::llc::sc_t		mutableArray[]		= "alpha";
 	::llc::sc_c		constArray[]		= "beta";

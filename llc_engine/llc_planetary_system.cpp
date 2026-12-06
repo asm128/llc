@@ -19,7 +19,7 @@ llc::err_t   llc::planetarySystemSetup	(::llc::SPlanetarySystem & solarSystem, c
 	for(::llc::u2_t iPlanet = 0; iPlanet < stellarBodyIndices.size(); ++iPlanet) {
 		cnst ::llc::s2_t				jsonIndexStellarBody		= stellarBodyIndices[iPlanet];
 		::llc::s2_t						indexProperty;
-		cnst auto					loadStringProperty			= [&jsonData, &jsonView, jsonIndexStellarBody](::llc::aobj<::llc::vcst_t> & values, ::llc::vcst_t propertyName) -> ::llc::err_t {
+		cnst auto					loadStringProperty			= [&jsonData, &jsonView, jsonIndexStellarBody](::llc::aobj<::llc::vcst_t> & values, ::llc::vcst_t propertyName) -> llc::err_t {
 			::llc::s2_t					indexValue;
 			if_failed(indexValue = ::llc::jsonObjectValueGet(jsonData, jsonIndexStellarBody + 2, propertyName))
 				return values.push_back({});

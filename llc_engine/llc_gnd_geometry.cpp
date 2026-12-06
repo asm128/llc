@@ -1,6 +1,6 @@
 #include "llc_gnd_geometry.h"
 
-sttc ::llc::err_t gndGenerateFaceGeometryRight
+sttc llc::err_t gndGenerateFaceGeometryRight
 	( ::llc::u2_t baseX
 	, ::llc::u2_t baseZ
 	, ::llc::f2_t tileScale
@@ -36,7 +36,7 @@ sttc ::llc::err_t gndGenerateFaceGeometryRight
 	rtrn 0;
 }
 
-sttc ::llc::err_t gndGenerateFaceGeometryFront
+sttc llc::err_t gndGenerateFaceGeometryFront
 	( ::llc::u2_t baseX
 	, ::llc::u2_t baseZ
 	, ::llc::f2_t tileScale
@@ -72,7 +72,7 @@ sttc ::llc::err_t gndGenerateFaceGeometryFront
 	rtrn 0;
 }
 
-sttc ::llc::err_t gndGenerateFaceGeometryTop
+sttc llc::err_t gndGenerateFaceGeometryTop
 	( ::llc::u2_t baseX
 	, ::llc::u2_t baseZ
 	, ::llc::f2_t tileScale
@@ -107,7 +107,7 @@ sttc ::llc::err_t gndGenerateFaceGeometryTop
 	rtrn 0;
 }
 
-::llc::err_t llc::gndGenerateFaceGeometry
+llc::err_t llc::gndGenerateFaceGeometry
 	( cnst SROGND & gnd
 	, GND_FACE_FACING requestedDirection
 	, s2_t textureIndex
@@ -164,7 +164,7 @@ sttc ::llc::err_t gndGenerateFaceGeometryTop
 	});
 }
 
-::llc::err_t llc::blendGNDNormals(cnst SROGND & gnd, cnst grid<STileMappingGND> & tileMapping, view<SGeometryBuffers> modelNodes) {
+llc::err_t llc::blendGNDNormals(cnst SROGND & gnd, cnst grid<STileMappingGND> & tileMapping, view<SGeometryBuffers> modelNodes) {
 	if(gnd.Dimensions.x < 2 || gnd.Dimensions.y < 2)
 		rtrn 0;
 	rtrn gnd.Tiles.enumerate([&](u2_t iTile, cnst SROGNDTile & tile0) -> err_t {
@@ -204,7 +204,7 @@ sttc ::llc::err_t gndGenerateFaceGeometryTop
 	});
 }
 
-::llc::err_t llc::gndGenerateModel(cnst SROGND & gnd, SModelGeometryGND & model) {
+llc::err_t llc::gndGenerateModel(cnst SROGND & gnd, SModelGeometryGND & model) {
 	if_true_fef(gnd.Tiles.size() != gnd.Dimensions.Area(), "Tile count:%u. Dimensions:%ux%u.", gnd.Tiles.size(), gnd.Dimensions.x, gnd.Dimensions.y);
 	if_fail_fe(model.TileMapping.resize(gnd.Dimensions));
 	model.TileMapping.Texels.fill({});

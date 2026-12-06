@@ -156,7 +156,7 @@ GDEFINE_ENUM_VALUED(VIEW_TEST_RESULT, TEXT_SUBSCRIPT			, 176, "Semantic text vie
 
 // The expected addresses verify begin()/end() boundaries; they are never dereferenced.
 tplT 
-sttc ::llc::err_t viewRangeCheck(::llc::ATestError & errors, VIEW_TEST_RESULT result, ::llc::view<T> actual, ::llc::u2_t expectedCount, cnst void * expectedBegin, cnst void * expectedEnd) {
+sttc llc::err_t viewRangeCheck(::llc::ATestError & errors, VIEW_TEST_RESULT result, ::llc::view<T> actual, ::llc::u2_t expectedCount, cnst void * expectedBegin, cnst void * expectedEnd) {
 	LLC_TEST_CHECKF(errors, result, actual.size() != expectedCount , "Count:%u, expected:%u." , actual.size(), expectedCount );
 	LLC_TEST_CHECKF(errors, result, actual.begin() != expectedBegin , "Begin:%p, expected:%p." , actual.begin(), expectedBegin );
 	if(actual.size() == expectedCount && actual.begin() == expectedBegin) {
@@ -166,7 +166,7 @@ sttc ::llc::err_t viewRangeCheck(::llc::ATestError & errors, VIEW_TEST_RESULT re
 }
 
 tplT 
-sttc ::llc::err_t testRepresentation(::llc::ATestError & errors) {
+sttc llc::err_t testRepresentation(::llc::ATestError & errors) {
 	T data[5] = {};
 	::llc::view<T> empty;
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_DEFAULT_VIEW, empty, 0, nullptr, nullptr));
@@ -197,17 +197,17 @@ sttc ::llc::err_t testRepresentation(::llc::ATestError & errors) {
 }
 
 tplt<tpnm TSource, tpnm TOutput>
-sttc ::llc::err_t sliceExpectedFailure(TSource & source, TOutput & output, ::llc::u2_c offset, ::llc::u2_c count = (::llc::u2_t)-1) {
+sttc llc::err_t sliceExpectedFailure(TSource & source, TOutput & output, ::llc::u2_c offset, ::llc::u2_c count = (::llc::u2_t)-1) {
 	return source.slice(output, offset, count);
 }
 
 tplT 
-sttc ::llc::err_t testMutableSlice(::llc::ATestError & errors) {
+sttc llc::err_t testMutableSlice(::llc::ATestError & errors) {
 	T data[5] = {};
 	::llc::view<T> source{data};
 	::llc::view<T> output;
 
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_FULL, (result = source.slice(output, 0)) != 5 , "Mutable full slice result:%i, expected:5.", result );
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_MUTABLE_FULL_SLICE, output, 5, data, source.end()));
 
@@ -247,12 +247,12 @@ sttc ::llc::err_t testMutableSlice(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testConstSlice(::llc::ATestError & errors) {
+sttc llc::err_t testConstSlice(::llc::ATestError & errors) {
 	T data[5] = {};
 	cnst ::llc::view<T> source{data};
 	::llc::view<cnst T> output;
 
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SLICE_FULL, (result = source.slice(output, 0)) != 5 , "Const full slice result:%i, expected:5.", result );
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_CONST_FULL_SLICE, output, 5, data, source.end()));
 
@@ -288,7 +288,7 @@ sttc ::llc::err_t testConstSlice(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testSubscript(::llc::ATestError & errors) {
+sttc llc::err_t testSubscript(::llc::ATestError & errors) {
 	T data[4] = {T(1), T(2), T(3), T(4)};
 	::llc::view<T> mutableView{data};
 	cnst ::llc::view<T> & constView = mutableView;
@@ -311,7 +311,7 @@ sttc ::llc::err_t testSubscript(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testEquality(::llc::ATestError & errors) {
+sttc llc::err_t testEquality(::llc::ATestError & errors) {
 	T valuesA[4] = {T(1), T(2), T(3), T(4)};
 	T valuesB[4] = {T(1), T(2), T(3), T(4)};
 	T valuesDifferent[4] = {T(1), T(2), T(3), T(5)};
@@ -340,7 +340,7 @@ sttc ::llc::err_t testEquality(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testRepresentationViews(::llc::ATestError & errors) {
+sttc llc::err_t testRepresentationViews(::llc::ATestError & errors) {
 	T data[3] = {};
 	::llc::view<T> mutableView{data};
 	cnst ::llc::view<T> & constView = mutableView;
@@ -355,18 +355,18 @@ sttc ::llc::err_t testRepresentationViews(::llc::ATestError & errors) {
 }
 
 tplt<tpnm T, ::llc::u2_t N>
-sttc ::llc::err_t testMutationValues(::llc::ATestError & errors, VIEW_TEST_RESULT result, cnst T (&actual)[N], cnst T (&expected)[N]) {
+sttc llc::err_t testMutationValues(::llc::ATestError & errors, VIEW_TEST_RESULT result, cnst T (&actual)[N], cnst T (&expected)[N]) {
 	for(::llc::u2_t iElement = 0; iElement < N; ++iElement)
 		LLC_TEST_CHECKF(errors, result, actual[iElement] != expected[iElement] , "Mutation mismatch. index:%u, value:%" LLC_FMT_S3 ", expected:%" LLC_FMT_S3 "." , iElement, ::llc::s3_t(actual[iElement]), ::llc::s3_t(expected[iElement]) );
 	return 0;
 }
 
 tplT 
-sttc ::llc::err_t testFill(::llc::ATestError & errors) {
+sttc llc::err_t testFill(::llc::ATestError & errors) {
 	T full[6] = {T(0), T(1), T(2), T(3), T(4), T(5)};
 	T fullExpected[6] = {T(9), T(9), T(9), T(9), T(9), T(9)};
-	::llc::err_t result;
-	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FILL_FULL, (result = ::llc::view<T>{full}.fill(T(9))) != (::llc::err_t)::llc::size(full) , "full fill returned:%i, expected:%u." , result, ::llc::u2_t(::llc::size(full)) );
+	llc::err_t result;
+	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FILL_FULL, (result = ::llc::view<T>{full}.fill(T(9))) != (llc::err_t)::llc::size(full) , "full fill returned:%i, expected:%u." , result, ::llc::u2_t(::llc::size(full)) );
 	if_fail_fe(testMutationValues(errors, VIEW_TEST_RESULT_FILL_FULL, full, fullExpected));
 
 	T ranged[6] = {T(0), T(1), T(2), T(3), T(4), T(5)};
@@ -389,18 +389,18 @@ sttc ::llc::err_t testFill(::llc::ATestError & errors) {
 
 	::llc::view<T> nullEmpty;
 	::llc::view<T> boundaryEmpty{unchanged, 0};
-	::llc::err_t nullResult;
-	::llc::err_t boundaryResult;
+	llc::err_t nullResult;
+	llc::err_t boundaryResult;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FILL_EMPTY_VIEW, (nullResult = nullEmpty.fill(T(1))) , "Null-empty fill result:%i, expected:0." , nullResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FILL_EMPTY_VIEW, (boundaryResult = boundaryEmpty.fill(T(1))) , "Boundary-empty fill result:%i, expected:0." , boundaryResult );
 	return 0;
 }
 
 tplT 
-sttc ::llc::err_t testReverse(::llc::ATestError & errors) {
+sttc llc::err_t testReverse(::llc::ATestError & errors) {
 	T odd[5] = {T(0), T(1), T(2), T(3), T(4)};
 	T oddExpected[5] = {T(4), T(3), T(2), T(1), T(0)};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERT_ODD, (result = ::llc::view<T>{odd}.revert()) , "odd revert returned:%i." , result );
 	if_fail_fe(testMutationValues(errors, VIEW_TEST_RESULT_REVERT_ODD, odd, oddExpected));
 
@@ -414,9 +414,9 @@ sttc ::llc::err_t testReverse(::llc::ATestError & errors) {
 	T oneExpected[1] = {T(5)};
 	::llc::view<T> nullEmpty;
 	::llc::view<T> boundaryEmpty{one, 0U};
-	::llc::err_t oneRevertResult;
-	::llc::err_t nullRevertResult;
-	::llc::err_t boundaryRevertResult;
+	llc::err_t oneRevertResult;
+	llc::err_t nullRevertResult;
+	llc::err_t boundaryRevertResult;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERT_EDGE, (oneRevertResult = ::llc::view<T>{one}.revert()) , "Single-element revert result:%i, expected:0." , oneRevertResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERT_EDGE, (nullRevertResult = nullEmpty.revert()) , "Null-empty revert result:%i, expected:0." , nullRevertResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERT_EDGE, (boundaryRevertResult = boundaryEmpty.revert()) , "Boundary-empty revert result:%i, expected:0." , boundaryRevertResult );
@@ -432,9 +432,9 @@ sttc ::llc::err_t testReverse(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERSE_EVEN, (result = ::llc::reverse(::llc::view<T>{&freeEven[1], 4})) , "even subrange reverse returned:%i." , result );
 	if_fail_fe(testMutationValues(errors, VIEW_TEST_RESULT_REVERSE_EVEN, freeEven, evenExpected));
 
-	::llc::err_t oneReverseResult;
-	::llc::err_t nullReverseResult;
-	::llc::err_t boundaryReverseResult;
+	llc::err_t oneReverseResult;
+	llc::err_t nullReverseResult;
+	llc::err_t boundaryReverseResult;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERSE_EDGE, (oneReverseResult = ::llc::reverse(::llc::view<T>{one})) , "Single-element reverse result:%i, expected:0." , oneReverseResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERSE_EDGE, (nullReverseResult = ::llc::reverse(nullEmpty)) , "Null-empty reverse result:%i, expected:0." , nullReverseResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_REVERSE_EDGE, (boundaryReverseResult = ::llc::reverse(boundaryEmpty)) , "Boundary-empty reverse result:%i, expected:0." , boundaryReverseResult );
@@ -443,12 +443,12 @@ sttc ::llc::err_t testReverse(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testForEach(::llc::ATestError & errors) {
+sttc llc::err_t testForEach(::llc::ATestError & errors) {
 	T full[5] = {T(0), T(1), T(2), T(3), T(4)};
 	T fullExpected[5] = {T(10), T(11), T(12), T(13), T(14)};
 	::llc::u2_t visited = 0;
 	::llc::TFuncForEach<T> addTen = [&visited](T & value) { ++visited; value += T(10); return 0; };
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FOREACH_MUTABLE_FULL, (result = ::llc::view<T>{full}.for_each(addTen)) != 5 , "Mutable full for_each result:%i, expected:5.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FOREACH_MUTABLE_FULL, visited != 5 , "Mutable full for_each visited:%u, expected:5.", visited );
 	if_fail_fe(testMutationValues(errors, VIEW_TEST_RESULT_FOREACH_MUTABLE_FULL, full, fullExpected));
@@ -492,7 +492,7 @@ sttc ::llc::err_t testForEach(::llc::ATestError & errors) {
 	visited = 0;
 	if_fail_e(result = ::llc::view<T>{unchanged}.for_each(addTen, 4, 2));
 	::llc::view<T> nullEmpty;
-	::llc::err_t emptyResult;
+	llc::err_t emptyResult;
 	if_fail_e(emptyResult = nullEmpty.for_each(addTen));
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FOREACH_EMPTY, result , "Reversed-range for_each result:%i, expected:0.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FOREACH_EMPTY, emptyResult , "Null-empty for_each result:%i, expected:0.", emptyResult );
@@ -501,12 +501,12 @@ sttc ::llc::err_t testForEach(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testEnumerate(::llc::ATestError & errors) {
+sttc llc::err_t testEnumerate(::llc::ATestError & errors) {
 	T full[5] = {};
 	T fullExpected[5] = {T(10), T(11), T(12), T(13), T(14)};
 	::llc::u2_t visited = 0, indices = 0;
 	::llc::TFuncEnumerate<T> writeIndex = [&visited, &indices](::llc::u2_t & index, T & value) { ++visited; indices |= 1U << index; value = T(10 + index); return 0; };
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_ENUMERATE_MUTABLE, (result = ::llc::view<T>{full}.enumerate(writeIndex)) != 5 , "Mutable full enumerate result:%i, expected:5.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_ENUMERATE_MUTABLE, visited != 5 , "Mutable full enumerate visited:%u, expected:5.", visited );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_ENUMERATE_MUTABLE, indices != 0x1F , "Mutable full enumerate indices:0x%X, expected:0x1F.", indices );
@@ -535,7 +535,7 @@ sttc ::llc::err_t testEnumerate(::llc::ATestError & errors) {
 	visited = indices = 0;
 	if_fail_e(result = ::llc::view<T>{ranged}.enumerate(writeIndex, 4, 2));
 	::llc::view<T> nullEmpty;
-	::llc::err_t emptyResult;
+	llc::err_t emptyResult;
 	if_fail_e(emptyResult = nullEmpty.enumerate(writeIndex));
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_ENUMERATE_EMPTY, result , "Reversed-range enumerate result:%i, expected:0.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_ENUMERATE_EMPTY, emptyResult , "Null-empty enumerate result:%i, expected:0.", emptyResult );
@@ -545,7 +545,7 @@ sttc ::llc::err_t testEnumerate(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testTraversalFailures(::llc::ATestError & errors) {
+sttc llc::err_t testTraversalFailures(::llc::ATestError & errors) {
 	T data[5] = {T(0), T(1), T(2), T(3), T(4)};
 	::llc::view<T> mutableView{data};
 	cnst ::llc::view<T> & constView = mutableView;
@@ -560,7 +560,7 @@ sttc ::llc::err_t testTraversalFailures(::llc::ATestError & errors) {
 	::llc::TFuncEnumerate<T> mutableEnumerateRange = [&mutableEnumerateRangeVisits](::llc::u2_t &, T &) { return (++mutableEnumerateRangeVisits == 2) ? -1 : 0; };
 	::llc::TFuncEnumerateConst<T> constEnumerateRange = [&constEnumerateRangeVisits](::llc::u2_t &, cnst T &) { return (++constEnumerateRangeVisits == 2) ? -1 : 0; };
 
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FAILURE_MUTABLE_FOR_EACH, !::llc::failed((result = mutableView.for_each(mutableForEach))) , "Result:%i, expected failure." , result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FAILURE_MUTABLE_FOR_EACH, mutableForEachVisits != 3 , "Visited:%u, expected:3." , mutableForEachVisits );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FAILURE_CONST_FOR_EACH, !::llc::failed((result = constView.for_each(constForEach))) , "Result:%i, expected failure." , result );
@@ -581,12 +581,12 @@ sttc ::llc::err_t testTraversalFailures(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testFind(::llc::ATestError & errors) {
+sttc llc::err_t testFind(::llc::ATestError & errors) {
 	T mutableData[5] = {T(0), T(1), T(2), T(3), T(2)};
 	T mutableExpected[5] = {T(10), T(11), T(12), T(3), T(2)};
 	::llc::u2_t visited = 0;
 	::llc::FBool<T&> mutablePredicate = [&visited](T & value) { ++visited; cnst bool match = value == T(2); value += T(10); return match; };
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_MUTABLE, (result = ::llc::view<T>{mutableData}.find(mutablePredicate)) != 2 , "Mutable predicate find result:%i, expected:2.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_MUTABLE, visited != 3 , "Mutable predicate find visited:%u, expected:3.", visited );
 	if_fail_fe(testMutationValues(errors, VIEW_TEST_RESULT_FIND_MUTABLE, mutableData, mutableExpected));
@@ -602,7 +602,7 @@ sttc ::llc::err_t testFind(::llc::ATestError & errors) {
 
 	visited = 0;
 	if_fail_e(result = constView.find(constPredicate, 3));
-	::llc::err_t valueOffsetResult;
+	llc::err_t valueOffsetResult;
 	if_fail_e(valueOffsetResult = constView.find(T(2), 3));
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_OFFSET, result != 4 , "Offset predicate find result:%i, expected:4.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_OFFSET, visited != 2 , "Offset predicate find visited:%u, expected:2.", visited );
@@ -612,24 +612,24 @@ sttc ::llc::err_t testFind(::llc::ATestError & errors) {
 	::llc::FBool<cnst T&> missingPredicate = [&visited](cnst T & value) { ++visited; return value == T(9); };
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_NOT_FOUND, (result = constView.find(missingPredicate)) != -1 , "Missing predicate find result:%i, expected:-1.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_NOT_FOUND, visited != constView.size() , "Missing predicate find visited:%u, expected:%u.", visited, constView.size() );
-	::llc::err_t missingValueResult;
+	llc::err_t missingValueResult;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_NOT_FOUND, (missingValueResult = constView.find(T(9))) != -1 , "Missing value find result:%i, expected:-1.", missingValueResult );
 
 	visited = 0;
 	::llc::view<T> empty;
 	cnst ::llc::view<T> & constEmpty = empty;
-	::llc::err_t emptyPredicateResult;
-	::llc::err_t emptyValueResult;
-	::llc::err_t pastEndResult;
+	llc::err_t emptyPredicateResult;
+	llc::err_t emptyValueResult;
+	llc::err_t pastEndResult;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_EMPTY, (emptyPredicateResult = constEmpty.find(missingPredicate)) != -1 , "Empty predicate find result:%i, expected:-1.", emptyPredicateResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_EMPTY, (emptyValueResult = constEmpty.find(T(0))) != -1 , "Empty value find result:%i, expected:-1.", emptyValueResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_EMPTY, (pastEndResult = constView.find(missingPredicate, constView.size())) != -1 , "Past-end predicate find result:%i, expected:-1.", pastEndResult );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_EMPTY, visited , "Empty/past-end find visited:%u elements, expected:0.", visited );
 
-	::llc::err_t lastValue;
-	::llc::err_t offsetValue;
-	::llc::err_t missingValue;
-	::llc::err_t emptyValue;
+	llc::err_t lastValue;
+	llc::err_t offsetValue;
+	llc::err_t missingValue;
+	llc::err_t emptyValue;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_RFIND_VALUE, (lastValue = constView.rfind(T(2))) != 4 , "Value rfind result:%i, expected:4.", lastValue );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_RFIND_VALUE, (offsetValue = constView.rfind(T(2), 1)) != 2 , "Offset value rfind result:%i, expected:2.", offsetValue );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_RFIND_VALUE, (missingValue = constView.rfind(T(9))) != -1 , "Missing value rfind result:%i, expected:-1.", missingValue );
@@ -639,15 +639,15 @@ sttc ::llc::err_t testFind(::llc::ATestError & errors) {
 	T sequenceData[2] = {T(2), T(3)};
 	cnst ::llc::view<T> sequenceTarget{sequenceTargetData};
 	cnst ::llc::view<T> sequence{sequenceData};
-	::llc::err_t firstSequence;
-	::llc::err_t offsetSequence;
-	::llc::err_t emptySequence;
+	llc::err_t firstSequence;
+	llc::err_t offsetSequence;
+	llc::err_t emptySequence;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_SEQUENCE, (firstSequence = sequenceTarget.find(sequence)) != 2 , "Sequence find result:%i, expected:2.", firstSequence );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_SEQUENCE, (offsetSequence = sequenceTarget.find(sequence, 3)) != 4 , "Offset sequence find result:%i, expected:4.", offsetSequence );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_FIND_SEQUENCE, (emptySequence = sequenceTarget.find(constEmpty)) , "Empty sequence find result:%i, expected:0.", emptySequence );
-	::llc::err_t lastSequence;
-	::llc::err_t reverseOffsetSequence;
-	::llc::err_t reverseEmptySequence;
+	llc::err_t lastSequence;
+	llc::err_t reverseOffsetSequence;
+	llc::err_t reverseEmptySequence;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_RFIND_SEQUENCE, (lastSequence = sequenceTarget.rfind(sequence)) != 4 , "Sequence rfind result:%i, expected:4.", lastSequence );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_RFIND_SEQUENCE, (reverseOffsetSequence = sequenceTarget.rfind(sequence, 1)) != 2 , "Offset sequence rfind result:%i, expected:2.", reverseOffsetSequence );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_RFIND_SEQUENCE, (reverseEmptySequence = sequenceTarget.rfind(constEmpty)) != 6 , "Empty sequence rfind result:%i, expected:6.", reverseEmptySequence );
@@ -655,14 +655,14 @@ sttc ::llc::err_t testFind(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testExtrema(::llc::ATestError & errors) {
+sttc llc::err_t testExtrema(::llc::ATestError & errors) {
 	T data[6] = {T(3), T(7), T(1), T(7), T(2), T(6)};
 	cnst ::llc::view<T> values{data};
 	::llc::FTransform<::llc::s3_t, cnst T&> transform = [](cnst T & value) { return (::llc::s3_t)value; };
 	::llc::s3_t maximum = 999, minimum = -999;
-	::llc::err_t iMaximum;
+	llc::err_t iMaximum;
 	if_fail_e(iMaximum = values.max(maximum, transform));
-	::llc::err_t iMinimum;
+	llc::err_t iMinimum;
 	if_fail_e(iMinimum = values.min(minimum, transform));
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_MAXIMUM_OUTPUT, iMaximum != 1 , "Maximum index:%i, expected:1.", iMaximum );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_MAXIMUM_OUTPUT, maximum != 7 , "Maximum value:%" LLC_FMT_S3 ", expected:7.", maximum );
@@ -680,8 +680,8 @@ sttc ::llc::err_t testExtrema(::llc::ATestError & errors) {
 
 
 
-	::llc::err_t offsetMaximum;
-	::llc::err_t offsetMinimum;
+	llc::err_t offsetMaximum;
+	llc::err_t offsetMinimum;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_CONVENIENCE, (iMaximum = values.max(transform)) != 1 , "Convenience maximum index:%i, expected:1.", iMaximum );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_CONVENIENCE, (iMinimum = values.min(transform)) != 2 , "Convenience minimum index:%i, expected:2.", iMinimum );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_CONVENIENCE, (offsetMaximum = values.max(transform, 3)) != 3 , "Convenience offset maximum index:%i, expected:3.", offsetMaximum );
@@ -693,9 +693,9 @@ sttc ::llc::err_t testExtrema(::llc::ATestError & errors) {
 	minimum = -999;
 	if_fail_e(iMaximum = single.max(maximum, transform));
 	if_fail_e(iMinimum = single.min(minimum, transform));
-	::llc::err_t singleMaximum;
+	llc::err_t singleMaximum;
 	if_fail_e(singleMaximum = single.max(transform));
-	::llc::err_t singleMinimum;
+	llc::err_t singleMinimum;
 	if_fail_e(singleMinimum = single.min(transform));
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_SINGLE, iMaximum , "Single maximum index:%i, expected:0.", iMaximum );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_SINGLE, maximum != 5 , "Single maximum value:%" LLC_FMT_S3 ", expected:5.", maximum );
@@ -714,19 +714,19 @@ sttc ::llc::err_t testExtrema(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_EMPTY, maximum != 123 , "Empty maximum changed output:%" LLC_FMT_S3 ", expected:123.", maximum );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_EMPTY, minimum != 456 , "Empty minimum changed output:%" LLC_FMT_S3 ", expected:456.", minimum );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_EMPTY, transformed , "Empty extrema called transform:%u times, expected:0.", transformed );
-	::llc::err_t convenienceMaximum;
-	::llc::err_t convenienceMinimum;
+	llc::err_t convenienceMaximum;
+	llc::err_t convenienceMinimum;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_EMPTY, (convenienceMaximum = empty.max(countTransform)) != -1 , "Empty convenience maximum index:%i, expected:-1.", convenienceMaximum );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_EXTREMA_EMPTY, (convenienceMinimum = empty.min(countTransform)) != -1 , "Empty convenience minimum index:%i, expected:-1.", convenienceMinimum );
 	return 0;
 }
 
 tplT 
-sttc ::llc::err_t testSplit(::llc::ATestError & errors) {
+sttc llc::err_t testSplit(::llc::ATestError & errors) {
 	T values[5] = {T(1), T(2), T(3), T(2), T(4)};
 	::llc::view<T> source{values};
 	::llc::view<T> left = source, right;
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_VALUE, (result = ::llc::split(T(2), left)) != 1 , "In-place scalar split result:%i, expected:1.", result );
 	if_fail_fe(viewRangeCheck(errors, VIEW_TEST_RESULT_RANGE_IN_PLACE_SCALAR_SPLIT_LEFT, left, 1, values, &values[1]));
 
@@ -811,11 +811,11 @@ sttc ::llc::err_t testSplit(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
+sttc llc::err_t testSplitCollections(::llc::ATestError & errors) {
 	{
 		T values[3] = {T(1), T(0), T(2)};
 		::llc::aobj<::llc::view<cnst T>> output;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, (result = ::llc::split(::llc::view<cnst T>{values}, T(0), output)) != 2 , "Ordinary collection result:%i, expected:2.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, output.size() != 2 , "Ordinary collection count:%u, expected:2.", output.size() );
 		if(1 <= output.size()) {
@@ -828,7 +828,7 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 	{
 		T values[4] = {T(1), T(0), T(0), T(2)};
 		::llc::aobj<::llc::view<cnst T>> output;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, (result = ::llc::split(::llc::view<cnst T>{values}, T(0), output)) != 2 , "Consecutive-delimiter collection result:%i, expected:2.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, output.size() != 2 , "Consecutive-delimiter collection count:%u, expected:2.", output.size() );
 		if(1 <= output.size()) {
@@ -841,7 +841,7 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 	{
 		T values[3] = {T(0), T(1), T(0)};
 		::llc::aobj<::llc::view<cnst T>> output;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, (result = ::llc::split(::llc::view<cnst T>{values}, T(0), output)) != 1 , "Boundary-delimiter collection result:%i, expected:1.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, output.size() != 1 , "Boundary-delimiter collection count:%u, expected:1.", output.size() );
 		if(1 <= output.size()) {
@@ -851,14 +851,14 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 	{
 		T values[2] = {T(0), T(0)};
 		::llc::aobj<::llc::view<cnst T>> output;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, (result = ::llc::split(::llc::view<cnst T>{values}, T(0), output)) , "Delimiter-only collection result:%i, expected:0.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, output.size() , "Delimiter-only collection count:%u, expected:0.", output.size() );
 	}
 	{
 		T values[1] = {T(1)};
 		::llc::aobj<::llc::view<cnst T>> output;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, (result = ::llc::split(::llc::view<cnst T>{values}, T(0), output)) != 1 , "Delimiter-free collection result:%i, expected:1.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, output.size() != 1 , "Delimiter-free collection count:%u, expected:1.", output.size() );
 		if(1 <= output.size()) {
@@ -867,7 +867,7 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 	}
 	{
 		::llc::aobj<::llc::view<cnst T>> output;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, (result = ::llc::split(::llc::view<cnst T>{}, T(0), output)) , "Empty collection result:%i, expected:0.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION, output.size() , "Empty collection count:%u, expected:0.", output.size() );
 	}
@@ -876,7 +876,7 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 		T values[4] = {T(1), T(0), T(0), T(2)};
 		::llc::aobj<::llc::view<cnst T>> output;
 		if_fail_fe(output.push_back({seed}));
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION_APPEND, (result = ::llc::split(::llc::view<cnst T>{values}, T(0), output)) != 3 , "Append collection result:%i, expected:3.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION_APPEND, output.size() != 3 , "Append collection count:%u, expected:3.", output.size() );
 		if(1 <= output.size()) {
@@ -893,7 +893,7 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 		T values[11] = {T(0), T(3), T(1), T(0), T(2), T(3), T(0), T(3), T(4), T(0), T(3)};
 		T separators[2] = {T(0), T(3)};
 		::llc::aobj<::llc::view<cnst T>> output;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION_SEQUENCE, (result = ::llc::split(::llc::view<cnst T>{values}, ::llc::view<cnst T>{separators}, output)) != 2 , "Delimiter-sequence collection result:%i, expected:2.", result );
 		LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_COLLECTION_SEQUENCE, output.size() != 2 , "Delimiter-sequence collection count:%u, expected:2.", output.size() );
 		if(1 <= output.size()) {
@@ -906,10 +906,10 @@ sttc ::llc::err_t testSplitCollections(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testStringSplitCollection(::llc::ATestError & errors) {
+sttc llc::err_t testStringSplitCollection(::llc::ATestError & errors) {
 	cnst ::llc::vcst_t input = ",a,,b,";
 	::llc::aobj<::llc::vcst_t> output;
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, (result = ::llc::split(input, ',', output)) != 2 , "String collection result:%i, expected:2.", result );
 	LLC_TEST_CHECKF(errors, VIEW_TEST_RESULT_SPLIT_STRING_COLLECTION, output.size() != 2 , "String collection count:%u, expected:2.", output.size() );
 	if(1 <= output.size()) {
@@ -922,7 +922,7 @@ sttc ::llc::err_t testStringSplitCollection(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testStringSubscript(::llc::ATestError & errors) {
+sttc llc::err_t testStringSubscript(::llc::ATestError & errors) {
 	::llc::sc_t storage[] = "abc";
 	::llc::vstr_t mutableText = storage;
 	cnst ::llc::vcst_t constText = storage;
@@ -936,7 +936,7 @@ sttc ::llc::err_t testStringSubscript(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testInvalidConstruction(::llc::ATestError & errors) {
+sttc llc::err_t testInvalidConstruction(::llc::ATestError & errors) {
 #ifdef LLC_WINDOWS
 	LLC_TEST_CHECK(errors, VIEW_TEST_RESULT_INVALID_CONSTRUCTION, !::llc::testThrows([&]() { cnst ::llc::view<T> invalid{nullptr, 1}; (void)invalid; }));
 #else
@@ -946,7 +946,7 @@ sttc ::llc::err_t testInvalidConstruction(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testType(::llc::ATestError & errors) {
+sttc llc::err_t testType(::llc::ATestError & errors) {
 	if_fail_fe(testRepresentation<T>(errors));
 	if_fail_fe(testMutableSlice<T>(errors));
 	if_fail_fe(testConstSlice<T>(errors));
@@ -966,7 +966,7 @@ sttc ::llc::err_t testType(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testTypeLogged(::llc::ATestError & errors) {
+sttc llc::err_t testTypeLogged(::llc::ATestError & errors) {
 	cnst ::llc::u2_t checkCount = testCheckCount(errors);
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testType<T>(errors));
@@ -976,7 +976,7 @@ sttc ::llc::err_t testTypeLogged(::llc::ATestError & errors) {
 	return 0;
 }
 
-::llc::err_t test_view(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_view(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testTypeLogged<::llc::u0_t>(errors));
 	if_fail_fe(testTypeLogged<::llc::u1_t>(errors));

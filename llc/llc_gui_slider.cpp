@@ -11,14 +11,14 @@ sttc ::llc::s3_t sliderValueOffset(cnst ::llc::SSlider & slider, bool increase, 
 	rtrn (::llc::u3_t)amount < available ? slider.ValueCurrent - amount : slider.ValueLimits.Min;
 }
 
-sttc ::llc::err_t sliderTextUpdate(::llc::SSlider & slider, ::llc::SGUI & gui) {
-	cnst ::llc::err_t length = ::llc::sprintf_s(slider.ValueText.Storage, "%" LLC_FMT_S3, slider.ValueCurrent);
+sttc llc::err_t sliderTextUpdate(::llc::SSlider & slider, ::llc::SGUI & gui) {
+	cnst llc::err_t length = ::llc::sprintf_s(slider.ValueText.Storage, "%" LLC_FMT_S3, slider.ValueCurrent);
 	if_fail_fe(length);
 	if_true_fe((::llc::u2_t)length >= slider.ValueText.size());
 	rtrn ::llc::controlTextSet(gui.Controls, slider.IdThumb, {slider.ValueText.Storage, (::llc::u2_t)length});
 }
 
-::llc::err_t llc::sliderSetValue(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::s3_t value) {
+llc::err_t llc::sliderSetValue(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::s3_t value) {
 	if_true_fe(::llc::controlInvalid(gui.Controls,  slider.IdRoot));
 	if_true_fe(::llc::controlInvalid(gui.Controls,  slider.IdThumb));
 	cnst ::llc::s3_t valueNext = ::llc::max(slider.ValueLimits.Min, ::llc::min(slider.ValueLimits.Max, value));
@@ -42,7 +42,7 @@ sttc ::llc::err_t sliderTextUpdate(::llc::SSlider & slider, ::llc::SGUI & gui) {
 	rtrn ::llc::controlMetricsInvalidate(gui.Controls,  slider.IdRoot);
 }
 
-::llc::err_t llc::sliderCreate(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area, bool vertical, ::llc::s3_t value) {
+llc::err_t llc::sliderCreate(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area, bool vertical, ::llc::s3_t value) {
 	if_true_fe(slider.IdRoot != ::llc::CID_INVALID || slider.IdThumb != ::llc::CID_INVALID);
 	slider.IdRoot = ::llc::controlCreateChild(gui, idParent);
 	if_true_fe(slider.IdRoot < 0);
@@ -66,7 +66,7 @@ sttc ::llc::err_t sliderTextUpdate(::llc::SSlider & slider, ::llc::SGUI & gui) {
 	rtrn ::llc::sliderSetValue(slider, gui, value);
 }
 
-::llc::err_t llc::sliderUpdate(::llc::SSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input, bool useWheel) {
+llc::err_t llc::sliderUpdate(::llc::SSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input, bool useWheel) {
 	::llc::s3_t valueNext = slider.ValueCurrent;
 	cnst bool focused = gui.Controls.IsFocused(slider.IdRoot) || gui.Controls.IsFocused(slider.IdThumb);
 	cnst bool hovered = gui.Controls.IsHovered(slider.IdRoot) || gui.Controls.IsHovered(slider.IdThumb);

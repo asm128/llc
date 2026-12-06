@@ -7,7 +7,7 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, EXTRACT, 1, "The child event could not be
 GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, DATA   , 2, "The child event contains the wrong type or data bytes.");
 GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not be loaded intact.");
 
-::llc::err_t test_event(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_event(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	cnst ::llc::vcst_t text = "asd";
 	::llc::sc_t mutableText[] = "asd";
 	cnst ::llc::vstr_t mutableView = mutableText;
@@ -18,7 +18,7 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 	cnst ::llc::u1_t values[] = {0x1234, 0x5678};
 	cnst ::llc::view<cnst ::llc::u1_t> typedView{values};
 	cnst ::llc::u2_t pod = 0x12345678;
-	auto check = [&errors](cnst auto & input, cnst auto & expected, ::llc::vcst_t label) -> ::llc::err_t {
+	auto check = [&errors](cnst auto & input, cnst auto & expected, ::llc::vcst_t label) -> llc::err_t {
 		::llc::TEventQueue<::llc::RESULT> queue;
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventEnqueueChild(queue, ::llc::RESULT_Connected, ::llc::RESULT_Read, input)) || queue.size() != 1, "%.*s event count:%u.", LLC_VIEW_ARGS(label), queue.size());
 		::llc::SEventView<::llc::RESULT> child;
@@ -27,7 +27,7 @@ GDEFINE_ENUM_VALUED(EVENT_TEST_RESULT, ROUNDTRIP, 3, "The saved event could not 
 		LLC_TEST_CHECKF(errors, EVENT_TEST_RESULT_DATA, queue[0]->Type != ::llc::RESULT_Connected || child.Type != ::llc::RESULT_Read || child.Data != expectedBytes, "%.*s child bytes:%u expected:%u.", LLC_VIEW_ARGS(label), child.Data.size(), expected.byte_count());
 		rtrn 0;
 	};
-	auto checkWrapped = [&errors](cnst auto & input, cnst auto & expected, ::llc::vcst_t label) -> ::llc::err_t {
+	auto checkWrapped = [&errors](cnst auto & input, cnst auto & expected, ::llc::vcst_t label) -> llc::err_t {
 		::llc::SEvent<::llc::RESULT> parent{::llc::RESULT_Connected};
 		LLC_TEST_REQUIREF(errors, EVENT_TEST_RESULT_ENQUEUE, ::llc::failed(::llc::eventWrapChild(parent, ::llc::RESULT_Read, input)), "%.*s wrap failed.", LLC_VIEW_ARGS(label));
 		::llc::SEventView<::llc::RESULT> child;

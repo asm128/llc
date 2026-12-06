@@ -1,6 +1,6 @@
 #include "llc_gui_image_flag.h"
 
-::llc::err_t testGUIImageStateEvents() {
+llc::err_t testGUIImageStateEvents() {
 	::llc::SImageState state = {};
 	::llc::apobj<::llc::SEventSystem> events = {};
 	if_true_fe(state.IsHovered() || state.IsPressed() || state.IsAction());

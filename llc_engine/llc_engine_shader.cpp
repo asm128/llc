@@ -393,8 +393,8 @@ llc::err_t   llc::psSun
 	return 0;
 }
 
-::llc::err_t llc::psTerrestrial(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
-::llc::err_t llc::psEarth(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) {
+llc::err_t llc::psTerrestrial(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
+llc::err_t llc::psEarth(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) {
 	cnst ::llc::n3f2_t		lightVecW					= (constants.LightPosition - inPS.WeightedPosition).Normalize();
 	cnst float				lightFactor					= (float)inPS.WeightedNormal.Normalized().Dot(lightVecW);
 	cnst ::llc::rgbaf		dayTexture					= ::shaderSampleNearest(inPS, 0, inPS.WeightedUV);
@@ -406,12 +406,12 @@ llc::err_t   llc::psSun
 	outputPixel				= finalColor.Clamp();
 	return 0;
 }
-::llc::err_t llc::psGasGiant  (cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
-::llc::err_t llc::psIceGiant  (cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
-::llc::err_t llc::psDwarf     (cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
-::llc::err_t llc::psMassiveSolid(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
+llc::err_t llc::psGasGiant  (cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
+llc::err_t llc::psIceGiant  (cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
+llc::err_t llc::psDwarf     (cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
+llc::err_t llc::psMassiveSolid(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) { outputPixel = ::shaderPlanet(constants, inPS); return 0; }
 
-::llc::err_t llc::psCloud(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) {
+llc::err_t llc::psCloud(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) {
 	cnst ::llc::rgbaf		cloudColor					= ::shaderSampleNearest(inPS, 0, inPS.WeightedUV);
 	cnst ::llc::rgbaf		cloudMask					= ::shaderSampleNearest(inPS, 1, inPS.WeightedUV);
 	cnst ::llc::n3f2_t		lightDelta					= constants.LightPosition - inPS.WeightedPosition;
@@ -425,7 +425,7 @@ llc::err_t   llc::psSun
 	outputPixel				= finalColor.Clamp();
 	return 0;
 }
-::llc::err_t llc::psClouds(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) {
+llc::err_t llc::psClouds(cnst ::llc::SEngineSceneConstants & constants, cnst ::llc::SPSIn & inPS, ::llc::bgra & outputPixel) {
 	return ::llc::psCloud(constants, inPS, outputPixel);
 }
 

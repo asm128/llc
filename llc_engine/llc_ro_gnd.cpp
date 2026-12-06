@@ -20,7 +20,7 @@
 
 #include "llc_view_stream.h"
 
-::llc::err_t				llc::roGNDLoad					(SROGND & output, vcu0_t input) {
+llc::err_t				llc::roGNDLoad					(SROGND & output, vcu0_t input) {
 	::llc::view_stream<::llc::u0_c>	inputStream					= {input.begin(), input.size()};
 	::llc::u0_t				magic[4]					= {};
 	if_fail_fe(inputStream.read_pod(magic));
@@ -91,5 +91,5 @@
 	}
 
 	if_true_fef(inputStream.CursorPosition > 0x7FFFFFFFU, "GND byte count exceeds the result range: %" LLC_FMT_U2 ".", inputStream.CursorPosition);
-	return (::llc::err_t)inputStream.CursorPosition;
+	return (llc::err_t)inputStream.CursorPosition;
 }

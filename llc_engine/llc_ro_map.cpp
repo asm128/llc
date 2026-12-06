@@ -21,7 +21,7 @@
 #include "llc_grid_serialize.h"
 #include "llc_view_stream.h"
 
-::llc::err_t				llc::roGATLoad					(SROGAT & output, vcu0_t input) {
+llc::err_t				llc::roGATLoad					(SROGAT & output, vcu0_t input) {
 	::llc::view_stream<::llc::u0_c>	inputStream					= {input.begin(), input.size()};
 	::llc::u0_t				magic[4]					= {};
 	if_fail_fe(inputStream.read_pod(magic));
@@ -33,11 +33,11 @@
 	::llc::u2_c				gridOffset					= inputStream.CursorPosition;
 	if_fail_fe(inputStream.read_pod(output.Dimensions));
 	::llc::grid<cnst ::llc::SROGATTile>	tiles						= {};
-	::llc::err_t				gridBytes					= 0;
+	llc::err_t				gridBytes					= 0;
 	if_fail_fe(gridBytes = ::llc::gridPascal(tiles, ::llc::vcu0_t{input.begin() + gridOffset, input.size() - gridOffset}));
 	if_true_fef((::llc::u2_t)gridBytes > 0x7FFFFFFFU - gridOffset, "GAT byte count exceeds the result range: %i + %" LLC_FMT_U2 ".", gridBytes, gridOffset);
 	if_fail_fe(output.Tiles.resize(tiles.size()));
 	if(tiles.size())
 		memcpy(output.Tiles.begin(), tiles.begin(), tiles.byte_count());
-	return (::llc::err_t)gridOffset + gridBytes;
+	return (llc::err_t)gridOffset + gridBytes;
 }

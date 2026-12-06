@@ -24,8 +24,8 @@
 #define LLC_MODULE_FUNCTION_NAME(functionName)	LLC_func_##functionName
 
 #define LLC_DECLARE_MODULE_FUNCTION(functionName, ...) 																\
-	extern "C"	::llc::err_t	 LLC_STDCALL			functionName								(__VA_ARGS__);	\
-	tydf		::llc::err_t	(LLC_STDCALL			* LLC_MODULE_FUNCTION_NAME(functionName))	(__VA_ARGS__);	\
+	extern "C"	llc::err_t	 LLC_STDCALL			functionName								(__VA_ARGS__);	\
+	tydf		llc::err_t	(LLC_STDCALL			* LLC_MODULE_FUNCTION_NAME(functionName))	(__VA_ARGS__);	\
 
 #if defined(LLC_WINDOWS)
 #	define	LLC_LOAD_MODULE(moduleName)								LoadLibraryA	(moduleName)
@@ -49,8 +49,8 @@
 #endif
 
 /*#define LLC_DECLARE_MODULE_EXPORT_FUNCTION(functionName, ...) 													\
-//	extern "C"	::llc::err_t	 LLC_MODULE_API_EXPORT	functionName								(__VA_ARGS__);	\
-//	tydf		::llc::err_t	(LLC_MODULE_API_EXPORT	* LLC_MODULE_FUNCTION_NAME(functionName))	(__VA_ARGS__);
+//	extern "C"	llc::err_t	 LLC_MODULE_API_EXPORT	functionName								(__VA_ARGS__);	\
+//	tydf		llc::err_t	(LLC_MODULE_API_EXPORT	* LLC_MODULE_FUNCTION_NAME(functionName))	(__VA_ARGS__);
 */
 nmsp llc
 {

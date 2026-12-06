@@ -22,7 +22,7 @@
 
 LLC_USING_TYPEINT();
 
-sttc	::llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
+sttc	llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
 	::llc::apobj<::llc::SSocketConnection>	clientsToProcess;
 	::llc::au0_t						receiveBuffer;
 	::llc::apobj<::llc::SMessage>		cacheSent						= {};
@@ -170,7 +170,7 @@ sttc	::llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
 	return 0;
 }
 
-sttc	::llc::err_t	recycleClient					(::llc::SSocketServer& serverInstance, ::llc::pobj<::llc::SConnection> & pClient, ::llc::pobj<::llc::SSocketConnection> & pSocket)		{
+sttc	llc::err_t	recycleClient					(::llc::SSocketServer& serverInstance, ::llc::pobj<::llc::SConnection> & pClient, ::llc::pobj<::llc::SSocketConnection> & pSocket)		{
 	for(u2_t iClient = 0, countClients = serverInstance.Clients.size(); iClient < countClients; ++iClient) {
 		pClient										= serverInstance.Clients[iClient];
 		pSocket										= serverInstance.Sockets[iClient];
@@ -203,7 +203,7 @@ sttc	::llc::err_t	recycleClient					(::llc::SSocketServer& serverInstance, ::llc
 	return -1;
 }
 
-sttc	::llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::llc::SCommand command, cnst sockaddr_in & sa_client, SOCKET acceptedSocket = INVALID_SOCKET)		{
+sttc	llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::llc::SCommand command, cnst sockaddr_in & sa_client, SOCKET acceptedSocket = INVALID_SOCKET)		{
 	llc::pobj<llc::SConnection>		pClient				= {};
 	llc::pobj<llc::SSocketConnection>	pSocket				= {};
 	{ // accept
@@ -236,7 +236,7 @@ sttc	::llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::l
 	return 0;
 }
 
-sttc	::llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst sockaddr_in & server)		{
+sttc	llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst sockaddr_in & server)		{
 	socklen_t				client_length			= sizeof(sockaddr_in);		// Length of client stct
 	::llc::SCommand			command					= {};	// Where to store received data
 	int							bytes_received			= 0;
@@ -296,7 +296,7 @@ sttc	::llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst 
 }
 
 sttc	void			threadUpdateClients		(void* serverInstance)					{ ::updateClients(*(::llc::SSocketServer*)serverInstance); }
-sttc	::llc::err_t	server					(::llc::SSocketServer& serverInstance)		{
+sttc	llc::err_t	server					(::llc::SSocketServer& serverInstance)		{
 	serverInstance.Listen	= true;
 	if_fail_fe(llc::tcpipAddress(serverInstance.Address.Port, serverInstance.AdapterIndex, serverInstance.Protocol, serverInstance.Address));
 	sockaddr_in					server					= {};

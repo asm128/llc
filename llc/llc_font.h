@@ -21,17 +21,17 @@ namespace llc
 		::llc::apobj<::llc::SRasterFont>	Fonts						= {};
 	};
 
-	::llc::err_t	rasterFontDefaults	(::llc::SRasterFontManager & manager);
+	llc::err_t	rasterFontDefaults	(::llc::SRasterFontManager & manager);
 
 	tplt<tpnm TCell>
-	::llc::err_t	rasterFontLoad		(::llc::imgmono<TCell> & image, ::llc::n2u0_c & charSize, ::llc::vcu0_c decoded) {
+	llc::err_t	rasterFontLoad		(::llc::imgmono<TCell> & image, ::llc::n2u0_c & charSize, ::llc::vcu0_c decoded) {
 		cnst ::llc::u2_t	imageHeight	= charSize.y * 256U;
 		if_fail_fef(image.resize(charSize.x, imageHeight), "Character size: {%u, %u}.", charSize.x, charSize.y);
 		memcpy(image.Texels.begin(), decoded.begin(), ::llc::min(image.Texels.byte_count(), decoded.byte_count()));
 		rtrn 0;
 	}
 	tplt<tpnm TCell>
-	::llc::err_t	rasterFontLoadB64	(::llc::imgmono<TCell> & image, ::llc::n2u0_c & charSize, ::llc::vcst_t base64String) {
+	llc::err_t	rasterFontLoadB64	(::llc::imgmono<TCell> & image, ::llc::n2u0_c & charSize, ::llc::vcst_t base64String) {
 		::llc::au0_t		decoded;
 		if_fail_fe(::llc::base64Decode(base64String, decoded));
 		rtrn rasterFontLoad(image, charSize, decoded);

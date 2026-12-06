@@ -379,7 +379,7 @@ llc::err_t   llc::AUDIO_STATE::CleanupAudio	()					{
 	return 0;
 }
 
-sttc	::llc::err_t	enumerateAudio		(_In_ IXAudio2* pXaudio2, _Inout_ ::llc::aobj<::llc::AudioDevice> & list) {
+sttc	llc::err_t	enumerateAudio		(_In_ IXAudio2* pXaudio2, _Inout_ ::llc::aobj<::llc::AudioDevice> & list) {
 #if (_WIN32_WINNT >= 0x0602 /*_WIN32_WINNT_WIN8*/)
 	UNREFERENCED_PARAMETER( pXaudio2 );
 

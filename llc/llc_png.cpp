@@ -41,7 +41,7 @@ u2_t llc::update_crc(cnst ::llc::vcu0_t & buffer, u2_t crc) {
 #	undef abs
 #endif
 
-sttc	::llc::err_t	scanLineSizeFromFormat	(s2_t colorType, s2_t bitDepth, s2_t imageWidth)	{
+sttc	llc::err_t	scanLineSizeFromFormat	(s2_t colorType, s2_t bitDepth, s2_t imageWidth)	{
 	s2_t																		scanLineWidth									= imageWidth;
 	switch(bitDepth) {
 	default	  : return -1; // ?? Corrupt file?
@@ -60,7 +60,7 @@ sttc	::llc::err_t	scanLineSizeFromFormat	(s2_t colorType, s2_t bitDepth, s2_t im
 	}
 }
 
-sttc	::llc::err_t	pngScanlineDecode_2_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_2_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t					& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -76,7 +76,7 @@ sttc	::llc::err_t	pngScanlineDecode_2_8	(::llc::g8bgra & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_2_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_2_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t										& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -94,7 +94,7 @@ sttc	::llc::err_t	pngScanlineDecode_2_8	(::llc::gu1_t & out_View, cnst ::llc::vi
 sttc	u0_t			toGrayscale8			(::llc::bgra color)	{ return u0_t (.3f / 255 * color.r + .59f / 255 * color.g + .11f / 255 * color.b) *   255; }
 sttc	u0_t			toGrayscale8			(::llc::bgr  color)	{ return u0_t (.3f / 255 * color.r + .59f / 255 * color.g + .11f / 255 * color.b) *   255; }
 
-sttc	::llc::err_t	pngScanlineDecode_2_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_2_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -110,7 +110,7 @@ sttc	::llc::err_t	pngScanlineDecode_2_8	(::llc::gu0_t & out_View, cnst ::llc::vi
 }
 
 // grayscale 8
-sttc	::llc::err_t	pngScanlineDecode_0_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_0_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -126,7 +126,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_8	(::llc::g8bgra & out_View, cnst ::llc::v
 }
 
 // grayscale 8
-sttc	::llc::err_t	pngScanlineDecode_0_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_0_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -140,7 +140,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_8	(::llc::gu0_t & out_View, cnst ::llc::vi
 }
 
 // grayscale 8
-sttc	::llc::err_t	pngScanlineDecode_0_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_0_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitChannel										= 1.0 / 255 * 65535;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -154,7 +154,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_8	(::llc::gu1_t & out_View, cnst ::llc::vi
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_2_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_2_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitChannel										= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -177,7 +177,7 @@ sttc	::llc::err_t	pngScanlineDecode_2_16	(::llc::g8bgra & out_View, cnst ::llc::
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_2_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_2_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitChannel										= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -202,7 +202,7 @@ sttc	::llc::err_t	pngScanlineDecode_2_16	(::llc::gu1_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_2_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_2_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitChannel										= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -227,7 +227,7 @@ sttc	::llc::err_t	pngScanlineDecode_2_16	(::llc::gu0_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_0_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_0_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	cnst double									unitChannel										= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t										& scanline										= scanlines[iScanline];
@@ -246,7 +246,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_16	(::llc::g8bgra & out_View, cnst ::llc::
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_0_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_0_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline				= scanlines[iScanline];
 		if(0 == scanline.size())	
@@ -262,7 +262,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_16	(::llc::gu1_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_0_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_0_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitChannel										= 1.0 / 255 * 65535;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline										= scanlines[iScanline];
@@ -279,7 +279,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_16	(::llc::gu0_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_6_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_6_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline				= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -295,7 +295,7 @@ sttc	::llc::err_t	pngScanlineDecode_6_8	(::llc::g8bgra & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_6_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_6_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -310,7 +310,7 @@ sttc	::llc::err_t	pngScanlineDecode_6_8	(::llc::gu1_t & out_View, cnst ::llc::vi
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_6_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_6_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -325,7 +325,7 @@ sttc	::llc::err_t	pngScanlineDecode_6_8	(::llc::gu0_t & out_View, cnst ::llc::vi
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_6_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_6_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitChannel										= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -349,7 +349,7 @@ sttc	::llc::err_t	pngScanlineDecode_6_16	(::llc::g8bgra & out_View, cnst ::llc::
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_6_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_6_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitChannel										= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -375,7 +375,7 @@ sttc	::llc::err_t	pngScanlineDecode_6_16	(::llc::gu1_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_6_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_6_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	cnst double		unitChannel				= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline				= scanlines[iScanline];
@@ -401,7 +401,7 @@ sttc	::llc::err_t	pngScanlineDecode_6_16	(::llc::gu0_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_4_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_4_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline				= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -418,7 +418,7 @@ sttc	::llc::err_t	pngScanlineDecode_4_8	(::llc::g8bgra & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_4_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_4_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline				= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -432,7 +432,7 @@ sttc	::llc::err_t	pngScanlineDecode_4_8	(::llc::gu1_t & out_View, cnst ::llc::vi
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_4_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_4_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t			& scanline				= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -448,7 +448,7 @@ sttc	::llc::err_t	pngScanlineDecode_4_8	(::llc::gu0_t & out_View, cnst ::llc::vi
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_4_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_4_16	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitGreyscale									= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -470,7 +470,7 @@ sttc	::llc::err_t	pngScanlineDecode_4_16	(::llc::g8bgra & out_View, cnst ::llc::
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_4_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_4_16	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitGreyscale									= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -491,7 +491,7 @@ sttc	::llc::err_t	pngScanlineDecode_4_16	(::llc::gu1_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_4_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
+sttc	llc::err_t	pngScanlineDecode_4_16	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines)		{
 	stxp	double				unitGreyscale									= 1.0 / 65535 * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -512,7 +512,7 @@ sttc	::llc::err_t	pngScanlineDecode_4_16	(::llc::gu0_t & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_3_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::view<::llc::bgr>& palette)		{
+sttc	llc::err_t	pngScanlineDecode_3_8	(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::view<::llc::bgr>& palette)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -528,7 +528,7 @@ sttc	::llc::err_t	pngScanlineDecode_3_8	(::llc::g8bgra & out_View, cnst ::llc::v
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_3_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette)		{
+sttc	llc::err_t	pngScanlineDecode_3_8	(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -544,7 +544,7 @@ sttc	::llc::err_t	pngScanlineDecode_3_8	(::llc::gu1_t & out_View, cnst ::llc::vi
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_3_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette)		{
+sttc	llc::err_t	pngScanlineDecode_3_8	(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette)		{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -560,7 +560,7 @@ sttc	::llc::err_t	pngScanlineDecode_3_8	(::llc::gu0_t & out_View, cnst ::llc::vi
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_3_bits(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette, u2_t bitDepth)	{
+sttc	llc::err_t	pngScanlineDecode_3_bits(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette, u2_t bitDepth)	{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -581,7 +581,7 @@ sttc	::llc::err_t	pngScanlineDecode_3_bits(::llc::g8bgra & out_View, cnst ::llc:
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_3_bits(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette, u2_t bitDepth)	{
+sttc	llc::err_t	pngScanlineDecode_3_bits(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette, u2_t bitDepth)	{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -602,7 +602,7 @@ sttc	::llc::err_t	pngScanlineDecode_3_bits(::llc::gu1_t & out_View, cnst ::llc::
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_3_bits(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette, u2_t bitDepth)	{
+sttc	llc::err_t	pngScanlineDecode_3_bits(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, cnst ::llc::vbgr & palette, u2_t bitDepth)	{
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
 		if(0 == scanline.size())
@@ -623,7 +623,7 @@ sttc	::llc::err_t	pngScanlineDecode_3_bits(::llc::gu0_t & out_View, cnst ::llc::
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_0_bits(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, u2_t bitDepth)	{
+sttc	llc::err_t	pngScanlineDecode_0_bits(::llc::g8bgra & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, u2_t bitDepth)	{
 	double																		unitGrayscale									= 1.0 / ((1 << bitDepth) - 1) * 255;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -647,7 +647,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_bits(::llc::g8bgra & out_View, cnst ::llc:
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_0_bits(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, u2_t bitDepth)	{
+sttc	llc::err_t	pngScanlineDecode_0_bits(::llc::gu1_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, u2_t bitDepth)	{
 	double																		unitGrayscale									= 1.0 / ((1 << bitDepth) - 1) * 65535;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -667,7 +667,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_bits(::llc::gu1_t & out_View, cnst ::llc::
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDecode_0_bits(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, u2_t bitDepth)	{
+sttc	llc::err_t	pngScanlineDecode_0_bits(::llc::gu0_t & out_View, cnst ::llc::view<cnst ::llc::au0_t> & scanlines, u2_t bitDepth)	{
 	double																		unitGrayscale									= 1.0 / ((1 << bitDepth) - 1) * 65535;
 	for(u2_t iScanline = 0; iScanline < scanlines.size(); ++iScanline) {
 		cnst ::llc::au0_t												& scanline										= scanlines[iScanline];
@@ -693,7 +693,7 @@ sttc	::llc::err_t	pngScanlineDecode_0_bits(::llc::gu0_t & out_View, cnst ::llc::
 // cnst llc::function & pngScanlineDecode_3_8;
 
 tplt<tpnm _tPixel>
-sttc	::llc::err_t	pngDecode
+sttc	llc::err_t	pngDecode
 	( cnst s2_t							bitDepth
 	, cnst s2_t							colorType
 	, cnst ::llc::view<cnst ::llc::au0_t>	& scanlines
@@ -715,7 +715,7 @@ sttc	::llc::err_t	pngDecode
 }
 
 tplt<tpnm _tPixel>
-sttc	::llc::err_t	pngDecodeInterlaced
+sttc	llc::err_t	pngDecodeInterlaced
 	( cnst s2_t							bitDepth
 	, cnst s2_t							colorType
 	, cnst ::llc::view<cnst ::llc::au0_t>	& scanlines
@@ -782,7 +782,7 @@ sttc	::llc::err_t	pngDecodeInterlaced
 }
 
 
-sttc	::llc::err_t	scanlineBitDecodeOrder
+sttc	llc::err_t	scanlineBitDecodeOrder
 	( cnst s2_t				bitDepth
 	, ::llc::view<::llc::au0_t>	scanlines
 	) {
@@ -797,7 +797,7 @@ sttc	::llc::err_t	scanlineBitDecodeOrder
 	return 0;
 }
 
-sttc	::llc::err_t	pngActualFileLoad		(cnst ::llc::vcu0_t & source, ::llc::SPNGData & pngData, ::llc::au2_t & indicesIDAT)	{
+sttc	llc::err_t	pngActualFileLoad		(cnst ::llc::vcu0_t & source, ::llc::SPNGData & pngData, ::llc::au2_t & indicesIDAT)	{
 	pngData.Feature			= {};
 	memset(pngData.Signature, 0, ::llc::size(pngData.Signature));
 	::llc::clear
@@ -894,9 +894,9 @@ sttc	::llc::err_t	pngActualFileLoad		(cnst ::llc::vcu0_t & source, ::llc::SPNGDa
 	return 0;
 }
 
-sttc	::llc::err_t	pngDefilterSub			(::llc::vu0_t & scanline, u2_t bpp)										{ for(u2_t iByte = bpp	; iByte < scanline.size(); ++iByte) scanline[iByte] += scanline[iByte - bpp];	return 0; }
-sttc	::llc::err_t	pngDefilterUp			(::llc::vu0_t & scanline, cnst ::llc::vcu0_t & scanlinePrevious)				{ for(u2_t iByte = 0	; iByte < scanline.size(); ++iByte) scanline[iByte] += scanlinePrevious[iByte];	return 0; }
-sttc	::llc::err_t	pngDefilterAverage		(::llc::vu0_t & scanline, cnst ::llc::vcu0_t & scanlinePrevious, u2_t bpp)	{
+sttc	llc::err_t	pngDefilterSub			(::llc::vu0_t & scanline, u2_t bpp)										{ for(u2_t iByte = bpp	; iByte < scanline.size(); ++iByte) scanline[iByte] += scanline[iByte - bpp];	return 0; }
+sttc	llc::err_t	pngDefilterUp			(::llc::vu0_t & scanline, cnst ::llc::vcu0_t & scanlinePrevious)				{ for(u2_t iByte = 0	; iByte < scanline.size(); ++iByte) scanline[iByte] += scanlinePrevious[iByte];	return 0; }
+sttc	llc::err_t	pngDefilterAverage		(::llc::vu0_t & scanline, cnst ::llc::vcu0_t & scanlinePrevious, u2_t bpp)	{
 	if(scanlinePrevious.size()) {
 		for(u2_t iByte = 0; iByte < bpp; ++iByte)
 			scanline[iByte]			+= ((u2_t)scanlinePrevious[iByte] / 2) & 0xFFU;
@@ -909,7 +909,7 @@ sttc	::llc::err_t	pngDefilterAverage		(::llc::vu0_t & scanline, cnst ::llc::vcu0
 	return 0;
 }
 
-sttc	::llc::err_t	paethPredictor			(s2_t left, s2_t above, s2_t upperleft)	{
+sttc	llc::err_t	paethPredictor			(s2_t left, s2_t above, s2_t upperleft)	{
 	s2_t						p						= left + above - upperleft;	// initial estimate
 	s2_t						pa						= ::llc::abs(int(p - left		)); // distances to a, b, c
 	s2_t						pb						= ::llc::abs(int(p - above		)); // a = left, b = above, c = upper left
@@ -919,7 +919,7 @@ sttc	::llc::err_t	paethPredictor			(s2_t left, s2_t above, s2_t upperleft)	{
 	return (pb <= pc) ? above : upperleft;
 }
 
-sttc	::llc::err_t	pngDefilterPaeth		(::llc::vu0_t & scanline, cnst ::llc::vcu0_t & scanlinePrevious, u2_t bpp) {
+sttc	llc::err_t	pngDefilterPaeth		(::llc::vu0_t & scanline, cnst ::llc::vcu0_t & scanlinePrevious, u2_t bpp) {
 	if(scanlinePrevious.size()) {
 		for(u2_t iByte = 0; iByte < bpp; ++iByte)
 			scanline[iByte]			+= ::paethPredictor(0, scanlinePrevious[iByte], 0) & 0xFFU;
@@ -932,7 +932,7 @@ sttc	::llc::err_t	pngDefilterPaeth		(::llc::vu0_t & scanline, cnst ::llc::vcu0_t
 	return 0;
 }
 
-sttc	::llc::err_t	pngScanlineDefilter		(cnst ::llc::vcu0_t & scanlineFilters, cnst ::llc::n2u2_t & imageSize, u2_t bytesPerPixel, ::llc::view<::llc::au0_t> scanlines) {
+sttc	llc::err_t	pngScanlineDefilter		(cnst ::llc::vcu0_t & scanlineFilters, cnst ::llc::n2u2_t & imageSize, u2_t bytesPerPixel, ::llc::view<::llc::au0_t> scanlines) {
 	::llc::apod<bool>			filteredScanlines;
 	filteredScanlines.resize(scanlineFilters.size(), false);
 	if(scanlineFilters.size())
@@ -979,7 +979,7 @@ sttc	::llc::err_t	pngScanlineDefilter		(cnst ::llc::vcu0_t & scanlineFilters, cn
 	return 0;
 }
 
-sttc	::llc::err_t	pngBytesPerPixel			(s2_t colorType, s2_t bitDepth)					{
+sttc	llc::err_t	pngBytesPerPixel			(s2_t colorType, s2_t bitDepth)					{
 	switch(colorType) {
 	default: return -1;					
 	case  3: return 1;							// palette 8-bit 
@@ -990,7 +990,7 @@ sttc	::llc::err_t	pngBytesPerPixel			(s2_t colorType, s2_t bitDepth)					{
 	}
 }
 
-sttc	::llc::err_t	defilterInterlaced			(::llc::SPNGData & pngData)									{
+sttc	llc::err_t	defilterInterlaced			(::llc::SPNGData & pngData)									{
 	cnst ::llc::SPNGIHDR		& imageHeader				= pngData.Header;
 	cnst ::llc::n2u2_t			& imageSize					= imageHeader.Size;
 	::llc::aobj<::llc::au0_t>		& scanlines					= pngData.Scanlines;
@@ -1032,7 +1032,7 @@ sttc	::llc::err_t	defilterInterlaced			(::llc::SPNGData & pngData)									{
 	return 0;
 }
 
-stin	::llc::err_t	pngFilePrintInfo			(::llc::SPNGData & pngData) {
+stin	llc::err_t	pngFilePrintInfo			(::llc::SPNGData & pngData) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	verbose_printf("----- PNG File Info summary: "
 		"\nSize                 : {%u,  %u}."
@@ -1055,7 +1055,7 @@ stin	::llc::err_t	pngFilePrintInfo			(::llc::SPNGData & pngData) {
 	return 0;
 }
 
-sttc	::llc::err_t	defilterNonInterlaced		(::llc::SPNGData & pngData, u2_t bytesPerPixel) {
+sttc	llc::err_t	defilterNonInterlaced		(::llc::SPNGData & pngData, u2_t bytesPerPixel) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	::llc::aobj<::llc::au0_t>		& scanlines					= pngData.Scanlines;
 	pngData.Filters.clear();
@@ -1154,10 +1154,10 @@ llc::err_t   llc::pngDecode				(::llc::SPNGData & pngData, ::llc::gu0_t out_Text
 			);
 }
 
-::llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::bgra))); return ::llc::pngDecode(pngData, out_View = {(::llc::bgra*)out_Data.begin(), pngData.Header.Size}); }
-::llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data, ::llc::gu1_t   & out_View) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::u1_t ))); return ::llc::pngDecode(pngData, out_View = {(::llc::u1_t *)out_Data.begin(), pngData.Header.Size}); }
-::llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data, ::llc::gu0_t    & out_View) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::u0_t  ))); return ::llc::pngDecode(pngData, out_View = {(::llc::u0_t  *)out_Data.begin(), pngData.Header.Size}); }
-::llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::bgra))); return ::llc::pngDecode(pngData, {(::llc::bgra*)out_Data.begin(), pngData.Header.Size}); }
+llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::bgra))); return ::llc::pngDecode(pngData, out_View = {(::llc::bgra*)out_Data.begin(), pngData.Header.Size}); }
+llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data, ::llc::gu1_t   & out_View) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::u1_t ))); return ::llc::pngDecode(pngData, out_View = {(::llc::u1_t *)out_Data.begin(), pngData.Header.Size}); }
+llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data, ::llc::gu0_t    & out_View) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::u0_t  ))); return ::llc::pngDecode(pngData, out_View = {(::llc::u0_t  *)out_Data.begin(), pngData.Header.Size}); }
+llc::err_t	llc::pngDecode	(::llc::SPNGData & pngData, ::llc::au0_t & out_Data) { if_fail_fe(out_Data.resize(pngData.Header.Size.Area() * sizeof(::llc::bgra))); return ::llc::pngDecode(pngData, {(::llc::bgra*)out_Data.begin(), pngData.Header.Size}); }
 
 
 #if defined(LLC_ESP32) || defined(LLC_ARDUINO)
@@ -1199,23 +1199,23 @@ llc::err_t   llc::pngFileLoad			(::llc::SPNGData & pngData, cnst ::llc::vcst_t &
 	return ::llc::pngFileLoad(pngData, fileInMemory);
 }
 
-::llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcu0_t &   source, ::llc::au0_t & out_Data) {
+llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcu0_t &   source, ::llc::au0_t & out_Data) {
 	if_fail_fe(llc::pngFileLoad(pngData, source)); 
 	return ::llc::pngDecode(pngData, out_Data); 
 }
 
-::llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcst_t  & filename, ::llc::au0_t & out_Data) {
+llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcst_t  & filename, ::llc::au0_t & out_Data) {
 	::llc::au0_t					fileInMemory				= {};
 	if_fail_fe(llc::fileToMemory(filename, fileInMemory));
 	return ::llc::pngFileLoad(pngData, fileInMemory.as<u0_c>(), out_Data);
 }
 
-::llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcu0_t &   source, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View) {
+llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcu0_t &   source, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View) {
 	if_fail_fe(llc::pngFileLoad(pngData, source)); 
 	return ::llc::pngDecode(pngData, out_Data, out_View); 
 }
 
-::llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcst_t  & filename, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View) {
+llc::err_t	llc::pngFileLoad(::llc::SPNGData & pngData, cnst ::llc::vcst_t  & filename, ::llc::au0_t & out_Data, ::llc::g8bgra & out_View) {
 	::llc::au0_t					fileInMemory				= {};
 	if_fail_fe(llc::fileToMemory(filename, fileInMemory));
 	return ::llc::pngFileLoad(pngData, fileInMemory.as<u0_c>(), out_Data, out_View);

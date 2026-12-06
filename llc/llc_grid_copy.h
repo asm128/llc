@@ -9,7 +9,7 @@
 namespace llc
 {
 	tplt<tpnm _tCoord>
-	inline ::llc::err_t	grid_copy_regions
+	inline llc::err_t	grid_copy_regions
 		( cnst ::llc::n2u2_t & dstMetrics
 		, cnst ::llc::n2u2_t & srcMetrics
 		, cnst ::llc::rect2<_tCoord> & dstBoundsInput
@@ -65,11 +65,11 @@ namespace llc
 		if_true_fef(cellCount > 0x7FFFFFFFU, "Grid copy count exceeds err_t: %" LLC_FMT_U3 ".", cellCount);
 		destinationRegion = {(destinationRequested.Offset + begin).u2(), clippedSize.u2()};
 		sourceRegion = {(sourceRequested.Offset + begin).u2(), clippedSize.u2()};
-		rtrn (::llc::err_t)cellCount;
+		rtrn (llc::err_t)cellCount;
 	}
 
 	tplt<tpnm T, tpnm _tCoord>
-	::llc::err_t grid_copy_ex
+	llc::err_t grid_copy_ex
 		( ::llc::grid<T> & dst
 		, cnst ::llc::grid<T> & src
 		, cnst ::llc::rect2<_tCoord> & dstBounds
@@ -78,7 +78,7 @@ namespace llc
 		, cnst ::llc::n2<_tCoord> & offsetSrc
 		) {
 		::llc::rect2u2_t destinationRegion = {}, sourceRegion = {};
-		cnst ::llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
+		cnst llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
 		if(cellCount <= 0)
 			rtrn cellCount;
 		::llc::n2u2_t{1U, destinationRegion.Size.y}.for_each([&](cnst ::llc::n2u2_t & cell) {
@@ -87,10 +87,10 @@ namespace llc
 		rtrn cellCount;
 	}
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc) { rtrn ::llc::grid_copy_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc) { rtrn ::llc::grid_copy_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc); }
 
 	tplt<tpnm T, tpnm _tCoord>
-	::llc::err_t grid_copy_alpha_ex
+	llc::err_t grid_copy_alpha_ex
 		( ::llc::grid<T> & dst
 		, cnst ::llc::grid<T> & src
 		, cnst ::llc::rect2<_tCoord> & dstBounds
@@ -100,7 +100,7 @@ namespace llc
 		, cnst T & comparand
 		) {
 		::llc::rect2u2_t destinationRegion = {}, sourceRegion = {};
-		cnst ::llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
+		cnst llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
 		if(cellCount <= 0)
 			rtrn cellCount;
 		destinationRegion.Size.for_each([&](cnst ::llc::n2u2_t & cell) {
@@ -111,10 +111,10 @@ namespace llc
 		rtrn cellCount;
 	}
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc, comparand); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc, comparand); }
 
 	tplt<tpnm T, tpnm _tCoord>
-	::llc::err_t grid_copy_alpha_ex
+	llc::err_t grid_copy_alpha_ex
 		( ::llc::grid<T> & dst
 		, cnst ::llc::grid<T> & src
 		, cnst ::llc::rect2<_tCoord> & dstBounds
@@ -125,7 +125,7 @@ namespace llc
 		, cnst T & color
 		) {
 		::llc::rect2u2_t destinationRegion = {}, sourceRegion = {};
-		cnst ::llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
+		cnst llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
 		if(cellCount <= 0)
 			rtrn cellCount;
 		destinationRegion.Size.for_each([&](cnst ::llc::n2u2_t & cell) {
@@ -135,10 +135,10 @@ namespace llc
 		rtrn cellCount;
 	}
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc, cnst T & comparand, cnst T & color) { rtrn ::llc::grid_copy_alpha_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc, comparand, color); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc, cnst T & comparand, cnst T & color) { rtrn ::llc::grid_copy_alpha_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc, comparand, color); }
 
 	tplt<tpnm T, tpnm _tCoord>
-	::llc::err_t grid_copy_blend_ex
+	llc::err_t grid_copy_blend_ex
 		( ::llc::grid<T> & dst
 		, cnst ::llc::grid<T> & src
 		, cnst ::llc::rect2<_tCoord> & dstBounds
@@ -147,7 +147,7 @@ namespace llc
 		, cnst ::llc::n2<_tCoord> & offsetSrc
 		) {
 		::llc::rect2u2_t destinationRegion = {}, sourceRegion = {};
-		cnst ::llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
+		cnst llc::err_t cellCount = ::llc::grid_copy_regions(dst.metrics(), src.metrics(), dstBounds, ::llc::rect2<_tCoord>{offsetDst, size_}, ::llc::rect2<_tCoord>{offsetSrc, size_}, destinationRegion, sourceRegion);
 		if(cellCount <= 0)
 			rtrn cellCount;
 		destinationRegion.Size.for_each([&](cnst ::llc::n2u2_t & cell) {
@@ -160,39 +160,39 @@ namespace llc
 		rtrn cellCount;
 	}
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_blend_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc) { rtrn ::llc::grid_copy_blend_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_blend_ex(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc) { rtrn ::llc::grid_copy_blend_ex(dst, src, ::llc::rect2<_tCoord>{{}, dst.metrics().tplt Cast<_tCoord>()}, size_, offsetDst, offsetSrc); }
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstBounds, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_ex(dst, src, dstBounds, dstRect.Size, dstRect.Offset, srcOffset); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstBounds, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, dstBounds, dstRect.Size, dstRect.Offset, srcOffset, comparand); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstBounds, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, dstBounds, dstRect.Size, dstRect.Offset, srcOffset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstBounds, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_ex(dst, src, dstBounds, dstRect.Size, dstRect.Offset, srcOffset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstBounds, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, dstBounds, dstRect.Size, dstRect.Offset, srcOffset, comparand); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstBounds, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, dstBounds, dstRect.Size, dstRect.Offset, srcOffset); }
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::rect2<_tCoord> & srcRect) { rtrn ::llc::grid_copy_ex(dst, src, srcRect.Size, dstOffset, srcRect.Offset); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::rect2<_tCoord> & srcRect, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, srcRect.Size, dstOffset, srcRect.Offset, comparand); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::rect2<_tCoord> & srcRect) { rtrn ::llc::grid_copy_blend_ex(dst, src, srcRect.Size, dstOffset, srcRect.Offset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::rect2<_tCoord> & srcRect) { rtrn ::llc::grid_copy_ex(dst, src, srcRect.Size, dstOffset, srcRect.Offset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::rect2<_tCoord> & srcRect, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, srcRect.Size, dstOffset, srcRect.Offset, comparand); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::rect2<_tCoord> & srcRect) { rtrn ::llc::grid_copy_blend_ex(dst, src, srcRect.Size, dstOffset, srcRect.Offset); }
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_ex(dst, src, dstRect.Size, dstRect.Offset, srcOffset); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, dstRect.Size, dstRect.Offset, srcOffset, comparand); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, dstRect.Size, dstRect.Offset, srcOffset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_ex(dst, src, dstRect.Size, dstRect.Offset, srcOffset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, dstRect.Size, dstRect.Offset, srcOffset, comparand); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, dstRect.Size, dstRect.Offset, srcOffset); }
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, srcOffset); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::n2<_tCoord> & srcOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, srcOffset, comparand); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, srcOffset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, srcOffset); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::n2<_tCoord> & srcOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, srcOffset, comparand); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst ::llc::n2<_tCoord> & srcOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, srcOffset); }
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect) { rtrn ::llc::grid_copy_ex(dst, src, dstRect.Size, dstRect.Offset, ::llc::n2<_tCoord>{}); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, dstRect.Size, dstRect.Offset, ::llc::n2<_tCoord>{}, comparand); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect) { rtrn ::llc::grid_copy_blend_ex(dst, src, dstRect.Size, dstRect.Offset, ::llc::n2<_tCoord>{}); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect) { rtrn ::llc::grid_copy_ex(dst, src, dstRect.Size, dstRect.Offset, ::llc::n2<_tCoord>{}); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, dstRect.Size, dstRect.Offset, ::llc::n2<_tCoord>{}, comparand); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::rect2<_tCoord> & dstRect) { rtrn ::llc::grid_copy_blend_ex(dst, src, dstRect.Size, dstRect.Offset, ::llc::n2<_tCoord>{}); }
 
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset) { rtrn ::llc::grid_copy_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}, comparand); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst T & comparand, cnst T & color) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}, comparand, color); }
-	tplt<tpnm T, tpnm _tCoord> ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset) { rtrn ::llc::grid_copy_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}, comparand); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset, cnst T & comparand, cnst T & color) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}, comparand, color); }
+	tplt<tpnm T, tpnm _tCoord> llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<_tCoord> & dstOffset) { rtrn ::llc::grid_copy_blend_ex(dst, src, src.metrics().tplt Cast<_tCoord>(), dstOffset, ::llc::n2<_tCoord>{}); }
 
-	tplT ::llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src) { rtrn ::llc::grid_copy_ex(dst, src, src.metrics(), ::llc::n2u2_t{}, ::llc::n2u2_t{}); }
-	tplT ::llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics(), ::llc::n2u2_t{}, ::llc::n2u2_t{}, comparand); }
-	tplT ::llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src) { rtrn ::llc::grid_copy_blend_ex(dst, src, src.metrics(), ::llc::n2u2_t{}, ::llc::n2u2_t{}); }
+	tplT llc::err_t grid_copy(::llc::grid<T> & dst, cnst ::llc::grid<T> & src) { rtrn ::llc::grid_copy_ex(dst, src, src.metrics(), ::llc::n2u2_t{}, ::llc::n2u2_t{}); }
+	tplT llc::err_t grid_copy_alpha(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst T & comparand) { rtrn ::llc::grid_copy_alpha_ex(dst, src, src.metrics(), ::llc::n2u2_t{}, ::llc::n2u2_t{}, comparand); }
+	tplT llc::err_t grid_copy_blend(::llc::grid<T> & dst, cnst ::llc::grid<T> & src) { rtrn ::llc::grid_copy_blend_ex(dst, src, src.metrics(), ::llc::n2u2_t{}, ::llc::n2u2_t{}); }
 
 	tplt<tpnm _tCoord>
-	::llc::err_t			grid_raster_alpha_bit_ex		(cnst ::llc::view_bit<u3_t> & src, cnst ::llc::n2u2_t & srcMetrics, cnst ::llc::n2u2_t & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc, ::llc::apod<::llc::n2u1_t> & dstCoords) {
+	llc::err_t			grid_raster_alpha_bit_ex		(cnst ::llc::view_bit<u3_t> & src, cnst ::llc::n2u2_t & srcMetrics, cnst ::llc::n2u2_t & size_, cnst ::llc::n2<_tCoord> & offsetDst, cnst ::llc::n2<_tCoord> & offsetSrc, ::llc::apod<::llc::n2u1_t> & dstCoords) {
 		for(::llc::u1_t y = 0; y < size_.y; ++y)
 			for(::llc::u1_t x = 0; x < size_.x; ++x)
 				if(src[(y + offsetSrc.y) * srcMetrics.x + (x + offsetSrc.x)])
@@ -200,7 +200,7 @@ namespace llc
 		return ::llc::max(size_.x * size_.y, (::llc::u2_t)0U);
 	}
 	tplt<tpnm _tCoord>
-	::llc::err_t			grid_raster_alpha_bit			(cnst ::llc::n2u2_t & dstMetrics, cnst ::llc::view_bit<u3_t> & src, cnst ::llc::n2u2_t & srcMetrics, cnst ::llc::rect2<_tCoord>& dstRect, cnst ::llc::n2<_tCoord> & srcOffset, ::llc::apod<::llc::n2u1_t> & dstCoords) {
+	llc::err_t			grid_raster_alpha_bit			(cnst ::llc::n2u2_t & dstMetrics, cnst ::llc::view_bit<u3_t> & src, cnst ::llc::n2u2_t & srcMetrics, cnst ::llc::rect2<_tCoord>& dstRect, cnst ::llc::n2<_tCoord> & srcOffset, ::llc::apod<::llc::n2u1_t> & dstCoords) {
 		cnst ::llc::n2s2_t			offsetSrc					= srcOffset.s2()  + ::llc::n2s2_t{-::llc::min((::llc::s2_t)0, (::llc::s2_t)dstRect.Offset.x), -::llc::min((::llc::s2_t)0, (::llc::s2_t)dstRect.Offset.y)};
 		cnst ::llc::n2s2_t			offsetDst					= {::llc::max((::llc::s2_t)0, (::llc::s2_t)dstRect.Offset.x),  ::llc::max((::llc::s2_t)0, (::llc::s2_t)dstRect.Offset.y)};
 		cnst ::llc::s2_t				stopYDst					= ::llc::s2_t(srcMetrics.y) + ::llc::min((::llc::s2_t)0, (::llc::s2_t)dstRect.Offset.y) - ::llc::min<_tCoord>(srcOffset.y, 0);
@@ -211,7 +211,7 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t			grid_mirror_x					(::llc::grid<T> & dst, cnst ::llc::grid<T>& src)											{
+	llc::err_t			grid_mirror_x					(::llc::grid<T> & dst, cnst ::llc::grid<T>& src)											{
 		cnst ::llc::n2s2_t			metrics							=
 			{ ::llc::min((::llc::s2_t)dst.metrics().x, (::llc::s2_t)src.metrics().x)
 			, ::llc::min((::llc::s2_t)dst.metrics().y, (::llc::s2_t)src.metrics().y)
@@ -224,7 +224,7 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t			grid_mirror_y					(::llc::grid<T> & dst, cnst ::llc::grid<T>& src)		{
+	llc::err_t			grid_mirror_y					(::llc::grid<T> & dst, cnst ::llc::grid<T>& src)		{
 		cnst ::llc::n2s2_t			metrics							=
 			{ ::llc::min((::llc::s2_t)dst.metrics().x, (::llc::s2_t)src.metrics().x)
 			, ::llc::min((::llc::s2_t)dst.metrics().y, (::llc::s2_t)src.metrics().y)

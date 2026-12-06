@@ -66,7 +66,7 @@ namespace llc
 	}
 
 	tplt<tpnm _tElement>
-	::llc::err_t			integrate					(cnst ::llc::view<::llc::SParticle2<_tElement>>& particles, ::llc::apod<::llc::SParticle2State>& particleStates, ::llc::view<::llc::SParticle2<_tElement>>& particlesNext, double timeElapsed, double timeElapsedHalfSquared)			{
+	llc::err_t			integrate					(cnst ::llc::view<::llc::SParticle2<_tElement>>& particles, ::llc::apod<::llc::SParticle2State>& particleStates, ::llc::view<::llc::SParticle2<_tElement>>& particlesNext, double timeElapsed, double timeElapsedHalfSquared)			{
 		for(::llc::u2_t iParticle = 0, particleCount = (::llc::u2_t)particleStates.size(); iParticle < particleCount; ++iParticle)
 			if(particleStates[iParticle].RequiresProcessing()) {
 				::llc::SParticle2<_tElement>												& particleNext								= particlesNext[iParticle] = particles[iParticle];	// Copy the current particle state to the next
@@ -87,10 +87,10 @@ namespace llc
 		::llc::apod<TParticle>					Particle									= {};
 		::llc::apod<TParticle>					ParticleNext								= {};
 		// -----------------------------------------------------	---
-		inline	::llc::err_t					Integrate									(double timeElapsed, double timeElapsedHalfSquared)														{ return Integrate(ParticleNext, timeElapsed, timeElapsedHalfSquared);	}
-		::llc::err_t							Integrate									(::llc::view<TParticle>& particleNext, double timeElapsed, double timeElapsedHalfSquared)			{ return ::llc::integrate(Particle, ParticleState, particleNext, timeElapsed, timeElapsedHalfSquared);		}
+		inline	llc::err_t					Integrate									(double timeElapsed, double timeElapsedHalfSquared)														{ return Integrate(ParticleNext, timeElapsed, timeElapsedHalfSquared);	}
+		llc::err_t							Integrate									(::llc::view<TParticle>& particleNext, double timeElapsed, double timeElapsedHalfSquared)			{ return ::llc::integrate(Particle, ParticleState, particleNext, timeElapsed, timeElapsedHalfSquared);		}
 		// --------------------------------------------------------
-		::llc::err_t							AddParticle					(cnst TParticle& particleData)																			{
+		llc::err_t							AddParticle					(cnst TParticle& particleData)																			{
 			cnst ::llc::u2_t								particleCount								= (::llc::u2_t)ParticleState.size();
 			stxp	cnst ::llc::SParticle2State		initialParticleState						= {false, true};
 
@@ -131,7 +131,7 @@ namespace llc
 	};
 
 	tplt<tpnm _tParticleType, tpnm _tCoord>
-	::llc::err_t			addParticle
+	llc::err_t			addParticle
 		(	cnst _tParticleType										& particleType
 		,	::llc::apod<::llc::SParticleBinding<_tParticleType>>	& particleInstances
 		,	::llc::SParticle2Integrator<_tCoord>						& particleIntegrator
@@ -154,7 +154,7 @@ namespace llc
 	};
 
 	tplt<tpnm _tParticleType, tpnm _tCoord>
-	stin	::llc::err_t			addParticle					(cnst _tParticleType& particleType, ::llc::SParticleSystem<_tParticleType, _tCoord> & particleSystem,	cnst ::llc::SParticle2<_tCoord> & particleDefinition)	{
+	stin	llc::err_t			addParticle					(cnst _tParticleType& particleType, ::llc::SParticleSystem<_tParticleType, _tCoord> & particleSystem,	cnst ::llc::SParticle2<_tCoord> & particleDefinition)	{
 		return addParticle(particleType, particleSystem.Instances, particleSystem.Integrator, particleDefinition);
 	}
 
@@ -165,13 +165,13 @@ namespace llc
 		::llc::an3f2_t					Direction			= {};
 		::llc::af2_t					Speed				= {};
 
-		::llc::err_t					IntegrateSpeed		(double secondsLastFrame);
+		llc::err_t					IntegrateSpeed		(double secondsLastFrame);
 
-		::llc::err_t					Create				(n3f2_c & position, n3f2_c & direction, float speed);
-		::llc::err_t					Remove				(::llc::s2_t iParticle);
+		llc::err_t					Create				(n3f2_c & position, n3f2_c & direction, float speed);
+		llc::err_t					Remove				(::llc::s2_t iParticle);
 
-		::llc::err_t					Load				(::llc::vcu0_t & input);
-		::llc::err_t					Save				(::llc::au0_t & output)	cnst;
+		llc::err_t					Load				(::llc::vcu0_t & input);
+		llc::err_t					Save				(::llc::au0_t & output)	cnst;
 	};
 } // namespace
 

@@ -240,7 +240,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 		else if(command == "usemtl") {
 			::llc::vcst_t									materialName	= lineValues[1];
 			llc_scene_info_printf("Setting material: %.*s", LLC_VIEW_ARGS(materialName));
-			cnst ::llc::err_t iMaterial = materialIndices.Names.find(materialName);
+			cnst llc::err_t iMaterial = materialIndices.Names.find(materialName);
 			if(0 <= iMaterial) {
 				llc_scene_info_printf("Setting material: %.*s", LLC_VIEW_ARGS(materialName));
 				color = ::llc::bgra{scene.Renderer.Materials[materialIndices.Values[iMaterial]].Diffuse};
@@ -286,7 +286,7 @@ sttc	llc::err_t createFromOBJ			(::llc::SComponentScene & scene, ::llc::vcst_t f
 	if_true_fe(0 == triangles.size());
     ::llc::SSTLFile mesh;
     mesh.Triangles = triangles;
-    cnst ::llc::err_t component = ::createFromSTL(scene, mesh, filename);
+    cnst llc::err_t component = ::createFromSTL(scene, mesh, filename);
     if_fail_fe(component);
     scene.Renderer.VertexColors[scene.Renderer.Nodes[scene.Components[component].RenderNodes[0]].VertexColor] = colors;
     return component;

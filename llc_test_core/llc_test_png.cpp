@@ -51,7 +51,7 @@ stxp SPNGTestPair PNG_TEST_PAIRS[] =
 	, {"basi6a16.png", "basn6a16.png", ::llc::COLOR_TYPE_RGBA				, 16}
 	};
 
-sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
+sttc llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 	::llc::SPNGData pngData = {};
 	cnst ::llc::vcu0_t emptySource;
 	LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SOURCE, 0 <= ::llc::pngFileLoad(pngData, emptySource), "%s", "Empty source was accepted.");
@@ -66,7 +66,7 @@ sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
+sttc llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::string imageFolder;
 	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_name(PNG_TEST_RESULT_INTERLACED_TEXEL), imageFolder));
 	if_fail_fe(::llc::pathCreate(imageFolder));
@@ -89,7 +89,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 		cnst ::llc::vcst_t nonInterlacedPathView = {nonInterlacedPath.begin(), nonInterlacedPath.size()};
 
 		::llc::img8bgra interlacedImage = {}, nonInterlacedImage = {}, sourceImage = {};
-		::llc::err_t interlacedResult;
+		llc::err_t interlacedResult;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed((interlacedResult = ::llc::pngFileLoad(pngData, interlacedPathView, interlacedImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), interlacedResult );
 		if(::llc::failed(interlacedResult))
 			continue;
@@ -99,7 +99,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_BIT_DEPTH, pair.BitDepth != pngData.Header.BitDepth , "File:'%.*s', bit depth:%i, expected:%i." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.BitDepth, pair.BitDepth );
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_INTERLACE, 1 != pngData.Header.MethodInterlace , "File:'%.*s', interlace:%i, expected:1." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.MethodInterlace );
 
-		::llc::err_t nonInterlacedResult;
+		llc::err_t nonInterlacedResult;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed((nonInterlacedResult = ::llc::pngFileLoad(pngData, nonInterlacedPathView, nonInterlacedImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(nonInterlacedPathView), nonInterlacedResult );
 		if(::llc::failed(nonInterlacedResult))
 			continue;
@@ -111,7 +111,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 
 		::llc::au0_t source = {};
 		if_fail_fef(::llc::fileToMemory(interlacedPathView, source), "Failed to read:'%.*s'.", LLC_VIEW_ARGS(interlacedPathView));
-		::llc::err_t sourceResult;
+		llc::err_t sourceResult;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_LOAD, ::llc::failed((sourceResult = ::llc::pngFileLoad(pngData, source, sourceImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), sourceResult );
 		if(::llc::failed(sourceResult))
 			continue;
@@ -143,7 +143,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 	rtrn 0;
 }
 
-::llc::err_t test_png(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_png(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testPNGInvalidSource(errors));
 	rtrn ::testPNGLoadPairs(errors, outputFolder);
 }

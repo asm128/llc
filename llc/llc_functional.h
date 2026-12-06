@@ -21,7 +21,7 @@ namespace llc
 
 	tplt<tpnm ..._tArgs>					using	FVoid				= ::llc::function<void(_tArgs&&...)>;
 	tplt<tpnm ..._tArgs>					using	FBool				= ::llc::function<bool(_tArgs&&...)>;
-	tplt<tpnm ..._tArgs>					using	FError				= ::llc::function<::llc::err_t(_tArgs&&...)>;
+	tplt<tpnm ..._tArgs>					using	FError				= ::llc::function<llc::err_t(_tArgs&&...)>;
 	tplt<tpnm T, tpnm ..._tArgs>			using	FTransform			= ::llc::function<T(_tArgs&&...)>;
 
 	tplT 							using	TFuncForEach		= FError<T&>;
@@ -29,8 +29,8 @@ namespace llc
 	tplt<tpnm T, tpnm tCount = ::llc::u2_t>	using	TFuncEnumerate		= FError<tCount&, T&>;
 	tplt<tpnm T, tpnm tCount = ::llc::u2_t>	using	TFuncEnumerateConst	= FError<tCount&, cnst T&>;
 
-	tplt<tpnm TSource, tpnm TTarget>		using	TFuncAppend 		= function<::llc::err_t(TTarget 	& output, cnst TSource & origin)>;
-	tplt<tpnm TIO>							using	TFuncSize			= function<::llc::err_t(cnst TIO & origin)>;
+	tplt<tpnm TSource, tpnm TTarget>		using	TFuncAppend 		= function<llc::err_t(TTarget 	& output, cnst TSource & origin)>;
+	tplt<tpnm TIO>							using	TFuncSize			= function<llc::err_t(cnst TIO & origin)>;
 } // namespace
 
 #endif // LLC_FUNCTIONAL_H_23627

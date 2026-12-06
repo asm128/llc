@@ -131,19 +131,19 @@ namespace llc
 #pragma pack(pop)
 
 #ifndef LLC_ATMEL
-	::llc::err_t		geometryBuildCircleSide		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsCircle			& params);
-	::llc::err_t		geometryBuildDisc			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsDisc			& params);
-	::llc::err_t		geometryBuildBox			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsBox			& params);
-	::llc::err_t		geometryBuildSphere			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsSphere			& params);
-	::llc::err_t		geometryBuildCylinderWall	(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsCylinderWall	& params);
-	::llc::err_t		geometryBuildCylinder		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsCylinderWall	& params);
-	::llc::err_t		geometryBuildGrid			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsGrid			& params);
-	::llc::err_t		geometryBuildHelixHalf		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsHelix			& params);	// TODO: Rewrite
-	::llc::err_t		geometryBuildHelix			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsHelix			& params);
-	::llc::err_t		geometryBuildFigure0		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsHelix			& params);
-	::llc::err_t		geometryBuildRingSide		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsRingSide		& params);
-	::llc::err_t		geometryBuildRingFlat		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsRingSide		& params);
-	::llc::err_t		geometryBuildRing			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsTube			& params);
+	llc::err_t		geometryBuildCircleSide		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsCircle			& params);
+	llc::err_t		geometryBuildDisc			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsDisc			& params);
+	llc::err_t		geometryBuildBox			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsBox			& params);
+	llc::err_t		geometryBuildSphere			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsSphere			& params);
+	llc::err_t		geometryBuildCylinderWall	(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsCylinderWall	& params);
+	llc::err_t		geometryBuildCylinder		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsCylinderWall	& params);
+	llc::err_t		geometryBuildGrid			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsGrid			& params);
+	llc::err_t		geometryBuildHelixHalf		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsHelix			& params);	// TODO: Rewrite
+	llc::err_t		geometryBuildHelix			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsHelix			& params);
+	llc::err_t		geometryBuildFigure0		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsHelix			& params);
+	llc::err_t		geometryBuildRingSide		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsRingSide		& params);
+	llc::err_t		geometryBuildRingFlat		(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsRingSide		& params);
+	llc::err_t		geometryBuildRing			(::llc::SGeometryBuffers & geometry, cnst ::llc::SParamsTube			& params);
 #endif
 } // namespace
 

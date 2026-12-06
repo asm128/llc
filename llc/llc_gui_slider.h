@@ -17,9 +17,9 @@ namespace llc
 		::llc::astsc_t<64>	ValueText	= {};
 	};
 
-	::llc::err_t	sliderCreate	(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area, bool vertical, ::llc::s3_t value);
-	::llc::err_t	sliderSetValue	(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::s3_t value);
-	::llc::err_t	sliderUpdate	(::llc::SSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input, bool useWheel = true);
+	llc::err_t	sliderCreate	(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::cid_t idParent, cnst ::llc::rect2s1_t & area, bool vertical, ::llc::s3_t value);
+	llc::err_t	sliderSetValue	(::llc::SSlider & slider, ::llc::SGUI & gui, ::llc::s3_t value);
+	llc::err_t	sliderUpdate	(::llc::SSlider & slider, ::llc::SGUI & gui, cnst ::llc::SInput & input, bool useWheel = true);
 } // namespace llc
 
 #endif // LLC_GUI_SLIDER_H_23627

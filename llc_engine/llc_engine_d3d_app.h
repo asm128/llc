@@ -52,13 +52,13 @@ namespace llc
 			Texture2D				= {};
 		}
 
-		::llc::err_t			CreateSizeDependentResources(ID3D11Device3 * d3dDevice, ::llc::n2u1_t windowSize)	{
+		llc::err_t			CreateSizeDependentResources(ID3D11Device3 * d3dDevice, ::llc::n2u1_t windowSize)	{
 			if_fail_fe(RenderTarget.resize(windowSize.u2(), {0, 0, 0, 0}));
 			if_fail_fe(llc::d3dCreateTextureDynamic(d3dDevice, Texture2D, ShaderResourceView, RenderTarget));
 			return 0;
 		}
 
-		::llc::err_t			CreateDeviceResources		(ID3D11Device3 * d3dDevice)	{
+		llc::err_t			CreateDeviceResources		(ID3D11Device3 * d3dDevice)	{
 			{		
 				::llc::pcom<ID3D11Buffer>	constantBuffer;
 				D3D11_BUFFER_DESC			constantBufferDesc			= {sizeof(::llc::SRenderNodeConstants)};
@@ -204,7 +204,7 @@ namespace llc
 
 	};
 
-	::llc::err_t			d3dGUIDraw				(::DX::D3DDeviceResources & d3dResources, ::llc::SD3DGUIResources<::llc::bgra> & guiStuff);
+	llc::err_t			d3dGUIDraw				(::DX::D3DDeviceResources & d3dResources, ::llc::SD3DGUIResources<::llc::bgra> & guiStuff);
 
 	stct SD3DApplication : DX::IDeviceNotify {
 		::llc::pobj<::llc::SEngineGraphics>		EngineGraphics;
@@ -215,9 +215,9 @@ namespace llc
 		::llc::SD3DGUIResources<::llc::bgra>	GUIStuff				;
 	
 		virtual void			OnDeviceLost			() { return ReleaseDeviceResources(); }
-		virtual ::llc::err_t	OnDeviceRestored		() { return CreateDeviceResources(*EngineGraphics); }
+		virtual llc::err_t	OnDeviceRestored		() { return CreateDeviceResources(*EngineGraphics); }
 
-		::llc::err_t			Shutdown				()	{
+		llc::err_t			Shutdown				()	{
 			DeviceResources->m_swapChain->SetFullscreenState(FALSE, 0);
 			ReleaseDeviceResources();
 			Scene			= {};
@@ -226,7 +226,7 @@ namespace llc
 			DeviceResources	= {};
 			return 0;
 		}
-		::llc::err_t			Initialize				(HWND hWnd, cnst ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{
+		llc::err_t			Initialize				(HWND hWnd, cnst ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{
 			EngineGraphics			= engineGraphics;
 
 			if_fail_fe(DeviceResources->Initialize());
@@ -236,7 +236,7 @@ namespace llc
 			if_fail_fe(Text .Initialize(DeviceResources));
 			return 0;
 		}
-		::llc::error_t			Initialize				(::llc::SWindow & window, cnst ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
+		llc::err_t			Initialize				(::llc::SWindow & window, cnst ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
 
 		// Notifies renderers that device resources need to be released.
 		void					ReleaseDeviceResources	()	{
@@ -246,13 +246,13 @@ namespace llc
 		}
 		// Notifies renderers that device resources may now be recreated.
 
-		::llc::err_t			CreateDeviceDependentEngineResources(ID3D11Device3 * d3dDevice,  cnst ::llc::SEngineGraphics & engineGraphics)	{
+		llc::err_t			CreateDeviceDependentEngineResources(ID3D11Device3 * d3dDevice,  cnst ::llc::SEngineGraphics & engineGraphics)	{
 			if_fail_fe(llc::d3dCreateBuffersFromEngineMeshes		(d3dDevice, engineGraphics.Meshes	, engineGraphics.Buffers, Scene.IndexBuffer, Scene.VertexBuffer));
 			if_fail_fe(llc::d3dCreateTexturesFromEngineSurfaces		(d3dDevice, engineGraphics.Surfaces	, Scene.ShaderResourceView));
 			if_fail_fe(llc::d3dCreatePixelShadersFromEngineShaders	(d3dDevice, engineGraphics.Shaders	, Scene.PixelShader));
 			return 0;
 		}
-		::llc::err_t			CreateDeviceResources	(cnst ::llc::SEngineGraphics & engineGraphics)	{
+		llc::err_t			CreateDeviceResources	(cnst ::llc::SEngineGraphics & engineGraphics)	{
 			ID3D11Device3				* pd3dDevice			= DeviceResources->GetD3DDevice();
 			if_fail_fe(Scene		.CreateDeviceResources(pd3dDevice));
 			if_fail_fe(Text		.CreateDeviceResources(DeviceResources->GetD2DDeviceContext()));
@@ -261,21 +261,21 @@ namespace llc
 			return 0; 
 		}
 
-		::llc::err_t			CreateSizeDependentResources(::llc::n2u1_t windowSize)	{
+		llc::err_t			CreateSizeDependentResources(::llc::n2u1_t windowSize)	{
 			if_fail_fe(Scene		.CreateSizeDependentResources(DeviceResources->GetOutputSize(), DeviceResources->GetOrientationTransform3D()));
 			if_fail_fe(GUIStuff	.CreateSizeDependentResources(DeviceResources->GetD3DDevice(), windowSize));
 			return 0;
 		}
 
-		::llc::err_t			SetWindowSize			(::llc::n2u1_t windowSize)	{
+		llc::err_t			SetWindowSize			(::llc::n2u1_t windowSize)	{
 			if_fail_fe(DeviceResources->SetLogicalSize(windowSize.f2()));
 			if_fail_fe(CreateSizeDependentResources(windowSize));
 			return 0;
 		}
 	};
 
-	::llc::err_t			d3dDrawEngineScene		(::llc::Sample3DSceneRenderer & d3dScene, cnst ::llc::SEngineScene & engineScene, cnst ::llc::n2u1_t & targetMetrics, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
-	::llc::err_t			d3dAppDraw				(::llc::SD3DApplication & d3dApp, cnst ::llc::SEngineScene & engineScene, cnst ::llc::rgbaf & clearColor, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
+	llc::err_t			d3dDrawEngineScene		(::llc::Sample3DSceneRenderer & d3dScene, cnst ::llc::SEngineScene & engineScene, cnst ::llc::n2u1_t & targetMetrics, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
+	llc::err_t			d3dAppDraw				(::llc::SD3DApplication & d3dApp, cnst ::llc::SEngineScene & engineScene, cnst ::llc::rgbaf & clearColor, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
 };
 
 #endif // LLC_ENGINE_D3D_APP_H_28903749823

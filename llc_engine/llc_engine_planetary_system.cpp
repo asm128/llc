@@ -46,7 +46,7 @@ llc::err_t   llc::planetarySystemSetup(cnst ::llc::SPlanetarySystem & solarSyste
 	return 0;
 }
 
-sttc	::llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psOrbit") {	// Gravity cemters
+sttc	llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psOrbit") {	// Gravity cemters
 	::llc::SParamsRingSide		params					= {{}, 32};
 	::llc::s2_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateRingFlat(params));
@@ -55,7 +55,7 @@ sttc	::llc::err_t	createOrbiterOrbit	(::llc::SEngine & engine, cnst ::llc::vcst_
 	return iEntity;
 }
 
-sttc	::llc::err_t	createGravityCenter		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psGravityCenter") {	// Gravity cemters
+sttc	llc::err_t	createGravityCenter		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psGravityCenter") {	// Gravity cemters
 	::llc::SParamsSphere		params					= {{}, {8, 8}};
 	::llc::s2_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateSphere(params));
@@ -64,7 +64,7 @@ sttc	::llc::err_t	createGravityCenter		(::llc::SEngine & engine, cnst ::llc::vcs
 	return iEntity;
 }
 
-sttc	::llc::err_t	createOrbiterBody		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psSun") {	// Gravity cemters
+sttc	llc::err_t	createOrbiterBody		(::llc::SEngine & engine, cnst ::llc::vcst_t shaderName = "psSun") {	// Gravity cemters
 	::llc::SParamsSphere		params					= {{}, {32, 32}};
 	::llc::s2_t						iEntity;
 	if_fail_fe(iEntity = engine.CreateSphere(params));
@@ -173,7 +173,7 @@ llc::err_t   llc::planetarySystemCreateEntities(cnst ::llc::SPlanetarySystem & s
 	return 0;
 }
 
-sttc	::llc::err_t	initOrbit				(::llc::SEngine & engine, ::llc::s2_t iOrbiter, ::llc::s2_t iEntity, double radius, double distanceScale) {
+sttc	llc::err_t	initOrbit				(::llc::SEngine & engine, ::llc::s2_t iOrbiter, ::llc::s2_t iEntity, double radius, double distanceScale) {
 	if_fail_fe(engine.SetPhysicsActive(iEntity, iOrbiter));
 	if_fail_fe(engine.SetCollides	(iEntity, false));
 
@@ -189,7 +189,7 @@ sttc	::llc::err_t	initOrbit				(::llc::SEngine & engine, ::llc::s2_t iOrbiter, :
 
 stxp	::llc::n3f3_t	SUN_SCALE				= {.00625f, .00625f, .00625f};
 
-sttc	::llc::err_t	initGravityCenter		(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, double diameter, double distanceScale, bool ) {
+sttc	llc::err_t	initGravityCenter		(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, double diameter, double distanceScale, bool ) {
 	if_fail_fe(engine.SetPhysicsActive(iEntity, true));
 	if_fail_fe(engine.SetCollides		(iEntity, false));
 
@@ -201,7 +201,7 @@ sttc	::llc::err_t	initGravityCenter		(::llc::SEngine & engine, ::llc::s2_t iEnti
 	return 0;
 }
 
-sttc	::llc::err_t	initBody				(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, ::llc::PLANET_TYPE subtype, double diameter, double distanceScale, ::llc::vcst_t shaderOverride) {
+sttc	llc::err_t	initBody				(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, ::llc::PLANET_TYPE subtype, double diameter, double distanceScale, ::llc::vcst_t shaderOverride) {
 	if_fail_fe(engine.SetPhysicsActive(iEntity, false == isStar));
 	if_fail_fe(engine.SetCollides		(iEntity, false));
 
@@ -237,7 +237,7 @@ sttc	::llc::err_t	initBody				(::llc::SEngine & engine, ::llc::s2_t iEntity, boo
 	return 0;
 }
 
-sttc	::llc::err_t	initCloud				(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, double diameter, double distanceScale) {
+sttc	llc::err_t	initCloud				(::llc::SEngine & engine, ::llc::s2_t iEntity, bool isStar, double diameter, double distanceScale) {
 	::llc::n3f3_t				scale					= {diameter, diameter, diameter};
 	scale					= isStar ? SUN_SCALE : scale * distanceScale;
 	scale					*= 1.01;
@@ -246,7 +246,7 @@ sttc	::llc::err_t	initCloud				(::llc::SEngine & engine, ::llc::s2_t iEntity, bo
 	return 0;
 }
 
-sttc	::llc::err_t	textureNumber			(::llc::g8bgra view, ::llc::u2_t number, cnst ::llc::SRasterFont & font) { 
+sttc	llc::err_t	textureNumber			(::llc::g8bgra view, ::llc::u2_t number, cnst ::llc::SRasterFont & font) { 
 	::llc::string strNumber = {};
 	if_fail_fe(::llc::append_strings(strNumber, number));
 	cnst ::llc::rect2s1_t		targetRect				=
@@ -262,7 +262,7 @@ sttc	::llc::err_t	textureNumber			(::llc::g8bgra view, ::llc::u2_t number, cnst 
 	return 0; 
 }
 
-sttc	::llc::err_t	initSkin				(::llc::SEngine & engine, ::llc::rgbaf color, ::llc::s2_t iOrbiter, ::llc::s2_t iEntity) {
+sttc	llc::err_t	initSkin				(::llc::SEngine & engine, ::llc::rgbaf color, ::llc::s2_t iOrbiter, ::llc::s2_t iEntity) {
 	cnst ::llc::SEntity	& entity				= engine.Entities[iEntity];
 	cnst ::llc::SRenderNode	& renderNode			= engine.Scene->RenderNodes[entity.RenderNode];
 	::llc::SSkin				& skin					= *engine.Scene->Graphics->Skins[renderNode.Skin];

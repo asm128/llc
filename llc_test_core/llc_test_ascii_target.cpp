@@ -58,7 +58,7 @@ GDEFINE_ENUM_VALUED(ASCII_TARGET_TEST_RESULT, ZERO_COLOR_METRICS_Y			, 49, "A ze
 GDEFINE_ENUM_VALUED(ASCII_TARGET_TEST_RESULT, ZERO_CHARACTER_COUNT			, 50, "A zero-area resize left characters in the target.");
 GDEFINE_ENUM_VALUED(ASCII_TARGET_TEST_RESULT, ZERO_COLOR_COUNT				, 51, "A zero-area resize left colors in the target.");
 
-sttc ::llc::err_t testASCIITargetDefaults(::llc::ATestError& errors) {
+sttc llc::err_t testASCIITargetDefaults(::llc::ATestError& errors) {
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_CELL_CHARACTER_TYPE, (false == ::std::is_same_v<decltype(::llc::SASCIICell::Character), ::llc::u0_t>));
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_CELL_COLOR_TYPE, (false == ::std::is_same_v<decltype(::llc::SASCIICell::Color), ::llc::u1_t>));
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_CELL_SIZE, sizeof(::llc::SASCIICell) != 3, "Size:%u, expected:3.", (::llc::u2_t)sizeof(::llc::SASCIICell));
@@ -73,9 +73,9 @@ sttc ::llc::err_t testASCIITargetDefaults(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testASCIITargetClear(::llc::ATestError& errors, ::llc::SASCIITarget& target) {
+sttc llc::err_t testASCIITargetClear(::llc::ATestError& errors, ::llc::SASCIITarget& target) {
 	cnst ::llc::n2u2_t metrics = {64, 33};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_REQUIREF(errors, ASCII_TARGET_TEST_RESULT_RESIZE_RESULT, ::llc::failed((result = target.resize(metrics))), "Result:%i, expected success.", result);
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_RESIZE_VALID, false == target.valid());
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_RESIZE_CHARACTER_METRICS_X, target.Characters.metrics().x != metrics.x, "Width:%u, expected:%u.", target.Characters.metrics().x, metrics.x);
@@ -108,7 +108,7 @@ sttc ::llc::err_t testASCIITargetClear(::llc::ATestError& errors, ::llc::SASCIIT
 	rtrn 0;
 }
 
-sttc ::llc::err_t testASCIITargetCopy(::llc::ATestError& errors, ::llc::SASCIITarget& target) {
+sttc llc::err_t testASCIITargetCopy(::llc::ATestError& errors, ::llc::SASCIITarget& target) {
 	for(::llc::u2_t iCell = 0; iCell < target.size(); ++iCell) {
 		target.Characters.begin()[iCell] = ::llc::u0_t(iCell);
 		target.Colors.begin()[iCell] = ::llc::u1_t(iCell * 17U);
@@ -130,14 +130,14 @@ sttc ::llc::err_t testASCIITargetCopy(::llc::ATestError& errors, ::llc::SASCIITa
 	rtrn 0;
 }
 
-sttc ::llc::err_t testASCIITargetMismatch(::llc::ATestError& errors) {
+sttc llc::err_t testASCIITargetMismatch(::llc::ATestError& errors) {
 	::llc::SASCIITarget target = {};
 	cnst ::llc::n2u2_t characterMetrics = {6, 5};
 	cnst ::llc::n2u2_t colorMetrics = {5, 5};
 	if_fail_fe(target.Characters.resize(characterMetrics, ::llc::u0_t('A')));
 	if_fail_fe(target.Colors.resize(colorMetrics, ::llc::u1_t(0x1234)));
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_MISMATCH_DETECTED, target.valid());
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_MISMATCH_CLEAR_RESULT, false == ::llc::failed((result = ::llc::asciiTargetClear(target, 'Z', 0x4321))), "Result:%i, expected failure.", result);
 	for(::llc::u2_t iCell = 0; iCell < target.Characters.size(); ++iCell)
 		LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_MISMATCH_CHARACTER_PRESERVED, target.Characters.begin()[iCell] != 'A', "Index:%u, character:%u, expected:%u.", iCell, (::llc::u2_t)target.Characters.begin()[iCell], (::llc::u2_t)'A');
@@ -146,12 +146,12 @@ sttc ::llc::err_t testASCIITargetMismatch(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testASCIITargetResizeGuards(::llc::ATestError& errors, ::llc::SASCIITarget& target) {
+sttc llc::err_t testASCIITargetResizeGuards(::llc::ATestError& errors, ::llc::SASCIITarget& target) {
 	cnst ::llc::n2u2_t oldMetrics = target.metrics();
 	cnst ::llc::u0_t* oldCharacters = target.Characters.begin();
 	cnst ::llc::u1_t* oldColors = target.Colors.begin();
 	cnst ::llc::n2u2_t overflowMetrics = {0xFFFFFFFFU, 2};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_RESIZE_RESULT, false == ::llc::failed((result = target.resize(overflowMetrics))), "Result:%i, expected failure.", result);
 	LLC_TEST_CHECK(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_VALID, false == target.valid());
 	LLC_TEST_CHECKF(errors, ASCII_TARGET_TEST_RESULT_OVERFLOW_METRICS_X_PRESERVED, target.metrics().x != oldMetrics.x, "Width:%u, expected:%u.", target.metrics().x, oldMetrics.x);
@@ -176,7 +176,7 @@ sttc ::llc::err_t testASCIITargetResizeGuards(::llc::ATestError& errors, ::llc::
 	rtrn 0;
 }
 
-::llc::err_t test_ascii_target(::llc::ATestError& errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_ascii_target(::llc::ATestError& errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testASCIITargetDefaults(errors));
 	::llc::SASCIITarget target = {};
 	if_fail_fe(::testASCIITargetClear(errors, target));

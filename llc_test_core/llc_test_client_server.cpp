@@ -29,7 +29,7 @@ stct SClientServerDispatchState {
 	::llc::aobj<::llc::au0_t>	Data;
 };
 
-::llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	::llc::pobj<::llc::SServer>	server;
 	::llc::SClient			clients[2] = {};
 	::llc::SGUI			gui = {};
@@ -44,8 +44,8 @@ stct SClientServerDispatchState {
 	::llc::pobj<::llc::au0_t>	malformedPayload;
 	::llc::SEventSystem		malformedEvent = {::llc::SYSTEM_EVENT_Command};
 	::SClientServerDispatchState	dispatch = {};
-	::llc::err_t			result = 0;
-	::llc::err_t			waitResult = -1;
+	llc::err_t			result = 0;
+	llc::err_t			waitResult = -1;
 	::llc::s2_t			indexWrite = -1;
 	::llc::s2_t			indexRead = -1;
 	::llc::s2_t			indexOk = -1;
@@ -170,8 +170,8 @@ stct SClientServerDispatchState {
 		goto cleanup;
 
 	dispatch = {};
-	result = server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;
@@ -256,7 +256,7 @@ stct SClientServerDispatchState {
 	if(::llc::failed(result) || clients[0].QueueReceived.size() != 1 || clients[1].QueueReceived.size() != 1)
 		goto cleanup;
 	dispatch = {};
-	result = clients[0].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = clients[0].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 		if(!message)
 			return -1;
 		::llc::SEventSystem event;
@@ -268,7 +268,7 @@ stct SClientServerDispatchState {
 			return dispatch.Data.push_back(child.Data);
 		});
 	});
-	result = ::llc::min(result, clients[1].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = ::llc::min(result, clients[1].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 		if(!message)
 			return -1;
 		::llc::SEventSystem event;
@@ -339,8 +339,8 @@ stct SClientServerDispatchState {
 	if(::llc::failed(result))
 		goto cleanup;
 	dispatch = {};
-	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;
@@ -378,8 +378,8 @@ stct SClientServerDispatchState {
 	if(::llc::failed(result))
 		goto cleanup;
 	dispatch = {};
-	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;
@@ -451,8 +451,8 @@ stct SClientServerDispatchState {
 		goto cleanup;
 	result = ::llc::serverUpdate(*server, gui);
 	dispatch = {};
-	result = ::llc::min(result, server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = ::llc::min(result, server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;

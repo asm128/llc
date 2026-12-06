@@ -77,7 +77,7 @@ namespace llc
 		, ::llc::apod<::llc::n3f2_t>		& lightPoints
 		, ::llc::a8bgra						& lightColors
 		, ::llc::grid<::llc::u2_t>				depthBuffer
-		, cnst ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
+		, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 		);
 
 	int				drawQuadTriangle
@@ -146,7 +146,7 @@ namespace llc
 		, ::llc::gc8bgra					textureImage
 		, ::llc::apod<::llc::n3f2_t>		& lightPoints
 		, ::llc::a8bgra						& lightColors
-		, cnst ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, ::llc::n2s1_c & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
+		, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, ::llc::n2s1_c & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 		);
 
 	int				drawPixels

@@ -6,7 +6,7 @@
 namespace llc
 {
 	tplT 
-	::llc::err_t					grid_scale_fast				(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst float xFactor, cnst float yFactor) {
+	llc::err_t					grid_scale_fast				(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst float xFactor, cnst float yFactor) {
 		for(::llc::u2_t y = 0; y < dst.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < dst.metrics().x; ++x)
 			dst[y][x]						= src[(::llc::u2_t)(y * yFactor)][(::llc::u2_t)(x * xFactor)];
@@ -14,14 +14,14 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src) {
+	llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src) {
 		cnst float							xFactor						= src.metrics().x / (float)dst.metrics().x;
 		cnst float							yFactor						= src.metrics().y / (float)dst.metrics().y;
 		return grid_scale_fast(dst, src, xFactor, yFactor);
 	}
 
 	tplT 
-	::llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst float xFactor, cnst float yFactor) {
+	llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst float xFactor, cnst float yFactor) {
 		for(::llc::u2_t y = 0; y < dst.metrics().y; ++y)
 		for(::llc::u2_t x = 0; x < dst.metrics().x; ++x) {
 			cnst u2_t						xSrc						= (::llc::u2_t)(x * xFactor);
@@ -35,7 +35,7 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t					grid_scale_alpha			(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<::llc::s2_t> & dstPos, cnst ::llc::n2<::llc::s2_t> & dstSize) {
+	llc::err_t					grid_scale_alpha			(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<::llc::s2_t> & dstPos, cnst ::llc::n2<::llc::s2_t> & dstSize) {
 		cnst ::llc::n2<::llc::s2_t>			srcSize						= {(int)src.metrics().x	, (int)src.metrics().y	};
 		for(int y = dstPos.y, yStop = ::llc::min(dstPos.y + dstSize.y, (::llc::s2_t)dst.metrics().y); y < yStop; ++y) {
 			::llc::n2<::llc::s2_t>					sourcePixelCoord			= {0, (int)((y - (double)dstPos.y) / dstSize.y * (double)srcSize.y)};
@@ -50,7 +50,7 @@ namespace llc
 	}
 
 	tplT 
-	::llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<::llc::s2_t> & dstPos, cnst ::llc::n2<::llc::s2_t> & dstSize) {
+	llc::err_t					grid_scale					(::llc::grid<T> & dst, cnst ::llc::grid<T> & src, cnst ::llc::n2<::llc::s2_t> & dstPos, cnst ::llc::n2<::llc::s2_t> & dstSize) {
 		cnst ::llc::n2<::llc::s2_t>			srcSize						= {(int)src.metrics().x	, (int)src.metrics().y	};
 		for(int y = dstPos.y, yStop = ::llc::min(dstPos.y + dstSize.y, (::llc::s2_t)dst.metrics().y); y < yStop; ++y) {
 			::llc::n2<::llc::s2_t>					sourcePixelCoord			= {0, (int)((y - (double)dstPos.y) / dstSize.y * (double)srcSize.y)};

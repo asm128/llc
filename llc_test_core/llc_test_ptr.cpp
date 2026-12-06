@@ -119,7 +119,7 @@ stct SPtrObject {
 ::llc::u2_t SPtrObject::Constructions = 0;
 ::llc::u2_t SPtrObject::Destructions = 0;
 
-sttc ::llc::err_t testPointerDefaultState(::llc::ATestError & errors) {
+sttc llc::err_t testPointerDefaultState(::llc::ATestError & errors) {
 	cnst ::llc::pnco<SPtrObject>	nco;
 	cnst ::llc::ppod<SPtrPodValue>	pod;
 	cnst ::llc::pobj<SPtrObject>	obj;
@@ -129,7 +129,7 @@ sttc ::llc::err_t testPointerDefaultState(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerPOD(::llc::ATestError & errors) {
+sttc llc::err_t testPointerPOD(::llc::ATestError & errors) {
 	::llc::ppod<SPtrPodValue>	pointer;
 	SPtrPodValue					* instance			= pointer.operator->();
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_POD_INSTANCE, 0 == instance, "Lazy POD instance:%p.", instance);
@@ -145,12 +145,12 @@ sttc ::llc::err_t testPointerPOD(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_MOVED_FROM, copy.get_ref() , "POD moved-from reference:%p.", copy.get_ref());
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_MOVE_IDENTITY, moved.get_ref() != pointer.get_ref() , "POD moved reference:%p, source:%p.", moved.get_ref(), pointer.get_ref());
 
-	::llc::err_t firstRelease;
+	llc::err_t firstRelease;
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_RESULT, ::llc::failed((firstRelease = pointer.clear())), "POD release result:%i.", firstRelease);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_POD_SHARED_REFERENCE, 0 == moved.get_ref(), "Remaining POD reference:%p.", moved.get_ref());
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_COUNT, moved.get_ref()->References != 1 , "Remaining POD references:%" LLC_FMT_S2 ".", (::llc::s2_t)moved.get_ref()->References);
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_VALUE, moved->Value != 0x12345678U , "Remaining POD value:%" LLC_FMT_U2 ".", moved->Value);
-	::llc::err_t finalRelease;
+	llc::err_t finalRelease;
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_FINAL_RESULT, ::llc::failed((finalRelease = moved.clear())), "POD final release result:%i.", finalRelease);
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_FINAL_REFERENCE, moved.get_ref(), "POD reference after final release:%p.", moved.get_ref());
 
@@ -174,7 +174,7 @@ sttc ::llc::err_t testPointerPOD(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerObject(::llc::ATestError & errors) {
+sttc llc::err_t testPointerObject(::llc::ATestError & errors) {
 	SPtrObject::reset();
 	::llc::pobj<SPtrObject>	pointer;
 	SPtrObject					* instance			= pointer.operator->();
@@ -214,7 +214,7 @@ sttc ::llc::err_t testPointerObject(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerNCO(::llc::ATestError & errors) {
+sttc llc::err_t testPointerNCO(::llc::ATestError & errors) {
 	SPtrObject::reset();
 	::llc::pobj<SPtrObject>	owner;
 	SPtrObject					* instance			= owner.create(0x77U);
@@ -251,7 +251,7 @@ sttc ::llc::err_t testPointerNCO(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
+sttc llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	SPtrObject::reset();
 	::llc::gref<SPtrObject>	* pointerRef		= 0;
 	SPtrObject					* instance			= ::llc::ref_create(pointerRef, 0x11U);
@@ -317,7 +317,7 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_ptr(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_ptr(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testPointerDefaultState(errors));
 	if_fail_fe(testPointerPOD(errors));
 	if_fail_fe(testPointerObject(errors));

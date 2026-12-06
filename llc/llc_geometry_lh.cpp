@@ -335,7 +335,7 @@ llc::err_t   llc::geometryBuildFigure0	(::llc::SGeometryQuads & geometry, ::llc:
 	return 0;
 }
 //
-//::llc::error_t			llc::geometryBuildFigure1	(::llc::SGeometryQuads & geometry, ::llc::u2_t stacks, ::llc::u2_t slices, float radius, cnst ::llc::n3f2_t & gridCenter)	{
+//llc::err_t			llc::geometryBuildFigure1	(::llc::SGeometryQuads & geometry, ::llc::u2_t stacks, ::llc::u2_t slices, float radius, cnst ::llc::n3f2_t & gridCenter)	{
 //	(void)radius;
 //	for(::llc::u2_t z = 0; z < stacks; ++z)
 //	for(::llc::u2_t x = 0; x < slices; ++x)  {

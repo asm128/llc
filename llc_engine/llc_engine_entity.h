@@ -37,30 +37,30 @@ namespace llc
 		::llc::u2_t						size			()					cnst	{ return Names.size(); }
 		::llc::u2_t						clear			()							{ ::llc::clear(Entities, Names, Children); return 0; }
 
-		::llc::err_t					Create			() {
+		llc::err_t					Create			() {
 			Children.push_back({});
 			Names.push_back({});
 			return Entities.push_back({});
 		}
 
-		::llc::err_t					Delete			(::llc::eid_t id) {
+		llc::err_t					Delete			(::llc::eid_t id) {
 			Children.remove_unordered(id);
 			Names.remove_unordered(id);
 			return Entities.remove_unordered(id);
 		}
 
-		inline	::llc::err_t			GetIndexParent	(::llc::eid_t id)					cnst	{ return Entities[id].Parent; }
-		inline	::llc::err_t			GetIndexChild	(::llc::eid_t id, ::llc::s2_t iChild)	cnst	{ return (*Children[id])[iChild]; }
+		inline	llc::err_t			GetIndexParent	(::llc::eid_t id)					cnst	{ return Entities[id].Parent; }
+		inline	llc::err_t			GetIndexChild	(::llc::eid_t id, ::llc::s2_t iChild)	cnst	{ return (*Children[id])[iChild]; }
 		inline	cnst ::llc::SEntity&	GetParent		(::llc::eid_t id)					cnst	{ return Entities[GetIndexParent(id)]; }
 		inline	cnst ::llc::SEntity&	GetChild		(::llc::eid_t id, ::llc::s2_t iChild)	cnst	{ return Entities[GetIndexChild	(id, iChild)]; }
 		inline	SEntity&				GetParent		(::llc::eid_t id)							{ return Entities[GetIndexParent(id)]; }
 		inline	SEntity&				GetChild		(::llc::eid_t id, ::llc::s2_t iChild)			{ return Entities[GetIndexChild	(id, iChild)]; }
-		inline	::llc::err_t			GetChildCount	(::llc::u2_t iEntity)					cnst	{ cnst ::llc::papod<::llc::eid_t> & children = Children[iEntity]; return children ? children->size() : 0; }
+		inline	llc::err_t			GetChildCount	(::llc::u2_t iEntity)					cnst	{ cnst ::llc::papod<::llc::eid_t> & children = Children[iEntity]; return children ? children->size() : 0; }
 		inline	::llc::vceid			GetChildren		(::llc::u2_t iEntity)					cnst	{ cnst ::llc::papod<::llc::eid_t> & children = Children[iEntity]; return children ? ::llc::vceid{*children} : ::llc::vceid{}; }
 		inline	::llc::veid				GetChildren		(::llc::u2_t iEntity)							{ ::llc::papod<::llc::eid_t> & children = Children[iEntity]; return children ? *children : ::llc::veid{}; }
 
 
-		::llc::err_t					SetParent		(::llc::eid_t id, ::llc::eid_t idParent)		{
+		llc::err_t					SetParent		(::llc::eid_t id, ::llc::eid_t idParent)		{
 			if_true_fef(idParent != ::llc::EID_INVALID && idParent >= Entities.size(), "Invalid parent for entity %i, %i", id, idParent);
 			::llc::eid_t						& oldParent		= Entities[id].Parent;
 			if(oldParent < Entities.size() && Children[oldParent]) {
@@ -73,7 +73,7 @@ namespace llc
 			return (0 > (::llc::s2_t)idParent) ? 0 : Children[idParent]->push_back(id);
 		}
 
-		::llc::err_t					Save			(::llc::au0_t & output) cnst { 
+		llc::err_t					Save			(::llc::au0_t & output) cnst { 
 			if_fail_fe(llc::saveView(output, Entities));
 			for(::llc::u2_t iEntity = 0; iEntity < Entities.size(); ++iEntity) {
 				if_fail_fef(llc::saveView(output, Children[iEntity] ? ::llc::vcu2_t{*Children[iEntity]} : ::llc::vcu2_t{}), "iEntity: %i", iEntity);
@@ -83,7 +83,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t					Load			(::llc::vcu0_t & input) {
+		llc::err_t					Load			(::llc::vcu0_t & input) {
 			if_fail_fe(llc::loadView(input, Entities));
 			if_fail_fe(Children	.resize(Entities.size()));
 			if_fail_fe(Names		.resize(Entities.size()));

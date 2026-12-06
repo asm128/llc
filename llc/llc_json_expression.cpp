@@ -65,7 +65,7 @@ llc::err_t			llc::jsonExpressionResolve				(cnst SExpressionReader & reader, cns
 }
 
 
-sttc	::llc::err_t	evaluateJSONBool		(cnst ::llc::SJSONNode & jsonToEvaluate, ::llc::vcst_c & boolView, cnst ::llc::SJSONReader & inputJSON)	{
+sttc	llc::err_t	evaluateJSONBool		(cnst ::llc::SJSONNode & jsonToEvaluate, ::llc::vcst_c & boolView, cnst ::llc::SJSONReader & inputJSON)	{
     ::llc::s2_t												evalResult								= -1;
     if(jsonToEvaluate.Token->Type == ::llc::JSON_TYPE_NULL)
         evalResult										= 0;
@@ -92,8 +92,8 @@ sttc	::llc::err_t	evaluateJSONBool		(cnst ::llc::SJSONNode & jsonToEvaluate, ::l
     return evalResult;
 }
 
-sttc	::llc::err_t	evaluateBoolResult		(cnst ::llc::SJSONNode * jsonToEvaluate, ::llc::s2_t indexNodeJSON, cnst ::llc::vcst_t & boolView, cnst ::llc::SJSONReader & inputJSON)	{
-    ::llc::err_t				evalResult								= -1;
+sttc	llc::err_t	evaluateBoolResult		(cnst ::llc::SJSONNode * jsonToEvaluate, ::llc::s2_t indexNodeJSON, cnst ::llc::vcst_t & boolView, cnst ::llc::SJSONReader & inputJSON)	{
+    llc::err_t				evalResult								= -1;
     if(indexNodeJSON < 0)
         evalResult										= (0 == boolView.size() || boolView == ::llc::strZero || boolView == ::llc::strBool[0] ||  boolView == ::llc::strNull || boolView == ::llc::strEmptyObj || boolView == ::llc::strEmptyArr) ? 0 : 1;
     else if(indexNodeJSON >= 0)
@@ -101,7 +101,7 @@ sttc	::llc::err_t	evaluateBoolResult		(cnst ::llc::SJSONNode * jsonToEvaluate, :
     return evalResult;
 }
 
-sttc	::llc::err_t	evaluateAndClearBoolCarry				(::llc::SEvaluationStepResult & lastResult, cnst ::llc::SJSONNode * jsonToEvaluate, ::llc::s2_t indexNodeJSON, cnst ::llc::vcst_t & boolView, cnst ::llc::SJSONReader & inputJSON)	{
+sttc	llc::err_t	evaluateAndClearBoolCarry				(::llc::SEvaluationStepResult & lastResult, cnst ::llc::SJSONNode * jsonToEvaluate, ::llc::s2_t indexNodeJSON, cnst ::llc::vcst_t & boolView, cnst ::llc::SJSONReader & inputJSON)	{
     if(false == lastResult.LastValueCarry)
         return ::evaluateBoolResult(jsonToEvaluate, (::llc::s2_t)indexNodeJSON, boolView, inputJSON);
     else {
@@ -128,9 +128,9 @@ sttc	llc::err_t	printNode		(cnst ::llc::SExpressionNode * node, ::llc::vcst_c & 
 }
 #endif
 
-sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results, cnst ::llc::SExpressionReader & readerExpression, cnst ::llc::u2_t indexNodeExpression, cnst ::llc::SJSONReader& inputJSON, ::llc::u2_t indexNodeJSON, ::llc::vcst_t & output, cnst ::llc::SExpressionParseOptions & options);
+sttc	llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results, cnst ::llc::SExpressionReader & readerExpression, cnst ::llc::u2_t indexNodeExpression, cnst ::llc::SJSONReader& inputJSON, ::llc::u2_t indexNodeJSON, ::llc::vcst_t & output, cnst ::llc::SExpressionParseOptions & options);
 
-sttc	::llc::err_t	evaluateExpressionAndBoolResult			(::llc::SJSONExpressionSolver& results, cnst ::llc::SExpressionReader & readerExpression, ::llc::u2_t indexExpressionToken, cnst ::llc::SJSONReader & jsonInput, cnst ::llc::s2_t indexJSONNode, cnst ::llc::SExpressionParseOptions & options)	{
+sttc	llc::err_t	evaluateExpressionAndBoolResult			(::llc::SJSONExpressionSolver& results, cnst ::llc::SExpressionReader & readerExpression, ::llc::u2_t indexExpressionToken, cnst ::llc::SJSONReader & jsonInput, cnst ::llc::s2_t indexJSONNode, cnst ::llc::SExpressionParseOptions & options)	{
     ::llc::vcst_t								viewOfExpressionResult					= {};
     cnst ::llc::s2_t										indexOfResolvedSubExpression			= ::evaluateExpression(results, readerExpression, indexExpressionToken, jsonInput, indexJSONNode, viewOfExpressionResult, options);
     if_true_fef(-1 == indexOfResolvedSubExpression, "Failed to resolve subexpression: '%s'.", ::llc::string(readerExpression.Reader.View[indexExpressionToken]).begin());
@@ -138,7 +138,7 @@ sttc	::llc::err_t	evaluateExpressionAndBoolResult			(::llc::SJSONExpressionSolve
 }
 
 // Returns an index pointing to the resulting JSON element, or a -0xF - the index of the resulting expression element.
-sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results, cnst ::llc::SExpressionReader & readerExpression, cnst ::llc::u2_t indexNodeExpression, cnst ::llc::SJSONReader& inputJSON, ::llc::u2_t indexNodeJSON, ::llc::vcst_t & output, cnst ::llc::SExpressionParseOptions & options)	{
+sttc	llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results, cnst ::llc::SExpressionReader & readerExpression, cnst ::llc::u2_t indexNodeExpression, cnst ::llc::SJSONReader& inputJSON, ::llc::u2_t indexNodeJSON, ::llc::vcst_t & output, cnst ::llc::SExpressionParseOptions & options)	{
     if_true_fef(indexNodeExpression >= readerExpression.Reader.Tree.size() || 0 == readerExpression[indexNodeExpression], "Invalid expression node: %u.", indexNodeExpression);
     if_true_fef(indexNodeJSON >= inputJSON.Reader.Tree.size() || 0 == inputJSON[indexNodeJSON], "Invalid input json or index node: %u.", indexNodeJSON);
     cnst ::llc::SExpressionNode	* nodeExpression					= readerExpression[indexNodeExpression];	// Take this
@@ -166,7 +166,7 @@ sttc	::llc::err_t	evaluateExpression						(::llc::SJSONExpressionSolver& results
                 if_true_fef(currentJSON && currentType != ::llc::JSON_TYPE_OBJECT, "Only objects can be accessed by key. JSON type: %s. Key to solve: %.*s.", ::llc::get_value_name(currentType).begin(), LLC_VIEW_ARGS(currentExpressionView));
                 if(1 == childToSolve.Children.size()
                     && (::llc::EXPRESSION_READER_TYPE_TERM_KEY == childToSolve.Children[0]->Token->Type || ::llc::EXPRESSION_READER_TYPE_TERM_ANY == childToSolve.Children[0]->Token->Type)) {
-                    cnst ::llc::err_t indexOfResolvedSubExpression = ::evaluateExpression(results, readerExpression, childToSolve.ObjectIndex, inputJSON, (0 >= lastResult.IndexJSONResult) ? lastResult.IndexJSONResult : lastResult.IndexRootJSONNode, strKey, options);
+                    cnst llc::err_t indexOfResolvedSubExpression = ::evaluateExpression(results, readerExpression, childToSolve.ObjectIndex, inputJSON, (0 >= lastResult.IndexJSONResult) ? lastResult.IndexJSONResult : lastResult.IndexRootJSONNode, strKey, options);
                     (void)indexOfResolvedSubExpression;
                 }
                 if_fail_fef(lastResult.IndexJSONResult = ::llc::jsonObjectValueGet(*currentJSON, inputJSON.Reader.View, {strKey.begin(), strKey.size()}), "Key not found: %.*s.", LLC_VIEW_ARGS(strKey));

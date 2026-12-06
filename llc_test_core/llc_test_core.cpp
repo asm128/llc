@@ -2,18 +2,18 @@
 
 using ::llc::test_reporting;
 
-sttc ::llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues);
+sttc llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues);
 LLC_OS_ENTRY_POINT(::test_core_entry_point);
 
 #if defined(LLC_WINDOWS) || defined(LLC_LINUX)
-extern ::llc::err_t testProcessEchoChild();
+extern llc::err_t testProcessEchoChild();
 #endif
 #ifdef LLC_LINUX
-extern ::llc::err_t testProcessMarkerChild();
+extern llc::err_t testProcessMarkerChild();
 #endif
 
 
-sttc ::llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues) {
+sttc llc::err_t test_core_entry_point(::llc::SRuntimeValues & runtimeValues) {
 #ifdef LLC_WINDOWS
 	if(0 <= ::llc::argsOptionIndex(runtimeValues.EntryPointArgs, "process-echo"))
 		rtrn ::testProcessEchoChild();

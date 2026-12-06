@@ -6,7 +6,7 @@
 
 namespace llc 
 {
-	::llc::err_t			createBuffers
+	llc::err_t			createBuffers
 		( cnst ::llc::SGeometryBuffers	& geometry
 		, ::llc::pobj<SRenderBuffer>	& pIndicesVertex
 		, ::llc::pobj<SRenderBuffer>	& pVertices
@@ -14,7 +14,7 @@ namespace llc
 		, ::llc::pobj<SRenderBuffer>	& pUV
 		);
 
-	::llc::err_t			createBuffers
+	llc::err_t			createBuffers
 		( SRenderBufferManager			& bufferManager 
 		, cnst ::llc::SGeometryBuffers	& geometry
 		, ::llc::u2_t						& iIndicesVertex

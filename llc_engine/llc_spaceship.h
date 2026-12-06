@@ -99,7 +99,7 @@ namespace llc
 	};
 #pragma pack(pop)
 	tplt<tpnm _tPOD> 
-	::llc::err_t			loadView			(::llc::vcu0_t & input, ::llc::apapod<_tPOD> & output, cnst ::llc::u2_t index) { 
+	llc::err_t			loadView			(::llc::vcu0_t & input, ::llc::apapod<_tPOD> & output, cnst ::llc::u2_t index) { 
 		::llc::view<cnst _tPOD>	viewToLoad;
 		if_fail_fef(llc::loadView(input, viewToLoad), "index: %i", index);
 		if(0 == viewToLoad.size()) {
@@ -164,7 +164,7 @@ namespace llc
 		}
 
 
-		::llc::err_t				Save				(::llc::au0_t & output)	cnst	{ 
+		llc::err_t				Save				(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::saveView(output, ShipScores	));
 			if_fail_fe(llc::saveView(output, ShipCores	));
 			::llc::u2_t						totalEntityChildren	= 0;
@@ -189,7 +189,7 @@ namespace llc
 			}
 			return 0; 
 		}
-		::llc::err_t				Load				(::llc::vcu0_t & input) { 
+		llc::err_t				Load				(::llc::vcu0_t & input) { 
 			ShipScores	.clear();
 			ShipCores	.clear();
 			if_fail_fe(llc::loadView(input, ShipScores	));

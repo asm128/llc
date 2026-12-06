@@ -49,7 +49,7 @@ namespace llc
 	stxp size_t		SPSINSIZE = sizeof(SPSIn);
 #pragma pack(pop)
 
-	typedef ::llc::err_t	(TFuncPixelShader)
+	typedef llc::err_t	(TFuncPixelShader)
 		( cnst ::llc::SEngineSceneConstants	& constants
 		, cnst ::llc::SPSIn					& inPS
 		, ::llc::bgra							& outputPixel
@@ -78,12 +78,12 @@ namespace llc
 		::llc::SRenderMaterial	Material;
 		::llc::au2_t				Textures;
 
-		::llc::err_t			Save			(::llc::au0_t & output) cnst { 
+		llc::err_t			Save			(::llc::au0_t & output) cnst { 
 			if_fail_fe(llc::savePOD(output, Material));
 			if_fail_fe(llc::saveView(output, Textures));
 			return 0;
 		}
-		::llc::err_t			Load			(::llc::vcu0_t & input) {
+		llc::err_t			Load			(::llc::vcu0_t & input) {
 			if_fail_fe(llc::loadPOD(input, Material));
 			if_fail_fe(llc::loadView(input, Textures));
 			return 0;
@@ -102,7 +102,7 @@ namespace llc
 		::llc::SShaderManager		Shaders		= {};
 		::llc::SRasterFontManager	Fonts		= {};
 
-		::llc::err_t				Save		(::llc::au0_t & output)		cnst	{
+		llc::err_t				Save		(::llc::au0_t & output)		cnst	{
 			if_fail_fe(Buffers	.Save(output));
 			if_fail_fe(Surfaces	.Save(output));
 			if_fail_fe(Meshes		.Save(output));
@@ -111,7 +111,7 @@ namespace llc
 			//llc_necs(Fonts	.Save(output));
 			return 0;
 		}
-		::llc::err_t				Load		(::llc::vcu0_t & input) {
+		llc::err_t				Load		(::llc::vcu0_t & input) {
 			if_fail_fe(Buffers	.Load(input));
 			if_fail_fe(Surfaces	.Load(input));
 			if_fail_fe(Meshes		.Load(input));
@@ -132,17 +132,17 @@ namespace llc
 		::llc::SRenderNodeManager		RenderNodes				= {};
 		::llc::SEngineRenderCache		RenderCache				= {};
 
-		::llc::err_t					BuildRenderList			(cnst ::llc::n3f2_t & cameraPosition, cnst ::llc::n3f2_t & cameraFront, ::llc::SRenderNodeList & renderList) cnst;
-		::llc::err_t					CreateRenderNode		(cnst ::llc::SGeometryBuffers & geometry, ::llc::vcst_c name, bool createSkin);
+		llc::err_t					BuildRenderList			(cnst ::llc::n3f2_t & cameraPosition, cnst ::llc::n3f2_t & cameraFront, ::llc::SRenderNodeList & renderList) cnst;
+		llc::err_t					CreateRenderNode		(cnst ::llc::SGeometryBuffers & geometry, ::llc::vcst_c name, bool createSkin);
 
-		::llc::err_t					Load					(::llc::vcu0_t & input) {
+		llc::err_t					Load					(::llc::vcu0_t & input) {
 			if_fail_fe(Graphics		->Load(input));
 			if_fail_fe(RenderNodes	 .Load(input));
 			//llc_necs(RenderCache	 .Load(input));
 			return 0;
 		}
 
-		::llc::err_t					Save					(::llc::au0_t & output)	cnst	{
+		llc::err_t					Save					(::llc::au0_t & output)	cnst	{
 			if(Graphics) {
 				if_fail_fe(Graphics->Save(output));
 			}
@@ -154,7 +154,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t					Clone					(::llc::u2_t iRenderNode, bool cloneSkin, bool cloneSurfaces, bool cloneShaders) {
+		llc::err_t					Clone					(::llc::u2_t iRenderNode, bool cloneSkin, bool cloneSurfaces, bool cloneShaders) {
 			cnst ::llc::u2_t						iNewNode				= RenderNodes.Clone(iRenderNode);
 			cnst ::llc::u2_t						idShaderSource			= RenderNodes[iRenderNode].Shader;
 			if(cloneShaders && idShaderSource < Graphics->Shaders.size()) {
@@ -180,7 +180,7 @@ namespace llc
 
 	};
 
-	::llc::err_t							drawScene
+	llc::err_t							drawScene
 		( ::llc::g8bgra				backBufferColors
 		, ::llc::gu2_t				backBufferDepth
 		, ::llc::SEngineRenderCache	& renderCache

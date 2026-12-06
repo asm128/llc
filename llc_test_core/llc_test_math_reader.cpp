@@ -22,7 +22,7 @@ GDEFINE_ENUM_VALUE(BINARY_READER_TYPE, TERM   ,  1);
 GDEFINE_ENUM_VALUE(BINARY_READER_TYPE, MAGIC  ,  2);
 GDEFINE_ENUM_VALUE(BINARY_READER_TYPE, UNKNOWN, -1);
 
-sttc ::llc::err_t mathTokenCheck(cnst ::llc::SReader<::llc::MATH_READER_TYPE> & reader, ::llc::vcst_t source) {
+sttc llc::err_t mathTokenCheck(cnst ::llc::SReader<::llc::MATH_READER_TYPE> & reader, ::llc::vcst_t source) {
 	if_zero_fef(reader.Token.size(), "%s", "No tokens.");
 	if_true_fef(reader.State.NestLevel || reader.Token[0].Span.Begin || reader.Token[0].Span.End != source.size(), "nest:%i root:%u..%u source:%u.", reader.State.NestLevel, reader.Token[0].Span.Begin, reader.Token[0].Span.End, source.size());
 	rtrn reader.Token.for_each([source](cnst ::llc::SToken<::llc::MATH_READER_TYPE> & token) {
@@ -31,7 +31,7 @@ sttc ::llc::err_t mathTokenCheck(cnst ::llc::SReader<::llc::MATH_READER_TYPE> & 
 	});
 }
 
-sttc ::llc::err_t binaryRuleCheck(::llc::vcst_t source, ::llc::vcst_t magic) {
+sttc llc::err_t binaryRuleCheck(::llc::vcst_t source, ::llc::vcst_t magic) {
 	::llc::SReaderRule<BINARY_READER_TYPE> rules[] =
 		{ {BINARY_READER_TYPE_UNKNOWN, magic, ::llc::READER_COMMAND_OPEN_PAIR, BINARY_READER_TYPE_MAGIC}
 		, {BINARY_READER_TYPE_ROOT, {}, ::llc::READER_COMMAND_CLOSE_CURRENT, BINARY_READER_TYPE_ROOT}
@@ -43,7 +43,7 @@ sttc ::llc::err_t binaryRuleCheck(::llc::vcst_t source, ::llc::vcst_t magic) {
 	rtrn 0;
 }
 
-::llc::err_t test_math_reader(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_math_reader(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	::llc::SReader<::llc::MATH_READER_TYPE> reader;
 	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_RULES, ::llc::failed(::llc::mathReaderRulesSet(reader)));
 	LLC_TEST_CHECK(errors, MATH_READER_TEST_RESULT_RULES, szof(::llc::SToken<::llc::MATH_READER_TYPE>) != szof(::llc::s2_t) + szof(::llc::MATH_READER_TYPE) + szof(::llc::sliceu2_t));
@@ -54,8 +54,8 @@ sttc ::llc::err_t binaryRuleCheck(::llc::vcst_t source, ::llc::vcst_t magic) {
 	::llc::u2_t passed = 0;
 	::llc::b8_t power = false, logarithm = false, root = false, base = false, constant = false, trigonometry = false;
 	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_CORPUS, ::llc::failed(::llc::view<cnst SMathReaderExercise>{mathReaderExercises}.for_each([&](cnst SMathReaderExercise & exercise) {
-		cnst ::llc::err_t status = ::llc::readerRuleParse(reader, exercise.Expression);
-		cnst ::llc::err_t shape = ::llc::failed(status) ? -1 : mathTokenCheck(reader, exercise.Expression);
+		cnst llc::err_t status = ::llc::readerRuleParse(reader, exercise.Expression);
+		cnst llc::err_t shape = ::llc::failed(status) ? -1 : mathTokenCheck(reader, exercise.Expression);
 		LLC_TEST_CHECKF(errors, MATH_READER_TEST_RESULT_CORPUS, ::llc::failed(status) || ::llc::failed(shape), "source:%.*s expression:%.*s status:%i shape:%i.", LLC_VIEW_ARGS(exercise.Source), LLC_VIEW_ARGS(exercise.Expression), status, shape);
 		if(0 <= status && 0 <= shape) ++passed;
 		if(0 <= status) if_fail_fe(reader.Token.for_each([&](cnst ::llc::SToken<::llc::MATH_READER_TYPE> & token) { ::llc::vcst_t text; if_fail_fe(::llc::tokenView(exercise.Expression, token, text)); if(token.Pair && text == "^") power = true; if(token.Pair && text == "_") base = true; if(token.Type == ::llc::MATH_READER_TYPE_TERM) { if(0 <= text.find(::llc::vcst_t{"log"})) logarithm = true; if(0 <= text.find(::llc::vcst_t{"sqrt"}) || 0 <= text.find(::llc::vcst_t{"root"})) root = true; if(0 <= text.find(::llc::vcst_t{"pi"})) constant = true; if(0 <= text.find(::llc::vcst_t{"sin"}) || 0 <= text.find(::llc::vcst_t{"cos"}) || 0 <= text.find(::llc::vcst_t{"tan"})) trigonometry = true; } rtrn 0; }));
@@ -86,7 +86,7 @@ sttc ::llc::err_t binaryRuleCheck(::llc::vcst_t source, ::llc::vcst_t magic) {
 #ifdef LLC_MATH_READER_STANDALONE
 int main() {
 	::llc::ATestError errors;
-	cnst ::llc::err_t status = test_math_reader(errors, {});
+	cnst llc::err_t status = test_math_reader(errors, {});
 	cnst ::llc::u2_t failures = ::llc::testErrorCount(errors);
 	always_printf("Reader rules standalone: %u checks, %u failures, status:%i.", ::llc::testCheckCount(errors), failures, status);
 	rtrn (::llc::failed(status) || failures) ? 1 : 0;

@@ -110,7 +110,7 @@ sttc	llc::err_t	expressionReaderCloseTerm							(::llc::SReaderState<::llc::EXPR
 
 sttc    llc::err_t      expressionReaderProcessStringCharacter  (::llc::SReaderState<::llc::EXPRESSION_READER_TYPE> & stateReader, ::llc::SExpressionReaderState & expressionReaderState, apod<::llc::SExpressionToken> & tokens, cnst ::llc::vcst_t & expression)	{
     ::llc::SToken<::llc::EXPRESSION_READER_TYPE>    currentElement      = {0, ::llc::EXPRESSION_READER_TYPE_UNKNOWN, false, {}};
-    ::llc::err_t			                        errVal		        = 0;
+    llc::err_t			                        errVal		        = 0;
     switch(stateReader.CharCurrent) {
     default:
         seterr_break_if(stateReader.CharCurrent < 0x20 || ((u0_t)stateReader.CharCurrent) > 0xFE, "Invalid character: %i (%u) '%c'.", stateReader.CharCurrent, (::llc::uc_t)stateReader.CharCurrent, stateReader.CharCurrent);

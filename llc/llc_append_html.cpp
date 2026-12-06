@@ -2,7 +2,7 @@
 
 #ifndef LLC_ATMEL
 llc::err_t	llc::appendHtmlScripts	(::llc::string & output, llc::vcvcst_t filenames) {
-	::llc::err_t 		result 				= 0;
+	llc::err_t 		result 				= 0;
 	for(::llc::u2_t iFile = 0; iFile < filenames.size(); ++iFile) {
 		::llc::string		cooked			= {};
 		if_fail_fe(::llc::append_strings(cooked, "type=\"text/javascript\" src=\"/", filenames[iFile], ".js\""));
@@ -11,7 +11,7 @@ llc::err_t	llc::appendHtmlScripts	(::llc::string & output, llc::vcvcst_t filenam
 	return result;
 }
 llc::err_t	llc::appendHtmlStyles	(::llc::string & output, llc::vcvcst_t filenames) {
-	::llc::err_t 		result 				= 0;
+	llc::err_t 		result 				= 0;
 	for(::llc::u2_t iFile = 0; iFile < filenames.size(); ++iFile) {
 		::llc::string		cooked			= {};
 		if_fail_fe(::llc::append_strings(cooked, "rel=\"stylesheet\" href=\"/", filenames[iFile], ".css\""));

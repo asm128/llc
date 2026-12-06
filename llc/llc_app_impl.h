@@ -18,9 +18,9 @@ namespace llc																								\
 	};																										\
 }																											\
 		LLC_DEFINE_APP_MODULE_INTERFACE(_mainClass, _moduleTitle);											\
-		sttc	::llc::err_t	rtMain		(::llc::SRuntimeValues & runtimeValues);						\
+		sttc	llc::err_t	rtMain		(::llc::SRuntimeValues & runtimeValues);						\
 		LLC_OS_ENTRY_POINT(rtMain);																			\
-		::llc::err_t			rtMain		(::llc::SRuntimeValues & runtimeValues)	{						\
+		llc::err_t			rtMain		(::llc::SRuntimeValues & runtimeValues)	{						\
 		{																									\
 			LLC_SYSTEM_OS_DEBUG_INIT_FLAGS();																\
 			{																								\
@@ -30,7 +30,7 @@ namespace llc																								\
 				llc_necs(::setup(*app));																	\
 				info_printf("%s", "Application instance initialized successfully. Executing main loop...");	\
 				while(true) {																				\
-					::llc::err_t			updateResult		= ::update(*app, false);					\
+					llc::err_t			updateResult		= ::update(*app, false);					\
 					if_true_bi(::llc::APPLICATION_STATE_EXIT == updateResult);								\
 					if_true_be(::llc::failed(updateResult));												\
 					if_true_e(::draw(*app));																\
@@ -52,7 +52,7 @@ namespace llc																								\
 		};																										\
 	}																											\
  	LLC_DEFINE_APP_MODULE_INTERFACE(_mainClass, _moduleTitle);													\
-	sttc	::llc::err_t	rtMain		(::llc::SRuntimeValues & runtimeValues);								\
+	sttc	llc::err_t	rtMain		(::llc::SRuntimeValues & runtimeValues);								\
 	LLC_OS_ENTRY_POINT(rtMain);																				\
 																												\
 	sttc	void				threadRender		(void * pRuntimeState)	{									\
@@ -67,13 +67,13 @@ namespace llc																								\
 		info_printf("%s", "Render thread done.");																\
 	}																											\
 																												\
-	sttc	::llc::err_t	threadRenderStart	(::llc::SRuntimeState& runtimeState)	{						\
+	sttc	llc::err_t	threadRenderStart	(::llc::SRuntimeState& runtimeState)	{						\
 		_beginthread(threadRender, 0, &runtimeState);															\
 		return 0;																								\
 	}																											\
 																												\
-	sttc	::llc::err_t	lrt_Loop			(::llc::SRuntimeState & runtimeState)	{						\
-		::llc::err_t				updateResult	= ::update(*runtimeState.Application, false);				\
+	sttc	llc::err_t	lrt_Loop			(::llc::SRuntimeState & runtimeState)	{						\
+		llc::err_t				updateResult	= ::update(*runtimeState.Application, false);				\
 		if(1 == updateResult || ::llc::failed(updateResult)) {													\
 			if_true_i(::llc::APPLICATION_STATE_EXIT == updateResult);											\
 			if_true_e(::llc::failed(updateResult));																\
@@ -104,7 +104,7 @@ namespace llc																								\
 		}													\
 		return updateResult;								\
 	}														\
-	sttc	::llc::err_t	rtMain			(::llc::SRuntimeValues & runtimeValues)	{	\
+	sttc	llc::err_t	rtMain			(::llc::SRuntimeValues & runtimeValues)	{	\
 		::llc::SRuntimeState		runtimeState	= {};								\
 		{																				\
 			if_null_fe(runtimeState.Application.create(runtimeValues));					\

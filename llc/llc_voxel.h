@@ -176,7 +176,7 @@ namespace llc
 			::llc::s2_t									indexChunk					= GetChunk({floor.x, floor.z});
 			if(0 > indexChunk) {
 				if_fail_fe(indexChunk = Chunks.push_back({}));
-				cnst ::llc::err_t							indexPosition				= ChunkPositions.push_back({floor.x, floor.z});
+				cnst llc::err_t							indexPosition				= ChunkPositions.push_back({floor.x, floor.z});
 				if(::llc::failed(indexPosition)) {
 					Chunks.pop_back();
 					return indexPosition;

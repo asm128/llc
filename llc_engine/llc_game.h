@@ -46,14 +46,14 @@ namespace llc
 		SGameState			State				= {};
 		astagestate			Stages				= {};
 
-		::llc::err_t		Save				(::llc::au0_t & output)	cnst	{ 
+		llc::err_t		Save				(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::savePOD(output, Setup)); 
 			if_fail_fe(llc::savePOD(output, State)); 
 			if_fail_fe(llc::saveView(output, Stages));
 			return 0;
 		}
 
-		::llc::err_t		Load				(::llc::vcu0_t & input)	{ 
+		llc::err_t		Load				(::llc::vcu0_t & input)	{ 
 			if_fail_fe(llc::loadPOD(input, Setup));
 			if_fail_fe(llc::loadPOD(input, State)); 
 			if_fail_fe(llc::loadView(input, Stages));

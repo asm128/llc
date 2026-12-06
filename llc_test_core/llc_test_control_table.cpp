@@ -38,18 +38,18 @@ stct SControlInstance {
 	::llc::acid							Children	= {};
 };
 
-sttc ::llc::err_t testControlStateDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index);
-sttc ::llc::err_t testControlPlacementDefaults	(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
-sttc ::llc::err_t testControlAreaDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
-sttc ::llc::err_t testControlConstraintDefaults	(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
-sttc ::llc::err_t testControlDrawDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
-sttc ::llc::err_t testControlTextDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
-sttc ::llc::err_t testControlImageDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
-sttc ::llc::err_t testControlChildrenDefaults	(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index);
-sttc ::llc::err_t testControlReuseCounts		(::llc::ATestError & errors, cnst ::llc::SControlTable & controls, ::llc::u2_t count);
-sttc ::llc::err_t testControlReuseDefaults		(::llc::ATestError & errors, cnst SControlInstance & reused, cnst SControlInstance & defaults, ::llc::cid_t index);
+sttc llc::err_t testControlStateDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index);
+sttc llc::err_t testControlPlacementDefaults	(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
+sttc llc::err_t testControlAreaDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
+sttc llc::err_t testControlConstraintDefaults	(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
+sttc llc::err_t testControlDrawDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
+sttc llc::err_t testControlTextDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
+sttc llc::err_t testControlImageDefaults		(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults);
+sttc llc::err_t testControlChildrenDefaults	(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index);
+sttc llc::err_t testControlReuseCounts		(::llc::ATestError & errors, cnst ::llc::SControlTable & controls, ::llc::u2_t count);
+sttc llc::err_t testControlReuseDefaults		(::llc::ATestError & errors, cnst SControlInstance & reused, cnst SControlInstance & defaults, ::llc::cid_t index);
 
-sttc ::llc::err_t testControlTableEmpty(::llc::ATestError & errors) {
+sttc llc::err_t testControlTableEmpty(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_EMPTY, controls.States.size()     , "States count:%u, expected:0."     , controls.States.size());
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_EMPTY, controls.TextState.size()  , "TextState count:%u, expected:0."  , controls.TextState.size());
@@ -64,7 +64,7 @@ sttc ::llc::err_t testControlTableEmpty(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlDefaults(::llc::ATestError & errors) {
+sttc llc::err_t testControlDefaults(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
 	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 20, 21};
 	cnst ::llc::cid_t first = ::llc::controlCreate(controls, defaultColors);
@@ -87,7 +87,7 @@ sttc ::llc::err_t testControlDefaults(::llc::ATestError & errors) {
 	rtrn ::testControlChildrenDefaults(errors, instance, defaults, first);
 }
 
-sttc ::llc::err_t testControlStateDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index) {
+sttc llc::err_t testControlStateDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, instance.State.Parent != defaults.State.Parent, "State.Parent:%i, expected:%i.", instance.State.Parent, defaults.State.Parent);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, instance.State.Flag != defaults.State.Flag, "State.Flag:%u, expected:%u.", (::llc::u2_t)instance.State.Flag, (::llc::u2_t)defaults.State.Flag);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_STATE_DEFAULT, instance.State.Mask != defaults.State.Mask, "State.Mask:%u, expected:%u.", (::llc::u2_t)instance.State.Mask, (::llc::u2_t)defaults.State.Mask);
@@ -95,7 +95,7 @@ sttc ::llc::err_t testControlStateDefaults(::llc::ATestError & errors, cnst SCon
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlPlacementDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
+sttc llc::err_t testControlPlacementDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_PLACEMENT_DEFAULT, instance.Placement.Area != defaults.Placement.Area
 		, "Placement.Area offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
 		, instance.Placement.Area.Offset.x, instance.Placement.Area.Offset.y, instance.Placement.Area.Size.x, instance.Placement.Area.Size.y
@@ -115,7 +115,7 @@ sttc ::llc::err_t testControlPlacementDefaults(::llc::ATestError & errors, cnst 
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlAreaDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
+sttc llc::err_t testControlAreaDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_AREA_DEFAULT, instance.Area.Total.Local != defaults.Area.Total.Local
 		, "Area.Total.Local offset:{%i,%i} size:{%i,%i}, expected offset:{%i,%i} size:{%i,%i}."
 		, instance.Area.Total.Local.Offset.x, instance.Area.Total.Local.Offset.y, instance.Area.Total.Local.Size.x, instance.Area.Total.Local.Size.y
@@ -167,7 +167,7 @@ sttc ::llc::err_t testControlAreaDefaults(::llc::ATestError & errors, cnst SCont
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlConstraintDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
+sttc llc::err_t testControlConstraintDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, instance.Constraints.AttachSizeToControl != defaults.Constraints.AttachSizeToControl, "Constraints.AttachSizeToControl:{%i,%i}, expected:{%i,%i}.", instance.Constraints.AttachSizeToControl.x, instance.Constraints.AttachSizeToControl.y, defaults.Constraints.AttachSizeToControl.x, defaults.Constraints.AttachSizeToControl.y);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, instance.Constraints.AttachSizeToText != defaults.Constraints.AttachSizeToText, "Constraints.AttachSizeToText:{%u,%u}, expected:{%u,%u}.", (::llc::u2_t)instance.Constraints.AttachSizeToText.x, (::llc::u2_t)instance.Constraints.AttachSizeToText.y, (::llc::u2_t)defaults.Constraints.AttachSizeToText.x, (::llc::u2_t)defaults.Constraints.AttachSizeToText.y);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CONSTRAINT_DEFAULT, instance.Constraints.DockToControl != defaults.Constraints.DockToControl, "Constraints.DockToControl:{%i,%i,%i,%i}, expected:{%i,%i,%i,%i}.", instance.Constraints.DockToControl.Left, instance.Constraints.DockToControl.Top, instance.Constraints.DockToControl.Right, instance.Constraints.DockToControl.Bottom, defaults.Constraints.DockToControl.Left, defaults.Constraints.DockToControl.Top, defaults.Constraints.DockToControl.Right, defaults.Constraints.DockToControl.Bottom);
@@ -175,7 +175,7 @@ sttc ::llc::err_t testControlConstraintDefaults(::llc::ATestError & errors, cnst
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlDrawDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
+sttc llc::err_t testControlDrawDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.ColorMode != defaults.Draw.ColorMode, "Draw.ColorMode:%u, expected:%u.", (::llc::u2_t)instance.Draw.ColorMode, (::llc::u2_t)defaults.Draw.ColorMode);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.FrameOut != defaults.Draw.FrameOut, "Draw.FrameOut:%u, expected:%u.", (::llc::u2_t)instance.Draw.FrameOut, (::llc::u2_t)defaults.Draw.FrameOut);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_DRAW_DEFAULT, instance.Draw.NoBorder != defaults.Draw.NoBorder, "Draw.NoBorder:%u, expected:%u.", (::llc::u2_t)instance.Draw.NoBorder, (::llc::u2_t)defaults.Draw.NoBorder);
@@ -195,14 +195,14 @@ sttc ::llc::err_t testControlDrawDefaults(::llc::ATestError & errors, cnst SCont
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlTextDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
+sttc llc::err_t testControlTextDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, instance.Text.Text.size() != defaults.Text.Text.size(), "Text.Text length:%u, expected:%u.", instance.Text.Text.size(), defaults.Text.Text.size());
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, instance.Text.Align != defaults.Text.Align, "Text.Align:%i, expected:%i.", (int)instance.Text.Align, (int)defaults.Text.Align);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_TEXT_DEFAULT, instance.Text.FontSelected != defaults.Text.FontSelected, "Text.FontSelected:%i, expected:%i.", instance.Text.FontSelected, defaults.Text.FontSelected);
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlImageDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
+sttc llc::err_t testControlImageDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Temp.metrics() != defaults.Image.Temp.metrics(), "Images.Temp metrics:{%u,%u}, expected:{%u,%u}.", instance.Image.Temp.metrics().x, instance.Image.Temp.metrics().y, defaults.Image.Temp.metrics().x, defaults.Image.Temp.metrics().y);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Temp.size() != defaults.Image.Temp.size(), "Images.Temp cell count:%u, expected:%u.", instance.Image.Temp.size(), defaults.Image.Temp.size());
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_IMAGE_DEFAULT, instance.Image.Image.metrics() != defaults.Image.Image.metrics(), "Images.Image metrics:{%u,%u}, expected:{%u,%u}.", instance.Image.Image.metrics().x, instance.Image.Image.metrics().y, defaults.Image.Image.metrics().x, defaults.Image.Image.metrics().y);
@@ -215,12 +215,12 @@ sttc ::llc::err_t testControlImageDefaults(::llc::ATestError & errors, cnst SCon
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlChildrenDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index) {
+sttc llc::err_t testControlChildrenDefaults(::llc::ATestError & errors, cnst SControlInstance & instance, cnst SControlInstance & defaults, ::llc::cid_t index) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_CHILDREN_DEFAULT, instance.Children.size() != defaults.Children.size(), "Children[%i] count:%u, expected:%u.", index, instance.Children.size(), defaults.Children.size());
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlTableGrowth(::llc::ATestError & errors) {
+sttc llc::err_t testControlTableGrowth(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
 	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 20, 21};
 	if_fail_fe(::llc::controlCreate(controls, defaultColors));
@@ -241,7 +241,7 @@ sttc ::llc::err_t testControlTableGrowth(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlSlotReuse(::llc::ATestError & errors) {
+sttc llc::err_t testControlSlotReuse(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
 	::llc::asts1_t<::llc::GUI_CONTROL_PALETTE_COUNT> defaultColors = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 20, 21};
 	cnst ::llc::cid_t first = ::llc::controlCreate(controls, defaultColors);
@@ -281,7 +281,7 @@ sttc ::llc::err_t testControlSlotReuse(::llc::ATestError & errors) {
 	rtrn ::testControlReuseDefaults(errors, reused, reuseDefaults, reusedIndex);
 }
 
-sttc ::llc::err_t testControlReuseCounts(::llc::ATestError & errors, cnst ::llc::SControlTable & controls, ::llc::u2_t count) {
+sttc llc::err_t testControlReuseCounts(::llc::ATestError & errors, cnst ::llc::SControlTable & controls, ::llc::u2_t count) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.States.size() != count, "States count:%u, expected:%u.", controls.States.size(), count);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.TextState.size() != count, "TextState count:%u, expected:%u.", controls.TextState.size(), count);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_COUNT, controls.Placement.size() != count, "Placement count:%u, expected:%u.", controls.Placement.size(), count);
@@ -294,7 +294,7 @@ sttc ::llc::err_t testControlReuseCounts(::llc::ATestError & errors, cnst ::llc:
 	rtrn 0;
 }
 
-sttc ::llc::err_t testControlReuseDefaults(::llc::ATestError & errors, cnst SControlInstance & reused, cnst SControlInstance & defaults, ::llc::cid_t index) {
+sttc llc::err_t testControlReuseDefaults(::llc::ATestError & errors, cnst SControlInstance & reused, cnst SControlInstance & defaults, ::llc::cid_t index) {
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_STATE, reused.State.Parent != defaults.State.Parent, "Reused State.Parent:%i, expected:%i.", reused.State.Parent, defaults.State.Parent);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_STATE, reused.State.Flag != defaults.State.Flag, "Reused State.Flag:%u, expected:%u.", (::llc::u2_t)reused.State.Flag, (::llc::u2_t)defaults.State.Flag);
 	LLC_TEST_CHECKF(errors, CONTROL_TABLE_TEST_RESULT_REUSE_STATE, reused.State.Mask != defaults.State.Mask, "Reused State.Mask:%u, expected:%u.", (::llc::u2_t)reused.State.Mask, (::llc::u2_t)defaults.State.Mask);
@@ -321,7 +321,7 @@ sttc ::llc::err_t testControlReuseDefaults(::llc::ATestError & errors, cnst SCon
 	rtrn 0;
 }
 
-::llc::err_t test_control_table(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_control_table(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testControlTableEmpty(errors));
 	if_fail_fe(::testControlDefaults(errors));
 	if_fail_fe(::testControlTableGrowth(errors));

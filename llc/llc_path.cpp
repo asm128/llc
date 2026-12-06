@@ -115,7 +115,7 @@ llc::err_t   llc::pathBegin				(::llc::vcst_t path, ::llc::vcst_t & output) {
 	rtrn output.size();
 }
 
-sttc	::llc::err_t	validatePathSeparators	(::llc::vcst_t path, bool allowUNC) {
+sttc	llc::err_t	validatePathSeparators	(::llc::vcst_t path, bool allowUNC) {
 	for(::llc::u2_t iChar = 1; iChar < path.size(); ++iChar)
 		if_true_fef(::pathSeparator(path[iChar - 1]) && ::pathSeparator(path[iChar]) && false == (allowUNC && 1 == iChar)
 			, "Adjacent separators at offset %" LLC_FMT_U2 ": '%.*s'."
@@ -124,7 +124,7 @@ sttc	::llc::err_t	validatePathSeparators	(::llc::vcst_t path, bool allowUNC) {
 	rtrn 0;
 }
 
-sttc	::llc::err_t 	appendPathNormalized		(::llc::vcst_t path, ::llc::asc_t & output) {
+sttc	llc::err_t 	appendPathNormalized		(::llc::vcst_t path, ::llc::asc_t & output) {
 	::llc::u2_t			written				= 0;
 	for(::llc::u2_t iChar = 0; iChar < path.size(); ++iChar) {
 		::llc::sc_t			curChar				= path[iChar];
@@ -314,7 +314,7 @@ stxp	cnst char		curDir	[]					= ".";
 stxp	cnst char		parDir	[]					= "..";
 #endif
 
-sttc ::llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, cnst ::llc::function<::llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension, ::llc::vcst_t entryName, bool isFolder) {
+sttc llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, cnst ::llc::function<llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension, ::llc::vcst_t entryName, bool isFolder) {
 	if(0 == strcmp(entryName.begin(), curDir) || 0 == strcmp(entryName.begin(), parDir))
 		rtrn 0;
 	::llc::string				sPath						= {};
@@ -327,12 +327,12 @@ sttc ::llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathConten
 		if(fileExtension != extension)
 			rtrn 0;
 	}
-	::llc::err_t				action						= 0;
+	llc::err_t				action						= 0;
 	if_fail_fef(action = onItem(isFolder, sPath), "'%s'", sPath.begin());
 	if(action & 1)
 		rtrn 0;
 	if(isFolder) {
-		::llc::err_t				newFolderIndex				= pathContents.Folders.push_back({});
+		llc::err_t				newFolderIndex				= pathContents.Folders.push_back({});
 		if_fail_fe(newFolderIndex);
 		if_fail_fef(llc::pathList(sPath, pathContents.Folders[newFolderIndex], onItem, extension), "'%s'", sPath.begin());
 		verbose_printf("Directory: %s.", sPath.begin());
@@ -345,8 +345,8 @@ sttc ::llc::err_t		pathListEntry			(::llc::vcst_t pathToList, ::llc::SPathConten
 	rtrn 0;
 }
 
-sttc ::llc::err_t		pathListNative			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, cnst ::llc::function<::llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension) {
-	::llc::err_t				result						= 0;
+sttc llc::err_t		pathListNative			(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, cnst ::llc::function<llc::err_t(bool, ::llc::vcst_c&)> & onItem, ::llc::vcst_c extension) {
+	llc::err_t				result						= 0;
 #ifdef LLC_WINDOWS
 	::llc::string				sPath						= {};
 	if_fail_fef(::llc::pathNameCompose(pathToList, "*.*", sPath), "Invalid path: '%.*s'.", (int)pathToList.size(), pathToList.begin());
@@ -398,10 +398,10 @@ llc::err_t   llc::pathList				(::llc::vcst_t pathToList, ::llc::SPathContents & 
 	rtrn ::pathListNative(withoutTrailingSlash, pathContents, onItem, extension);
 }
 
-sttc ::llc::err_t		pathTreeScan			(::llc::SPathTree & output, ::llc::au2_t & lengths, ::llc::vcst_t path, cnst ::llc::function<::llc::err_t(bool, ::llc::vcst_c&)> & filter, ::llc::u2_t level) {
+sttc llc::err_t		pathTreeScan			(::llc::SPathTree & output, ::llc::au2_t & lengths, ::llc::vcst_t path, cnst ::llc::function<llc::err_t(bool, ::llc::vcst_c&)> & filter, ::llc::u2_t level) {
 	::llc::SPathContents unused;
-	rtrn ::llc::pathList(path, unused, [&](bool folder, ::llc::vcst_c & entry) -> ::llc::err_t {
-		::llc::err_t action = 0;
+	rtrn ::llc::pathList(path, unused, [&](bool folder, ::llc::vcst_c & entry) -> llc::err_t {
+		llc::err_t action = 0;
 		if(filter) {
 			if_fail_fe(action = filter(folder, entry));
 		}
@@ -425,7 +425,7 @@ sttc ::llc::err_t		pathTreeScan			(::llc::SPathTree & output, ::llc::au2_t & len
 	}, {});
 }
 
-sttc ::llc::err_t		pathTreeBuild			(::llc::SPathTree & output, ::llc::vcu2_t lengths) {
+sttc llc::err_t		pathTreeBuild			(::llc::SPathTree & output, ::llc::vcu2_t lengths) {
 	if_fail_fe(::llc::resize(output.Info.size(), output.Name, output.Tree));
 	::llc::SPathNode * parents[128] = {};
 	::llc::u2_t offset = 0;

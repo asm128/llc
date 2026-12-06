@@ -74,12 +74,12 @@ namespace llc
 	stxp	size_t	s0						= sizeof(SDetailPlanet);
 	stxp	size_t	s1						= sizeof(SDetailStar);
 
-	::llc::err_t	loadStar				(::llc::SDetailStar    & body, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody);
-	::llc::err_t	loadPlanet				(::llc::SDetailPlanet  & body, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody);
-	::llc::err_t	loadCelestialBody		(::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody);
-	::llc::err_t	printStar				(cnst ::llc::SDetailStar    & body);
-	::llc::err_t	printPlanet				(cnst ::llc::SDetailPlanet  & body);
-	::llc::err_t	printCelestialBody		(cnst ::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type);
+	llc::err_t	loadStar				(::llc::SDetailStar    & body, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody);
+	llc::err_t	loadPlanet				(::llc::SDetailPlanet  & body, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody);
+	llc::err_t	loadCelestialBody		(::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type, cnst ::llc::SJSONReader & jsonData, ::llc::s2_t jsonIndexStellarBody);
+	llc::err_t	printStar				(cnst ::llc::SDetailStar    & body);
+	llc::err_t	printPlanet				(cnst ::llc::SDetailPlanet  & body);
+	llc::err_t	printCelestialBody		(cnst ::llc::SCelestialBody & body, ::llc::CELESTIAL_BODY type);
 
 	CELESTIAL_BODY	bodyTypeFromString		(::llc::vcst_t bodyType);
 	PLANET_TYPE		bodySubtypeFromString	(::llc::vcst_t bodyType);

@@ -58,7 +58,7 @@ namespace llc
 			return SpawnForced(position, ::llc::interpolate_linear(finalDirection, direction, stabilityFactor), speed, brightness, lifetime);
 		}
 
-		::llc::err_t				Update				(float secondsLastFrame)	{
+		llc::err_t				Update				(float secondsLastFrame)	{
 			stxp	::llc::u2_t				maxRange			= 200;
 			stxp	::llc::u2_t				maxRangeSquared		= maxRange * maxRange;
 			memcpy(PositionPrev.begin(), Particles.Position.begin(), Particles.Position.size() * sizeof(::llc::n3f2_t));
@@ -73,7 +73,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t				Save				(::llc::au0_t & output)	cnst	{ 
+		llc::err_t				Save				(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(Particles.Save(output));
 			if_fail_fe(llc::saveView(output, PositionDraw	));
 			if_fail_fe(llc::saveView(output, PositionPrev	));
@@ -85,7 +85,7 @@ namespace llc
 			return 0; 
 		}
 
-		::llc::err_t				Load				(::llc::vcu0_t & input)			{ 
+		llc::err_t				Load				(::llc::vcu0_t & input)			{ 
 			if_fail_fe(Particles.Load(input));
 			if_fail_fe(llc::loadView(input, PositionPrev	));
 			if_fail_fe(llc::loadView(input, PositionDraw	));
@@ -252,7 +252,7 @@ namespace llc
 		::llc::apobj<::llc::an3f2_t>	WeaponTargets	= {};	// One per weapon
 
 		::llc::s2_t						Clear					()		{ ::llc::clear(Weapons, Shots, WeaponTargets); return 0; }
-		::llc::err_t				Save					(::llc::au0_t & output)	cnst	{ 
+		llc::err_t				Save					(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::saveView(output, Weapons));
 			info_printf("Saved %s, %i", "Weapons", Weapons.size());
 			for(::llc::u2_t iWeapon = 0; iWeapon < Weapons.size(); ++iWeapon) {
@@ -265,7 +265,7 @@ namespace llc
 			}
 			return 0;
 		}
-		::llc::err_t				Load				(::llc::vcu0_t & input) { 
+		llc::err_t				Load				(::llc::vcu0_t & input) { 
 			Weapons.clear();
 			if_fail_fe(llc::loadView(input, Weapons));
 			Shots.resize(Weapons.size());

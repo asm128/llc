@@ -11,7 +11,7 @@
 #include <algorithm>
 
 tplt <tpnm _tIndex>
-sttc	::llc::err_t	transformTriangles					
+sttc	llc::err_t	transformTriangles					
 	( ::llc::SVSOutput		& output
 	, ::llc::view<cnst _tIndex>	indices			
 	, ::llc::vcn3f2_t			positions	
@@ -52,7 +52,7 @@ sttc	::llc::err_t	transformTriangles
 	return 0; 
 }
 
-sttc	::llc::err_t	transformTriangles
+sttc	llc::err_t	transformTriangles
 	( ::llc::SEngineRenderCache				& renderCache
 	, cnst ::llc::SEngineScene				& scene
 	, cnst ::llc::SEngineSceneConstants	& constants
@@ -93,7 +93,7 @@ sttc	::llc::err_t	transformTriangles
 	return 0;
 }
 
-sttc	::llc::err_t	getNodeTransform
+sttc	llc::err_t	getNodeTransform
 	( cnst ::llc::SRenderNodeManager		& nodeManager
 	, ::llc::u2_t							iNode
 	, cnst ::llc::SEngineSceneConstants	& constants
@@ -109,7 +109,7 @@ sttc	::llc::err_t	getNodeTransform
 }
 
 
-sttc	::llc::err_t	drawBuffers
+sttc	llc::err_t	drawBuffers
 	( ::llc::g8bgra										& backBufferColors
 	, ::llc::gu2_t										backBufferDepth
 	, ::llc::SVSOutput									& outVS
@@ -220,7 +220,7 @@ llc::err_t   llc::drawScene
 	sttc ::std::function<::llc::TFuncPixelShader>	defaultShader			= {::llc::psSolid};
 	::llc::SRenderNodeList			renderList;
 	if_fail_fe(scene.BuildRenderList(constants.CameraPosition, constants.CameraFront, renderList));
-	cnst auto drawNode = [&](::llc::u2_t iRenderNode, bool alphaBlend) -> ::llc::err_t {
+	cnst auto drawNode = [&](::llc::u2_t iRenderNode, bool alphaBlend) -> llc::err_t {
 		cnst ::llc::SRenderNode		& renderNode		= scene.RenderNodes.RenderNodes[iRenderNode];
 		cnst ::llc::SSkin				& skin				= *scene.Graphics->Skins.Elements[renderNode.Skin];
 		::llc::SRenderNodeConstants		transforms			= {};

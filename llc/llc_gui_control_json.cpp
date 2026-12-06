@@ -20,7 +20,7 @@
 //tplt<tpnm T>
 //sttc llc::err_t guiComponentJSONSaveDelta(::llc::string & output, ::llc::vcst_t name, cnst T & component, cnst T & defaults, b8_t & separator) {
 //	::llc::string valueJSON = {};
-//	cnst ::llc::err_t delta = ::llc::cttiValueSaveDelta(valueJSON, component, defaults);
+//	cnst llc::err_t delta = ::llc::cttiValueSaveDelta(valueJSON, component, defaults);
 //	if_fail_fe(delta);
 //	if(0 == delta)
 //		rtrn 0;
@@ -30,7 +30,7 @@
 //	rtrn 1;
 //}
 //
-//sttc ::llc::err_t controlJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl) {
+//sttc llc::err_t controlJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl) {
 //	if_fail_fe(output.push_back('{'));
 //	b8_t separator = false;
 //	if_fail_fe(::llc::appendOpenKey(output, "Id"));
@@ -48,7 +48,7 @@
 //	rtrn output.push_back('}');
 //}
 //
-//sttc ::llc::err_t controlChildrenJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl, b8_t & separator) {
+//sttc llc::err_t controlChildrenJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl, b8_t & separator) {
 //	cnst ::llc::acid & children = controls.Children[iControl];
 //	for(::llc::u2_t iChild = 0; iChild < children.size(); ++iChild) {
 //		cnst ::llc::cid_t idChild = children[iChild];
@@ -62,7 +62,7 @@
 //	rtrn 0;
 //}
 //
-//sttc ::llc::err_t controlTreeJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl, ::llc::b8_t & separator) {
+//sttc llc::err_t controlTreeJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl, ::llc::b8_t & separator) {
 //	if_true_fef(controls.States.size() <= (::llc::u2_t)iControl, "iControl:%i", iControl);
 //	cnst ::llc::vcst_t identifier = controls.Identifier[iControl];
 //	if_true_fef(0 == identifier.size(), "iControl:%i", iControl);
@@ -95,16 +95,16 @@
 //}
 //
 //tplt<tpnm T>
-//sttc ::llc::err_t guiComponentJSONLoad(cnst ::llc::SJSONReader & input, ::llc::u2_t iNode, ::llc::vcst_t name, T & component) {
-//	cnst ::llc::err_t iComponent = ::llc::jsonObjectValueGet(input, iNode, name);
+//sttc llc::err_t guiComponentJSONLoad(cnst ::llc::SJSONReader & input, ::llc::u2_t iNode, ::llc::vcst_t name, T & component) {
+//	cnst llc::err_t iComponent = ::llc::jsonObjectValueGet(input, iNode, name);
 //	if(0 > iComponent)
 //		rtrn 0;
 //	if_fail_fe(::llc::cttiValueLoad(input, (::llc::u2_t)iComponent, component));
 //	rtrn 1;
 //}
 //
-//sttc ::llc::err_t controlEventQueueJSONLoad(cnst ::llc::SJSONReader & input, ::llc::u2_t iNode, ::llc::apobj<::llc::SEventSystem> & events) {
-//	cnst ::llc::err_t iEvents = ::llc::jsonObjectValueGet(input, iNode, "EventQueue");
+//sttc llc::err_t controlEventQueueJSONLoad(cnst ::llc::SJSONReader & input, ::llc::u2_t iNode, ::llc::apobj<::llc::SEventSystem> & events) {
+//	cnst llc::err_t iEvents = ::llc::jsonObjectValueGet(input, iNode, "EventQueue");
 //	if(0 > iEvents)
 //		rtrn 0;
 //	if_true_fe(input.Token[iEvents].Type != ::llc::JSON_TYPE_ARRAY);
@@ -118,9 +118,9 @@
 //	rtrn 1;
 //}
 //
-//sttc ::llc::err_t controlJSONLoad(::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode);
+//sttc llc::err_t controlJSONLoad(::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode);
 //
-//sttc ::llc::err_t controlChildrenJSONLoad(::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode) {
+//sttc llc::err_t controlChildrenJSONLoad(::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode) {
 //	cnst ::llc::acid & children = controls.Children[iControl];
 //	for(::llc::u2_t iChild = 0; iChild < children.size(); ++iChild) {
 //		cnst ::llc::cid_t idChild = children[iChild];
@@ -128,7 +128,7 @@
 //			continue;
 //		cnst ::llc::vcst_t identifier = controls.Identifier[idChild];
 //		if(identifier.size()) {
-//			cnst ::llc::err_t iChildNode = ::llc::jsonObjectValueGet(input, iNode, identifier);
+//			cnst llc::err_t iChildNode = ::llc::jsonObjectValueGet(input, iNode, identifier);
 //			if(0 <= iChildNode)
 //				if_fail_fe(::controlJSONLoad(controls, idChild, input, (::llc::u2_t)iChildNode));
 //		}
@@ -138,10 +138,10 @@
 //	rtrn 0;
 //}
 //
-//sttc ::llc::err_t controlJSONLoad(::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode) {
-//	::llc::err_t loaded = 0;
+//sttc llc::err_t controlJSONLoad(::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode) {
+//	llc::err_t loaded = 0;
 //	::llc::SControlState state = controls.States[iControl];
-//	::llc::err_t loadedState = ::guiComponentJSONLoad(input, iNode, "State", state);
+//	llc::err_t loadedState = ::guiComponentJSONLoad(input, iNode, "State", state);
 //	if_fail_fe(loadedState);
 //	if(loadedState) {
 //		cnst ::llc::cid_t oldParent = controls.States[iControl].Parent;
@@ -150,7 +150,7 @@
 //		controls.States[iControl] = state;
 //		++loaded;
 //	}
-//	::llc::err_t result = ::guiComponentJSONLoad(input, iNode, "TextState", controls.TextState[iControl]);
+//	llc::err_t result = ::guiComponentJSONLoad(input, iNode, "TextState", controls.TextState[iControl]);
 //	if_fail_fe(result); loaded += result;
 //	result = ::guiComponentJSONLoad(input, iNode, "Constraints", controls.Constraints[iControl]);
 //	if_fail_fe(result); loaded += result;
@@ -177,7 +177,7 @@
 //	rtrn loaded;
 //}
 //
-//sttc ::llc::err_t controlCTTJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SControlTable & defaults, ::llc::cid_t iDefault) {
+//sttc llc::err_t controlCTTJSONSave(::llc::string & output, cnst ::llc::SControlTable & controls, ::llc::cid_t iControl, cnst ::llc::SControlTable & defaults, ::llc::cid_t iDefault) {
 //	if_fail_fe(output.push_back('{'));
 //	::llc::b8_t separator = false;
 //	cnst ::llc::vcst_t identifier = controls.Identifier[iControl];
@@ -237,10 +237,10 @@
 //	rtrn name == "Identifier" || name == "Children" || name == "State" || name == "TextState" || name == "Constraints" || name == "Placement" || name == "Area" || name == "Draw" || name == "Text" || name == "Script";
 //}
 //
-//sttc ::llc::err_t controlCTTJSONLoad(::llc::SControlTable & controls, ::llc::vs1_t defaultColors, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode, ::llc::vcst_t identifier, ::llc::cid_t iParent) {
+//sttc llc::err_t controlCTTJSONLoad(::llc::SControlTable & controls, ::llc::vs1_t defaultColors, cnst ::llc::SJSONReader & input, ::llc::u2_t iNode, ::llc::vcst_t identifier, ::llc::cid_t iParent) {
 //	::llc::cid_t iControl;
 //	if_fail_fe(iControl = ::llc::controlCreate(controls, defaultColors));
-//	cnst ::llc::err_t iIdentifier = ::llc::jsonObjectValueGet(input, iNode, "Identifier");
+//	cnst llc::err_t iIdentifier = ::llc::jsonObjectValueGet(input, iNode, "Identifier");
 //	if(0 <= iIdentifier)
 //		if_fail_fe(::llc::jsonObjectGetString(input, (::llc::u2_t)iIdentifier, identifier));
 //	controls.Identifier[iControl] = identifier;
@@ -258,17 +258,17 @@
 //	if_fail_fe(::guiComponentJSONLoad(input, iNode, "Text", text));
 //	controls.Text[iControl] = text;
 //	if_fail_fe(::guiComponentJSONLoad(input, iNode, "Script", controls.Script[iControl]));
-//	cnst ::llc::err_t iChildren = ::llc::jsonObjectValueGet(input, iNode, "Children");
+//	cnst llc::err_t iChildren = ::llc::jsonObjectValueGet(input, iNode, "Children");
 //	if(0 <= iChildren) {
 //		if_true_fef(input.Token[iChildren].Type != ::llc::JSON_TYPE_ARRAY, "Control '%.*s' Children is not an array.", LLC_VIEW_ARGS(identifier));
-//		cnst ::llc::err_t result = ::llc::jsonArrayForEach(input.Token, (::llc::u2_t)iChildren, [&](::llc::u2_t iChildNode) -> ::llc::err_t {
+//		cnst llc::err_t result = ::llc::jsonArrayForEach(input.Token, (::llc::u2_t)iChildren, [&](::llc::u2_t iChildNode) -> llc::err_t {
 //			if_true_fef(input.Token[iChildNode].Type != ::llc::JSON_TYPE_OBJECT, "Control '%.*s' child is not an object.", LLC_VIEW_ARGS(identifier));
 //			if_fail_fe(::controlCTTJSONLoad(controls, defaultColors, input, iChildNode, {}, iControl));
 //			rtrn 0;
 //		});
 //		if_fail_fe(result);
 //	}
-//	cnst ::llc::err_t result = ::llc::jsonObjectForEach(input.Token, iNode, [&](::llc::u2_t iKey, ::llc::u2_t iChildNode) -> ::llc::err_t {
+//	cnst llc::err_t result = ::llc::jsonObjectForEach(input.Token, iNode, [&](::llc::u2_t iKey, ::llc::u2_t iChildNode) -> llc::err_t {
 //		if_true_fe(iKey >= input.View.size());
 //		cnst ::llc::vcst_t key = input.View[iKey];
 //		if(::controlCTTComponent(key))

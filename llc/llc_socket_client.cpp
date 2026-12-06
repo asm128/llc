@@ -21,7 +21,7 @@ tydf	int			socklen_t;
 
 LLC_USING_TYPEINT();
 
-sttc	::llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
+sttc	llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
 	client.Connection.FirstPing = client.Connection.KeyPing							= 0;
 	::llc::SCommand												commandToSend								= {::llc::ENDPOINT_COMMAND_CONNECT, ::llc::ENDPOINT_COMMAND_TYPE_REQUEST,};	/* Data to send */
 	sockaddr_in														sa_server									= {};				/* Information about the server */
@@ -59,7 +59,7 @@ sttc	::llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
 	return 0;
 }
 
-sttc	::llc::err_t	clientQueueReceive								(::llc::SSocketClient & client)		{
+sttc	llc::err_t	clientQueueReceive								(::llc::SSocketClient & client)		{
 	::llc::au0_t														receiveBuffer;
 	while(client.Connection.State != ::llc::CONNECTION_STATE_DISCONNECTED && client.Socket.Socket != INVALID_SOCKET) {
 		sockaddr_in														sa_server									= {};				/* Information about the server */

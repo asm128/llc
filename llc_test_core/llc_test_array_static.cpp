@@ -67,12 +67,12 @@ GDEFINE_ENUM_VALUED(ARRAY_STATIC_TEST_RESULT, ARRAY_BYTE_COUNT		, 75, "byte_coun
 
 usns llc;
 tplt<tpnm TSource, tpnm TOutput>
-sttc ::llc::err_t staticSliceExpectedFailure(TSource & source, TOutput & output, ::llc::u2_t offset, ::llc::u2_t count = (::llc::u2_t)-1) {
+sttc llc::err_t staticSliceExpectedFailure(TSource & source, TOutput & output, ::llc::u2_t offset, ::llc::u2_t count = (::llc::u2_t)-1) {
 	rtrn source.slice(output, offset, count);
 }
 
 tplT 
-sttc ::llc::err_t testStaticStructure(::llc::ATestError & errors) {
+sttc llc::err_t testStaticStructure(::llc::ATestError & errors) {
 	::llc::array_static<T, 5> data = {T(1), T(2), T(3), T(4), T(5)};
 	cnst ::llc::array_static<T, 5> & constData = data;
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_EXTENT, data.N != 5 , "extent mismatch. N:%u, expected:5." , data.N );
@@ -106,7 +106,7 @@ sttc ::llc::err_t testStaticStructure(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testStaticSubscript(::llc::ATestError & errors) {
+sttc llc::err_t testStaticSubscript(::llc::ATestError & errors) {
 	::llc::array_static<T, 5> data = {T(1), T(2), T(3), T(4), T(5)};
 	cnst ::llc::array_static<T, 5> & constData = data;
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SUBSCRIPT_READ, data[2] != T(3) , "mutable[2]:%" LLC_FMT_S3 ", expected:3.", (::llc::s3_t)data[2]);
@@ -121,7 +121,7 @@ sttc ::llc::err_t testStaticSubscript(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testStaticEquality(::llc::ATestError & errors) {
+sttc llc::err_t testStaticEquality(::llc::ATestError & errors) {
 	::llc::array_static<T, 5> first		= {T(1), T(2), T(3), T(4), T(5)};
 	::llc::array_static<T, 5> equal		= {T(1), T(2), T(3), T(4), T(5)};
 	::llc::array_static<T, 5> different	= {T(1), T(2), T(3), T(4), T(6)};
@@ -134,10 +134,10 @@ sttc ::llc::err_t testStaticEquality(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testStaticSlice(::llc::ATestError & errors) {
+sttc llc::err_t testStaticSlice(::llc::ATestError & errors) {
 	::llc::array_static<T, 5> data = {T(1), T(2), T(3), T(4), T(5)};
 	::llc::view<T> output;
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FULL, (result = data.slice(output, 0)) != 5, "full slice result:%i, expected:5.", result);
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FULL_BEGIN, output.begin() != data.begin() , "full slice begin:%p, expected:%p.", output.begin(), data.begin());
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_SLICE_FULL_END, output.end() != data.end() , "full slice end:%p, expected:%p.", output.end(), data.end());
@@ -186,7 +186,7 @@ sttc ::llc::err_t testStaticSlice(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testStaticFind(::llc::ATestError & errors) {
+sttc llc::err_t testStaticFind(::llc::ATestError & errors) {
 	cnst ::llc::array_static<T, 5> data = {T(2), T(3), T(2), T(4), T(2)};
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_FIND_FIRST, ::llc::find(T(2), data) != 0 , "first value 2 index:%i, expected:0.", ::llc::find(T(2), data));
 	LLC_TEST_CHECKF(errors, ARRAY_STATIC_TEST_RESULT_FIND_THREE, ::llc::find(T(3), data) != 1 , "first value 3 index:%i, expected:1.", ::llc::find(T(3), data));
@@ -198,7 +198,7 @@ sttc ::llc::err_t testStaticFind(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testStaticType(::llc::ATestError & errors) {
+sttc llc::err_t testStaticType(::llc::ATestError & errors) {
 	if_fail_fe(testStaticStructure<T>(errors));
 	if_fail_fe(testStaticSubscript<T>(errors));
 	if_fail_fe(testStaticEquality<T>(errors));
@@ -207,7 +207,7 @@ sttc ::llc::err_t testStaticType(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testStaticTypeLogged(::llc::ATestError & errors) {
+sttc llc::err_t testStaticTypeLogged(::llc::ATestError & errors) {
 	cnst ::llc::u2_t checkCount = testCheckCount(errors);
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testStaticType<T>(errors));
@@ -217,7 +217,7 @@ sttc ::llc::err_t testStaticTypeLogged(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_array_static(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_array_static(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testStaticTypeLogged<::llc::u0_t>(errors));
 	if_fail_fe(testStaticTypeLogged<::llc::u1_t>(errors));

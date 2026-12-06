@@ -86,9 +86,9 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, HIERARCHY_CLIP, 72, "Child rendering or hit
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, JSON_CONTROL, 73, "Control state JSON differs from its public representation.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, IMAGE_STATE_EVENTS, 74, "Image state did not preserve press-release action events.");
 
-::llc::err_t testGUIImageStateEvents();
+llc::err_t testGUIImageStateEvents();
 
-sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
+sttc llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
@@ -115,7 +115,7 @@ sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, target.View[25][25] != drawnColor || target.View[35][35] != ::llc::bgra{});
 	::llc::SInput input = {};
 	input.MouseCurrent.Position = {35, 35};
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != (::llc::err_t)gui.Controls.States.size());
+	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != (llc::err_t)gui.Controls.States.size());
 	input.MouseCurrent.Position = {25, 25};
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_HIERARCHY_CLIP, ::llc::guiProcessInput(gui, input) != child);
 	input.MousePrevious = input.MouseCurrent;
@@ -127,7 +127,7 @@ sttc ::llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIUpdateDrawOrder(::llc::ATestError & errors) {
+sttc llc::err_t testGUIUpdateDrawOrder(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	::llc::SInput input = {};
 	::llc::img8bgra target = {};
@@ -175,13 +175,13 @@ sttc ::llc::err_t testGUIUpdateDrawOrder(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUITextFontCreate(::llc::po<::llc::SRasterFont> & font, ::llc::n2u0_c & charSize) {
+sttc llc::err_t testGUITextFontCreate(::llc::po<::llc::SRasterFont> & font, ::llc::n2u0_c & charSize) {
 	font->CharSize = charSize;
 	if_fail_fe(font->Texture.resize(16U * charSize.x, 16U * charSize.y));
 	rtrn font->Texture.Texels.fill(0);
 }
 
-sttc ::llc::err_t testGUITextCore(::llc::ATestError & errors) {
+sttc llc::err_t testGUITextCore(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_WIDTH, ::llc::textLineCalcWidth({3, 5}, "TEXT") != 12);
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_TEXT_WIDTH, ::llc::textLineCalcWidth({3, 5}, {}) != 0);
 	::llc::po<::llc::SRasterFont> font = {};
@@ -203,11 +203,11 @@ sttc ::llc::err_t testGUITextCore(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIStateEvent(::llc::ATestError & errors, cnst ::llc::TQueueSystemEvent & queue, ::llc::u2_c iEvent, ::llc::cid_t expectedId, ::llc::GUI_CONTROL_FLAG expectedClear, ::llc::GUI_CONTROL_FLAG expectedSet) {
+sttc llc::err_t testGUIStateEvent(::llc::ATestError & errors, cnst ::llc::TQueueSystemEvent & queue, ::llc::u2_c iEvent, ::llc::cid_t expectedId, ::llc::GUI_CONTROL_FLAG expectedClear, ::llc::GUI_CONTROL_FLAG expectedSet) {
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue.size() <= iEvent || 0 == queue[iEvent].get_ref(), "Event:%u queue size:%u.", iEvent, queue.size());
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, queue[iEvent]->Type != ::llc::SYSTEM_EVENT_GUI, "Event:%u parent type:%u.", iEvent, (::llc::u2_t)queue[iEvent]->Type);
 	::llc::SEView<::llc::EVENT_GUI_CONTROL> childEvent = {};
-	::llc::err_t dispatchResult;
+	llc::err_t dispatchResult;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, ::llc::failed((dispatchResult = ::llc::eventExtractAndHandle<::llc::EVENT_GUI_CONTROL>(*queue[iEvent], [&childEvent](cnst ::llc::SEView<::llc::EVENT_GUI_CONTROL> & eventView) { childEvent = eventView; rtrn 0; }))) || childEvent.Type != ::llc::EVENT_GUI_CONTROL_StateChange, "Event:%u dispatch:%i child:%u.", iEvent, dispatchResult, (::llc::u2_t)childEvent.Type);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, childEvent.Data.byte_count() != szof(::llc::SChangeControlState), "Event:%u payload:%u.", iEvent, childEvent.Data.byte_count());
 	::llc::vcu0_t payload = childEvent.Data;
@@ -217,7 +217,7 @@ sttc ::llc::err_t testGUIStateEvent(::llc::ATestError & errors, cnst ::llc::TQue
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIControlStateQueries(::llc::ATestError & errors) {
+sttc llc::err_t testGUIControlStateQueries(::llc::ATestError & errors) {
 	for(::llc::u2_t iFlag = 0; iFlag < 0x100U; ++iFlag)
 	for(::llc::u2_t iMask = 0; iMask < 0x100U; ++iMask) {
 		::llc::SControlState state = {};
@@ -237,7 +237,7 @@ sttc ::llc::err_t testGUIControlStateQueries(::llc::ATestError & errors) {
 }
 
 tplt<tpnm TSetter>
-sttc ::llc::err_t testGUIControlStateSetter(::llc::ATestError & errors, ::llc::GUI_CONTROL_FLAG bit, TSetter setter) {
+sttc llc::err_t testGUIControlStateSetter(::llc::ATestError & errors, ::llc::GUI_CONTROL_FLAG bit, TSetter setter) {
 	for(::llc::u2_t iFlag = 0; iFlag < 0x100U; ++iFlag)
 	for(::llc::u2_t iMask = 0; iMask < 0x100U; ++iMask)
 	for(::llc::u2_t iValue = 0; iValue < 2; ++iValue) {
@@ -250,7 +250,7 @@ sttc ::llc::err_t testGUIControlStateSetter(::llc::ATestError & errors, ::llc::G
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIControlStateMutations(::llc::ATestError & errors) {
+sttc llc::err_t testGUIControlStateMutations(::llc::ATestError & errors) {
 	if_fail_fe(::testGUIControlStateSetter(errors, ::llc::GUI_CONTROL_FLAG_Hidden  , ::llc::setHidden));
 	if_fail_fe(::testGUIControlStateSetter(errors, ::llc::GUI_CONTROL_FLAG_Disabled, ::llc::setDisabled));
 	if_fail_fe(::testGUIControlStateSetter(errors, ::llc::GUI_CONTROL_FLAG_Hovered , ::llc::setHovered));
@@ -279,7 +279,7 @@ sttc ::llc::err_t testGUIControlStateMutations(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIControlStateEvents(::llc::ATestError & errors) {
+sttc llc::err_t testGUIControlStateEvents(::llc::ATestError & errors) {
 	::llc::SControlTable controls = {};
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_STATE_EVENT, 0 > controls.States.resize(1), "%s", "State allocation failed.");
 	controls.SetHovered(0, true);
@@ -302,7 +302,7 @@ sttc ::llc::err_t testGUIControlStateEvents(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIControlLifecycle(::llc::ATestError & errors) {
+sttc llc::err_t testGUIControlLifecycle(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t root = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, root < 0, "Root result:%i.", root);
@@ -351,7 +351,7 @@ sttc ::llc::err_t testGUIControlLifecycle(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIMetricAlignment(::llc::ATestError & errors) {
+sttc llc::err_t testGUIMetricAlignment(::llc::ATestError & errors) {
 	stxp ::llc::ALIGN alignments[] =
 		{ ::llc::ALIGN_TOP_LEFT, ::llc::ALIGN_TOP_RIGHT, ::llc::ALIGN_BOTTOM_LEFT, ::llc::ALIGN_BOTTOM_RIGHT
 		, ::llc::ALIGN_CENTER_TOP, ::llc::ALIGN_CENTER_BOTTOM, ::llc::ALIGN_CENTER_LEFT, ::llc::ALIGN_CENTER_RIGHT, ::llc::ALIGN_CENTER
@@ -374,7 +374,7 @@ sttc ::llc::err_t testGUIMetricAlignment(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIMetricAreas(::llc::ATestError & errors) {
+sttc llc::err_t testGUIMetricAreas(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
@@ -394,7 +394,7 @@ sttc ::llc::err_t testGUIMetricAreas(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIMetricHierarchy(::llc::ATestError & errors) {
+sttc llc::err_t testGUIMetricHierarchy(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
@@ -427,7 +427,7 @@ sttc ::llc::err_t testGUIMetricHierarchy(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIMetricConstraints(::llc::ATestError & errors) {
+sttc llc::err_t testGUIMetricConstraints(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t reference = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t constrained = ::llc::controlCreate(gui);
@@ -455,7 +455,7 @@ sttc ::llc::err_t testGUIMetricConstraints(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIHitTesting(::llc::ATestError & errors) {
+sttc llc::err_t testGUIHitTesting(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t back = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t front = ::llc::controlCreate(gui);
@@ -476,9 +476,9 @@ sttc ::llc::err_t testGUIHitTesting(::llc::ATestError & errors) {
 	input.MouseCurrent.Position = {15, 15};
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_HIT_ORDER, ::llc::guiProcessInput(gui, input) != child, "Expected child control:%i.", child);
 	input.MouseCurrent.Position = {50, 20};
-	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_HIT_BOUNDARY, ::llc::guiProcessInput(gui, input) != (::llc::err_t)gui.Controls.States.size(), "Right edge accepted at x:%i.", input.MouseCurrent.Position.x);
+	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_HIT_BOUNDARY, ::llc::guiProcessInput(gui, input) != (llc::err_t)gui.Controls.States.size(), "Right edge accepted at x:%i.", input.MouseCurrent.Position.x);
 	input.MouseCurrent.Position = {20, 50};
-	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_HIT_BOUNDARY, ::llc::guiProcessInput(gui, input) != (::llc::err_t)gui.Controls.States.size(), "Bottom edge accepted at y:%i.", input.MouseCurrent.Position.y);
+	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_HIT_BOUNDARY, ::llc::guiProcessInput(gui, input) != (llc::err_t)gui.Controls.States.size(), "Bottom edge accepted at y:%i.", input.MouseCurrent.Position.y);
 	input.MouseCurrent.Position = {15, 15};
 	gui.Controls.SetHidden(child, true);
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_HIT_ELIGIBILITY, ::llc::guiProcessInput(gui, input) != front, "Hidden child selected:%i.", child);
@@ -494,7 +494,7 @@ sttc ::llc::err_t testGUIHitTesting(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIAutomaticFront(::llc::ATestError & errors) {
+sttc llc::err_t testGUIAutomaticFront(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t root = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t back = ::llc::controlCreateChild(gui, root);
@@ -524,7 +524,7 @@ sttc ::llc::err_t testGUIAutomaticFront(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIInputSequence(::llc::ATestError & errors) {
+sttc llc::err_t testGUIInputSequence(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
@@ -561,7 +561,7 @@ sttc ::llc::err_t testGUIInputSequence(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUILayoutAndInput(::llc::ATestError & errors) {
+sttc llc::err_t testGUILayoutAndInput(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
@@ -591,7 +591,7 @@ sttc ::llc::err_t testGUILayoutAndInput(::llc::ATestError & errors) {
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_CHILD_CROSSING, false == gui.Controls.IsPressed(parent) || false == gui.Controls.IsDragging(parent) || gui.Controls.IsHovered(child));
 	input.MousePrevious = input.MouseCurrent;
 	input.MouseCurrent.Position = {95, 75};
-	::llc::err_t noHover;
+	llc::err_t noHover;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_NO_HOVER, (noHover = ::llc::guiProcessInput(gui, input)) < 0, "No-hover result:%i.", noHover);
 	LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_NO_HOVER, noHover != parent, "Result:%i expected:%i.", noHover, parent);
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_OUTSIDE_CAPTURE, false == gui.Controls.IsPressed(parent));
@@ -608,7 +608,7 @@ sttc ::llc::err_t testGUILayoutAndInput(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
+sttc llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
@@ -696,7 +696,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
+sttc llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
@@ -776,7 +776,7 @@ sttc ::llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIDrawImage(::llc::ATestError & errors) {
+sttc llc::err_t testGUIDrawImage(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
@@ -842,7 +842,7 @@ sttc ::llc::err_t testGUIDrawImage(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
+sttc llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	::llc::SVirtualKeyboard keyboard = {};
 	cnst ::llc::u1_t keys[] = {'A', 'B', 'C', 'D', 'E'};
@@ -876,7 +876,7 @@ sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 		cnst ::llc::u2_t eventIndex = events.size();
 		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_COMMAND, 1 != ::llc::virtualKeyboardHandleEvent(keyboard, idControl, events), "Command:%u.", iCommand);
 		::llc::u0_t key = {};
-		::llc::err_t extractResult;
+		llc::err_t extractResult;
 		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_KEYBOARD_COMMAND, ::llc::failed((extractResult = ::llc::eventExtractAndHandle<::llc::EVENT_KEYBOARD>(*events[eventIndex], [&key](cnst ::llc::SEView<::llc::EVENT_KEYBOARD> & eventView) {
 			if(eventView.Type != ::llc::EVENT_KEYBOARD_Down) rtrn -1;
 			::llc::vcu0_t payload = eventView.Data;
@@ -914,7 +914,7 @@ sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_INPUT, 1 != ::llc::guiProcessControls(gui, processable, [&keyboard, &inputEvents](::llc::cid_t iControl) { rtrn ::llc::virtualKeyboardHandleEvent(keyboard, iControl, inputEvents); }), "%s", "Key action dispatch failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_KEYBOARD_EVENT, inputEvents.size() != 1, "Event count:%u.", inputEvents.size());
 	::llc::u2_t character = {};
-	::llc::err_t extractResult;
+	llc::err_t extractResult;
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_KEYBOARD_EVENT, ::llc::failed((extractResult = ::llc::eventExtractAndHandle<::llc::EVENT_TEXT>(*inputEvents[0], [&character](cnst ::llc::SEView<::llc::EVENT_TEXT> & eventView) {
 		if(eventView.Type != ::llc::EVENT_TEXT_Char) rtrn -1;
 		::llc::vcu0_t payload = eventView.Data;
@@ -923,7 +923,7 @@ sttc ::llc::err_t testGUIVirtualKeyboard(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIDraw(::llc::ATestError & errors) {
+sttc llc::err_t testGUIDraw(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
@@ -947,7 +947,7 @@ sttc ::llc::err_t testGUIDraw(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIComponents(::llc::ATestError & errors) {
+sttc llc::err_t testGUIComponents(::llc::ATestError & errors) {
 	::llc::SGUI			gui			= {};
 	::llc::SInputBox	inputBox	= {};
 	LLC_TEST_REQUIREF	(errors, GUI_TEST_RESULT_INPUTBOX, 0 > ::llc::inputBoxCreate(inputBox, gui), "%s", "Input box creation failed.");
@@ -967,7 +967,7 @@ sttc ::llc::err_t testGUIComponents(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
+sttc llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	::llc::SGUI						gui					= {};
 	cnst ::llc::cid_t				idParent				= ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_VIEWPORT_ACTIVATE, idParent < 0, "Parent result:%i.", idParent);
@@ -1076,7 +1076,7 @@ sttc ::llc::err_t testGUIViewportOperations(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
+sttc llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::SGUI gui = {};
 	stxp ::llc::vcst_t labels[] = {"Normal", "Hovered", "Selected", "Pressed", "Disabled"};
 	stxp ::llc::GUI_CONTROL_FLAG states[] = {{}, ::llc::GUI_CONTROL_FLAG_Hovered, ::llc::GUI_CONTROL_FLAG_Selected, ::llc::GUI_CONTROL_FLAG_Pressed, ::llc::GUI_CONTROL_FLAG_Disabled};
@@ -1136,7 +1136,7 @@ sttc ::llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t o
 	rtrn 0;
 }
 
-sttc ::llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
+sttc llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
 	::llc::SControlState state = {};
 	::llc::asc_t output;
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(state, output));
@@ -1167,7 +1167,7 @@ sttc ::llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_gui(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_gui(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_IMAGE_STATE_EVENTS, 0 > ::testGUIImageStateEvents());
 	if_fail_fe(::testGUIControlJSON(errors));
 	if_fail_fe(::testGUIVisualScene(errors, outputFolder));

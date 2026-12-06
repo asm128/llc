@@ -39,19 +39,19 @@ llc::err_t			llc::saltDataUnsalt				(vcu0_c & salted, ::llc::au0_t & binary)				
 	return 0;
 }
 
-sttc	::llc::err_t	hexFromByte		(u0_t byteValue, char * hexed)																{
+sttc	llc::err_t	hexFromByte		(u0_t byteValue, char * hexed)																{
 	hexed[0] = HEX_DIGITS_UPPER[byteValue >> 4];
 	hexed[1] = HEX_DIGITS_UPPER[byteValue & 0xF];
 	return 0;
 }
 
-sttc	::llc::err_t	hexToByte		(cnst char* s, u0_t & byte)															{
+sttc	llc::err_t	hexToByte		(cnst char* s, u0_t & byte)															{
 	char						temp [3]		= {s[0], s[1]};
 	if_fail_fe(llc::parseIntegerHexadecimal(::llc::vcst_t{temp}, byte));
 	return 0;
 }
 
-sttc	::llc::err_t	hexToByte		(cnst char* s, ::llc::s0_t & byte)															{
+sttc	llc::err_t	hexToByte		(cnst char* s, ::llc::s0_t & byte)															{
 	char						temp [3]		= {s[0], s[1]};
 	if_fail_fe(llc::parseIntegerHexadecimal(::llc::vcst_t{temp}, byte));
 	return 0;

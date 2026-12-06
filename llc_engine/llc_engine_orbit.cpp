@@ -35,7 +35,7 @@ llc::err_t   llc::initOrbiterCenter	(::llc::SBodyCenter & planetCenter, double o
 	return 0;
 }
 
-sttc	::llc::err_t	initOrbiterBodyWithGravityCenter
+sttc	llc::err_t	initOrbiterBodyWithGravityCenter
 	( ::llc::SBodyCenter	& planetCenter
 	, ::llc::SBodyForces	& planetForces		
 	, ::llc::AXIS			orbitAxis
@@ -64,7 +64,7 @@ llc::err_t   llc::createOrbiter
 	, double						rotation_period
 	, double						rotation_unit
 	) {
-	cnst ::llc::err_t		indexFirstBody				= bodies.Create(2);
+	cnst llc::err_t		indexFirstBody				= bodies.Create(2);
 	::llc::initOrbiterOrbit(bodies.Centers[indexFirstBody] = {}, bodies.Forces[indexFirstBody] = {}, orbital_inclination, orbital_period, orbital_unit);
 	::initOrbiterBodyWithGravityCenter
 		( bodies.Centers[indexFirstBody + 1] = {}

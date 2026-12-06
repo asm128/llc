@@ -287,11 +287,11 @@ tplTstin    llc::err_t	jsonObjectGetInteger	(cnst ::llc::SJSONReader & reader, u
 tplTstin    llc::err_t  jsonObjectGetDecimal	(cnst ::llc::SJSONReader & reader, u2_t iNode, T & value)	{
     vcst_t          number          = reader.Reader.View[iNode];
     b8_t            isNegative      = false, leadingPoint = false;
-    ::llc::err_t      signLength     ;
+    llc::err_t      signLength     ;
     if_fail_fe(signLength = ::llc::parseSign(number, isNegative, leadingPoint));
     if_fail_fe(number.slice(number, signLength));
     u3_t            absolute        = 0;
-    ::llc::err_t      integerDigits  ;
+    llc::err_t      integerDigits  ;
     if_fail_fe(integerDigits = ::llc::parseIntegerDecimal(number, absolute));
     f3_t            result          = (f3_t)absolute;
     if(leadingPoint)
@@ -300,7 +300,7 @@ tplTstin    llc::err_t  jsonObjectGetDecimal	(cnst ::llc::SJSONReader & reader, 
         vcst_t          decimal;
         if_fail_fe(number.slice(decimal, integerDigits + 1));
         u3_t            fraction        = 0;
-        ::llc::err_t      decimalDigits  ;
+        llc::err_t      decimalDigits  ;
         if_fail_fe(decimalDigits = ::llc::parseIntegerDecimal(decimal, fraction));
         result += fraction / f3_t(::llc::powui(10, decimalDigits));
     }

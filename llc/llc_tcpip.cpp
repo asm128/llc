@@ -19,7 +19,7 @@ llc::err_t   llc::tcpipAddress		(::llc::vcst_t strIP, ::llc::u2_t & address, ::l
 		;
 }
 
-::llc::err_t			jsonTcpipAddress		(llc::vcst_t strIP, ::llc::u2_t & ipv4) {
+llc::err_t			jsonTcpipAddress		(llc::vcst_t strIP, ::llc::u2_t & ipv4) {
 	::llc::SJSONReader			reader					= {};
 	if_fail_fef(llc::jsonParse(reader, strIP), "Failed to parse ip from string: '%.*s'.", (int)strIP.size(), strIP.begin());
 	ipv4					= 0;

@@ -20,7 +20,7 @@ namespace llc
 		::llc::aobj<::llc::vcst_t>			ImageCloudAlpha;
 		::llc::aobj<::llc::vcst_t>			Shader;
 
-		::llc::err_t				Save			(::llc::au0_t & output)	cnst	{ 
+		llc::err_t				Save			(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(Body.Save(output));
 			if_fail_fe(llc::saveView(output, Type));
 			if_fail_fe(llc::saveView(output, Parent));
@@ -34,7 +34,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t				Load			(::llc::vcu0_t & input)	{ 
+		llc::err_t				Load			(::llc::vcu0_t & input)	{ 
 			if_fail_fe(Body.Load(input));
 			if_fail_fe(llc::loadView(input, Type));
 			if_fail_fe(llc::loadView(input, Parent));
@@ -55,8 +55,8 @@ namespace llc
 		}
 	};
 
-	::llc::err_t			planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, cnst ::llc::SJSONReader & jsonData);
-	::llc::err_t			planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, ::llc::vcst_t jsonFilePath);
+	llc::err_t			planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, cnst ::llc::SJSONReader & jsonData);
+	llc::err_t			planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, ::llc::vcst_t jsonFilePath);
 } // namespace
 
 #endif // LLC_PLANETARY_SYSTEM_H_23701

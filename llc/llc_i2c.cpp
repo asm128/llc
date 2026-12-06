@@ -349,12 +349,12 @@
 // // 	}
 // } // namespace
 
-// // ::llc::err_t	llc::i2cInit	(SI2CDevice & device) {
+// // llc::err_t	llc::i2cInit	(SI2CDevice & device) {
 // // 	(void)device;
 // // 	return 0;
 // // }
-// // ::llc::err_t	llc::i2cLoad	(SI2CDevice & host, u0_t address, au0_t & data, u1_t howManyBytes, u2_t timeout, BUS_MODE mode) { if_fail_fe(data.resize(howManyBytes)); return i2cLoad(host, address, (vu0_t&)data, howManyBytes, timeout, mode); }
-// // ::llc::err_t	llc::i2cLoad	(SI2CDevice & host, u0_t address, vu0_t & data, u1_t howManyBytes, u2_t timeout, BUS_MODE mode) {
+// // llc::err_t	llc::i2cLoad	(SI2CDevice & host, u0_t address, au0_t & data, u1_t howManyBytes, u2_t timeout, BUS_MODE mode) { if_fail_fe(data.resize(howManyBytes)); return i2cLoad(host, address, (vu0_t&)data, howManyBytes, timeout, mode); }
+// // llc::err_t	llc::i2cLoad	(SI2CDevice & host, u0_t address, vu0_t & data, u1_t howManyBytes, u2_t timeout, BUS_MODE mode) {
 // // #ifdef LLC_ST
 // // 	HAL_StatusTypeDef result = HAL_ERROR;
 // // 	switch(mode) {
@@ -372,7 +372,7 @@
 // // #endif
 // // 	return 0;
 // // }
-// // ::llc::err_t	llc::i2cSave		(SI2CDevice & host, u0_t address, vcu0_c & data, u2_t timeout, BUS_MODE mode) {
+// // llc::err_t	llc::i2cSave		(SI2CDevice & host, u0_t address, vcu0_c & data, u2_t timeout, BUS_MODE mode) {
 // // #ifdef LLC_ST
 // // 	HAL_StatusTypeDef result = HAL_ERROR;
 // // 	switch(mode) {

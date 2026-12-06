@@ -60,7 +60,7 @@ llc::err_t   llc::windowSaveFramebuffer(::llc::SWindow & window) {
 #	include <xcb/xcb_image.h>
 #	include <xkbcommon/xkbcommon-keysyms.h>
 void xcbInputCleanup(::llc::SWindowPlatformDetail & detail);
-::llc::err_t xcbInputSetup(::llc::SWindowPlatformDetail & detail);
+llc::err_t xcbInputSetup(::llc::SWindowPlatformDetail & detail);
 #elif defined(LLC_FRAMEBUFFER)
 #	include <errno.h>
 #	include <string.h>
@@ -71,7 +71,7 @@ void xcbInputCleanup(::llc::SWindowPlatformDetail & detail);
 LLC_USING_TYPEINT();
 
 #if defined(LLC_FRAMEBUFFER)
-::llc::err_t llc::windowSetFramebufferFormat(SWindow & windowInstance, COLOR_TYPE sourceFormat) {
+llc::err_t llc::windowSetFramebufferFormat(SWindow & windowInstance, COLOR_TYPE sourceFormat) {
 	SWindowPlatformDetail & detail = windowInstance.PlatformDetail;
 	cnst ::fb_var_screeninfo & format = detail.FramebufferVariable;
 	// windowPresentTarget currently accepts BGRA8 grids.
@@ -549,13 +549,13 @@ llc::err_t   llc::windowUpdateTick		(::llc::SWindow& displayInstance)											
 
 llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 	::llc::view<::llc::pobj<::llc::SEventSystem>> events = displayInstance.EventQueue;
-	if_fail_fe(events.for_each([&displayInstance](cnst ::llc::pobj<::llc::SEventSystem> & event) -> ::llc::err_t {
+	if_fail_fe(events.for_each([&displayInstance](cnst ::llc::pobj<::llc::SEventSystem> & event) -> llc::err_t {
 		if_null_fe(event.get_ref());
 		if(event->Type != ::llc::SYSTEM_EVENT_Screen)
 			rtrn 0;
-		rtrn ::llc::eventExtractAndHandle<::llc::EVENT_SCREEN>(*event, [&displayInstance](cnst ::llc::SScreenEventView & eventScreen) -> ::llc::err_t {
+		rtrn ::llc::eventExtractAndHandle<::llc::EVENT_SCREEN>(*event, [&displayInstance](cnst ::llc::SScreenEventView & eventScreen) -> llc::err_t {
 			if(eventScreen.Type == ::llc::EVENT_SCREEN_SaveFramebuffer) {
-				cnst ::llc::err_t result = ::llc::windowSaveFramebuffer(displayInstance);
+				cnst llc::err_t result = ::llc::windowSaveFramebuffer(displayInstance);
 				if(::llc::failed(result)) error_printf("Screenshot save failed: %.*s.", LLC_VIEW_ARGS(displayInstance.ScreenshotFile));
 			}
 			rtrn 0;
@@ -571,11 +571,11 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 		if(1 == windowUpdateTick(displayInstance))
 			quit					= true;
 #elif defined(LLC_XCB)
-	::llc::err_t updateResult;
+	llc::err_t updateResult;
 	if_fail_vef(updateResult, updateResult = windowUpdateTick(displayInstance), "updateResult:%" LLC_FMT_U2, updateResult);
 	quit = 1 == updateResult;
 #elif defined(LLC_FRAMEBUFFER)
-	::llc::err_t updateResult;
+	llc::err_t updateResult;
 	if_fail_vef(updateResult, updateResult = windowUpdateTick(displayInstance), "updateResult:%" LLC_FMT_U2, updateResult);
 	quit = 1 == updateResult;
 #endif // LLC_WINDOWS
@@ -583,7 +583,7 @@ llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 }
 
 #if defined(LLC_WINDOWS)
-::llc::err_t			drawBuffer				(::HDC hdc, ::llc::SWindowPlatformDetail & offscreenDetail, int width, int height, cnst ::llc::g8bgra& colorArray)				{
+llc::err_t			drawBuffer				(::HDC hdc, ::llc::SWindowPlatformDetail & offscreenDetail, int width, int height, cnst ::llc::g8bgra& colorArray)				{
 	cnst ::llc::u2_t				bytesToCopy				= sizeof(::RGBQUAD) * colorArray.size();
 	::llc::n2u1_c				metricsSource			= colorArray.metrics().u1();
 	::llc::n2u1_c				prevSize				= {(::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth, (::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight};

@@ -38,11 +38,11 @@ tplt<tpnm TStream, tpnm T>
 concept canViewStreamWrite = requires(TStream & stream, cnst T & input) { stream.write_pod(input); };
 
 tplT 
-sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
+sttc llc::err_t testViewStreamType(::llc::ATestError & errors) {
 	cnst T scalarSource = T(0x35);
 	::llc::u0_t scalarStorage[szof(T)] = {};
 	::llc::view_stream<::llc::u0_t> scalarWriter{scalarStorage};
-	::llc::err_t scalarWriteResult;
+	llc::err_t scalarWriteResult;
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_WRITE_SCALAR_RESULT, (scalarWriteResult = scalarWriter.write_pod(scalarSource)) != szof(T) , "%u-bit scalar write result:%i, expected:%u." , bcof(T), scalarWriteResult, ::llc::u2_t(szof(T)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_WRITE_SCALAR_CURSOR, scalarWriter.CursorPosition != szof(T) , "%u-bit scalar write cursor:%u, expected:%u." , bcof(T), scalarWriter.CursorPosition, ::llc::u2_t(szof(T)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_WRITE_SCALAR_REMAINING, scalarWriter.remaining() , "%u-bit scalar write remaining:%u, expected:0." , bcof(T), scalarWriter.remaining() );
@@ -52,7 +52,7 @@ sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
 
 	::llc::view_stream<cnst ::llc::u0_t> scalarReader{scalarStorage};
 	T scalarOutput = {};
-	::llc::err_t scalarReadResult;
+	llc::err_t scalarReadResult;
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_READ_SCALAR_RESULT, (scalarReadResult = scalarReader.read_pod(scalarOutput)) != szof(T) , "%u-bit scalar read result:%i, expected:%u." , bcof(T), scalarReadResult, ::llc::u2_t(szof(T)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_READ_SCALAR_CURSOR, scalarReader.CursorPosition != szof(T) , "%u-bit scalar read cursor:%u, expected:%u." , bcof(T), scalarReader.CursorPosition, ::llc::u2_t(szof(T)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_READ_SCALAR_REMAINING, scalarReader.remaining() , "%u-bit scalar read remaining:%u, expected:0." , bcof(T), scalarReader.remaining() );
@@ -61,7 +61,7 @@ sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
 	cnst T arraySource[3] = {T(0x11), T(0x23), T(0x47)};
 	::llc::u0_t arrayStorage[szof(arraySource)] = {};
 	::llc::view_stream<::llc::u0_t> arrayWriter{arrayStorage};
-	::llc::err_t arrayWriteResult;
+	llc::err_t arrayWriteResult;
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_WRITE_ARRAY_RESULT, (arrayWriteResult = arrayWriter.write_pod(arraySource)) != szof(arraySource) , "%u-bit array write result:%i, expected:%u." , bcof(T), arrayWriteResult, ::llc::u2_t(szof(arraySource)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_WRITE_ARRAY_CURSOR, arrayWriter.CursorPosition != szof(arraySource) , "%u-bit array write cursor:%u, expected:%u." , bcof(T), arrayWriter.CursorPosition, ::llc::u2_t(szof(arraySource)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_WRITE_ARRAY_REMAINING, arrayWriter.remaining() , "%u-bit array write remaining:%u, expected:0." , bcof(T), arrayWriter.remaining() );
@@ -71,7 +71,7 @@ sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
 
 	::llc::view_stream<cnst ::llc::u0_t> arrayReader{arrayStorage};
 	T arrayOutput[::llc::size(arraySource)] = {};
-	::llc::err_t arrayReadResult;
+	llc::err_t arrayReadResult;
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_READ_ARRAY_RESULT, (arrayReadResult = arrayReader.read_pod(arrayOutput)) != szof(arraySource) , "%u-bit array read result:%i, expected:%u." , bcof(T), arrayReadResult, ::llc::u2_t(szof(arraySource)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_READ_ARRAY_CURSOR, arrayReader.CursorPosition != szof(arraySource) , "%u-bit array read cursor:%u, expected:%u." , bcof(T), arrayReader.CursorPosition, ::llc::u2_t(szof(arraySource)) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_READ_ARRAY_REMAINING, arrayReader.remaining() , "%u-bit array read remaining:%u, expected:0." , bcof(T), arrayReader.remaining() );
@@ -80,12 +80,12 @@ sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
 
 	cnst ::llc::u2_t scalarWriteEnd = scalarWriter.CursorPosition;
 	cnst ::llc::view<cnst T> emptyInput;
-	::llc::err_t emptyWriteResult;
+	llc::err_t emptyWriteResult;
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_RESULT, (emptyWriteResult = scalarWriter.write_pod(emptyInput)) , "%u-bit empty write result:%i, expected:0." , bcof(T), emptyWriteResult );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_CURSOR, scalarWriter.CursorPosition != scalarWriteEnd , "%u-bit empty write cursor:%u, expected:%u." , bcof(T), scalarWriter.CursorPosition, scalarWriteEnd );
 	cnst ::llc::u2_t scalarReadEnd = scalarReader.CursorPosition;
 	::llc::view<T> emptyOutput;
-	::llc::err_t emptyReadResult;
+	llc::err_t emptyReadResult;
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_RESULT, (emptyReadResult = scalarReader.read_pod(emptyOutput)) , "%u-bit empty read result:%i, expected:0." , bcof(T), emptyReadResult );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_EMPTY_CURSOR, scalarReader.CursorPosition != scalarReadEnd , "%u-bit empty read cursor:%u, expected:%u." , bcof(T), scalarReader.CursorPosition, scalarReadEnd );
 
@@ -109,10 +109,10 @@ sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
 	cnst ::llc::view<cnst T> truncatedArrayOutputView = truncatedArrayOutput, originalArrayOutputView = originalArrayOutput;
 	cnst ::llc::vcu0_t truncatedScalarStorageView = truncatedScalarStorage, originalScalarStorageView = originalScalarStorage;
 	cnst ::llc::vcu0_t truncatedArrayStorageView = truncatedArrayStorage, originalArrayStorageView = originalArrayStorage;
-	::llc::err_t truncatedScalarReadResult;
-	::llc::err_t truncatedArrayReadResult;
-	::llc::err_t truncatedScalarWriteResult;
-	::llc::err_t truncatedArrayWriteResult;
+	llc::err_t truncatedScalarReadResult;
+	llc::err_t truncatedArrayReadResult;
+	llc::err_t truncatedScalarWriteResult;
+	llc::err_t truncatedArrayWriteResult;
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_TRUNCATED_READ_RESULT, 0 <= (truncatedScalarReadResult = truncatedScalarReader.read_pod(truncatedScalarOutput)) , "%u-bit scalar read accepted %u/%u bytes. result:%i." , bcof(T), ::llc::u2_t(szof(T) - 1), ::llc::u2_t(szof(T)), truncatedScalarReadResult );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_TRUNCATED_READ_OUTPUT, truncatedScalarOutput != originalScalarOutput , "%u-bit truncated scalar read modified output." , bcof(T) );
 	LLC_TEST_CHECKF(errors, VIEW_STREAM_TEST_RESULT_TRUNCATED_READ_CURSOR, truncatedScalarReader.CursorPosition , "%u-bit truncated scalar read cursor:%u, expected:0." , bcof(T), truncatedScalarReader.CursorPosition );
@@ -132,7 +132,7 @@ sttc ::llc::err_t testViewStreamType(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_view_stream(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_view_stream(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	LLC_TEST_CHECK(errors, VIEW_STREAM_TEST_RESULT_READ_CONST_ACCESS, (false == canViewStreamRead<::llc::view_stream<cnst ::llc::u0_t>, ::llc::u2_t>));
 	LLC_TEST_CHECK(errors, VIEW_STREAM_TEST_RESULT_WRITE_MUTABLE_ACCESS, (false == canViewStreamWrite<::llc::view_stream<::llc::u0_t>, ::llc::u2_t>));
 	LLC_TEST_CHECK(errors, VIEW_STREAM_TEST_RESULT_WRITE_CONST_ACCESS, (canViewStreamWrite<::llc::view_stream<cnst ::llc::u0_t>, ::llc::u2_t>));

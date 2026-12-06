@@ -350,7 +350,7 @@ llc::err_t   llc::drawPixels
 	, ::llc::gc8bgra					textureImage
 	, ::llc::apod<::llc::n3f2_t>			& lightPoints
 	, ::llc::a8bgra			& lightColors
-	, cnst ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
+	, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 	) {
 	cnst ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
 	double						lightFactorDirectional	= normal.Dot(lightVector);
@@ -458,7 +458,7 @@ llc::err_t   llc::drawQuadTriangle
 	, ::llc::apod<::llc::n3f2_t>		& lightPoints
 	, ::llc::a8bgra		& lightColors
 	, ::llc::grid<::llc::u2_t>		depthBuffer
-	, cnst ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
+	, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 	) {
 	cnst ::llc::tri3f2_t		& triangle			= geometry.Triangles	[iTriangle];;
 	cnst ::llc::tri2f2_t		& triangleTexCoords	= geometry.TextureCoords[iTriangle];

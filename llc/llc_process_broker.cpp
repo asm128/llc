@@ -39,7 +39,7 @@ namespace llc {
 	SProcessBroker::~SProcessBroker() = default;
 }
 
-sttc ::llc::err_t	processBrokerJob		(cnst ::llc::SProcessBroker & broker, ::llc::err_t handle, ::llc::pobj<::llc::SProcessBrokerJob> & job) {
+sttc llc::err_t	processBrokerJob		(cnst ::llc::SProcessBroker & broker, llc::err_t handle, ::llc::pobj<::llc::SProcessBrokerJob> & job) {
 	if_true_fef(0 > handle, "Invalid process broker handle: %i.", handle);
 	if_null_fef(broker.State, "Invalid process broker state for handle: %i.", handle);
 	if_true_fef((::llc::u2_t)handle >= broker.State->Jobs.size(), "Process broker handle out of range: %i.", handle);
@@ -48,7 +48,7 @@ sttc ::llc::err_t	processBrokerJob		(cnst ::llc::SProcessBroker & broker, ::llc:
 }
 
 #if defined(LLC_LINUX)
-sttc ::llc::err_t	closeDescriptor			(int & descriptor) {
+sttc llc::err_t	closeDescriptor			(int & descriptor) {
 	if(0 > descriptor)
 		return 0;
 	cnst int result					= ::close(descriptor);
@@ -60,7 +60,7 @@ sttc ::llc::err_t	closeDescriptor			(int & descriptor) {
 	return 0;
 }
 
-sttc ::llc::err_t	closeOnExec				(int descriptor) {
+sttc llc::err_t	closeOnExec				(int descriptor) {
 	cnst int flags					= ::fcntl(descriptor, F_GETFD);
 	if(0 > flags || 0 > ::fcntl(descriptor, F_SETFD, flags | FD_CLOEXEC)) {
 		error_printf("Failed to set close-on-exec for descriptor %i. errno: %i.", descriptor, errno);
@@ -70,7 +70,7 @@ sttc ::llc::err_t	closeOnExec				(int descriptor) {
 }
 #endif
 
-::llc::err_t	llc::createChildProcess
+llc::err_t	llc::createChildProcess
 	( SProcess			& process
 	, vu0_t				environmentBlock
 	, vcst_t			appPath
@@ -157,7 +157,7 @@ sttc ::llc::err_t	closeOnExec				(int descriptor) {
 }
 
 #if defined(LLC_WINDOWS)
-::llc::err_t	llc::writeToPipe			(cnst SProcessHandles & handles, vcu0_t chBufToSend) {
+llc::err_t	llc::writeToPipe			(cnst SProcessHandles & handles, vcu0_t chBufToSend) {
 	DWORD						dwWritten				= 0;
 	b8_t						bSuccess				= false;
 	if_true_ef(false == (bSuccess = WriteFile(handles.ChildStd_IN_Write, chBufToSend.begin(), chBufToSend.size(), &dwWritten, NULL) ? true : false), "%s", "Failed to write to child process' standard input.");
@@ -165,7 +165,7 @@ sttc ::llc::err_t	closeOnExec				(int descriptor) {
 	return bSuccess ? 0 : -1;
 }
 #elif defined(LLC_LINUX)
-::llc::err_t	llc::writeToPipe			(SProcessHandles & handles, vcu0_t chBufToSend) {
+llc::err_t	llc::writeToPipe			(SProcessHandles & handles, vcu0_t chBufToSend) {
 	::llc::u2_t offset = 0;
 	while(offset < chBufToSend.size()) {
 		cnst ssize_t written = ::write(handles.ChildStd_IN_Write, &chBufToSend[offset], chBufToSend.size() - offset);
@@ -182,7 +182,7 @@ sttc ::llc::err_t	closeOnExec				(int descriptor) {
 #endif
 
 #if defined(LLC_WINDOWS)
-::llc::err_t	llc::readFromPipe			(cnst SProcess & process, cnst SProcessHandles & handles, au0_t & readBytes) {
+llc::err_t	llc::readFromPipe			(cnst SProcess & process, cnst SProcessHandles & handles, au0_t & readBytes) {
 	sttc	::llc::au0_t		chBuf;
 	stxp	u2_t 			BUFSIZE					= 1024 * 1024 * 50;
 	chBuf.resize(BUFSIZE);
@@ -202,7 +202,7 @@ sttc ::llc::err_t	closeOnExec				(int descriptor) {
 	return 0;
 }
 #elif defined(LLC_LINUX)
-sttc ::llc::err_t	readFromPipes			(SProcess & process, SProcessHandles & handles, au0_t & readBytes, au0_t * errorBytes) {
+sttc llc::err_t	readFromPipes			(SProcess & process, SProcessHandles & handles, au0_t & readBytes, au0_t * errorBytes) {
 	sttc ::llc::au0_t chBuf;
 	stxp ::llc::u2_t BUFSIZE = 1024 * 1024;
 	if_fail_fe(chBuf.resize(BUFSIZE));
@@ -265,13 +265,13 @@ sttc ::llc::err_t	readFromPipes			(SProcess & process, SProcessHandles & handles
 	return 0;
 }
 
-::llc::err_t	llc::readFromPipe			(SProcess & process, SProcessHandles & handles, au0_t & readBytes) {
+llc::err_t	llc::readFromPipe			(SProcess & process, SProcessHandles & handles, au0_t & readBytes) {
 	return ::readFromPipes(process, handles, readBytes, 0);
 }
 #endif
 
 #if defined(LLC_WINDOWS)
-sttc ::llc::err_t	readFromPipeHandle		(HANDLE pipe, ::llc::au0_t & readBytes) {
+sttc llc::err_t	readFromPipeHandle		(HANDLE pipe, ::llc::au0_t & readBytes) {
 	stxp	::llc::u2_t		bufferSize					= 1024 * 1024;
 	::llc::au0_t				buffer;
 	if_fail_fe(buffer.resize(bufferSize));
@@ -295,8 +295,8 @@ sttc void	threadReadError			(void * jobAddress) {
 }
 #endif
 
-sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
-	::llc::err_t				result						= 0;
+sttc llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
+	llc::err_t				result						= 0;
 #if defined(LLC_WINDOWS)
 	llc_safe_closehandle(job.IOHandles.ChildStd_IN_Read	);
 	llc_safe_closehandle(job.IOHandles.ChildStd_IN_Write	);
@@ -317,7 +317,7 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	return result;
 }
 
-::llc::err_t	llc::processBrokerCreate	(SProcessBroker & broker, vcu0_t request, vcst_t commandLineApp, vcst_t commandLine) {
+llc::err_t	llc::processBrokerCreate	(SProcessBroker & broker, vcu0_t request, vcst_t commandLineApp, vcst_t commandLine) {
 	if(0 == broker.State.get_ref())
 		if_null_fe(broker.State.create());
 	::llc::pobj<::llc::SProcessBrokerJob>	job;
@@ -328,7 +328,7 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	return broker.State->Jobs.push_back(job);
 }
 
-::llc::err_t	llc::processBrokerRun		(SProcessBroker & broker, err_t handle) {
+llc::err_t	llc::processBrokerRun		(SProcessBroker & broker, err_t handle) {
 	::llc::pobj<::llc::SProcessBrokerJob>	job;
 	if_fail_fe(::processBrokerJob(broker, handle, job));
 	if_true_fef(llc_sync_compare_exchange(job->Done, -1, 0), "Process broker handle already executed: %i.", handle);
@@ -336,11 +336,11 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	job->ErrorOutput.clear();
 	job->ErrorDone								= 0;
 	job->ErrorResult							= 0;
-	job->Result								= [&job]() -> ::llc::err_t {
+	job->Result								= [&job]() -> llc::err_t {
 		if_fail_fe(::llc::initHandles(job->Process, job->IOHandles));
 		::llc::vu0_t				environmentBlock				= job->Request;
 		cnst ::llc::vcu0_t		packet						= job->Request;
-		cnst ::llc::err_t	contentOffset				= packet.find(::llc::vcu0_t{(cnst u0_t*)"\0", 2});
+		cnst llc::err_t	contentOffset				= packet.find(::llc::vcu0_t{(cnst u0_t*)"\0", 2});
 		if_true_fef(0 > contentOffset, "%s", "Failed to find the CGI environment block terminator.");
 		if_fail_fe(::llc::createChildProcess(job->Process, environmentBlock, job->CommandLineApp, job->CommandLine));
 		if_fail_fe(::llc::closeProcessIO(job->Process));
@@ -358,7 +358,7 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 		job->IOHandles.ChildStd_OUT_Write			= -1;
 		job->IOHandles.ChildStd_ERR_Write			= -1;
 #endif
-		::llc::err_t				inputWriteResult				= 0;
+		llc::err_t				inputWriteResult				= 0;
 		cnst ::llc::u2_t		contentBegin					= (u2_t)contentOffset + 2;
 		if(packet.size() > contentBegin) {
 			inputWriteResult						= ::llc::writeToPipe(job->IOHandles, {&packet[contentBegin], packet.size() - contentBegin});
@@ -375,11 +375,11 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 #endif
 		}
 #if defined(LLC_WINDOWS)
-		cnst ::llc::err_t	responseReadResult			= ::readFromPipeHandle(job->IOHandles.ChildStd_OUT_Read, job->Response);
+		cnst llc::err_t	responseReadResult			= ::readFromPipeHandle(job->IOHandles.ChildStd_OUT_Read, job->Response);
 		while(false == llc_sync_compare_exchange(job->ErrorDone, 1, 1))
 			::llc::sleep(1);
 #elif defined(LLC_LINUX)
-		cnst ::llc::err_t	responseReadResult			= ::readFromPipes(job->Process, job->IOHandles, job->Response, &job->ErrorOutput);
+		cnst llc::err_t	responseReadResult			= ::readFromPipes(job->Process, job->IOHandles, job->Response, &job->ErrorOutput);
 		job->ErrorResult						= 0;
 		llc_sync_increment(job->ErrorDone);
 #endif
@@ -388,12 +388,12 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 		if_fail_fe(job->ErrorResult);
 		return 0;
 	}();
-	cnst ::llc::err_t		closeResult					= ::closeBrokerJob(*job);
+	cnst llc::err_t		closeResult					= ::closeBrokerJob(*job);
 	llc_sync_exchange(job->Done, 1);
 	return ::llc::failed(job->Result) ? job->Result : closeResult;
 }
 
-::llc::err_t	llc::processBrokerRead		(cnst SProcessBroker & broker, err_t handle, vcu0_t & response, vcu0_t & errorOutput) {
+llc::err_t	llc::processBrokerRead		(cnst SProcessBroker & broker, err_t handle, vcu0_t & response, vcu0_t & errorOutput) {
 	::llc::pobj<::llc::SProcessBrokerJob>	job;
 	if_fail_fe(::processBrokerJob(broker, handle, job));
 	if_true_fef(1 != llc_sync_compare_exchange(job->Done, 1, 1), "Process broker handle has not completed: %i.", handle);
@@ -402,7 +402,7 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	return 0;
 }
 
-::llc::err_t	llc::processBrokerInfo		(cnst SProcessBroker & broker, err_t handle, u2_t & processId, u2_t & exitCode) {
+llc::err_t	llc::processBrokerInfo		(cnst SProcessBroker & broker, err_t handle, u2_t & processId, u2_t & exitCode) {
 	::llc::pobj<::llc::SProcessBrokerJob>	job;
 	if_fail_fe(::processBrokerJob(broker, handle, job));
 	if_true_fef(1 != llc_sync_compare_exchange(job->Done, 1, 1), "Process broker handle has not completed: %i.", handle);
@@ -419,14 +419,14 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	return 0;
 }
 
-::llc::err_t	llc::processBrokerClose		(SProcessBroker & broker, err_t handle) {
+llc::err_t	llc::processBrokerClose		(SProcessBroker & broker, err_t handle) {
 	::llc::pobj<::llc::SProcessBrokerJob>	job;
 	if_fail_fe(::processBrokerJob(broker, handle, job));
 	if_true_fef(0 > llc_sync_compare_exchange(job->Done, 1, 1), "Process broker handle is still running: %i.", handle);
 	return broker.State->Jobs[(::llc::u2_t)handle].clear();
 }
 
-::llc::err_t	llc::initHandles			(SProcess & process, SProcessHandles & handles) {
+llc::err_t	llc::initHandles			(SProcess & process, SProcessHandles & handles) {
 #if defined(LLC_WINDOWS)
 	SECURITY_ATTRIBUTES			saAttr;
 	saAttr.bInheritHandle	= TRUE;
@@ -476,7 +476,7 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	return 0;
 }
 
-::llc::err_t	llc::closeProcessIO			(SProcess & process) {
+llc::err_t	llc::closeProcessIO			(SProcess & process) {
 #if defined(LLC_WINDOWS)
 	llc_safe_closehandle(process.StartInfo.hStdError	);
 	llc_safe_closehandle(process.StartInfo.hStdInput	);
@@ -489,7 +489,7 @@ sttc ::llc::err_t	closeBrokerJob			(::llc::SProcessBrokerJob & job) {
 	return 0;
 }
 
-::llc::err_t	llc::closeProcess			(SProcess & process) {
+llc::err_t	llc::closeProcess			(SProcess & process) {
 #if defined(LLC_WINDOWS)
 	llc_safe_closehandle(process.ProcessInfo.hProcess	);
 	llc_safe_closehandle(process.ProcessInfo.hThread	);

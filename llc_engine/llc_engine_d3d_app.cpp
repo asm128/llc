@@ -41,7 +41,7 @@ llc::err_t   llc::d3dGUIDraw		(::DX::D3DDeviceResources & d3dResources, ::llc::S
 	return 0;
 }
 
-sttc	::llc::err_t	getNodeTransform		(cnst ::llc::SRenderNodeManager & nodeManager, ::llc::u2_t iNode, cnst ::llc::SEngineSceneConstants & constants, ::llc::SRenderNodeConstants	& nodeConstants) {
+sttc	llc::err_t	getNodeTransform		(cnst ::llc::SRenderNodeManager & nodeManager, ::llc::u2_t iNode, cnst ::llc::SEngineSceneConstants & constants, ::llc::SRenderNodeConstants	& nodeConstants) {
 	nodeConstants			= nodeManager.Transforms[iNode];
 
 	nodeConstants.Model					= nodeManager.BaseTransforms[iNode].Model * nodeConstants.Model;
@@ -120,7 +120,7 @@ llc::err_t   llc::d3dDrawEngineScene	(::llc::Sample3DSceneRenderer & d3dScene, c
 	}
 	return 0;
 }
-::llc::err_t							llc::d3dAppDraw				(::llc::SD3DApplication & d3dApp, cnst ::llc::SEngineScene & engineScene, cnst ::llc::rgbaf & clearColor, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time) {
+llc::err_t							llc::d3dAppDraw				(::llc::SD3DApplication & d3dApp, cnst ::llc::SEngineScene & engineScene, cnst ::llc::rgbaf & clearColor, cnst ::llc::n3f2_t & lightPos, cnst ::llc::n3f2_t & cameraPosition, cnst llc::n3f2_t & cameraTarget, cnst llc::minmaxf2_t & nearFar, ::llc::f3_t time) {
 	{ // Set up render target for this frame
 		ID3D11DeviceContext3						* context							= d3dApp.DeviceResources->GetD3DDeviceContext();
 		cnst D3D11_VIEWPORT						viewport							= d3dApp.DeviceResources->GetScreenViewport();	// Reset the viewport to target the whole screen.

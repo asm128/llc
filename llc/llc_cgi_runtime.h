@@ -123,10 +123,10 @@ llc::err_t 			draw					(_mainClass& app, ::llc::string & output);	\
 llc::err_t LLC_STDCALL	llc_moduleVersion		()														{ return 1; }	\
 llc::err_t LLC_STDCALL	llc_moduleCreate		(void**	instanceApp, ::llc::SCGIFramework * framework)	{ try { *instanceApp = new _mainClass{*framework};													return 0;		} catch(...) {} return -1; }	\
 llc::err_t LLC_STDCALL	llc_moduleDelete		(void**	instanceApp)									{ try { delete ((_mainClass*)*instanceApp);	*instanceApp = 0;										return 0;		} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleSetup			(void*	instanceApp)									{ try { cnst ::llc::err_t result = setup		(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleCleanup		(void*	instanceApp)									{ try { cnst ::llc::err_t result = cleanup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleUpdate		(void*	instanceApp, llc::b8_t systemRequestedExit)			{ try { cnst ::llc::err_t result = update	(*(_mainClass*)instanceApp, systemRequestedExit);	return result;	} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleRender		(void*	instanceApp, ::llc::apod<sc_t>& output)			{ try { cnst ::llc::err_t result = draw		(*(_mainClass*)instanceApp, output);				return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleSetup			(void*	instanceApp)									{ try { cnst llc::err_t result = setup		(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleCleanup		(void*	instanceApp)									{ try { cnst llc::err_t result = cleanup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleUpdate		(void*	instanceApp, llc::b8_t systemRequestedExit)			{ try { cnst llc::err_t result = update	(*(_mainClass*)instanceApp, systemRequestedExit);	return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleRender		(void*	instanceApp, ::llc::apod<sc_t>& output)			{ try { cnst llc::err_t result = draw		(*(_mainClass*)instanceApp, output);				return result;	} catch(...) {} return -1; }	\
 llc::err_t LLC_STDCALL	llc_moduleTitle			(sc_t* out_title, u2_t *maxCount)					{	\
 	stxp	sc_c					mylmoduleTitle[]		= _moduleTitle;							\
 	if(0 == out_title) 																				\

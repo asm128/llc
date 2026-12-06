@@ -66,7 +66,7 @@ GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, LIST_TREE_FILE_EQUIVALENT, 55, "Callback a
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, LIST_TREE_FOLDER_EQUIVALENT, 56, "Callback and non-callback pathList() trees disagreed on folder count.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, LIST_EXTENSION_FOLDER_COUNT, 57, "Extension-filtered pathList() tree contained the wrong folder count.");
 
-tydf ::llc::err_t (*TFileToString)(::llc::vcst_c &, ::llc::asc_t &, ::llc::u2_t, u3_t);
+tydf llc::err_t (*TFileToString)(::llc::vcst_c &, ::llc::asc_t &, ::llc::u2_t, u3_t);
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_COUNTS, 58, "SPathTree arrays have inconsistent entry counts.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_STORAGE, 59, "SPathTree names are not consecutive views into Char.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_NODE, 60, "SPathTree node does not reference its own information/index.");
@@ -76,17 +76,17 @@ GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_REUSE, 63, "SPathTree reuse retained 
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_FAILURE, 64, "SPathTree failed scan did not retain a usable accepted prefix.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_RESET, 65, "SPathTree Reset did not retain reusable character/node storage.");
 GDEFINE_ENUM_VALUED(PATH_TEST_RESULT, TREE_ROOT, 66, "SPathTree did not own the exact caller-provided scan root.");
-tydf ::llc::err_t (*TFileFromBytes)(::llc::vcst_c &, ::llc::vcu0_c &, bool);
-tydf ::llc::err_t (*TFileFromString)(::llc::vcst_c &, ::llc::vcst_c &, bool);
-tydf ::llc::err_t (*TPathCreate)(::llc::vcst_t, ::llc::sc_c);
-tydf ::llc::err_t (*TPathListOwned)(cnst ::llc::SPathContents &, ::llc::aobj<::llc::string> &, ::llc::vcst_t);
-tydf ::llc::err_t (*TPathListViews)(cnst ::llc::SPathContents &, ::llc::aobj<::llc::vcst_t> &, ::llc::vcst_t);
-tydf ::llc::err_t (*TPathListTree)(::llc::vcst_t, ::llc::SPathContents &, ::llc::vcst_t);
-tydf ::llc::err_t (*TPathListRecursive)(::llc::vcst_t, ::llc::aobj<::llc::string> &, ::llc::vcst_t);
-tydf ::llc::err_t (*TPathCompose)(::llc::vcst_t, ::llc::vcst_t, ::llc::string &);
-tydf ::llc::err_t (*TPathTransform)(::llc::vcst_t, ::llc::string &, ::llc::sc_c);
-tydf ::llc::err_t (*TPathSlice)(::llc::vcst_t, ::llc::vcst_t &);
-tydf ::llc::err_t (*TPathFindSlash)(::llc::vcst_t);
+tydf llc::err_t (*TFileFromBytes)(::llc::vcst_c &, ::llc::vcu0_c &, bool);
+tydf llc::err_t (*TFileFromString)(::llc::vcst_c &, ::llc::vcst_c &, bool);
+tydf llc::err_t (*TPathCreate)(::llc::vcst_t, ::llc::sc_c);
+tydf llc::err_t (*TPathListOwned)(cnst ::llc::SPathContents &, ::llc::aobj<::llc::string> &, ::llc::vcst_t);
+tydf llc::err_t (*TPathListViews)(cnst ::llc::SPathContents &, ::llc::aobj<::llc::vcst_t> &, ::llc::vcst_t);
+tydf llc::err_t (*TPathListTree)(::llc::vcst_t, ::llc::SPathContents &, ::llc::vcst_t);
+tydf llc::err_t (*TPathListRecursive)(::llc::vcst_t, ::llc::aobj<::llc::string> &, ::llc::vcst_t);
+tydf llc::err_t (*TPathCompose)(::llc::vcst_t, ::llc::vcst_t, ::llc::string &);
+tydf llc::err_t (*TPathTransform)(::llc::vcst_t, ::llc::string &, ::llc::sc_c);
+tydf llc::err_t (*TPathSlice)(::llc::vcst_t, ::llc::vcst_t &);
+tydf llc::err_t (*TPathFindSlash)(::llc::vcst_t);
 
 static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "Path string views must expose cnst characters.");
 static_assert(::llc::is_cnst<::llc::vcs0_t::T>::Value, "File byte views must expose cnst bytes.");
@@ -115,7 +115,7 @@ static_assert(requires {
 
 stct SPathSlashCase {
 	::llc::vcst_t		Path;
-	::llc::err_t		Expected;
+	llc::err_t		Expected;
 	PATH_TEST_RESULT	Result;
 };
 
@@ -170,7 +170,7 @@ sttc SPathListCounts pathListCounts(cnst ::llc::SPathContents & pathContents) {
 	rtrn counts;
 }
 
-sttc ::llc::err_t testFindLastSlash(::llc::ATestError & errors) {
+sttc llc::err_t testFindLastSlash(::llc::ATestError & errors) {
 	cnst SPathSlashCase cases[] =
 		{ {""						, -1, PATH_TEST_RESULT_LAST_SLASH_NONE}
 		, {"file.txt"				, -1, PATH_TEST_RESULT_LAST_SLASH_NONE}
@@ -182,7 +182,7 @@ sttc ::llc::err_t testFindLastSlash(::llc::ATestError & errors) {
 		, {"folder\\"				,  6, PATH_TEST_RESULT_LAST_SLASH_TRAILING}
 		};
 	for(cnst SPathSlashCase & testCase : cases) {
-		::llc::err_t actual;
+		llc::err_t actual;
 		LLC_TEST_CHECKF(errors, testCase.Result, (actual = ::llc::findLastSlash(testCase.Path)) != testCase.Expected , "Path:'%.*s' returned:%" LLC_FMT_S2 ", expected:%" LLC_FMT_S2 "." , LLC_VIEW_ARGS(testCase.Path), actual, testCase.Expected );
 	}
 	cnst SPathPartsCase partCases[] =
@@ -207,7 +207,7 @@ sttc ::llc::err_t testFindLastSlash(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathBegin(::llc::ATestError & errors) {
+sttc llc::err_t testPathBegin(::llc::ATestError & errors) {
 	cnst SPathBeginCase cases[] =
 		{ {""						, ""}
 		, {"folder/file"			, ""}
@@ -228,15 +228,15 @@ sttc ::llc::err_t testPathBegin(::llc::ATestError & errors) {
 		};
 	for(cnst SPathBeginCase & testCase : cases) {
 		::llc::vcst_t		actual;
-		::llc::err_t result;
+		llc::err_t result;
 		if_fail_e(result = ::llc::pathBegin(testCase.Path, actual));
 		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_BEGIN_TEXT, pathTextMismatch(actual, testCase.Expected) , "Path:'%.*s' produced prefix:'%.*s'/%u, expected:'%.*s'/%u." , LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(actual), actual.size(), LLC_VIEW_ARGS(testCase.Expected), testCase.Expected.size() );
-		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_BEGIN_RETURN, result != (::llc::err_t)actual.size() , "Path:'%.*s' returned:%" LLC_FMT_S2 ", prefix size:%u." , LLC_VIEW_ARGS(testCase.Path), result, actual.size() );
+		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_BEGIN_RETURN, result != (llc::err_t)actual.size() , "Path:'%.*s' returned:%" LLC_FMT_S2 ", prefix size:%u." , LLC_VIEW_ARGS(testCase.Path), result, actual.size() );
 	}
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathNameCompose(::llc::ATestError & errors) {
+sttc llc::err_t testPathNameCompose(::llc::ATestError & errors) {
 	cnst SPathComposeCase cases[] =
 		{ {""		, ""				, ""			, ""					, PATH_TEST_RESULT_COMPOSE_EMPTY}
 		, {""		, ""				, "file.txt"	, "file.txt"			, PATH_TEST_RESULT_COMPOSE_TEXT}
@@ -253,17 +253,17 @@ sttc ::llc::err_t testPathNameCompose(::llc::ATestError & errors) {
 		};
 	for(cnst SPathComposeCase & testCase : cases) {
 		::llc::string		output		= testCase.Prefix;
-		::llc::err_t result;
+		llc::err_t result;
 		if_fail_e(result = ::llc::pathNameCompose(testCase.Path, testCase.FileName, output));
 		always_printf("PATH compose prefix:'%.*s', path:'%.*s', filename:'%.*s'\nExpected:'%.*s'\nActual:'%.*s'; return:%i; text:%s.", LLC_VIEW_ARGS(testCase.Prefix), LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.FileName), LLC_VIEW_ARGS(testCase.Expected), LLC_VIEW_ARGS(output), result, pathTextMismatch(output, testCase.Expected) ? "FAIL" : "PASS");
 		LLC_TEST_CHECKF(errors, testCase.Result, pathTextMismatch(output, testCase.Expected) , "Prefix:'%.*s', path:'%.*s', file:'%.*s' produced:'%.*s'/%u, expected:'%.*s'/%u." , LLC_VIEW_ARGS(testCase.Prefix), LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.FileName) , LLC_VIEW_ARGS(output), output.size(), LLC_VIEW_ARGS(testCase.Expected), testCase.Expected.size() );
-		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_COMPOSE_RETURN, result != (::llc::err_t)output.size() , "Prefix:'%.*s', path:'%.*s', file:'%.*s' returned:%" LLC_FMT_S2 ", output size:%u." , LLC_VIEW_ARGS(testCase.Prefix), LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.FileName), result, output.size() );
+		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_COMPOSE_RETURN, result != (llc::err_t)output.size() , "Prefix:'%.*s', path:'%.*s', file:'%.*s' returned:%" LLC_FMT_S2 ", output size:%u." , LLC_VIEW_ARGS(testCase.Prefix), LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.FileName), result, output.size() );
 		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_COMPOSE_TERMINATOR, output.size() && output.begin()[output.size()] , "Prefix:'%.*s', path:'%.*s', file:'%.*s' output size:%u, terminator:%i." , LLC_VIEW_ARGS(testCase.Prefix), LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.FileName), output.size(), output.size() ? output.begin()[output.size()] : 0 );
 	}
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathNameComposeInvalid(::llc::ATestError & errors) {
+sttc llc::err_t testPathNameComposeInvalid(::llc::ATestError & errors) {
 	cnst SPathComposeCase cases[] =
 		{ {"preserved:"	, "root//folder"	, "file.txt"		, "preserved:"	, PATH_TEST_RESULT_COMPOSE_DUPLICATE_SEPARATOR}
 		, {"preserved:"	, "root\\\\folder"	, "file.txt"		, "preserved:"	, PATH_TEST_RESULT_COMPOSE_DUPLICATE_SEPARATOR}
@@ -273,14 +273,14 @@ sttc ::llc::err_t testPathNameComposeInvalid(::llc::ATestError & errors) {
 		};
 	for(cnst SPathComposeCase & testCase : cases) {
 		::llc::string		output		= testCase.Prefix;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, testCase.Result, false == ::llc::failed((result = ::llc::pathNameCompose(testCase.Path, testCase.FileName, output))) , "Path:'%.*s', file:'%.*s' returned:%" LLC_FMT_S2 ", expected failure." , LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.FileName), result );
 		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_COMPOSE_FAILURE_PRESERVE, pathTextMismatch(output, testCase.Expected) , "Path:'%.*s', file:'%.*s' changed output to:'%.*s'/%u, expected:'%.*s'/%u." , LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(testCase.FileName) , LLC_VIEW_ARGS(output), output.size(), LLC_VIEW_ARGS(testCase.Expected), testCase.Expected.size() );
 	}
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathNormalize(::llc::ATestError & errors) {
+sttc llc::err_t testPathNormalize(::llc::ATestError & errors) {
 	cnst SPathNormalizeCase cases[] =
 		{ {""							, ""						, '/', PATH_TEST_RESULT_NORMALIZE_EMPTY}
 		, {"."							, "."						, '/', PATH_TEST_RESULT_NORMALIZE_DOT}
@@ -304,20 +304,20 @@ sttc ::llc::err_t testPathNormalize(::llc::ATestError & errors) {
 		};
 	for(cnst SPathNormalizeCase & testCase : cases) {
 		::llc::string		output		= "stale";
-		::llc::err_t result;
+		llc::err_t result;
 		if_fail_e(result = ::llc::pathNormalize(testCase.Path, output, testCase.Separator));
 		always_printf("PATH normalize input:'%.*s', separator:'%c'\nExpected:'%.*s'\nActual:'%.*s'; return:%i; text:%s.", LLC_VIEW_ARGS(testCase.Path), testCase.Separator, LLC_VIEW_ARGS(testCase.Expected), LLC_VIEW_ARGS(output), result, pathTextMismatch(output, testCase.Expected) ? "FAIL" : "PASS");
 		LLC_TEST_CHECKF(errors, testCase.Result, pathTextMismatch(output, testCase.Expected) , "Path:'%.*s', separator:'%c' produced:'%.*s'/%u, expected:'%.*s'/%u." , LLC_VIEW_ARGS(testCase.Path), testCase.Separator, LLC_VIEW_ARGS(output), output.size(), LLC_VIEW_ARGS(testCase.Expected), testCase.Expected.size() );
 		cnst ::llc::vcst_t stale = "stale";
 		cnst ::llc::vcst_t outputPrefix = {output.begin(), ::llc::min(output.size(), stale.size())};
 		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_NORMALIZE_REPLACE, output.size() >= stale.size() && outputPrefix == stale , "Path:'%.*s' retained stale output:'%.*s'/%u." , LLC_VIEW_ARGS(testCase.Path), LLC_VIEW_ARGS(output), output.size() );
-		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_NORMALIZE_RETURN, result != (::llc::err_t)output.size() , "Path:'%.*s' returned:%" LLC_FMT_S2 ", output size:%u." , LLC_VIEW_ARGS(testCase.Path), result, output.size() );
+		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_NORMALIZE_RETURN, result != (llc::err_t)output.size() , "Path:'%.*s' returned:%" LLC_FMT_S2 ", output size:%u." , LLC_VIEW_ARGS(testCase.Path), result, output.size() );
 		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_NORMALIZE_TERMINATOR, output.size() && output.begin()[output.size()] , "Path:'%.*s' output size:%u, terminator:%i." , LLC_VIEW_ARGS(testCase.Path), output.size(), output.size() ? output.begin()[output.size()] : 0 );
 	}
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathNormalizeInvalid(::llc::ATestError & errors) {
+sttc llc::err_t testPathNormalizeInvalid(::llc::ATestError & errors) {
 	cnst SPathNormalizeCase cases[] =
 		{ {"a//b"			, "preserved"	, '/', PATH_TEST_RESULT_NORMALIZE_INVALID}
 		, {"root//folder"	, "preserved"	, '/', PATH_TEST_RESULT_NORMALIZE_INVALID}
@@ -329,7 +329,7 @@ sttc ::llc::err_t testPathNormalizeInvalid(::llc::ATestError & errors) {
 		};
 	for(cnst SPathNormalizeCase & testCase : cases) {
 		::llc::string		output		= testCase.Expected;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, testCase.Result, false == ::llc::failed((result = ::llc::pathNormalize(testCase.Path, output, testCase.Separator))) , "Path:'%.*s', separator:'%c' returned:%" LLC_FMT_S2 ", expected failure." , LLC_VIEW_ARGS(testCase.Path), testCase.Separator, result );
 		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_NORMALIZE_FAILURE_PRESERVE, pathTextMismatch(output, testCase.Expected) , "Path:'%.*s', separator:'%c' changed output to:'%.*s'/%u." , LLC_VIEW_ARGS(testCase.Path), testCase.Separator, LLC_VIEW_ARGS(output), output.size() );
 	}
@@ -340,27 +340,27 @@ sttc bool pathIsAbsolute(::llc::vcst_t path) {
 	rtrn path.size() && ('/' == path[0] || '\\' == path[0] || (path.size() > 2 && ':' == path[1] && ('/' == path[2] || '\\' == path[2])));
 }
 
-sttc ::llc::err_t testPathAbsolute(::llc::ATestError & errors) {
+sttc llc::err_t testPathAbsolute(::llc::ATestError & errors) {
 	::llc::string		current;
-	::llc::err_t currentResult;
+	llc::err_t currentResult;
 	LLC_TEST_REQUIREF(errors, PATH_TEST_RESULT_ABSOLUTE_CURRENT, ::llc::failed((currentResult = ::llc::pathAbsolute(".", current))) , "Current directory resolution returned:%" LLC_FMT_S2 ", path:'%.*s'/%u." , currentResult, LLC_VIEW_ARGS(current), current.size() );
 	LLC_TEST_REQUIREF(errors, PATH_TEST_RESULT_ABSOLUTE_CURRENT_PATH, false == ::pathIsAbsolute(current) , "Current directory resolution produced:'%.*s'/%u, expected an absolute path." , LLC_VIEW_ARGS(current), current.size() );
 
 	::llc::string		expected;
 	if_fail_fe(::llc::pathNameCompose(current, "llc_test_path_nonexistent", expected));
 	::llc::string		resolved;
-	::llc::err_t resolvedResult;
+	llc::err_t resolvedResult;
 	if_fail_e(resolvedResult = ::llc::pathAbsolute("./llc/../llc_test_path_nonexistent", resolved));
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_RELATIVE, pathTextMismatch(resolved, expected) , "Relative resolution produced:'%.*s'/%u, expected:'%.*s'/%u." , LLC_VIEW_ARGS(resolved), resolved.size(), LLC_VIEW_ARGS(expected), expected.size() );
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_NONEXISTENT, ::llc::failed(resolvedResult) , "Nonexistent target resolution returned:%" LLC_FMT_S2 ", path:'%.*s'/%u." , resolvedResult, LLC_VIEW_ARGS(resolved), resolved.size() );
 
 	::llc::string		idempotent;
-	::llc::err_t idempotentResult;
+	llc::err_t idempotentResult;
 	if_fail_e(idempotentResult = ::llc::pathAbsolute(current, idempotent));
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_IDEMPOTENT, pathTextMismatch(idempotent, current) , "Absolute input:'%.*s'/%u produced:'%.*s'/%u." , LLC_VIEW_ARGS(current), current.size(), LLC_VIEW_ARGS(idempotent), idempotent.size() );
-	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_RETURN, currentResult != (::llc::err_t)current.size() , "Current path returned:%" LLC_FMT_S2 ", output size:%u." , currentResult, current.size() );
-	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_RELATIVE_RETURN, resolvedResult != (::llc::err_t)resolved.size() , "Resolved path returned:%" LLC_FMT_S2 ", output size:%u." , resolvedResult, resolved.size() );
-	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_IDEMPOTENT_RETURN, idempotentResult != (::llc::err_t)idempotent.size() , "Idempotent path returned:%" LLC_FMT_S2 ", output size:%u." , idempotentResult, idempotent.size() );
+	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_RETURN, currentResult != (llc::err_t)current.size() , "Current path returned:%" LLC_FMT_S2 ", output size:%u." , currentResult, current.size() );
+	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_RELATIVE_RETURN, resolvedResult != (llc::err_t)resolved.size() , "Resolved path returned:%" LLC_FMT_S2 ", output size:%u." , resolvedResult, resolved.size() );
+	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_IDEMPOTENT_RETURN, idempotentResult != (llc::err_t)idempotent.size() , "Idempotent path returned:%" LLC_FMT_S2 ", output size:%u." , idempotentResult, idempotent.size() );
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_TERMINATOR, current.size() && current.begin()[current.size()] , "Current path terminator:%i, expected:0." , current.size() ? current.begin()[current.size()] : 0 );
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_RELATIVE_TERMINATOR, resolved.size() && resolved.begin()[resolved.size()] , "Resolved path terminator:%i, expected:0." , resolved.size() ? resolved.begin()[resolved.size()] : 0 );
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_IDEMPOTENT_TERMINATOR, idempotent.size() && idempotent.begin()[idempotent.size()] , "Idempotent path terminator:%i, expected:0." , idempotent.size() ? idempotent.begin()[idempotent.size()] : 0 );
@@ -373,7 +373,7 @@ sttc ::llc::err_t testPathAbsolute(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathAbsoluteInvalid(::llc::ATestError & errors) {
+sttc llc::err_t testPathAbsoluteInvalid(::llc::ATestError & errors) {
 	cnst SPathNormalizeCase cases[] =
 		{ {""				, "preserved"	, '/', PATH_TEST_RESULT_ABSOLUTE_INVALID}
 		, {"root//folder"	, "preserved"	, '/', PATH_TEST_RESULT_ABSOLUTE_INVALID}
@@ -381,14 +381,14 @@ sttc ::llc::err_t testPathAbsoluteInvalid(::llc::ATestError & errors) {
 		};
 	for(cnst SPathNormalizeCase & testCase : cases) {
 		::llc::string		output		= testCase.Expected;
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, testCase.Result, false == ::llc::failed((result = ::llc::pathAbsolute(testCase.Path, output, testCase.Separator))) , "Path:'%.*s', separator:'%c' returned:%" LLC_FMT_S2 ", expected failure." , LLC_VIEW_ARGS(testCase.Path), testCase.Separator, result );
 		LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_ABSOLUTE_FAILURE_PRESERVE, pathTextMismatch(output, testCase.Expected) , "Path:'%.*s', separator:'%c' changed output to:'%.*s'/%u." , LLC_VIEW_ARGS(testCase.Path), testCase.Separator, LLC_VIEW_ARGS(output), output.size() );
 	}
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathTreeLayout(::llc::ATestError & errors, cnst ::llc::SPathTree & tree) {
+sttc llc::err_t testPathTreeLayout(::llc::ATestError & errors, cnst ::llc::SPathTree & tree) {
 	LLC_TEST_REQUIRE(errors, PATH_TEST_RESULT_TREE_COUNTS, tree.Name.size() != tree.Info.size() || tree.Tree.size() != tree.Info.size());
 	::llc::u2_t offset = 0;
 	cnst ::llc::SPathNode * parents[128] = {};
@@ -418,7 +418,7 @@ sttc ::llc::err_t testPathTreeLayout(::llc::ATestError & errors, cnst ::llc::SPa
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathTree(::llc::ATestError & errors, ::llc::vcst_t root) {
+sttc llc::err_t testPathTree(::llc::ATestError & errors, ::llc::vcst_t root) {
 	::llc::string emptyPath;
 	if_fail_fe(::llc::pathNameCompose(root, "empty", emptyPath));
 	if_fail_fe(::llc::pathCreate(emptyPath));
@@ -446,7 +446,7 @@ sttc ::llc::err_t testPathTree(::llc::ATestError & errors, ::llc::vcst_t root) {
 	for(cnst ::llc::SPathInfo & info : tree.Info)
 		LLC_TEST_CHECK(errors, PATH_TEST_RESULT_TREE_FILTER, !info.Folder);
 	if_fail_fe(::testPathTreeLayout(errors, tree));
-	if_fail_fe(::llc::pathList(tree, root, [] (bool folder, ::llc::vcst_c & path) -> ::llc::err_t {
+	if_fail_fe(::llc::pathList(tree, root, [] (bool folder, ::llc::vcst_c & path) -> llc::err_t {
 		::llc::vcst_t name;
 		if_fail_fe(::llc::pathFilename(path, name));
 		rtrn folder && name == "child" ? 1 : 0;
@@ -454,7 +454,7 @@ sttc ::llc::err_t testPathTree(::llc::ATestError & errors, ::llc::vcst_t root) {
 	LLC_TEST_CHECK(errors, PATH_TEST_RESULT_TREE_FILTER, tree.Info.size() != 2);
 	if_fail_fe(::testPathTreeLayout(errors, tree));
 	::llc::u2_t visited = 0;
-	if_fail_fe(::llc::pathList(tree, root, [&](bool folder, ::llc::vcst_c &) -> ::llc::err_t {
+	if_fail_fe(::llc::pathList(tree, root, [&](bool folder, ::llc::vcst_c &) -> llc::err_t {
 		++visited;
 		rtrn folder ? 2 : 0;
 	}));
@@ -462,8 +462,8 @@ sttc ::llc::err_t testPathTree(::llc::ATestError & errors, ::llc::vcst_t root) {
 	for(cnst ::llc::SPathInfo & info : tree.Info)
 		LLC_TEST_CHECK(errors, PATH_TEST_RESULT_TREE_FILTER, info.NestLevel != 0);
 	if_fail_fe(::testPathTreeLayout(errors, tree));
-	::llc::err_t failedScan;
-	LLC_TEST_CHECK(errors, PATH_TEST_RESULT_TREE_FAILURE, !::llc::failed((failedScan = ::llc::pathList(tree, root, [&](bool, ::llc::vcst_c &) -> ::llc::err_t {
+	llc::err_t failedScan;
+	LLC_TEST_CHECK(errors, PATH_TEST_RESULT_TREE_FAILURE, !::llc::failed((failedScan = ::llc::pathList(tree, root, [&](bool, ::llc::vcst_c &) -> llc::err_t {
 		rtrn tree.Info.size() == 2 ? -1 : 0;
 	}))) || tree.Info.size() != 2);
 	LLC_TEST_CHECK(errors, PATH_TEST_RESULT_TREE_ROOT, tree.Root != root);
@@ -492,7 +492,7 @@ sttc ::llc::err_t testPathTree(::llc::ATestError & errors, ::llc::vcst_t root) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPathListRecursive(::llc::ATestError & errors) {
+sttc llc::err_t testPathListRecursive(::llc::ATestError & errors) {
 	SPathListFixture		fixture;
 	std::error_code		filesystemError;
 	std::filesystem::remove_all(fixture.Root.begin(), filesystemError);
@@ -509,9 +509,9 @@ sttc ::llc::err_t testPathListRecursive(::llc::ATestError & errors) {
 	bool					deepFileSeen	= false;
 	stxp ::llc::vcst_t	deepFileName	= "deep.bin";
 	::llc::SPathContents	callbackTree;
-	::llc::err_t callbackResult;
+	llc::err_t callbackResult;
 	if_fail_e(callbackResult = ::llc::pathList(rootPath, callbackTree
-		, [&](::llc::b8_t isFolder, ::llc::vcst_c & path) -> ::llc::err_t {
+		, [&](::llc::b8_t isFolder, ::llc::vcst_c & path) -> llc::err_t {
 			isFolder ? ++callbackFolders : ++callbackFiles;
 			if(false == isFolder && deepFileName.size() <= path.size()) {
 				::llc::vcst_t filename;
@@ -532,7 +532,7 @@ sttc ::llc::err_t testPathListRecursive(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_LIST_CALLBACK_TREE_FOLDER_COUNT, 2 != callbackCounts.Folders , "Root:'%.*s' callback tree folders:%u, expected:2." , LLC_VIEW_ARGS(rootPath), callbackCounts.Folders );
 
 	::llc::SPathContents	plainTree;
-	::llc::err_t plainResult;
+	llc::err_t plainResult;
 	LLC_TEST_REQUIREF(errors, PATH_TEST_RESULT_LIST_PLAIN_RESULT, ::llc::failed((plainResult = ::llc::pathList(rootPath, plainTree, {}))) , "Root:'%.*s' non-callback traversal returned:%" LLC_FMT_S2 "." , LLC_VIEW_ARGS(rootPath), plainResult );
 	cnst SPathListCounts	plainCounts		= ::pathListCounts(plainTree);
 	LLC_TEST_CHECKF(errors, PATH_TEST_RESULT_LIST_TREE_FILE_EQUIVALENT, callbackCounts.Files != plainCounts.Files , "Root:'%.*s' callback files:%u, plain files:%u." , LLC_VIEW_ARGS(rootPath), callbackCounts.Files, plainCounts.Files );
@@ -547,7 +547,7 @@ sttc ::llc::err_t testPathListRecursive(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_path(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_path(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testFindLastSlash(errors));
 	if_fail_fe(testPathBegin(errors));
 	if_fail_fe(testPathNameCompose(errors));

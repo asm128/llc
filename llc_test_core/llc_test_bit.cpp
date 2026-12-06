@@ -94,7 +94,7 @@ stxp ::llc::bit_field<T, 3, 4, 1> makePackedFields() {
 }
 
 tplT 
-sttc ::llc::err_t testBitType(::llc::ATestError & errors) {
+sttc llc::err_t testBitType(::llc::ATestError & errors) {
 	cnst ::llc::u2_t typeBits = szof(T) * ::llc::BYTE_SIZE;
 	T state = {};
 	LLC_TEST_CHECKF(errors, BIT_FIELD_TEST_RESULT_TYPE_WIDTH, ::llc::bitsof<T>() != typeBits , "type width:%u, expected:%u.", ::llc::bitsof<T>(), typeBits);
@@ -214,7 +214,7 @@ sttc ::llc::err_t testBitType(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testEnumFlags(::llc::ATestError & errors) {
+sttc llc::err_t testEnumFlags(::llc::ATestError & errors) {
 	::llc::bit_field<BIT_FIELD_TEST_FLAG> flags;
 	flags.Set(BIT_FIELD_TEST_FLAG_FIRST | BIT_FIELD_TEST_FLAG_THIRD);
 	LLC_TEST_CHECKF(errors, BIT_FIELD_TEST_RESULT_ENUM_FLAGS, szof(flags) != szof(BIT_FIELD_TEST_FLAG) , "Generated flag bytes:%u, expected:%u." , (::llc::u2_t)szof(flags), (::llc::u2_t)szof(BIT_FIELD_TEST_FLAG));
@@ -227,7 +227,7 @@ sttc ::llc::err_t testEnumFlags(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testBitTypeLogged(::llc::ATestError & errors) {
+sttc llc::err_t testBitTypeLogged(::llc::ATestError & errors) {
 	cnst ::llc::u2_t checkCount = testCheckCount(errors);
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testBitType<T>(errors));
@@ -237,7 +237,7 @@ sttc ::llc::err_t testBitTypeLogged(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_bit(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_bit(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testBitTypeLogged<::llc::u0_t>(errors));
 	if_fail_fe(testBitTypeLogged<::llc::u1_t>(errors));

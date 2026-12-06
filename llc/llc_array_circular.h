@@ -24,7 +24,7 @@ namespace llc
 
 		using TAStatic			::array_static;
 
-		::llc::err_t			next			(T & output)	{
+		llc::err_t			next			(T & output)	{
 			rews_if(0 == Count);
 			output = Storage[Offset % mAx];
 			if(size() == ++Offset)
@@ -32,39 +32,39 @@ namespace llc
 			return Count -= 1;
 		}
 
-		::llc::err_t			push_back		(cnst T & output)	{
+		llc::err_t			push_back		(cnst T & output)	{
 			if_true_fe(0 == free());
 			Storage[(Offset + Count) % mAx] = output;
 			return Count += 1;
 		}
 
 		template<::llc::u2_t _nBatch>
-		::llc::err_t			append			(cnst T (&output)[_nBatch])	{
+		llc::err_t			append			(cnst T (&output)[_nBatch])	{
 			if_true_fe(Count + _nBatch > free());
 			Storage[(Offset + Count) % mAx] = output;
 			return Count += 1;
 		}
 
-		::llc::err_t			left			()	csnx	{ return min(Count, size() - Offset); } // left side, first part
-		::llc::err_t			right			()	csnx	{ return max((::llc::err_t)0, (::llc::err_t)Count - left()); } // right side, second part
+		llc::err_t			left			()	csnx	{ return min(Count, size() - Offset); } // left side, first part
+		llc::err_t			right			()	csnx	{ return max((llc::err_t)0, (llc::err_t)Count - left()); } // right side, second part
 
-		inline	::llc::err_t	left			(::llc::view<cnst T> & _left)	csnx	{ return slice(_left , Offset, left()); }
-		inline	::llc::err_t	right			(::llc::view<cnst T> & _right)	csnx	{ return slice(_right, 0, right()); }
+		inline	llc::err_t	left			(::llc::view<cnst T> & _left)	csnx	{ return slice(_left , Offset, left()); }
+		inline	llc::err_t	right			(::llc::view<cnst T> & _right)	csnx	{ return slice(_right, 0, right()); }
 
-		::llc::err_t			pair			(::llc::view<cnst T> & _left, ::llc::view<cnst T> & _right)	csnx	{
+		llc::err_t			pair			(::llc::view<cnst T> & _left, ::llc::view<cnst T> & _right)	csnx	{
 			if_fail_fe(left(_left));
 			if_fail_fe(right(_right));
 			return _left.size() + _right.size(); 
 		} 
 
-		inxp	::llc::err_t	free			()	csnx	{ return size() - Count; }
-		inxp	::llc::err_t	used			()	csnx	{ return Count; }
-		inxp	::llc::err_t	byte_count		()	csnx	{ return Count * szof(T); }
+		inxp	llc::err_t	free			()	csnx	{ return size() - Count; }
+		inxp	llc::err_t	used			()	csnx	{ return Count; }
+		inxp	llc::err_t	byte_count		()	csnx	{ return Count * szof(T); }
 
-//		::llc::error_t			read			(cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<int(T *, ::llc::u2_t)> & funcRead) {
+//		llc::err_t			read			(cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<int(T *, ::llc::u2_t)> & funcRead) {
 //			return 0;	
 //		}	
-		::llc::err_t			read			(cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<T()> & funcNext) {
+		llc::err_t			read			(cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<T()> & funcNext) {
 			u2_c			stop			= mAx - Count;
 			::llc::s2_t					readCount		= 0; 
 			while(readCount < stop)
@@ -79,7 +79,7 @@ namespace llc
 			return readCount;
 		}
 
-		::llc::err_t			read		(::llc::u2_t countToRead, cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<T()> & funcNext) {
+		llc::err_t			read		(::llc::u2_t countToRead, cnst ::llc::function<int()> & funcRemaining, cnst ::llc::function<T()> & funcNext) {
 			u2_c			stop			= ::llc::min(countToRead, mAx - Count);
 			for(::llc::s2_t readCount = 0; readCount < stop; ++readCount) {
 				if_true_vef(-readCount, 0 >= funcRemaining(), "%" LLC_FMT_S2 " < %" LLC_FMT_S2, readCount, countToRead);
