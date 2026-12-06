@@ -339,6 +339,8 @@ namespace llc
 
 #define GDEFINE_FLAG_TYPE		GDEFINE_ENUM_TYPE
 #define GDEFINE_FLAG_VALUE		GDEFINE_ENUM_VALUE
+#define GDEFINE_ENUM_CASE_DEFAULT(TEnum, TValue)	default               : rtrn #TValue
+#define GDEFINE_ENUM_CASE(TEnum, TValue)			case TEnum##_##TValue : rtrn #TValue
 
 #if defined(LLC_WINDOWS)
 #	pragma warning(disable : 4063)	// On Windows, using enum types like we do cause the compiler to throw a warning when the warning level is set to 4
