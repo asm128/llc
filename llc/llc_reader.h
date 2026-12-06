@@ -176,9 +176,9 @@ nmsp llc
 
     tplt<tpnm TToken>
     sttc	err_t	readerCloseIfType				(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, TToken type)	{
-        if_null_vif(0, stateReader.CurrentElement, "Cannot close %s. Nothing to close.", get_value_label(type).begin());
+        if_null_vif(0, stateReader.CurrentElement, "Cannot close %s. Nothing to close.", get_value_namep(type));
         if(type == stateReader.CurrentElement->Type) {
-            if_fail_fef(readerCloseType(stateReader, tokens, type, stateReader.IndexCurrentChar), "Failed to close type: %s. Why would this happen?", get_value_label(type).begin());
+            if_fail_fef(readerCloseType(stateReader, tokens, type, stateReader.IndexCurrentChar), "Failed to close type: %s. Why would this happen?", get_value_namep(type));
             return 1;
         }
         return 0;
