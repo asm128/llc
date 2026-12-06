@@ -4,7 +4,6 @@
 #include "llc_gui.h"
 #include "llc_string.h"
 
-#include <mutex>
 
 #ifndef APPLICATION_H_2078934982734
 #define APPLICATION_H_2078934982734

@@ -1,14 +1,14 @@
 #include "brt_application_main.h"
-#include "gpk_bitmap_file.h"
-#include "gpk_tcpip.h"
+#include "llc_bitmap_file.h"
+#include "llc_tcpip.h"
 
-#include "gpk_parse.h"
-#include "gpk_string_compose.h"
+#include "llc_parse.h"
+#include "llc_string_compose.h"
 
-//#define GPK_AVOID_LOCAL_APPLICATION_MODULE_EXECUTABLE_RUNTIME
-#include "gpk_app_impl.h"
+//#define LLC_AVOID_LOCAL_APPLICATION_MODULE_EXECUTABLE_RUNTIME
+#include "llc_app_impl.h"
 
-#if defined(GPK_LINUX)
+#if defined(LLC_LINUX)
 #	include <errno.h>
 #	include <fcntl.h>
 #	include <poll.h>
@@ -17,64 +17,64 @@
 #	include <wordexp.h>
 #endif
 
-using namespace gpk;
+using namespace llc;
 
-GPK_DEFINE_APPLICATION_ENTRY_POINT(::brt::SApplication, "Module Explorer");
+LLC_DEFINE_APPLICATION_ENTRY_POINT(::brt::SApplication, "Module Explorer");
 
-::gpk::err_t	cleanup	(::brt::SApplication & app)	{
-	::gpk::serverStop(app.Server);
-	::gpk::mainWindowDestroy(app.Framework.RootWindow);
-	::gpk::tcpipShutdown();
-	::gpk::sleep(1000);
+::llc::err_t	cleanup	(::brt::SApplication & app)	{
+	::llc::serverStop(app.Server);
+	::llc::mainWindowDestroy(app.Framework.RootWindow);
+	::llc::tcpipShutdown();
+	::llc::sleep(1000);
 	return 0;
 }
 
-::gpk::err_t			setup	(::brt::SApplication & app)	{
-	::gpk::SFramework			& framework					= app.Framework;
-	::gpk::SWindow				& mainWindow				= framework.RootWindow;
+::llc::err_t			setup	(::brt::SApplication & app)	{
+	::llc::SFramework			& framework					= app.Framework;
+	::llc::SWindow				& mainWindow				= framework.RootWindow;
 	mainWindow.Size			= {320, 200};
-	if_fail_fe(::gpk::mainWindowCreate(mainWindow, framework.RuntimeValues.PlatformDetail, mainWindow.Input));
-	::gpk::SGUI					& gui						= *framework.GUI;
-	app.IdExit				= ::gpk::controlCreate(gui);
-	::gpk::SControlPlacement	& controlExit				= gui.Controls.Placement[app.IdExit];
+	if_fail_fe(::llc::mainWindowCreate(mainWindow, framework.RuntimeValues.PlatformDetail, mainWindow.Input));
+	::llc::SGUI					& gui						= *framework.GUI;
+	app.IdExit				= ::llc::controlCreate(gui);
+	::llc::SControlPlacement	& controlExit				= gui.Controls.Placement[app.IdExit];
 	controlExit.Area		= {{0, 0}, {64, 20}};
 	controlExit.Border		= {1, 1, 1, 1};
 	controlExit.Margin		= {1, 1, 1, 1};
-	controlExit.Align		= ::gpk::ALIGN_BOTTOM_RIGHT;
-	::gpk::SControlText			& controlText				= gui.Controls.Text[app.IdExit];
+	controlExit.Align		= ::llc::ALIGN_BOTTOM_RIGHT;
+	::llc::SControlText			& controlText				= gui.Controls.Text[app.IdExit];
 	controlText.Text		= "Exit";
-	controlText.Align		= ::gpk::ALIGN_CENTER;
-	::gpk::SControlConstraints	& controlConstraints		= gui.Controls.Constraints[app.IdExit];
+	controlText.Align		= ::llc::ALIGN_CENTER;
+	::llc::SControlConstraints	& controlConstraints		= gui.Controls.Constraints[app.IdExit];
 	controlConstraints.AttachSizeToText.y	= app.IdExit;
 	controlConstraints.AttachSizeToText.x	= app.IdExit;
-	::gpk::controlSetParent(gui.Controls, app.IdExit, (::gpk::cid_t)-1);
-	::gpk::tcpipInitialize();
+	::llc::controlSetParent(gui.Controls, app.IdExit, (::llc::cid_t)-1);
+	::llc::tcpipInitialize();
 	u3_t 					port						= 9998;
 	u3_t 					adapter						= 0;
 	{ // load port from config file
-		::gpk::vcst_t				jsonPort					= {};
-		cnst ::gpk::SJSONReader	& jsonReader				= framework.JSONConfig.Reader;
-		cnst s2_t				indexObjectApp				= ::gpk::jsonExpressionResolve("application.brt", jsonReader, 0, app.ProcessFileName);
-		if_true_wf(::gpk::failed(indexObjectApp), "Failed to find application node (%.*s) in json configuration file: '%s'", "application.brt", GPK_VIEW_ARGS(framework.FileNameJSONConfig))
+		::llc::vcst_t				jsonPort					= {};
+		cnst ::llc::SJSONReader	& jsonReader				= framework.JSONConfig.Reader;
+		cnst s2_t				indexObjectApp				= ::llc::jsonExpressionResolve("application.brt", jsonReader, 0, app.ProcessFileName);
+		if_true_wf(::llc::failed(indexObjectApp), "Failed to find application node (%.*s) in json configuration file: '%s'", "application.brt", LLC_VIEW_ARGS(framework.FileNameJSONConfig))
 		else {
-			if_fail_wf(gpk::jsonExpressionResolve("process.executable_path"			, jsonReader, indexObjectApp, app.ProcessFileName	), "Failed to load config from json! Last contents found: %.*s.", GPK_VIEW_ARGS(app.ProcessFileName	));
-			if_fail_wf(gpk::jsonExpressionResolve("process.command_line_app_name"	, jsonReader, indexObjectApp, app.ProcessMockPath	), "Failed to load config from json! Last contents found: %.*s.", GPK_VIEW_ARGS(app.ProcessMockPath	));
-			if_fail_wf(gpk::jsonExpressionResolve("process.command_line_params"		, jsonReader, indexObjectApp, app.ProcessParams		), "Failed to load config from json! Last contents found: %.*s.", GPK_VIEW_ARGS(app.ProcessParams	));
-			if_fail_wf(gpk::jsonExpressionResolve("listen_port"						, jsonReader, indexObjectApp, jsonPort				), "Failed to load config from json! Last contents found: %.*s.", GPK_VIEW_ARGS(jsonPort))
+			if_fail_wf(llc::jsonExpressionResolve("process.executable_path"			, jsonReader, indexObjectApp, app.ProcessFileName	), "Failed to load config from json! Last contents found: %.*s.", LLC_VIEW_ARGS(app.ProcessFileName	));
+			if_fail_wf(llc::jsonExpressionResolve("process.command_line_app_name"	, jsonReader, indexObjectApp, app.ProcessMockPath	), "Failed to load config from json! Last contents found: %.*s.", LLC_VIEW_ARGS(app.ProcessMockPath	));
+			if_fail_wf(llc::jsonExpressionResolve("process.command_line_params"		, jsonReader, indexObjectApp, app.ProcessParams		), "Failed to load config from json! Last contents found: %.*s.", LLC_VIEW_ARGS(app.ProcessParams	));
+			if_fail_wf(llc::jsonExpressionResolve("listen_port"						, jsonReader, indexObjectApp, jsonPort				), "Failed to load config from json! Last contents found: %.*s.", LLC_VIEW_ARGS(jsonPort))
 			else {
-				::gpk::parseIntegerDecimal(jsonPort, port);
+				::llc::parseIntegerDecimal(jsonPort, port);
 				info_printf("Port to listen on: %u.", (u2_t )port);
 			}
 			jsonPort = "";
-			if_true_wf(::gpk::failed(::gpk::jsonExpressionResolve("adapter", jsonReader, indexObjectApp, jsonPort)), "Failed to load config from json! Last contents found: %.*s.", GPK_VIEW_ARGS(jsonPort))
+			if_true_wf(::llc::failed(::llc::jsonExpressionResolve("adapter", jsonReader, indexObjectApp, jsonPort)), "Failed to load config from json! Last contents found: %.*s.", LLC_VIEW_ARGS(jsonPort))
 			else {
-				::gpk::parseIntegerDecimal(jsonPort, adapter);
+				::llc::parseIntegerDecimal(jsonPort, adapter);
 				info_printf("Adapter: %u.", (u2_t )adapter);
 			}
 		}
 	}
-	::gpk::string			& szCmdlineApp		= app.szCmdlineApp		= app.ProcessFileName;
-	::gpk::string			& szCmdlineFinal	= app.szCmdlineFinal	= app.ProcessMockPath;
+	::llc::string			& szCmdlineApp		= app.szCmdlineApp		= app.ProcessFileName;
+	::llc::string			& szCmdlineFinal	= app.szCmdlineFinal	= app.ProcessMockPath;
 	if(app.ProcessParams.size()) {
 		szCmdlineFinal.push_back(' ');
 		szCmdlineFinal.append(app.ProcessParams);
@@ -82,12 +82,12 @@ GPK_DEFINE_APPLICATION_ENTRY_POINT(::brt::SApplication, "Module Explorer");
 	szCmdlineFinal.push_back(0);
 	szCmdlineApp.push_back(0);
 
-	if_fail_fef(gpk::serverStart(app.Server, (u1_t)port, (s1_t)adapter), "Failed to start server on port %u. Port busy?", (u2_t )port);
+	if_fail_fef(llc::serverStart(app.Server, (u1_t)port, (s1_t)adapter), "Failed to start server on port %u. Port busy?", (u2_t )port);
 	return 0;
 }
 
-#if defined(GPK_LINUX)
-sttc ::gpk::err_t	closeDescriptor			(int & descriptor) {
+#if defined(LLC_LINUX)
+sttc ::llc::err_t	closeDescriptor			(int & descriptor) {
 	if(0 > descriptor)
 		return 0;
 	cnst int result					= ::close(descriptor);
@@ -99,7 +99,7 @@ sttc ::gpk::err_t	closeDescriptor			(int & descriptor) {
 	return 0;
 }
 
-sttc ::gpk::err_t	closeOnExec				(int descriptor) {
+sttc ::llc::err_t	closeOnExec				(int descriptor) {
 	cnst int flags					= ::fcntl(descriptor, F_GETFD);
 	if(0 > flags || 0 > ::fcntl(descriptor, F_SETFD, flags | FD_CLOEXEC)) {
 		error_printf("Failed to set close-on-exec for descriptor %i. errno: %i.", descriptor, errno);
@@ -109,16 +109,16 @@ sttc ::gpk::err_t	closeOnExec				(int descriptor) {
 }
 #endif
 
-#if defined(GPK_WINDOWS)
-sttc	::gpk::err_t	createChildProcess
+#if defined(LLC_WINDOWS)
+sttc	::llc::err_t	createChildProcess
 	(	::brt::SProcess		& process
-	,	::gpk::vu0_t		environmentBlock
-	,	::gpk::vcst_t		appPath
-	,	::gpk::vsc_t		commandLine
+	,	::llc::vu0_t		environmentBlock
+	,	::llc::vcst_t		appPath
+	,	::llc::vsc_t		commandLine
 	,	b8_t				debugMessageBox			= false
 	) {	// Create a child process that uses the previously created pipes for STDIN and STDOUT.
-	::gpk::vcst_t				szCmdlineApp			= appPath;
-	::gpk::vstr_t				szCmdlineFinal			= commandLine;
+	::llc::vcst_t				szCmdlineApp			= appPath;
+	::llc::vstr_t				szCmdlineFinal			= commandLine;
 	b8_t						bSuccess				= false;
 	stxp	b8_t				isUnicodeEnv			= false;
 	stxp	u2_t 			creationFlags			= CREATE_SUSPENDED | (isUnicodeEnv ? CREATE_UNICODE_ENVIRONMENT : 0);
@@ -137,24 +137,24 @@ sttc	::gpk::err_t	createChildProcess
 		) ? true : false;  // receives PROCESS_INFORMATION
 	if_true_vef(-1, false == bSuccess, "Failed to create process, because... '%s'.", "???");
 	if(debugMessageBox) {
-		::gpk::string			userMessage				= {};
-		if_fail_fe(gpk::append_strings(userMessage, "Attach your debugger to '", szCmdlineApp, "' and press OK to initiate the process' main thread."));
+		::llc::string			userMessage				= {};
+		if_fail_fe(llc::append_strings(userMessage, "Attach your debugger to '", szCmdlineApp, "' and press OK to initiate the process' main thread."));
 		MessageBoxA(0, userMessage.begin(), "Last chance!", MB_OK | MB_TOPMOST);
 	}
-	info_printf("Creating process '%.*s' with command line '%.*s'", GPK_VIEW_ARGS(szCmdlineApp), GPK_VIEW_ARGS(szCmdlineFinal));
+	info_printf("Creating process '%.*s' with command line '%.*s'", LLC_VIEW_ARGS(szCmdlineApp), LLC_VIEW_ARGS(szCmdlineFinal));
 	ResumeThread(process.ProcessInfo.hThread);
 	return 0;
 }
-#elif defined(GPK_LINUX)
-sttc	::gpk::err_t	createChildProcess
+#elif defined(LLC_LINUX)
+sttc	::llc::err_t	createChildProcess
 	(	::brt::SProcess		& process
-	,	::gpk::vu0_t		environmentBlock
-	,	::gpk::vcst_t		appPath
-	,	::gpk::vsc_t		commandLine
+	,	::llc::vu0_t		environmentBlock
+	,	::llc::vcst_t		appPath
+	,	::llc::vsc_t		commandLine
 	,	b8_t				debugMessageBox			= false
 	) {
-	::gpk::apod<sc_t*> environmentPointers;
-	for(::gpk::u2_t offset = 0; offset < environmentBlock.size() && environmentBlock[offset]; ) {
+	::llc::apod<sc_t*> environmentPointers;
+	for(::llc::u2_t offset = 0; offset < environmentBlock.size() && environmentBlock[offset]; ) {
 		if_fail_fe(environmentPointers.push_back((sc_t*)&environmentBlock[offset]));
 		while(offset < environmentBlock.size() && environmentBlock[offset])
 			++offset;
@@ -168,7 +168,7 @@ sttc	::gpk::err_t	createChildProcess
 	if(0 != wordResult) {
 		if(WRDE_NOSPACE == wordResult)
 			::wordfree(&words);
-		error_printf("Failed to parse command line '%.*s'. wordexp: %i.", GPK_VIEW_ARGS(commandLine), wordResult);
+		error_printf("Failed to parse command line '%.*s'. wordexp: %i.", LLC_VIEW_ARGS(commandLine), wordResult);
 		return -1;
 	}
 
@@ -176,7 +176,7 @@ sttc	::gpk::err_t	createChildProcess
 	if(0 > child) {
 		cnst int error = errno;
 		::wordfree(&words);
-		error_printf("Failed to create process '%.*s'. errno: %i.", GPK_VIEW_ARGS(appPath), error);
+		error_printf("Failed to create process '%.*s'. errno: %i.", LLC_VIEW_ARGS(appPath), error);
 		return -1;
 	}
 	if(0 == child) {
@@ -190,30 +190,30 @@ sttc	::gpk::err_t	createChildProcess
 		::_exit(127);
 	}
 
-	process.ProcessInfo.hProcess = (::gpk::s2_t)child;
+	process.ProcessInfo.hProcess = (::llc::s2_t)child;
 	process.ProcessInfo.hThread = -1;
 	if_fail_fe(::closeDescriptor(process.StartInfo.hStdInput));
 	if_fail_fe(::closeDescriptor(process.StartInfo.hStdOutput));
 	if_fail_fe(::closeDescriptor(process.StartInfo.hStdError));
 	::wordfree(&words);
 	if(debugMessageBox)
-		warning_printf("Attach your debugger to process %i ('%.*s').", (int)child, GPK_VIEW_ARGS(appPath));
-	info_printf("Creating process '%.*s' with command line '%.*s'", GPK_VIEW_ARGS(appPath), GPK_VIEW_ARGS(commandLine));
+		warning_printf("Attach your debugger to process %i ('%.*s').", (int)child, LLC_VIEW_ARGS(appPath));
+	info_printf("Creating process '%.*s' with command line '%.*s'", LLC_VIEW_ARGS(appPath), LLC_VIEW_ARGS(commandLine));
 	return 0;
 }
 #endif
 
-#if defined(GPK_WINDOWS)
-sttc	::gpk::err_t	writeToPipe				(cnst ::brt::SProcessHandles & handles, ::gpk::vcu0_t chBufToSend)	{	// Read from a file and write its contents to the pipe for the child's STDIN. Stop when there is no more data.
+#if defined(LLC_WINDOWS)
+sttc	::llc::err_t	writeToPipe				(cnst ::brt::SProcessHandles & handles, ::llc::vcu0_t chBufToSend)	{	// Read from a file and write its contents to the pipe for the child's STDIN. Stop when there is no more data.
 	DWORD						dwWritten				= 0;
 	b8_t						bSuccess				= false;
 	if_true_ef(false == (bSuccess = WriteFile(handles.ChildStd_IN_Write, chBufToSend.begin(), chBufToSend.size(), &dwWritten, NULL) ? true : false), "%s", "Failed to write to child process' standard input.");
 	if_true_vef(-1, false == (CloseHandle(handles.ChildStd_IN_Write) ? true : false), "%s", "Failed to close the pipe handle so the child process stops reading.");
 	return bSuccess ? 0 : -1;
 }
-#elif defined(GPK_LINUX)
-sttc	::gpk::err_t	writeToPipe				(::brt::SProcessHandles & handles, ::gpk::vcu0_t chBufToSend) {
-	::gpk::u2_t offset = 0;
+#elif defined(LLC_LINUX)
+sttc	::llc::err_t	writeToPipe				(::brt::SProcessHandles & handles, ::llc::vcu0_t chBufToSend) {
+	::llc::u2_t offset = 0;
 	while(offset < chBufToSend.size()) {
 		cnst ssize_t written = ::write(handles.ChildStd_IN_Write, &chBufToSend[offset], chBufToSend.size() - offset);
 		if(0 > written) {
@@ -222,16 +222,16 @@ sttc	::gpk::err_t	writeToPipe				(::brt::SProcessHandles & handles, ::gpk::vcu0_
 			error_printf("Failed to write to child process' standard input. errno: %i.", errno);
 			return -1;
 		}
-		offset += (::gpk::u2_t)written;
+		offset += (::llc::u2_t)written;
 	}
 	return ::closeDescriptor(handles.ChildStd_IN_Write);
 }
 #endif
 
 
-#if defined(GPK_WINDOWS)
-sttc	::gpk::err_t	readFromPipe			(cnst ::brt::SProcess & process, cnst ::brt::SProcessHandles & handles, ::gpk::au0_t & readBytes)	{	// Read output from the child process's pipe for STDOUT and write to the parent process's pipe for STDOUT. Stop when there is no more data.
-	sttc	::gpk::au0_t		chBuf;
+#if defined(LLC_WINDOWS)
+sttc	::llc::err_t	readFromPipe			(cnst ::brt::SProcess & process, cnst ::brt::SProcessHandles & handles, ::llc::au0_t & readBytes)	{	// Read output from the child process's pipe for STDOUT and write to the parent process's pipe for STDOUT. Stop when there is no more data.
+	sttc	::llc::au0_t		chBuf;
 	stxp	u2_t 			BUFSIZE					= 1024 * 1024 * 50;
 	chBuf.resize(BUFSIZE);
 	for (;;) {
@@ -249,16 +249,16 @@ sttc	::gpk::err_t	readFromPipe			(cnst ::brt::SProcess & process, cnst ::brt::SP
 	}
 	return 0;
 }
-#elif defined(GPK_LINUX)
-sttc	::gpk::err_t	readFromPipe			(::brt::SProcess & process, ::brt::SProcessHandles & handles, ::gpk::au0_t & readBytes) {
-	sttc ::gpk::au0_t chBuf;
-	stxp ::gpk::u2_t BUFSIZE = 1024 * 1024;
+#elif defined(LLC_LINUX)
+sttc	::llc::err_t	readFromPipe			(::brt::SProcess & process, ::brt::SProcessHandles & handles, ::llc::au0_t & readBytes) {
+	sttc ::llc::au0_t chBuf;
+	stxp ::llc::u2_t BUFSIZE = 1024 * 1024;
 	if_fail_fe(chBuf.resize(BUFSIZE));
 	::pollfd descriptors[2] = {
 		{handles.ChildStd_OUT_Read, POLLIN | POLLHUP, 0},
 		{handles.ChildStd_ERR_Read, POLLIN | POLLHUP, 0},
 	};
-	::gpk::u0_t descriptorsOpen = 2;
+	::llc::u0_t descriptorsOpen = 2;
 	while(descriptorsOpen) {
 		cnst int pollResult = ::poll(descriptors, 2, -1);
 		if(0 > pollResult) {
@@ -267,14 +267,14 @@ sttc	::gpk::err_t	readFromPipe			(::brt::SProcess & process, ::brt::SProcessHand
 			error_printf("Failed waiting for child process output. errno: %i.", errno);
 			return -1;
 		}
-		for(::gpk::u0_t index = 0; index < 2; ++index) {
+		for(::llc::u0_t index = 0; index < 2; ++index) {
 			::pollfd & descriptor = descriptors[index];
 			if(0 > descriptor.fd || 0 == (descriptor.revents & (POLLIN | POLLHUP | POLLERR | POLLNVAL)))
 				continue;
 			cnst ssize_t bytesRead = ::read(descriptor.fd, chBuf.begin(), chBuf.size());
 			if(0 < bytesRead) {
 				if(0 == index) {
-					if_fail_fe(readBytes.append(chBuf.begin(), (::gpk::u2_t)bytesRead));
+					if_fail_fe(readBytes.append(chBuf.begin(), (::llc::u2_t)bytesRead));
 					info_printf("Process output: %.*s", (int)bytesRead, chBuf.begin());
 				}
 				else
@@ -309,7 +309,7 @@ sttc	::gpk::err_t	readFromPipe			(::brt::SProcess & process, ::brt::SProcessHand
 		error_printf("Failed waiting for child process %i. errno: %i.", process.ProcessInfo.hProcess, errno);
 		return -1;
 	}
-	process.ExitCode = WIFEXITED(status) ? (::gpk::u2_t)WEXITSTATUS(status) : (::gpk::u2_t)(128 + WTERMSIG(status));
+	process.ExitCode = WIFEXITED(status) ? (::llc::u2_t)WEXITSTATUS(status) : (::llc::u2_t)(128 + WTERMSIG(status));
 	process.ProcessInfo.hProcess = -1;
 	if(0 != process.ExitCode)
 		warning_printf("exitCode: %u", process.ExitCode);
@@ -317,8 +317,8 @@ sttc	::gpk::err_t	readFromPipe			(::brt::SProcess & process, ::brt::SProcessHand
 }
 #endif
 
-#if defined(GPK_WINDOWS)
-sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
+#if defined(LLC_WINDOWS)
+sttc ::llc::err_t	initHandles						(::brt::SProcessHandles & handles) {
 	SECURITY_ATTRIBUTES			saAttr;
 	saAttr.bInheritHandle	= TRUE;		// Set the bInheritHandle flag so pipe handles are inherited.
 	saAttr.lpSecurityDescriptor = NULL;
@@ -330,8 +330,8 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 	if_true_vef(-1, false == (b8_t)SetHandleInformation	(handles.ChildStd_IN_Write, HANDLE_FLAG_INHERIT, 0)						, "Stdin SetHandleInformation: '%s'."	, "Failed to ensure the write handle to the pipe for STDIN is not inherited.");
 	return 0;	// The remaining open handles are cleaned up when this process terminates. To avoid resource leaks in a larger application, close handles explicitly.
 }
-#elif defined(GPK_LINUX)
-sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
+#elif defined(LLC_LINUX)
+sttc ::llc::err_t	initHandles						(::brt::SProcessHandles & handles) {
 	int output[2] = {-1, -1};
 	int error [2] = {-1, -1};
 	int input [2] = {-1, -1};
@@ -361,74 +361,74 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 }
 #endif
 
-::gpk::err_t			update						(::brt::SApplication & app, b8_t exitSignal)	{
-	::gpk::STimer				timer;
-	if_true_vi(::gpk::APPLICATION_STATE_EXIT, exitSignal);
+::llc::err_t			update						(::brt::SApplication & app, b8_t exitSignal)	{
+	::llc::STimer				timer;
+	if_true_vi(::llc::APPLICATION_STATE_EXIT, exitSignal);
 	{
 		::std::lock_guard			lock						(app.LockRender);
 		app.Framework.RootWindow.BackBuffer	= app.Offscreen;
 	}
-	::gpk::SFramework			& framework					= app.Framework;
-	if_true_vi(::gpk::APPLICATION_STATE_EXIT, ::gpk::APPLICATION_STATE_EXIT == ::gpk::updateFramework(app.Framework));
-	::gpk::SGUI					& gui						= *framework.GUI;
-	::gpk::acid					controlsToProcess			= {};
-	::gpk::controlHandle(gui.Controls, [&app](::gpk::cid_t iControl) {
+	::llc::SFramework			& framework					= app.Framework;
+	if_true_vi(::llc::APPLICATION_STATE_EXIT, ::llc::APPLICATION_STATE_EXIT == ::llc::updateFramework(app.Framework));
+	::llc::SGUI					& gui						= *framework.GUI;
+	::llc::acid					controlsToProcess			= {};
+	::llc::controlHandle(gui.Controls, [&app](::llc::cid_t iControl) {
 			info_printf("Executed %u.", iControl);
-			if(iControl == (::gpk::cid_t)app.IdExit)
+			if(iControl == (::llc::cid_t)app.IdExit)
 				return 1;
 			return 0;
 		});
-	::gpk::apobj<::gpk::apobj<::gpk::SMessage>>	& receivedPerClient		= app.ReceivedPerClient;
+	::llc::apobj<::llc::apobj<::llc::SMessage>>	& receivedPerClient		= app.ReceivedPerClient;
 	{	// pick up messages for later processing
 		::std::lock_guard			lock						(app.Server.Mutex);
 		receivedPerClient.resize(app.Server.Clients.size());
 		for(u2_t  iClient = 0; iClient < app.Server.Clients.size(); ++iClient) {
-			::gpk::pobj<::gpk::SConnection>	conn						= app.Server.Clients[iClient];
-			::gpk::lock_guard					lockRecv					(conn->Queue.MutexReceive);
+			::llc::pobj<::llc::SConnection>	conn						= app.Server.Clients[iClient];
+			::llc::lock_guard					lockRecv					(conn->Queue.MutexReceive);
 			*(receivedPerClient[iClient])	= app.Server.Clients[iClient]->Queue.Received;
 			app.Server.Clients[iClient]->Queue.Received.clear();
 		}
 	}
 
-	if_fail_ce(::gpk::resize_obj(receivedPerClient.size(), app.ClientIOHandles, app.ClientProcesses));
+	if_fail_ce(::llc::resize_obj(receivedPerClient.size(), app.ClientIOHandles, app.ClientProcesses));
 	{	// Exectue processes
 		for(u2_t  iClient = 0; iClient < receivedPerClient.size(); ++iClient) {
 			::brt::SProcessHandles		& iohandles				= app.ClientIOHandles[iClient];
 			::brt::SProcess				& process				= app.ClientProcesses[iClient];
 			for(u2_t  iMessage = 0; iMessage < receivedPerClient[iClient]->size(); ++iMessage) {
-				::gpk::SMessage			& pClientMessage		= *(*receivedPerClient[iClient])[iMessage];
-				::gpk::vu0_t				environmentBlock		= pClientMessage.Payload;
-				info_printf("Client %i received: %.*s.", iClient, GPK_VIEW_ARGS(environmentBlock));
+				::llc::SMessage			& pClientMessage		= *(*receivedPerClient[iClient])[iMessage];
+				::llc::vu0_t				environmentBlock		= pClientMessage.Payload;
+				info_printf("Client %i received: %.*s.", iClient, LLC_VIEW_ARGS(environmentBlock));
 				// llamar proceso
 				if_fail_ce(::initHandles(iohandles));
 				process.StartInfo.hStdError		= iohandles.ChildStd_ERR_Write;
 				process.StartInfo.hStdOutput	= iohandles.ChildStd_OUT_Write;
 				process.StartInfo.hStdInput		= iohandles.ChildStd_IN_Read;
-#if defined(GPK_WINDOWS)
+#if defined(LLC_WINDOWS)
 				process.ProcessInfo.hProcess	= INVALID_HANDLE_VALUE;
 				process.StartInfo.dwFlags		|= STARTF_USESTDHANDLES;
-#elif defined(GPK_LINUX)
+#elif defined(LLC_LINUX)
 				process.ProcessInfo.hProcess	= -1;
 #endif
-				::gpk::vcu0_t				payload					= environmentBlock;
-				::gpk::err_t				contentOffset			= payload.find((u0_t)0U);
+				::llc::vcu0_t				payload					= environmentBlock;
+				::llc::err_t				contentOffset			= payload.find((u0_t)0U);
 				if_fail_cef(contentOffset, "%s", "Failed to find environment block stop code.");
 				if(payload.size() && (payload.size() > (u2_t)contentOffset + 2))
 					if_fail_ef(::writeToPipe(app.ClientIOHandles[iClient], {&payload[contentOffset + 2], payload.size() - contentOffset - 2}), "%s", "Failed to write request content to process' stdin.");
-				if_fail_ef(::createChildProcess(app.ClientProcesses[iClient], environmentBlock, app.szCmdlineApp, app.szCmdlineFinal), "Failed to create child process: %.*s.", GPK_VIEW_ARGS(app.ProcessFileName));	// Create the child process.
+				if_fail_ef(::createChildProcess(app.ClientProcesses[iClient], environmentBlock, app.szCmdlineApp, app.szCmdlineFinal), "Failed to create child process: %.*s.", LLC_VIEW_ARGS(app.ProcessFileName));	// Create the child process.
 			}
 		}
 	}
-#if defined(GPK_WINDOWS)
+#if defined(LLC_WINDOWS)
 	Sleep(10);
-#elif defined(GPK_LINUX)
-	::gpk::sleep(10);
+#elif defined(LLC_LINUX)
+	::llc::sleep(10);
 #endif
-	::gpk::apobj<::gpk::apobj<::gpk::au0_t>>	& clientsResponses		= app.ClientResponses;
+	::llc::apobj<::llc::apobj<::llc::au0_t>>	& clientsResponses		= app.ClientResponses;
 	if_fail_fef(clientsResponses.resize(receivedPerClient.size()), "current:%u,new:%u", clientsResponses.size(), receivedPerClient.size());
 	{	// Read processes output if they're done processing.
 		for(u2_t  iClient = 0; iClient < receivedPerClient.size(); ++iClient) {
-			::gpk::pobj<::gpk::apobj<::gpk::au0_t>>	& clientResponses = clientsResponses[iClient];
+			::llc::pobj<::llc::apobj<::llc::au0_t>>	& clientResponses = clientsResponses[iClient];
 			if_fail_fe(clientResponses->resize(receivedPerClient[iClient]->size()));
 			::brt::SProcessHandles	& iohandles				= app.ClientIOHandles[iClient];
 			::brt::SProcess			& process				= app.ClientProcesses[iClient];
@@ -438,11 +438,11 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 				//clientResponses[iClient][iMessage]		= "\r\n{ \"Respuesta\" : \"bleh\"}";
 				(*clientResponses)[iMessage]->clear();
 				if_fail_fef(::readFromPipe(process, iohandles, *(*clientResponses)[iMessage]), "iClient: %u, iMessage: %u.", iClient, iMessage);
-#if defined(GPK_WINDOWS)
+#if defined(LLC_WINDOWS)
 				safe_closehandle(process.StartInfo.hStdError	);
 				safe_closehandle(process.StartInfo.hStdInput	);
 				safe_closehandle(process.StartInfo.hStdOutput	);
-#elif defined(GPK_LINUX)
+#elif defined(LLC_LINUX)
 				::closeDescriptor(process.StartInfo.hStdError	);
 				::closeDescriptor(process.StartInfo.hStdInput	);
 				::closeDescriptor(process.StartInfo.hStdOutput	);
@@ -451,14 +451,14 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 		}
 	}
 	for(u2_t  iClient = 0; iClient < clientsResponses.size(); ++iClient) {
-		::gpk::pobj<::gpk::apobj<::gpk::au0_t>>	& clientResponses = clientsResponses[iClient];
+		::llc::pobj<::llc::apobj<::llc::au0_t>>	& clientResponses = clientsResponses[iClient];
 		for(u2_t  iMessage = 0; iMessage < clientResponses->size(); ++iMessage) { // contestar
 			if((*clientResponses)[iMessage]->size()) {
 				::std::lock_guard					lock						(app.Server.Mutex);
-				::gpk::pobj<::gpk::SConnection>	conn						= app.Server.Clients[iClient];
-				if_fail_fe(::gpk::connectionPushData(*conn, conn->Queue, *((*clientResponses)[iMessage]), true, true));
+				::llc::pobj<::llc::SConnection>	conn						= app.Server.Clients[iClient];
+				if_fail_fe(::llc::connectionPushData(*conn, conn->Queue, *((*clientResponses)[iMessage]), true, true));
 				receivedPerClient[iClient][iMessage]	= {};
-#if defined(GPK_WINDOWS)
+#if defined(LLC_WINDOWS)
 				::brt::SProcess						& process				= app.ClientProcesses[iClient];
 				safe_closehandle(process.ProcessInfo.hProcess	);
 				safe_closehandle(process.ProcessInfo.hThread	);
@@ -473,15 +473,15 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 	return 0;
 }
 
-::gpk::err_t				draw					(::brt::SApplication & app)						{
-	::gpk::STimer					timer;
+::llc::err_t				draw					(::brt::SApplication & app)						{
+	::llc::STimer					timer;
 	app;
-	::gpk::pobj<::gpk::rtbgra8d32>	target;
+	::llc::pobj<::llc::rtbgra8d32>	target;
 	target.create();
 	target->resize(app.Framework.RootWindow.Size, {0xFF, 0x40, 0x7F, 0xFF}, (u2_t )-1);
 	{
 		::std::lock_guard				lock					(app.LockGUI);
-		::gpk::controlDrawHierarchy(*app.Framework.GUI, 0, target->Color.View);
+		::llc::controlDrawHierarchy(*app.Framework.GUI, 0, target->Color.View);
 	}
 	{
 		::std::lock_guard				lock					(app.LockRender);
@@ -489,7 +489,7 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 	}
 	//timer.Frame();
 	//warning_printf("Draw time: %f.", (float)timer.LastTimeSeconds);
-	::gpk::sleep(15);
+	::llc::sleep(15);
 	return 0;
 }
 //
@@ -501,10 +501,10 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 //	sc_t							environmentBlock2Set	[BUFSIZE]	= {};
 //	s2_t							charsWritten						= 0;
 //	DWORD							dwFlags								= 0;
-//	stxp	::gpk::vcst_c			szAppName	[]						= "ex3.exe");
+//	stxp	::llc::vcst_c			szAppName	[]						= "ex3.exe");
 //	PROCESS_INFORMATION				pi									= {};
 //	if_fail_fef(charsWritten += 1 + (s2_t)sprintf_s(environmentBlock2Set, "MySetting=A"), "String copy failed: %s.", "MySetting=A");	// Copy environment strings into an environment block.
-//	if_fail_fef(charsWritten += 1 + (s2_t)sprintf_s(environmentBlock2Set + charsWritten, ::gpk::size(environmentBlock2Set) - charsWritten, "MyVersion=2"), "String copy failed: %s.", "MyVersion=2");
+//	if_fail_fef(charsWritten += 1 + (s2_t)sprintf_s(environmentBlock2Set + charsWritten, ::llc::size(environmentBlock2Set) - charsWritten, "MyVersion=2"), "String copy failed: %s.", "MyVersion=2");
 //	// Create the child process, specifying a new environment block.
 //	STARTUPINFOA						si									= {sizeof(STARTUPINFOA)};
 //	stxp	b8_t		isUnicodeEnv						= false;
@@ -521,7 +521,7 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 //
 //sttc int					REM_tmain1			() {
 //	stxp	u2_c 			BUFSIZE					= 4096;
-//	stxp	::gpk::vcst_c			szAppName			= "ex3.exe");
+//	stxp	::llc::vcst_c			szAppName			= "ex3.exe");
 //	STARTUPINFOA					si					= {sizeof(STARTUPINFOA)};
 //	PROCESS_INFORMATION				pi					= {};
 //	BOOL							fExist				= 0
@@ -553,7 +553,7 @@ sttc ::gpk::err_t	initHandles						(::brt::SProcessHandles & handles) {
 //	si							= {sizeof(STARTUPINFOA)};
 //	stxp	b8_t		isUnicodeEnv			= false;
 //	cnst DWORD						dwFlags					= isUnicodeEnv ? CREATE_UNICODE_ENVIRONMENT : 0;
-//	::gpk::string				bufferAppName			= GPK_VIEW_ARGS(szAppName);
+//	::llc::string				bufferAppName			= LLC_VIEW_ARGS(szAppName);
 //	if_true_vef(-1, FALSE == CreateProcessA(bufferAppName.begin(), NULL, NULL, NULL, TRUE, dwFlags, NULL, NULL, &si, &pi), "CreateProcess failed (%d)\n", GetLastError()); // inherit parent's environment
 //	WaitForSingleObject(pi.hProcess, INFINITE);
 //	// - Restore the original environment variable.

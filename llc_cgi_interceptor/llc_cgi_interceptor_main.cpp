@@ -1,13 +1,13 @@
-#include "gpk_cgi_runtime.h"		// for ::gpk::SCGIRuntimeVlaues and ::gpk::cgiRuntimeValuesLoad()
-#include "gpk_json_expression.h"	// for ::gpk::jsonParse()
-#include "gpk_file.h"
-#include "gpk_base64.h"
-#include "gpk_safe.h"
+#include "llc_cgi_runtime.h"		// for ::llc::SCGIRuntimeVlaues and ::llc::cgiRuntimeValuesLoad()
+#include "llc_json_expression.h"	// for ::llc::jsonParse()
+#include "llc_file.h"
+#include "llc_base64.h"
+#include "llc_safe.h"
 
 #include <Windows.h>
 #include <process.h>
 
-usns gpk;
+usns llc;
 
 namespace brt
 {
@@ -26,17 +26,17 @@ namespace brt
 	};
 } // namespace
 
-sttc	::gpk::err_t								createChildProcess
+sttc	::llc::err_t								createChildProcess
 	(	::brt::SProcess						& process
-	,	::gpk::vcu0_t						environmentBlock
-	,	::gpk::vcst_t						appPath
-	,	::gpk::vstr_t						commandLine
+	,	::llc::vcu0_t						environmentBlock
+	,	::llc::vcst_t						appPath
+	,	::llc::vstr_t						commandLine
 	) {	// Create a child process that uses the previously created pipes for STDIN and STDOUT.
 	b8_t													bSuccess				= false;
 	stxp	b8_t								isUnicodeEnv			= false;
 	stxp	u2_t 							creationFlags			= CREATE_SUSPENDED | (isUnicodeEnv ? CREATE_UNICODE_ENVIRONMENT : 0);
 
-	::gpk::safe_closehandle(process.ProcessInfo.hProcess);
+	::llc::safe_closehandle(process.ProcessInfo.hProcess);
 	bSuccess											= CreateProcessA
 		( appPath.begin()			// Create the child process.
 		, commandLine.begin()		// command line
@@ -49,34 +49,34 @@ sttc	::gpk::err_t								createChildProcess
 		, &process.StartInfo		// STARTUPINFO pointer
 		, &process.ProcessInfo
 		) ? true : false;  // receives PROCESS_INFORMATION
-	if_true_vef(-1, false == bSuccess, "Failed to create process '%.*s'.", GPK_VIEW_ARGS(appPath));
+	if_true_vef(-1, false == bSuccess, "Failed to create process '%.*s'.", LLC_VIEW_ARGS(appPath));
 
-	::gpk::au0_t						popupTitle						= {};
+	::llc::au0_t						popupTitle						= {};
 	{
-		stxp	cnst ::gpk::vcst_t		encodedSignature				= {"TGFzdCBDaGFuY2UhIC0gQ0dJIEludGVyY2VwdG9yIC0gYXNtMTI4IChjKSAyMDA5LTIwMTkA"};
+		stxp	cnst ::llc::vcst_t		encodedSignature				= {"TGFzdCBDaGFuY2UhIC0gQ0dJIEludGVyY2VwdG9yIC0gYXNtMTI4IChjKSAyMDA5LTIwMTkA"};
 		sc_t							ensure[encodedSignature.size()]	= {};
 		(void)ensure;
 		if_true_vef(-1, encodedSignature.size() != 73, "%s", "");
-		::gpk::base64Decode(encodedSignature, popupTitle);
+		::llc::base64Decode(encodedSignature, popupTitle);
 		popupTitle.push_back('\0');
 		if_true_vef(-1, popupTitle[0] != 'L', "%s", "");
 	}
-	::gpk::string								userMessage				= {};
+	::llc::string								userMessage				= {};
 	{
 		userMessage.resize(2 * appPath.size() + 2 * commandLine.size() + 1024);
-		::gpk::sprintf_s(userMessage.begin(), userMessage.size(), "Attach your debugger to '%.*s' and press OK to initiate the process' main thread.", GPK_VIEW_ARGS(appPath));
+		::llc::sprintf_s(userMessage.begin(), userMessage.size(), "Attach your debugger to '%.*s' and press OK to initiate the process' main thread.", LLC_VIEW_ARGS(appPath));
 	}
 
 	MessageBoxA(0, userMessage.begin(), (cnst sc_t*)popupTitle.begin(), MB_OK | MB_TOPMOST);	// Tell the user to attach the debugger to the child process.
 
 	{	// Resume the child CGI process' main thread after the user acknowledged the message box.
-		info_printf("Creating process '%.*s' with command line '%.*s'", GPK_VIEW_ARGS(appPath), GPK_VIEW_ARGS(commandLine));
+		info_printf("Creating process '%.*s' with command line '%.*s'", LLC_VIEW_ARGS(appPath), LLC_VIEW_ARGS(commandLine));
 		ResumeThread(process.ProcessInfo.hThread);
 	}
 	return 0;
 }
 
-sttc	::gpk::err_t								writeToPipe				(cnst ::brt::SProcessHandles & handles, ::gpk::vcst_t chBufToSend)	{	// Read from a file and write its contents to the pipe for the child's STDIN. Stop when there is no more data.
+sttc	::llc::err_t								writeToPipe				(cnst ::brt::SProcessHandles & handles, ::llc::vcst_t chBufToSend)	{	// Read from a file and write its contents to the pipe for the child's STDIN. Stop when there is no more data.
 	DWORD													dwWritten				= 0;
 	b8_t													bSuccess				= false;
 	if_true_ef(false == (bSuccess = WriteFile(handles.ChildStd_IN_Write, chBufToSend.begin(), chBufToSend.size(), &dwWritten, NULL) ? true : false), "%s", "Failed to write to child process' standard input.");
@@ -84,27 +84,27 @@ sttc	::gpk::err_t								writeToPipe				(cnst ::brt::SProcessHandles & handles, 
 	return bSuccess ? 0 : -1;
 }
 
-sttc	::gpk::err_t				loadConfig
-	(	::gpk::apod<sc_t>	& szCmdlineApp
-	,	::gpk::apod<sc_t>	& szCmdlineFinal
+sttc	::llc::err_t				loadConfig
+	(	::llc::apod<sc_t>	& szCmdlineApp
+	,	::llc::apod<sc_t>	& szCmdlineFinal
 	) {	// Read from a file and write its contents to the pipe for the child's STDIN. Stop when there is no more data.
-	::gpk::vcst_t								processFileName			= "";
-	::gpk::vcst_t								processMockPath			= "";
-	::gpk::vcst_t								processParams			= "";
-	::gpk::vcst_t								fileNameJSONConfig		= "gpk_cgi_interceptor.json";
-	::gpk::apod<sc_t>						jsonData				= {};
-	::gpk::SJSONReader						jsonReader				= {};
+	::llc::vcst_t								processFileName			= "";
+	::llc::vcst_t								processMockPath			= "";
+	::llc::vcst_t								processParams			= "";
+	::llc::vcst_t								fileNameJSONConfig		= "llc_cgi_interceptor.json";
+	::llc::apod<sc_t>						jsonData				= {};
+	::llc::SJSONReader						jsonReader				= {};
 	if(fileNameJSONConfig.size()) {	// Attempt to load config file.
-		if_true_vef(-1, ::gpk::failed(::gpk::fileToMemory(fileNameJSONConfig, jsonData)), "Failed to load config JSON file! File not found? File name: %.*s.", GPK_VIEW_ARGS(fileNameJSONConfig));
-		if_true_vef(-1, ::gpk::jsonParse(jsonReader, ::gpk::view_const_string{jsonData.begin(), jsonData.size()}), "Failed to read json! Not a valid json file? File name: %.*s.", GPK_VIEW_ARGS(fileNameJSONConfig));
+		if_true_vef(-1, ::llc::failed(::llc::fileToMemory(fileNameJSONConfig, jsonData)), "Failed to load config JSON file! File not found? File name: %.*s.", LLC_VIEW_ARGS(fileNameJSONConfig));
+		if_true_vef(-1, ::llc::jsonParse(jsonReader, ::llc::view_const_string{jsonData.begin(), jsonData.size()}), "Failed to read json! Not a valid json file? File name: %.*s.", LLC_VIEW_ARGS(fileNameJSONConfig));
 	}
 	{ // load port from config file
 		s2_t							indexObjectApp			;
-		if_fail_wf(indexObjectApp = ::gpk::jsonExpressionResolve("application.gpk_cgi_interceptor", jsonReader, 0, processFileName), "Failed to find application node (%.*s) in json configuration file: '%s'", "application.gpk_cgi_interceptor", GPK_VIEW_ARGS(fileNameJSONConfig))
+		if_fail_wf(indexObjectApp = ::llc::jsonExpressionResolve("application.llc_cgi_interceptor", jsonReader, 0, processFileName), "Failed to find application node (%.*s) in json configuration file: '%s'", "application.llc_cgi_interceptor", LLC_VIEW_ARGS(fileNameJSONConfig))
 		else {
-			if_true_wf(::gpk::failed(::gpk::jsonExpressionResolve("process.executable_path"			, jsonReader, indexObjectApp, processFileName	)), "Failed to load config from json! Last contents found: %s.", processFileName	.begin())
-			if_true_wf(::gpk::failed(::gpk::jsonExpressionResolve("process.command_line_app_name"	, jsonReader, indexObjectApp, processMockPath	)), "Failed to load config from json! Last contents found: %s.", processMockPath	.begin())
-			if_true_wf(::gpk::failed(::gpk::jsonExpressionResolve("process.command_line_params"		, jsonReader, indexObjectApp, processParams		)), "Failed to load config from json! Last contents found: %s.", processParams		.begin())
+			if_true_wf(::llc::failed(::llc::jsonExpressionResolve("process.executable_path"			, jsonReader, indexObjectApp, processFileName	)), "Failed to load config from json! Last contents found: %s.", processFileName	.begin())
+			if_true_wf(::llc::failed(::llc::jsonExpressionResolve("process.command_line_app_name"	, jsonReader, indexObjectApp, processMockPath	)), "Failed to load config from json! Last contents found: %s.", processMockPath	.begin())
+			if_true_wf(::llc::failed(::llc::jsonExpressionResolve("process.command_line_params"		, jsonReader, indexObjectApp, processParams		)), "Failed to load config from json! Last contents found: %s.", processParams		.begin())
 		}
 	}
 	szCmdlineApp						= processFileName;
@@ -118,9 +118,9 @@ sttc	::gpk::err_t				loadConfig
 }
 
 //#include <unistd.h>
-#include "gpk_stdsocket.h"
+#include "llc_stdsocket.h"
 
-sttc	::gpk::err_t								handleReadable(HANDLE handle){
+sttc	::llc::err_t								handleReadable(HANDLE handle){
 	fd_set															sockets								= {};
 	memset(&sockets, -1, sizeof(fd_set));
 	sockets.fd_count											= 0;
@@ -137,17 +137,17 @@ sttc	::gpk::err_t								handleReadable(HANDLE handle){
 struct SThreadStateRead {
 	::brt::SProcessHandles								IOHandles			;
 	::brt::SProcess										Process				;
-	::gpk::au0_t											ReadBytes			;
-	::gpk::refcount_t									DoneReading			= 0;
+	::llc::au0_t											ReadBytes			;
+	::llc::refcount_t									DoneReading			= 0;
 };
 
-sttc	::gpk::err_t				readFromPipe			(::SThreadStateRead & appState)	{	// Read output from the child process's pipe for STDOUT and write to the parent process's pipe for STDOUT. Stop when there is no more data.
+sttc	::llc::err_t				readFromPipe			(::SThreadStateRead & appState)	{	// Read output from the child process's pipe for STDOUT and write to the parent process's pipe for STDOUT. Stop when there is no more data.
 	cnst ::brt::SProcess					& process				= appState.Process;
 	cnst ::brt::SProcessHandles			& handles				= appState.IOHandles;
-	::gpk::au0_t								& readBytes				= appState.ReadBytes;
+	::llc::au0_t								& readBytes				= appState.ReadBytes;
 
 	//sc_t									chBuf	[BUFSIZE]		= {};
-	sttc	::gpk::au0_t						chBuf;
+	sttc	::llc::au0_t						chBuf;
 	stxp	u2_c 					BUFSIZE					= 1024 * 1024;
 	chBuf.resize(BUFSIZE);
 	b8_t									bSuccess				= FALSE;
@@ -157,7 +157,7 @@ sttc	::gpk::err_t				readFromPipe			(::SThreadStateRead & appState)	{	// Read ou
 			bSuccess							= ReadFile(handles.ChildStd_OUT_Read, chBuf.begin(), chBuf.size(), (DWORD*)&dwRead, NULL);
 			if_true_vef(-1, false == bSuccess, "%s", "Failed to read from child process' standard output.");
 			if(0 == dwRead) {
-				gpk_sync_increment(appState.DoneReading);
+				llc_sync_increment(appState.DoneReading);
 				break;
 			}
 			readBytes.append(chBuf.begin(), dwRead);
@@ -166,7 +166,7 @@ sttc	::gpk::err_t				readFromPipe			(::SThreadStateRead & appState)	{	// Read ou
 		GetExitCodeProcess(process.ProcessInfo.hProcess, &exitCode);
 		if(STILL_ACTIVE != exitCode && 0 == handleReadable(handles.ChildStd_OUT_Read))
 			break;
-		//info_printf("Process output: %.*s", GPK_VIEW_ARGS({GPK_VIEW_ARGS(chBuf), chBuf.size()}).begin());
+		//info_printf("Process output: %.*s", LLC_VIEW_ARGS({LLC_VIEW_ARGS(chBuf), chBuf.size()}).begin());
 		if(0 == readBytes[readBytes.size() - 1])
 			break;
 	}
@@ -177,7 +177,7 @@ sttc	void										threadReadFromPipe		(void* appStaet)	{	// Read output from th
 	::readFromPipe(*(::SThreadStateRead*)appStaet);
 }
 
-sttc ::gpk::err_t						initHandles				(::brt::SProcessHandles & handles) {
+sttc ::llc::err_t						initHandles				(::brt::SProcessHandles & handles) {
 	SECURITY_ATTRIBUTES								saAttr					= {};
 	saAttr.bInheritHandle						= TRUE;		// Set the bInheritHandle flag so pipe handles are inherited.
 	saAttr.lpSecurityDescriptor					= NULL;
@@ -190,15 +190,15 @@ sttc ::gpk::err_t						initHandles				(::brt::SProcessHandles & handles) {
 	return 0;	// The remaining open handles are cleaned up when this process terminates. To avoid resource leaks in a larger application, close handles explicitly.
 }
 
-sttc gpk::err_t	cgiBootstrap	(cnst ::gpk::SCGIRuntimeValues & runtimeValues, ::SThreadStateRead & appState)										{
-	::gpk::au0_t								environmentBlock		= {};
+sttc llc::err_t	cgiBootstrap	(cnst ::llc::SCGIRuntimeValues & runtimeValues, ::SThreadStateRead & appState)										{
+	::llc::au0_t								environmentBlock		= {};
 	{	// Prepare CGI environment and request content packet to send to the service.
-		if_fail_fef(::gpk::environmentBlockFromEnviron(environmentBlock), "%s", "Failed");
+		if_fail_fef(::llc::environmentBlockFromEnviron(environmentBlock), "%s", "Failed");
 		environmentBlock.append(runtimeValues.Content.Body.as<u0_c>());
 		environmentBlock.push_back(0);
 	}
-	::gpk::string								szCmdlineApp;
-	::gpk::string								szCmdlineFinal;
+	::llc::string								szCmdlineApp;
+	::llc::string								szCmdlineFinal;
 	{
 		::loadConfig(szCmdlineApp, szCmdlineFinal);
 	}
@@ -209,32 +209,32 @@ sttc gpk::err_t	cgiBootstrap	(cnst ::gpk::SCGIRuntimeValues & runtimeValues, ::S
 		appState.Process.StartInfo.hStdInput	= appState.IOHandles.ChildStd_IN_Read;
 		appState.Process.ProcessInfo.hProcess	= INVALID_HANDLE_VALUE;
 		appState.Process.StartInfo.dwFlags		|= STARTF_USESTDHANDLES;
-		::gpk::vcst_t									content_body			= {runtimeValues.Content.Body.begin(), runtimeValues.Content.Body.size()};
+		::llc::vcst_t									content_body			= {runtimeValues.Content.Body.begin(), runtimeValues.Content.Body.size()};
 		if(content_body.size())
 			if_fail_ef(::writeToPipe(appState.IOHandles, content_body), "%s", "Failed to write request content to process' stdin.");
-		if_fail_ef(::createChildProcess(appState.Process, environmentBlock, szCmdlineApp, szCmdlineFinal), "Failed to create child process: %.*s.", GPK_VIEW_ARGS(szCmdlineApp));	// Create the child process.
+		if_fail_ef(::createChildProcess(appState.Process, environmentBlock, szCmdlineApp, szCmdlineFinal), "Failed to create child process: %.*s.", LLC_VIEW_ARGS(szCmdlineApp));	// Create the child process.
 		::_beginthread(::threadReadFromPipe, 0, &appState);
 		SThreadStateRead							state;
-		while(false == gpk_sync_compare_exchange(state.DoneReading, true, true)) {
+		while(false == llc_sync_compare_exchange(state.DoneReading, true, true)) {
 			DWORD										exitCode				= 0;
 			::GetExitCodeProcess(appState.Process.ProcessInfo.hProcess, &exitCode);
 			if(STILL_ACTIVE != exitCode)
 				break;
-			::gpk::sleep(5);
+			::llc::sleep(5);
 		}
-		::gpk::safe_closehandle(appState.Process.StartInfo.hStdError	);
-		::gpk::safe_closehandle(appState.Process.StartInfo.hStdInput	);
-		::gpk::safe_closehandle(appState.Process.StartInfo.hStdOutput	);
-		::gpk::safe_closehandle(appState.Process.ProcessInfo.hProcess	);
+		::llc::safe_closehandle(appState.Process.StartInfo.hStdError	);
+		::llc::safe_closehandle(appState.Process.StartInfo.hStdInput	);
+		::llc::safe_closehandle(appState.Process.StartInfo.hStdOutput	);
+		::llc::safe_closehandle(appState.Process.ProcessInfo.hProcess	);
 	}
 	return 0;
 }
 
-sttc int											cgiMain					(::gpk::SRuntimeValues & coreRuntimeValues)	{
-	::gpk::SCGIRuntimeValues								runtimeValues			= {coreRuntimeValues};
-	if_fail_fef(gpk::cgiRuntimeValuesLoad(runtimeValues), "%s", "Failed to load cgi runtime values.");
+sttc int											cgiMain					(::llc::SRuntimeValues & coreRuntimeValues)	{
+	::llc::SCGIRuntimeValues								runtimeValues			= {coreRuntimeValues};
+	if_fail_fef(llc::cgiRuntimeValuesLoad(runtimeValues), "%s", "Failed to load cgi runtime values.");
 	::SThreadStateRead										appState;
-	if(::gpk::failed(::cgiBootstrap(runtimeValues, appState))) {
+	if(::llc::failed(::cgiBootstrap(runtimeValues, appState))) {
 		printf("%s\r\n", "Content-Type: text/html"
 			"\r\nCache-Control: no-store"
 			"\r\n\r\n"
@@ -249,9 +249,9 @@ sttc int											cgiMain					(::gpk::SRuntimeValues & coreRuntimeValues)	{
 		//);
 		appState.ReadBytes.push_back('\0');
 		OutputDebugStringA((cnst sc_t*)appState.ReadBytes.begin());
-		printf("%.*s", GPK_VIEW_ARGS(appState.ReadBytes));
+		printf("%.*s", LLC_VIEW_ARGS(appState.ReadBytes));
 	}
 	return 0;
 }
 
-GPK_OS_ENTRY_POINT(::cgiMain);
+LLC_OS_ENTRY_POINT(::cgiMain);

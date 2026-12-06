@@ -91,9 +91,8 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>../../gpk/llc;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../llc; ../../gpk/llc;</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
-
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
     </ClCompile>
@@ -115,9 +114,8 @@
       <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>../../gpk/llc;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../llc; ../../gpk/llc;</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
-
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
     </ClCompile>
@@ -137,9 +135,8 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>../../gpk/llc;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../llc; ../../gpk/llc;</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
-
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
     </ClCompile>
@@ -161,9 +158,8 @@
       <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>../../gpk/llc;</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>../llc; ../../gpk/llc;</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
-
       <LanguageStandard_C>stdc17</LanguageStandard_C>
       <UseStandardPreprocessor>true</UseStandardPreprocessor>
     </ClCompile>

@@ -279,8 +279,8 @@ sttc bool gndIsSentinel(cnst ::llc::SROGND & output) {
 		LLC_TEST_CHECK(errors, RAGNAROK_GND_RESULT_TILES, loaded.Tiles.size() != 1 || loaded.Tiles[0].Height[0] != 1 || loaded.Tiles[0].Height[3] != 4 || loaded.Tiles[0].SkinIndexTop != 0 || loaded.Tiles[0].SkinIndexRight != -1 || loaded.Tiles[0].SkinIndexFront != -1 || loaded.Tiles[0].Flags != (iFixture ? 0 : 0x1234));
 		::llc::SModelGND model;
 		LLC_TEST_REQUIRE(errors, RAGNAROK_GND_RESULT_GEOMETRY, ::llc::failed(::llc::gndGenerateModel(loaded, model)));
-		LLC_TEST_REQUIRE(errors, RAGNAROK_GND_RESULT_GEOMETRY, (model.Nodes.size() != ::llc::TILE_FACE_FACING_COUNT || model.TileMapping.metrics() != ::llc::n2u2_t{1, 1}));
-		cnst ::llc::SGeometryBuffers & top = model.Nodes[::llc::TILE_FACE_FACING_TOP];
+		LLC_TEST_REQUIRE(errors, RAGNAROK_GND_RESULT_GEOMETRY, (model.Nodes.size() != llc::get_value_count<::llc::TILE_FACE_FACING>() || model.TileMapping.metrics() != ::llc::n2u2_t{1, 1}));
+		cnst ::llc::SGeometryBuffers & top = model.Nodes[::llc::TILE_FACE_FACING_Top];
 		cnst ::llc::STileMapping & mapping = model.TileMapping.View[0][0];
 		LLC_TEST_CHECK(errors, RAGNAROK_GND_RESULT_GEOMETRY, (top.Positions.size() != 4 || top.Normals.size() != 4 || top.TextureCoords.size() != 4 || top.PositionIndices.size() != 6
 			|| top.Positions[0] != ::llc::n3f2_t{0, .1f, 0} || top.Positions[3] != ::llc::n3f2_t{1, .4f, 1}

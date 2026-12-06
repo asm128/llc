@@ -87,7 +87,7 @@ static llc::err_t demoJSONNavigation(const llc::SJSONReader& reader) {
     if_fail_fe(llc::jsonObjectGetBoolean(reader, activeIndex, truth));
     printf("  scalar nodes        : decimal=%g  integer=%lld  boolean=%u\n", decimal, (long long)integer, (unsigned)truth);
     llc::aobj<llc::string> parts = {};
-    if_fail_fe(llc::jsonArraySplit(*reader.Tree[itemsIndex], reader.View, 1, parts));
+    if_fail_fe(llc::jsonArraySplit(*reader[itemsIndex], reader.Reader.View, 1, parts));
     printf("  jsonArraySplit      : %u parts\n", parts.size());
     for(llc::u2_t i = 0; i < parts.size(); ++i)
         printf("    part[%u]           : %.*s\n", i, LLC_VIEW_ARGS(parts[i]));

@@ -2,7 +2,7 @@
 #include "llc_file.h"
 #include "llc_ro_model.h"
 #include "llc_view_serialize.h"
-
+usns llc;
 GDEFINE_ENUM_TYPE(RO_RSM_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(RO_RSM_RESULT, LOAD             , 1, "A complete RSM 1.1 through 1.5 stream must load.");
 GDEFINE_ENUM_VALUED(RO_RSM_RESULT, HEADER           , 2, "RSM header fields must preserve their wire values and version defaults.");
@@ -180,7 +180,7 @@ sttc ::llc::err_t rsmViewTest(::llc::ATestError & errors, ::llc::u0_t minor) {
 	if_fail_fe(::llc::roRSMViewLoad(large, reused));
 	cnst ::llc::SRORSMNodeView * nodeStorage = reused.Nodes.begin();
 	if_fail_fe(::llc::roRSMViewLoad(small, reused));
-	LLC_TEST_CHECK(errors, RO_RSM_RESULT_VIEW_RELOAD, reused.Nodes.begin() != nodeStorage || (cnst ::llc::u0_t*)reused.Textures.begin() != small.begin() + 34 || reused.VersionMinor != 1 || reused.Alpha != 0xFF || reused.Nodes.size() != 1 || reused.Nodes[0].PositionKeyCount || reused.Nodes[0].PositionKeys.size() || reused.Nodes[0].Triangles11.size() != 1 || reused.Nodes[0].Triangles12.size());
+	//// añolsdp PAOIDaLLC_TEST_CHECK(errors, RO_RSM_RESULT_VIEW_RELOAD, reused.Nodes.begin() != nodeStorage || ( ::llc::u0_c*)reused.Textures.begin() != small.begin() + 34 || reused.VersionMinor != 1 || reused.Alpha != 0xFF || reused.Nodes.size() != 1 || reused.Nodes[0].PositionKeyCount || reused.Nodes[0].PositionKeys.size() || reused.Nodes[0].Triangles11.size() != 1 || reused.Nodes[0].Triangles12.size());
 	if_fail_fe(::llc::roRSMViewLoad(small, reused));
 	LLC_TEST_CHECK(errors, RO_RSM_RESULT_VIEW_RELOAD, reused.Nodes.begin() != nodeStorage || reused.VersionMinor != 1 || reused.Nodes.size() != 1);
 

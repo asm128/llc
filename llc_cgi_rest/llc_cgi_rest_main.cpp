@@ -1,40 +1,40 @@
-#include "gpk_cgi.h"
-#include "gpk_cgi_module.h"
-#include "gpk_string_helper.h"
-#include "gpk_json_expression.h"
-#include "gpk_parse.h"
-#include "gpk_file.h"
+#include "llc_cgi.h"
+#include "llc_cgi_module.h"
+#include "llc_string_helper.h"
+#include "llc_json_expression.h"
+#include "llc_parse.h"
+#include "llc_file.h"
 
-#include "gpk_socket_client.h"
+#include "llc_socket_client.h"
 
-usns gpk;
+usns llc;
 
-sttc	gpk::err_t	initClient			(gpk::SSocketClient & bestClient)										{
+sttc	llc::err_t	initClient			(llc::SSocketClient & bestClient)										{
 	bestClient.AddressConnect	= {};
-	::gpk::tcpipAddress(9998, 0, ::gpk::TRANSPORT_PROTOCOL_UDP, bestClient.AddressConnect);	// If loading the remote IP from the json fails, we fall back to the local address.
-	::gpk::string				fileJSONConfig					= {};
-	::gpk::SJSONReader			jsonConfig						= {};
+	::llc::tcpipAddress(9998, 0, ::llc::TRANSPORT_PROTOCOL_UDP, bestClient.AddressConnect);	// If loading the remote IP from the json fails, we fall back to the local address.
+	::llc::string				fileJSONConfig					= {};
+	::llc::SJSONReader			jsonConfig						= {};
 	{	// Attempt to load config file.
-		::gpk::vcst_t					fileNameJSONConfig				= "gpk_config.json";
-		if_fail_fw(::gpk::fileToMemory(fileNameJSONConfig, fileJSONConfig));
-		if_fail_w(::gpk::jsonParse(jsonConfig, fileJSONConfig));
+		::llc::vcst_t					fileNameJSONConfig				= "llc_config.json";
+		if_fail_fw(::llc::fileToMemory(fileNameJSONConfig, fileJSONConfig));
+		if_fail_w(::llc::jsonParse(jsonConfig, fileJSONConfig));
 	}
 	{ // attempt to load address from config file.
 		{ //
-			::gpk::vcst_t					jsonIP							= {};
-			if_fail_w(::gpk::jsonExpressionResolve("application.gpk_cgi_rest.remote_ip", jsonConfig, 0, jsonIP))
+			::llc::vcst_t					jsonIP							= {};
+			if_fail_w(::llc::jsonExpressionResolve("application.llc_cgi_rest.remote_ip", jsonConfig, 0, jsonIP))
 			else {
-				info_printf("Remote IP: %.*s.", GPK_VIEW_ARGS(jsonIP));
-				if_fail_e(::gpk::tcpipAddress(jsonIP, {}, bestClient.AddressConnect));	// turn the string into a SIPv4Endpoint struct.
+				info_printf("Remote IP: %.*s.", LLC_VIEW_ARGS(jsonIP));
+				if_fail_e(::llc::tcpipAddress(jsonIP, {}, bestClient.AddressConnect));	// turn the string into a SIPv4Endpoint struct.
 			}
 		}
 		{ // load port from config file
 			bestClient.AddressConnect.Port	= 9998;
-			::gpk::vcst_t					jsonPort							= {};
-			if_fail_w(::gpk::jsonExpressionResolve("application.gpk_cgi_rest.remote_port", jsonConfig, 0, jsonPort))
+			::llc::vcst_t					jsonPort							= {};
+			if_fail_w(::llc::jsonExpressionResolve("application.llc_cgi_rest.remote_port", jsonConfig, 0, jsonPort))
 			else {
 				u3_t 					port								= 0;
-				::gpk::parseIntegerDecimal(jsonPort, port);
+				::llc::parseIntegerDecimal(jsonPort, port);
 				bestClient.AddressConnect.Port	= (u1_t)port;
 				info_printf("Remote port: %u.", (u2_t )port);
 			}
@@ -43,27 +43,27 @@ sttc	gpk::err_t	initClient			(gpk::SSocketClient & bestClient)										{
 	return 0;
 }
 
-sttc	int					cgiBootstrap			(cnst ::gpk::SCGIRuntimeValues & runtimeValues, ::gpk::asc_t & output)										{
-	::gpk::string				environmentBlock		= {};
+sttc	int					cgiBootstrap			(cnst ::llc::SCGIRuntimeValues & runtimeValues, ::llc::asc_t & output)										{
+	::llc::string				environmentBlock		= {};
 	{	// Prepare CGI environment and request content packet to send to the service.
-		if_fail_fe(gpk::environmentBlock(environmentBlock, runtimeValues.RuntimeValues.EntryPointArgs.Environment));
+		if_fail_fe(llc::environmentBlock(environmentBlock, runtimeValues.RuntimeValues.EntryPointArgs.Environment));
 		environmentBlock.append(runtimeValues.Content.Body.begin(), runtimeValues.Content.Body.size());
 		environmentBlock.push_back(0);
 	}
 	{	// Connect the client to the service.
-		::gpk::SSocketClient				bestClient				= {};
+		::llc::SSocketClient				bestClient				= {};
 		{	// setup and connect
 			bestClient.AddressConnect	= {};
 			if_fail_fe(::initClient(bestClient));
-			if_fail_fe(gpk::clientConnect(bestClient));
+			if_fail_fe(llc::clientConnect(bestClient));
 		}
-		::gpk::au0_t						responseRemote;
+		::llc::au0_t						responseRemote;
 		{	// Send the request data to the connected service.
-			if_true_vef(-1, bestClient.Connection.State != ::gpk::CONNECTION_STATE_IDLE, "%s", "Failed to connect to server.");
-			if_fail_fe(gpk::connectionPushData(bestClient.Connection, bestClient.Connection.Queue, {(cnst u0_t *)environmentBlock.begin(), environmentBlock.size()}, true, true));	// Enqueue the packet
-			while(bestClient.Connection.State != ::gpk::CONNECTION_STATE_DISCONNECTED) {	// Loop until we ge the response or the client disconnects
-				if_fail_fe(gpk::clientUpdate(bestClient));
-				::gpk::apobj<::gpk::SMessage>	received;
+			if_true_vef(-1, bestClient.Connection.State != ::llc::CONNECTION_STATE_IDLE, "%s", "Failed to connect to server.");
+			if_fail_fe(llc::connectionPushData(bestClient.Connection, bestClient.Connection.Queue, {(cnst u0_t *)environmentBlock.begin(), environmentBlock.size()}, true, true));	// Enqueue the packet
+			while(bestClient.Connection.State != ::llc::CONNECTION_STATE_DISCONNECTED) {	// Loop until we ge the response or the client disconnects
+				if_fail_fe(llc::clientUpdate(bestClient));
+				::llc::apobj<::llc::SMessage>	received;
 				{	// pick up messages for later processing
 					lock_guard				lockRecv					(bestClient.Connection.Queue.MutexReceive);
 					received					= bestClient.Connection.Queue.Received;
@@ -75,19 +75,19 @@ sttc	int					cgiBootstrap			(cnst ::gpk::SCGIRuntimeValues & runtimeValues, ::gp
 				}
 			}
 		}
-		//info_printf("Remote CGI answer: %.*s.", GPK_VIEW_ARGS(responseRemote));
-		if_fail_fe(gpk::clientDisconnect(bestClient));
+		//info_printf("Remote CGI answer: %.*s.", LLC_VIEW_ARGS(responseRemote));
+		if_fail_fe(llc::clientDisconnect(bestClient));
 		output					= {(sc_t*)responseRemote.begin(), responseRemote.size()};
 	}
 	return 0;
 }
 
-sttc	gpk::err_t		cgiMain				(gpk::SRuntimeValues & runtimeValues)	{
-	if_fail_fef(gpk::tcpipInitialize(), "%s", "Failed to initialize network subsystem.");
-	gpk::SCGIRuntimeValues		cgiRuntimeValues(runtimeValues);
-	if_fail_fe(gpk::cgiRuntimeValuesLoad(cgiRuntimeValues));
-	gpk::string					html;
-	if(::gpk::failed(::cgiBootstrap(cgiRuntimeValues, html))) {
+sttc	llc::err_t		cgiMain				(llc::SRuntimeValues & runtimeValues)	{
+	if_fail_fef(llc::tcpipInitialize(), "%s", "Failed to initialize network subsystem.");
+	llc::SCGIRuntimeValues		cgiRuntimeValues(runtimeValues);
+	if_fail_fe(llc::cgiRuntimeValuesLoad(cgiRuntimeValues));
+	llc::string					html;
+	if(::llc::failed(::cgiBootstrap(cgiRuntimeValues, html))) {
 		fprintf(stdout, "%s\r\n", "Content-Type: text/html"
 			"\r\nCache-Control: no-store"
 			"\r\n\r\n"
@@ -101,14 +101,14 @@ sttc	gpk::err_t		cgiMain				(gpk::SRuntimeValues & runtimeValues)	{
 			"\r\nCache-Control: no-store"
 		);
 		html.push_back('\0');
-		fprintf(stdout, "%.*s", GPK_VIEW_ARGS(html));
-#ifdef GPK_WINDOWS
+		fprintf(stdout, "%.*s", LLC_VIEW_ARGS(html));
+#ifdef LLC_WINDOWS
 		OutputDebugStringA(html.begin());
 #endif
 	}
-	if_fail_fef(gpk::tcpipShutdown(), "Failed to shut down network subsystem. %s", "Why!?");
+	if_fail_fef(llc::tcpipShutdown(), "Failed to shut down network subsystem. %s", "Why!?");
 	return 0;
 }
 
-GPK_OS_ENTRY_POINT(::cgiMain);
+LLC_OS_ENTRY_POINT(::cgiMain);
 // https://articulo.mercadolibre.com.ar/MLA-800947708-lora-sx1276-esp32-bt-wifi-kit-desarrollo-con-display-arduino-_JM
