@@ -17,7 +17,7 @@
 }
 
 ::llc::err_t		llc::setupGUI			(::llc::SClientUI & clientUI, ::llc::SGUI & gui)		{
-	if_fail_fe(clientUI.Root = ::llc::createScreenLayout(gui));
+	if_fail_fe(clientUI.Root = ::llc::controlCreateLayout(gui));
 
 	stxp	::llc::n2u1_t	CONTROL_SIZE			= {192, 20};
 	if_fail_fe(llc::setupControlListWithRoot<::llc::UI_CLIENT_INPUT>(gui, clientUI.Input, clientUI.Root, CONTROL_SIZE, ::llc::ALIGN_BOTTOM_RIGHT));

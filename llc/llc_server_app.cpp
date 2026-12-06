@@ -18,7 +18,7 @@ llc::err_t			llc::loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNo
 }
 
 llc::err_t			llc::setupGUI		(SServerUI & serverUI, SGUI & gui) {
-	if_fail_fe(serverUI.Root = createScreenLayout(gui));
+	if_fail_fe(serverUI.Root = controlCreateLayout(gui));
 
 	stxp	n2u1_t		CONTROL_SIZE		= {192, 20};
 	if_fail_fe(llc::setupControlListWithRoot<UI_SERVER_INPUT>(gui, serverUI.Input, serverUI.Root, CONTROL_SIZE, ALIGN_BOTTOM_RIGHT));
