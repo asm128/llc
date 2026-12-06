@@ -334,7 +334,7 @@ sttc ::llc::err_t testBase64InvalidAlphabet(::llc::ATestError & errors) {
 
 sttc ::llc::err_t testBase64FontImage(::llc::vcst_t outputFolder, cnst SBase64FontFixture & font, ::llc::vcu0_t bitmap, ::llc::u2_t index) {
 	::llc::string folder;
-	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_namev(BASE64_TEST_RESULT_FONT_CONTENT), folder));
+	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_name(BASE64_TEST_RESULT_FONT_CONTENT), folder));
 	if_fail_fe(::llc::pathCreate(folder));
 	::llc::img8bgra image;
 	if_fail_fe(image.resize(::llc::n2u2_t{font.Width, font.Height * 256U}));

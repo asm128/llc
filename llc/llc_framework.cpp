@@ -32,82 +32,29 @@ usns llc;
 sttc	llc::err_t	updateDPI									(SFramework & framework)													{
 #if defined(LLC_WINDOWS)
 	if(0 != framework.RootWindow.PlatformDetail.WindowHandle) {
-		RECT			rcWindow		= {};
+		RECT			rcWindow	= {};
 		::GetWindowRect(framework.RootWindow.PlatformDetail.WindowHandle, &rcWindow);
-		POINT			point			= {rcWindow.left + 8, rcWindow.top};
-		n2u2_t			dpi				= {96, 96};
+		POINT			point		= {rcWindow.left + 8, rcWindow.top};
+		n2u2_t			dpi			= {96, 96};
 #define LLC_WINDOWS7_COMPAT
 #if defined(LLC_WINDOWS7_COMPAT)
-		llc::n2f3_c dpiScale = {dpi.x / 96.0, dpi.y / 96.0};
-		if(framework.PlatformDetail.DPI != dpiScale) {
-			framework.PlatformDetail.DPI	= dpiScale;
-			if(false == framework.Settings.GUIZoom)
-				framework.GUI->Zoom.DPI			= dpiScale;
+		if((framework.GUI->Zoom.DPI * 96).u2() != dpi) {
+			framework.GUI->Zoom.DPI																	= {dpi.x / 96.0, dpi.y / 96.0};
+			pobj<SWindow::TOffscreen>												offscreen									= framework.RootWindow.BackBuffer;
+			guiUpdateMetrics(*framework.GUI, offscreen->Color.View.metrics().u1(), true);
 		}
 #else
-		HMONITOR		hMonitor		= ::MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST);
-		HRESULT			hr				= ::GetDpiForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &dpi.x, &dpi.y);
-		llc::n2f3_c		dpiScale		= {dpi.x / 96.0, dpi.y / 96.0};
-		if(0 == hr && framework.PlatformDetail.DPI != dpiScale) {
-			framework.PlatformDetail.DPI	= dpiScale;
-			if(false == framework.Settings.GUIZoom)
-				framework.GUI->Zoom.DPI			= dpiScale;
+		HMONITOR				hMonitor									= ::MonitorFromPoint(point, MONITOR_DEFAULTTONEAREST);
+		HRESULT			hr											= ::GetDpiForMonitor(hMonitor, MDT_EFFECTIVE_DPI, &dpi.x, &dpi.y);
+		if(0 == hr && (framework.GUI->Zoom.DPI * 96).u2() != dpi) {
+			framework.GUI->Zoom.DPI																	= {dpi.x / 96.0, dpi.y / 96.0};
+			pobj<rt<SFramework::TTexel, u2_t>>					offscreen									= framework.RootWindow.BackBuffer;
+			guiUpdateMetrics(*framework.GUI, offscreen->Color.View.metrics(), true);
 		}
 #endif
 	}
 #endif
 	return 0;
-}
-sttc ::llc::err_t frameworkScaleControlsSetup(::llc::SFramework & framework, ::llc::SGUI & gui) {
-	if(false == ::llc::controlInvalid(gui.Controls, framework.SliderZoom.IdRoot) && false == ::llc::controlInvalid(gui.Controls, framework.SliderDPI.IdRoot))
-		rtrn 0;
-
-	framework.SliderZoom = {};
-	framework.SliderZoom.ValueLimits = {75, 200};
-	if_fail_fe(::llc::sliderCreate(framework.SliderZoom, gui, ::llc::CID_INVALID, {{20, 16}, {200, 28}}, false, (::llc::s3_t)(gui.Zoom.ZoomLevel * 100)));
-	gui.Controls.Draw[framework.SliderZoom.IdRoot ].UseNewPalettes = true;
-	gui.Controls.Draw[framework.SliderZoom.IdThumb].UseNewPalettes = true;
-	gui.Controls.Placement[framework.SliderZoom.IdRoot].Align = ::llc::ALIGN_BOTTOM_RIGHT;
-	if_fail_fe(::llc::controlTextSet(gui.Controls, framework.SliderZoom.IdRoot, "ZOOM %"));
-
-	framework.SliderDPI = {};
-	framework.SliderDPI.ValueLimits = framework.SliderZoom.ValueLimits;
-	if_fail_fe(::llc::sliderCreate(framework.SliderDPI, gui, ::llc::CID_INVALID, {{230, 16}, {200, 28}}, false, 100));
-	gui.Controls.Draw[framework.SliderDPI.IdRoot ].UseNewPalettes = true;
-	gui.Controls.Draw[framework.SliderDPI.IdThumb].UseNewPalettes = true;
-	gui.Controls.Placement[framework.SliderDPI.IdRoot].Align = ::llc::ALIGN_BOTTOM_RIGHT;
-	if_fail_fe(::llc::controlTextSet(gui.Controls, framework.SliderDPI.IdRoot, "DPI %"));
-	rtrn 0;
-}
-
-sttc ::llc::err_t frameworkScaleControlsUpdate(::llc::SFramework & framework, ::llc::SGUI & gui, cnst ::llc::SInput & input) {
-	if(false == framework.Settings.GUIZoom) {
-		gui.Zoom.DPI = framework.PlatformDetail.DPI;
-		if(false == ::llc::controlInvalid(gui.Controls, framework.SliderZoom.IdRoot))
-			gui.Controls.SetHidden(framework.SliderZoom.IdRoot, true);
-		if(false == ::llc::controlInvalid(gui.Controls, framework.SliderDPI.IdRoot))
-			gui.Controls.SetHidden(framework.SliderDPI.IdRoot, true);
-		rtrn 0;
-	}
-	if_fail_fe(::frameworkScaleControlsSetup(framework, gui));
-	//gui.Controls.SetHidden(framework.SliderZoom.IdRoot, false);
-	//gui.Controls.SetHidden(framework.SliderDPI.IdRoot, false);
-
-	cnst ::llc::s3_t zoomPercent = (::llc::s3_t)(gui.Zoom.ZoomLevel * 100);
-	if(zoomPercent != framework.SliderZoom.ValueCurrent)
-		if_fail_fe(::llc::sliderSetValue(framework.SliderZoom, gui, zoomPercent));
-	cnst bool controlDown = input.KeyboardCurrent.KeyState[::llc::SYSTEM_KEY_Control];
-	if_fail_fe(::llc::sliderUpdate(framework.SliderZoom, gui, input, controlDown));
-	if_fail_fe(::llc::sliderUpdate(framework.SliderDPI, gui, input, controlDown));
-
-	cnst bool zoomActive = gui.Controls.IsFocused(framework.SliderZoom.IdRoot) || gui.Controls.IsFocused(framework.SliderZoom.IdThumb) || gui.Controls.IsHovered(framework.SliderZoom.IdRoot) || gui.Controls.IsHovered(framework.SliderZoom.IdThumb);
-	cnst bool dpiActive = gui.Controls.IsFocused(framework.SliderDPI.IdRoot) || gui.Controls.IsFocused(framework.SliderDPI.IdThumb) || gui.Controls.IsHovered(framework.SliderDPI.IdRoot) || gui.Controls.IsHovered(framework.SliderDPI.IdThumb);
-	if(controlDown && input.MouseCurrent.Deltas.z && false == zoomActive && false == dpiActive)
-		if_fail_fe(::llc::sliderSetValue(framework.SliderZoom, gui, framework.SliderZoom.ValueCurrent + (input.MouseCurrent.Deltas.z > 0 ? framework.SliderZoom.ValueStep : -framework.SliderZoom.ValueStep)));
-
-	gui.Zoom.ZoomLevel = framework.SliderZoom.ValueCurrent * .01;
-	gui.Zoom.DPI = framework.PlatformDetail.DPI * (framework.SliderDPI.ValueCurrent * .01);
-	rtrn 0;
 }
 llc::err_t 		llc::updateFramework						(SFramework& framework)													{
 	if(0 == framework.GUI.get_ref())
@@ -137,8 +84,8 @@ llc::err_t 		llc::updateFramework						(SFramework& framework)													{
 	STimer								& timer										= framework.Timer;
 	timer		.Frame();
 	frameInfo	.Frame(min(timer.LastTimeMicroseconds, (u3_t)200000));
-	err_t 			updateResult;
-	if_true_fe(failed(updateResult = windowUpdate(mainWindow)));
+	llc::err_t 			updateResult;
+	if_fail_fe(updateResult = windowUpdate(mainWindow));
 	if_true_vi(1, mainWindow.Closed);
 	if_true_vi(1, 1 == updateResult);
 	pobj<SWindow::TOffscreen>	offscreen	= framework.RootWindow.BackBuffer;
@@ -146,13 +93,13 @@ llc::err_t 		llc::updateFramework						(SFramework& framework)													{
 	if(mainWindow.PlatformDetail.WindowHandle) {
 #endif
 		if(offscreen && offscreen->Color.Texels.size())
-			if_fail_e(windowPresentTarget(mainWindow, offscreen->Color.View)));
+			if_fail_e(windowPresentTarget(mainWindow, offscreen->Color.View));
 #if defined(LLC_WINDOWS)
 	}
 #endif
 	SGUI						& gui				= *framework.GUI;
 	{
-		::std::lock_guard				lock										(framework.LockGUI);
+		lock_guard				lock										(framework.LockGUI);
 		guiProcessInput(gui, *mainWindow.Input, mainWindow.EventQueue);
 	}
 	for(u2_t iEvent = 0; iEvent < gui.Controls.EventQueue.size(); ++iEvent) {
@@ -693,19 +640,18 @@ llc::err_t 		llc::mainWindowCreate	(SWindow& mainWindow, SRuntimeValuesDetail& r
 	//		framework.PlatformDetail.XCBConnection													= xcb_connect(0, 0);
 	//	mainWindow.PlatformDetail.Connection													= framework.PlatformDetail.XCBConnection;
 	//}
-	if(0 == mainWindow.PlatformDetail.Connection) {
-		mainWindow.PlatformDetail.Connection = xcb_connect(0, 0);
+	if(0 == displayDetail.Connection) {
+		displayDetail.Connection	= xcb_connect(0, 0);
 	}
 	if_fail_fef(xcbWindowCreate(mainWindow), "%s", "Failed to create main window.");
-	if_fail_fe(::llc::eventEnqueueScreenCreate(mainWindow.EventQueue, {mainWindow.Size}));
 	(void)runtimeValues;
 #elif defined(LLC_FRAMEBUFFER)
 	if_fail_fef(framebufferWindowCreate(mainWindow), "%s", "Failed to open the framebuffer or input devices.");
-	if_fail_fe(::llc::eventEnqueueScreenCreate(mainWindow.EventQueue, {mainWindow.Size}));
 	(void)runtimeValues;
 #else
 	(void)runtimeValues;
 #endif
+	if_fail_fe(eventEnqueueScreenCreate(mainWindow.EventQueue, {mainWindow.Size}));
 	mainWindow.Resized		= true;
 	return 0;
 }

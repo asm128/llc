@@ -28,7 +28,7 @@ static_assert(requires(::llc::vcu0_t input, ::llc::vcu0_t & header, ::llc::view<
 
 sttc ::llc::err_t testSTLGeometry(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::string folder;
-	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_namev(STL_TEST_RESULT_GEOMETRY_ROUNDTRIP), folder));
+	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_name(STL_TEST_RESULT_GEOMETRY_ROUNDTRIP), folder));
 	if_fail_fe(::llc::pathCreate(folder));
 	stxp ::llc::vcst_t filenames[] = {"box.stl", "sphere.stl"};
 	for(::llc::u2_t iShape = 0; iShape < ::llc::size(filenames); ++iShape) {

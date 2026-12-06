@@ -37,7 +37,7 @@ namespace llc
 		cnst ::llc::err_t result = errors.push_back
 			({ (::llc::s3_t)value
 			, enumName
-			, ::llc::get_value_namev(value)
+			, ::llc::get_value_name(value)
 			, ::llc::get_value_descv(value)
 			, failed ? 1U : 0U
 			, failed ? 0U : 1U

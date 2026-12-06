@@ -236,7 +236,7 @@ llc::cid_t			llc::guiControlListPush			(SGUI & gui, cid_t idRoot, DIRECTION dire
 llc::cid_t			llc::guiCreateDropdown			(SGUI & gui, view<acid> system, view<vcst_c> buttonText, cid_t idAnchor, cnst SControlPlacement & args, ALIGN textAlign) {
 	if_true_fe(system.size() <= GUI_TYPE_Dropdown);
 	if_fail_fe(controlInvalid(gui.Controls,  idAnchor));
-	cnst cid_t			idParent					= controlParent(gui, idAnchor);
+	cnst cid_t			idParent					= controlParent(gui.Controls,  idAnchor);
 	if_fail_fe(controlInvalid(gui.Controls,  idParent));
 	cnst acid			& siblings					= gui.Controls.Children[idParent];
 	for(u2_t iSibling = 0; iSibling < siblings.size(); ++iSibling) {
@@ -269,7 +269,7 @@ llc::cid_t			llc::guiCreateDropdown			(SGUI & gui, view<acid> system, view<vcst_
 
 llc::err_t			llc::dropdownExpand				(SGUI & gui, cid_t idDropdown) {
 	if_fail_fe(controlInvalid(gui.Controls,  idDropdown));
-	cnst cid_t			idParent					= controlParent(gui, idDropdown);
+	cnst cid_t			idParent					= controlParent(gui.Controls,  idDropdown);
 	cnst cid_t			idAnchor					= gui.Controls.Constraints[idDropdown].DockToControl.Bottom;
 	if_fail_fe(controlInvalid(gui.Controls,  idParent));
 	if_fail_fe(controlInvalid(gui.Controls,  idAnchor));
