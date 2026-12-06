@@ -71,7 +71,7 @@ sttc llc::err_t lrt_Main(llc::SRuntimeValues & runtime) {
 	llc::string moduleName;
 	if_fail_fe(llc::append_strings(moduleName, fileName, '.', LLC_MODULE_EXTENSION));
 	for(;;) {
-		llc::SRuntimeModule module;
+		llc::SRuntimeModule runtimeModule;
 		if_fail_fe(llc::loadRuntimeModule(module, moduleName));
 		llc::err_t result = module.Create(&module.Application, &runtime);
 		if(llc::failed(result)) {
