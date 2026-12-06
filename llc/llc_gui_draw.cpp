@@ -14,14 +14,7 @@ sttc	llc::err_t	controlTextDraw		(::llc::SGUI & gui, ::llc::s2_t iControl, ::llc
     if(0 == gui.Controls.Draw[iControl].UseNewPalettes) {
         cnst ::llc::SControlTheme	& theme				= (*gui.Colors->ControlThemes)[(0 == controlDraw.ColorTheme) ? gui.ThemeDefault : controlDraw.ColorTheme - 1];
         cnst ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>	
-                                    & colorCombo		= theme.ColorCombos
-			[ bDisabled                 ? ::llc::GUI_CONTROL_PALETTE_DISABLED
-			: controlState.IsDragging() ? ::llc::GUI_CONTROL_PALETTE_DRAGGING
-			: controlState.IsPressed () ? ::llc::GUI_CONTROL_PALETTE_PRESSED
-			: controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED
-			: controlState.IsHovered () ? ::llc::GUI_CONTROL_PALETTE_HOVER
-			: ::llc::GUI_CONTROL_PALETTE_NORMAL
-			];
+                                    & colorCombo		= theme.ColorCombos[::llc::paletteIndexFromState(bDisabled, controlState)];
         colorFace				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_TEXT_FACE]];
 		colorBack				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND]];
     }
@@ -49,16 +42,20 @@ sttc	llc::err_t	controlTextDraw		(::llc::SGUI & gui, ::llc::s2_t iControl, ::llc
     ::llc::apod<::llc::n2u1_t>	dstCoords;
     cnst ::llc::u2_t				iFont				= ::llc::in_range(controlText.FontSelected, (::llc::s1_t)0, (::llc::s1_t)gui.Fonts.size()) ? controlText.FontSelected : gui.SelectedFont;
     cnst ::llc::SRasterFont	& selectedFont		= *gui.Fonts[iFont];
+	::llc::SControlState selectedState = controlState;
+	selectedState.Flag |= ::llc::GUI_CONTROL_FLAG_Selected;
+	selectedState.Mask |= ::llc::GUI_CONTROL_FLAG_Selected;
+	cnst ::llc::GUI_CONTROL_PALETTE selectedPaletteIndex = ::llc::paletteIndexFromState(bDisabled, selectedState);
 	::llc::bgra colorSelectedFace = colorFace;
 	::llc::bgra colorSelectedBack = {};
 	if(0 == controlDraw.UseNewPalettes) {
 		cnst ::llc::SControlTheme & theme = (*gui.Colors->ControlThemes)[(0 == controlDraw.ColorTheme) ? gui.ThemeDefault : controlDraw.ColorTheme - 1];
-		cnst ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT> & selectedColors = theme.ColorCombos[::llc::GUI_CONTROL_PALETTE_SELECTED];
+		cnst ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT> & selectedColors = theme.ColorCombos[selectedPaletteIndex];
 		colorSelectedFace = (*gui.Colors->Palette)[selectedColors[::llc::UI_CONTROL_AREA_TEXT_FACE]];
 		colorSelectedBack = (*gui.Colors->Palette)[selectedColors[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND]];
 	}
 	else {
-		cnst ::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT> & selectedColors = gui.Colors->Palettes[controlDraw.Palettes[::llc::GUI_CONTROL_PALETTE_SELECTED]];
+		cnst ::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT> & selectedColors = gui.Colors->Palettes[controlDraw.Palettes[selectedPaletteIndex]];
 		colorSelectedFace = selectedColors[::llc::UI_CONTROL_AREA_TEXT_FACE];
 		colorSelectedBack = selectedColors[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND];
 	}
@@ -115,14 +112,7 @@ sttc	llc::err_t	fillColorTableNew				(::llc::SGUI & gui, ::llc::GUI_COLOR_MODE c
 sttc	llc::err_t	fillColorTableOld				(::llc::SGUI & gui, ::llc::GUI_COLOR_MODE colorMode, cnst ::llc::SControlState & controlState, cnst ::llc::SControlDraw & controlDraw, bool disabled, ::llc::v8bgra & colors)					{
     cnst ::llc::SControlTheme	& theme							= (*gui.Colors->ControlThemes)[(0 == controlDraw.ColorTheme) ? gui.ThemeDefault : controlDraw.ColorTheme - 1];
     cnst ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>	
-                                & colorCombo					= theme.ColorCombos
-		[ disabled                  ? ::llc::GUI_CONTROL_PALETTE_DISABLED
-		: controlState.IsDragging() ? ::llc::GUI_CONTROL_PALETTE_DRAGGING
-		: controlState.IsPressed () ? ::llc::GUI_CONTROL_PALETTE_PRESSED
-		: controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED
-		: controlState.IsHovered () ? ::llc::GUI_CONTROL_PALETTE_HOVER
-		: ::llc::GUI_CONTROL_PALETTE_NORMAL
-		];
+                                & colorCombo					= theme.ColorCombos[::llc::paletteIndexFromState(disabled, controlState)];
     colors[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND	]	= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_BACKGROUND	]];
     colors[::llc::GUI_CONTROL_AREA_OLD_CLIENT		]	= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_CLIENT		]];
     if(colorMode == ::llc::GUI_COLOR_MODE_3D || colorMode == ::llc::GUI_COLOR_MODE_Default)
