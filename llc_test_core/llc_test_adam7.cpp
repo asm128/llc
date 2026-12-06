@@ -1,6 +1,8 @@
 #include "llc_adam7.h"
 #include "llc_test_core.h"
 
+usns llc;
+
 GDEFINE_ENUM_TYPE(ADAM7_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ADAM7_TEST_RESULT, SCALE_RESULT	, 1, "adam7ScaleIndex() rejected a valid pass.");
 GDEFINE_ENUM_VALUED(ADAM7_TEST_RESULT, SCALE_MULTIPLIER	, 2, "adam7ScaleIndex() returned the wrong multiplier.");
@@ -18,10 +20,10 @@ stxp ::llc::n2u2_t ADAM7_MULTIPLIER[] = {{8, 8}, {8, 8}, {4, 8}, {4, 4}, {2, 4},
 stxp ::llc::n2u2_t ADAM7_BASE      [] = {{0, 0}, {4, 0}, {0, 4}, {2, 0}, {0, 2}, {1, 0}, {0, 1}};
 stxp ::llc::n2u2_t ADAM7_SIZE_8X8  [] = {{1, 1}, {1, 1}, {2, 1}, {2, 2}, {4, 2}, {4, 4}, {8, 4}};
 
-sttc ::llc::err_t testAdam7Scale(::llc::ATestError & errors) {
+sttc llc::err_t testAdam7Scale(::llc::ATestError & errors) {
 	for(::llc::u2_t iPass = 0; iPass < ::llc::size(ADAM7_MULTIPLIER); ++iPass) {
 		::llc::n2u2_t multiplier = {}, base = {};
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SCALE_RESULT, ::llc::failed((result = ::llc::adam7ScaleIndex(iPass, multiplier, base))), "Pass:%u, result:%i.", iPass, result);
 		if(::llc::failed(result))
 			continue;
@@ -36,7 +38,7 @@ sttc ::llc::err_t testAdam7Scale(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testAdam7Sizes(::llc::ATestError & errors) {
+sttc llc::err_t testAdam7Sizes(::llc::ATestError & errors) {
 	::llc::n2u2_t insufficient[6] = {};
 	::llc::view<::llc::n2u2_t> insufficientView = {insufficient};
 	LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SIZE_STORAGE, 0 <= ::llc::adam7Sizes(insufficientView, {8, 8}), "%s", "Six pass sizes were accepted.");
@@ -46,7 +48,7 @@ sttc ::llc::err_t testAdam7Sizes(::llc::ATestError & errors) {
 			::llc::n2u2_t passSize[7] = {};
 			::llc::view<::llc::n2u2_t> passSizeView = {passSize};
 			cnst ::llc::n2u2_t imageSize = {width, height};
-			::llc::err_t result;
+			llc::err_t result;
 			LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_SIZE_RESULT, ::llc::failed((result = ::llc::adam7Sizes(passSizeView, imageSize))) , "Image:%ux%u, result:%i." , width, height, result );
 			if(::llc::failed(result))
 				continue;
@@ -67,7 +69,7 @@ sttc ::llc::err_t testAdam7Sizes(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testAdam7Interlace(::llc::ATestError & errors) {
+sttc llc::err_t testAdam7Interlace(::llc::ATestError & errors) {
 	::llc::imgu2_t passes[7] = {};
 	for(::llc::u2_t iPass = 0; iPass < ::llc::size(passes); ++iPass) {
 		if_fail_fe(passes[iPass].resize(ADAM7_SIZE_8X8[iPass]));
@@ -85,7 +87,7 @@ sttc ::llc::err_t testAdam7Interlace(::llc::ATestError & errors) {
 	cnst ::llc::n2u2_t outputSize = {8, 8};
 	if_fail_fe(output.resize(outputSize, 0U));
 	::llc::view<::llc::imgu2_t> passView = {passes};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, ADAM7_TEST_RESULT_INTERLACE_RESULT, ::llc::failed((result = ::llc::adam7Interlace(passView, output.View))), "Result:%i.", result);
 	if(::llc::failed(result))
 		rtrn 0;
@@ -98,7 +100,7 @@ sttc ::llc::err_t testAdam7Interlace(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_adam7(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_adam7(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testAdam7Scale(errors));
 	if_fail_fe(::testAdam7Sizes(errors));
 	rtrn ::testAdam7Interlace(errors);

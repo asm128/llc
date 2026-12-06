@@ -26,7 +26,7 @@ stxp ::llc::u3_t PACKED_RANDOM_SEED	= 0x5041434B45445549ULL;
 stxp ::llc::u2_t PACKED_RANDOM_COUNT	= 256;
 
 tplT 
-sttc ::llc::err_t testDefault(::llc::ATestError & errors) {
+sttc llc::err_t testDefault(::llc::ATestError & errors) {
 	cnst ::llc::packed_uint<T> packed{};
 	LLC_TEST_CHECKF(errors, PACKED_UINT_TEST_RESULT_DEFAULT_VALUE, packed.TailWidth , "%u-bit default tail width:%u, expected:0.", bcof(T), ::llc::u2_t(packed.TailWidth));
 	LLC_TEST_CHECKF(errors, PACKED_UINT_TEST_RESULT_DEFAULT_VALUE, packed.Multiplier , "%u-bit default multiplier:%u, expected:0.", bcof(T), ::llc::u2_t(packed.Multiplier));
@@ -36,7 +36,7 @@ sttc ::llc::err_t testDefault(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testInvalidValue(::llc::ATestError & errors) {
+sttc llc::err_t testInvalidValue(::llc::ATestError & errors) {
 #ifdef LLC_WINDOWS
 	stxp ::llc::u0_t WIDTH_FIELD = ::llc::uint_width_field_size<T>();
 	cnst T maximum = T(-1) >> WIDTH_FIELD;
@@ -49,7 +49,7 @@ sttc ::llc::err_t testInvalidValue(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testValue(::llc::ATestError & errors, ::llc::u3_c source, ::llc::u0_c expectedTailWidth, bool trace = true) {
+sttc llc::err_t testValue(::llc::ATestError & errors, ::llc::u3_c source, ::llc::u0_c expectedTailWidth, bool trace = true) {
 	cnst T value = (T)source;
 	cnst ::llc::packed_uint<T> packed{value};
 	::llc::u3_c expectedMultiplier = source >> (expectedTailWidth * 8);
@@ -73,7 +73,7 @@ sttc ::llc::err_t testValue(::llc::ATestError & errors, ::llc::u3_c source, ::ll
 
 	::llc::vcu0_t input = bytes;
 	T loaded = {};
-	::llc::err_t loadResult;
+	llc::err_t loadResult;
 	if_fail_e(loadResult = ::llc::loadUInt(input, loaded));
 	if(trace) {
 		always_printf("PACKED %u-bit input:%" LLC_FMT_U3 "; tail width actual:%u expected:%u; multiplier actual:%" LLC_FMT_U3 " expected:%" LLC_FMT_U3 "; bytes:%u expected:%u; restored:%" LLC_FMT_U3 "; load:%i; remaining:%u expected:0.", typeBits, source, (::llc::u2_t)packed.TailWidth, (::llc::u2_t)expectedTailWidth, (::llc::u3_t)packed.Multiplier, expectedMultiplier, bytes.size(), (::llc::u2_t)expectedValueWidth, (::llc::u3_t)loaded, loadResult, input.size());
@@ -86,7 +86,7 @@ sttc ::llc::err_t testValue(::llc::ATestError & errors, ::llc::u3_c source, ::ll
 }
 
 tplT 
-sttc ::llc::err_t testType(::llc::ATestError & errors) {
+sttc llc::err_t testType(::llc::ATestError & errors) {
 	if_fail_fe(testDefault<T>(errors));
 	if_fail_fe(testInvalidValue<T>(errors));
 
@@ -122,7 +122,7 @@ sttc ::llc::err_t testType(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testTypeLogged(::llc::ATestError & errors) {
+sttc llc::err_t testTypeLogged(::llc::ATestError & errors) {
 	cnst ::llc::u2_t checkCount = testCheckCount(errors);
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testType<T>(errors));
@@ -132,7 +132,7 @@ sttc ::llc::err_t testTypeLogged(::llc::ATestError & errors) {
 	return 0;
 }
 
-::llc::err_t test_packed_int(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_packed_int(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	cnst ::llc::u2_t failureCount = testErrorCount(errors);
 	if_fail_fe(testTypeLogged<::llc::u0_t>(errors));
 	if_fail_fe(testTypeLogged<::llc::u1_t>(errors));

@@ -21,11 +21,11 @@ tydf	int			socklen_t;
 
 LLC_USING_TYPEINT();
 
-sttc	::llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
+sttc	llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
 	client.Connection.FirstPing = client.Connection.KeyPing							= 0;
 	::llc::SCommand												commandToSend								= {::llc::ENDPOINT_COMMAND_CONNECT, ::llc::ENDPOINT_COMMAND_TYPE_REQUEST,};	/* Data to send */
 	sockaddr_in														sa_server									= {};				/* Information about the server */
-	socklen_t														sa_length									= sizeof(struct sockaddr_in);
+	socklen_t														sa_length									= sizeof(stct sockaddr_in);
 	client.Socket.Socket.close();
 	if_fail_fe(llc::tcpipAddressToSockaddr(client.AddressConnect, sa_server));
 	sa_server.sin_port											= htons(client.AddressConnect.Port);
@@ -40,7 +40,7 @@ sttc	::llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
 		sa_client.sin_port	= 0;
 
 	if_fail_fef(::sendto(client.Socket.Socket.Handle, (sc_c*)&commandToSend, (int)sizeof(::llc::SCommand), 0, (sockaddr *)&sa_server, sa_length), "Failed to send to address %u.%u.%u.%u:%u", LLC_IPV4_EXPAND(client.AddressConnect));
-	sa_length													= sizeof(struct sockaddr_in);
+	sa_length													= sizeof(stct sockaddr_in);
 	sa_server													= {};
 	::llc::SCommand												commandReceived								= {};	/* Data to send */
 	int																received_bytes								= recvfrom(client.Socket.Socket.Handle, (sc_t *)&commandReceived, (int)sizeof(::llc::SCommand), 0, (sockaddr *)&sa_server, &sa_length);
@@ -51,19 +51,19 @@ sttc	::llc::err_t	clientConnectAttempt						(::llc::SSocketClient & client)		{
 	client.Socket.Address												= temp;
 	int																wsae										= WSAGetLastError() ;
 	if_true_vef(-1, received_bytes == -1 && wsae != WSAEMSGSIZE, "Failed to receive connect response from address %u.%u.%u.%u:%u", LLC_IPV4_EXPAND(client.AddressConnect));
-	if_true_vef(-1, commandReceived.Type != ::llc::ENDPOINT_COMMAND_TYPE_RESPONSE, "Invalid server command received! Command received: %s.", ::llc::get_value_label(commandReceived.Type).begin());
+	if_true_vef(-1, commandReceived.Type != ::llc::ENDPOINT_COMMAND_TYPE_RESPONSE, "Invalid server command received! Command received: %s.", ::llc::get_value_name(commandReceived.Type).begin());
 	commandToSend.Packed										= 1;
-	if_fail_fef(::sendto(client.Socket.Socket.Handle, (sc_c*)&commandToSend, (int)sizeof(::llc::SCommand), 0, (sockaddr *)&sa_server, sizeof(struct sockaddr_in)), "Failed to send to address %u.%u.%u.%u:%u", LLC_IPV4_EXPAND(client.AddressConnect));
+	if_fail_fef(::sendto(client.Socket.Socket.Handle, (sc_c*)&commandToSend, (int)sizeof(::llc::SCommand), 0, (sockaddr *)&sa_server, sizeof(stct sockaddr_in)), "Failed to send to address %u.%u.%u.%u:%u", LLC_IPV4_EXPAND(client.AddressConnect));
 	client.Connection.LastPing = client.Connection.FirstPing							= ::llc::timeCurrentInUs();
 	client.Connection.State												= ::llc::CONNECTION_STATE_IDLE;
 	return 0;
 }
 
-sttc	::llc::err_t	clientQueueReceive								(::llc::SSocketClient & client)		{
+sttc	llc::err_t	clientQueueReceive								(::llc::SSocketClient & client)		{
 	::llc::au0_t														receiveBuffer;
 	while(client.Connection.State != ::llc::CONNECTION_STATE_DISCONNECTED && client.Socket.Socket != INVALID_SOCKET) {
 		sockaddr_in														sa_server									= {};				/* Information about the server */
-		socklen_t														sa_length									= sizeof(struct sockaddr_in);
+		socklen_t														sa_length									= sizeof(stct sockaddr_in);
 		::llc::SCommand												commandReceived								= {};	/* Data to send */
 		int																received_bytes								= recvfrom(client.Socket.Socket, (sc_t *)&commandReceived, (int)sizeof(::llc::SCommand), MSG_PEEK, (sockaddr *)&sa_server, &sa_length);
 		int																wsae										= WSAGetLastError();
@@ -101,14 +101,14 @@ sttc	void												threadUpdateClient							(void* pClient)						{
 	client.Connection.State												= ::llc::CONNECTION_STATE_DISCONNECTED;
 }
 
-::llc::err_t			llc::clientUpdate							(::llc::SSocketClient & client)		{
-	if_true_vef(-1, client.Connection.State != ::llc::CONNECTION_STATE_IDLE, "Not connected. Current state: %s.", ::llc::get_value_label(client.Connection.State).begin());
+llc::err_t   llc::clientUpdate							(::llc::SSocketClient & client)		{
+	if_true_vef(-1, client.Connection.State != ::llc::CONNECTION_STATE_IDLE, "Not connected. Current state: %s.", ::llc::get_value_name(client.Connection.State).begin());
 	client.CacheSent.clear(); client.CacheSend.clear();
 	return ::llc::connectionSendQueue(client.Connection, client.Socket, client.CacheSent, client.CacheSend);
 }
 
-::llc::err_t			llc::clientDisconnect						(::llc::SSocketClient & client)		{
-	int																sa_length									= sizeof(struct sockaddr_in);
+llc::err_t   llc::clientDisconnect						(::llc::SSocketClient & client)		{
+	int																sa_length									= sizeof(stct sockaddr_in);
 	sockaddr_in														sa_server									= {AF_INET,};
 	::llc::tcpipAddressToSockaddr(client.Socket.Address, sa_server);
 	::llc::SCommand												commandToSend								= {::llc::ENDPOINT_COMMAND_DISCONNECT, ::llc::ENDPOINT_COMMAND_TYPE_REQUEST,};	// Data to send */
@@ -124,7 +124,7 @@ sttc	void												threadUpdateClient							(void* pClient)						{
 	return 0;
 }
 
-::llc::err_t			llc::clientConnect							(::llc::SSocketClient & client)		{
+llc::err_t   llc::clientConnect							(::llc::SSocketClient & client)		{
 	u2_t						attempts									= 0;
 	stxp	u2_t												MAX_ATTEMPTS								= 1;
 	client.Connection.State												= ::llc::CONNECTION_STATE_HANDSHAKE;

@@ -5,7 +5,7 @@
 //#include "llc_runtime.h"
 //#include "llc_runtime_module.h"
 //
-//sttc ::llc::err_t appTestPlatformEntry(::llc::SRuntimeValues &);
+//sttc llc::err_t appTestPlatformEntry(::llc::SRuntimeValues &);
 //#define main		appTestOSMain
 //#define WinMain	appTestOSWinMain
 //LLC_OS_ENTRY_POINT(::appTestPlatformEntry)
@@ -41,12 +41,12 @@
 //	, APP_TEST_MODE_CLEANUP_THROW
 //	};
 //
-//stxp ::llc::err_t APP_TEST_SETUP_FAILURE	= -101;
-//stxp ::llc::err_t APP_TEST_UPDATE_FAILURE	= -102;
-//stxp ::llc::err_t APP_TEST_DRAW_FAILURE		= -103;
-//stxp ::llc::err_t APP_TEST_CLEANUP_FAILURE	= -104;
+//stxp llc::err_t APP_TEST_SETUP_FAILURE	= -101;
+//stxp llc::err_t APP_TEST_UPDATE_FAILURE	= -102;
+//stxp llc::err_t APP_TEST_DRAW_FAILURE		= -103;
+//stxp llc::err_t APP_TEST_CLEANUP_FAILURE	= -104;
 //
-//struct SAppTestControl {
+//stct SAppTestControl {
 //	APP_TEST_MODE		Mode				= APP_TEST_MODE_NORMAL;
 //	::llc::refcount_t	DebugInitCount		= {};
 //	::llc::refcount_t	EntryPointCount		= {};
@@ -71,7 +71,7 @@
 //
 //sttc void appTestPlatformDebugInit() { llc_sync_increment(AppTestControl.DebugInitCount); }
 //
-//sttc ::llc::err_t appTestPlatformEntry(::llc::SRuntimeValues &) {
+//sttc llc::err_t appTestPlatformEntry(::llc::SRuntimeValues &) {
 //	llc_sync_increment(AppTestControl.EntryPointCount);
 //	rtrn 0;
 //}
@@ -91,7 +91,7 @@
 //	AppTestControl.Mode = mode;
 //}
 //
-//struct SAppTestSingle {
+//stct SAppTestSingle {
 //	SAppTestSingle(::llc::SRuntimeValues &) {
 //		llc_sync_increment(AppTestControl.ConstructCount);
 //		if(APP_TEST_MODE_CONSTRUCTOR_THROW == AppTestControl.Mode)
@@ -100,7 +100,7 @@
 //	~SAppTestSingle() { llc_sync_increment(AppTestControl.DestructCount); }
 //};
 //
-//struct SAppTestMT {
+//stct SAppTestMT {
 //	SAppTestMT(::llc::SRuntimeValues &) {
 //		llc_sync_increment(AppTestControl.ConstructCount);
 //		if(APP_TEST_MODE_CONSTRUCTOR_THROW == AppTestControl.Mode)
@@ -109,14 +109,14 @@
 //	~SAppTestMT() { llc_sync_increment(AppTestControl.DestructCount); }
 //};
 //
-//tplt<tpnm TApp> sttc ::llc::err_t appTestSetup(TApp &) {
+//tplt<tpnm TApp> sttc llc::err_t appTestSetup(TApp &) {
 //	llc_sync_increment(AppTestControl.SetupCount);
 //	if(APP_TEST_MODE_SETUP_THROW == AppTestControl.Mode)
 //		throw 0;
 //	rtrn APP_TEST_MODE_SETUP_FAILURE == AppTestControl.Mode ? APP_TEST_SETUP_FAILURE : 0;
 //}
 //
-//tplt<tpnm TApp> sttc ::llc::err_t appTestCleanup(TApp &) {
+//tplt<tpnm TApp> sttc llc::err_t appTestCleanup(TApp &) {
 //	llc_sync_increment(AppTestControl.CleanupCount);
 //	if(appTestRead(AppTestControl.DrawActive))
 //		llc_sync_exchange(AppTestControl.CleanupDuringDraw, 1);
@@ -125,7 +125,7 @@
 //	rtrn APP_TEST_MODE_CLEANUP_FAILURE == AppTestControl.Mode ? APP_TEST_CLEANUP_FAILURE : 0;
 //}
 //
-//sttc ::llc::err_t appTestSingleUpdate() {
+//sttc llc::err_t appTestSingleUpdate() {
 //	cnst ::llc::refcount_t updateCount = llc_sync_increment(AppTestControl.UpdateCount);
 //	if(APP_TEST_MODE_UPDATE_THROW == AppTestControl.Mode)
 //		throw 0;
@@ -136,14 +136,14 @@
 //	rtrn 1 < updateCount ? ::llc::APPLICATION_STATE_EXIT : ::llc::APPLICATION_STATE_NORMAL;
 //}
 //
-//sttc ::llc::err_t appTestSingleDraw() {
+//sttc llc::err_t appTestSingleDraw() {
 //	llc_sync_increment(AppTestControl.DrawCount);
 //	if(APP_TEST_MODE_DRAW_THROW == AppTestControl.Mode)
 //		throw 0;
 //	rtrn APP_TEST_MODE_DRAW_FAILURE == AppTestControl.Mode ? APP_TEST_DRAW_FAILURE : 0;
 //}
 //
-//sttc ::llc::err_t appTestMTUpdate() {
+//sttc llc::err_t appTestMTUpdate() {
 //	cnst ::llc::refcount_t updateCount = llc_sync_increment(AppTestControl.UpdateCount);
 //	if(APP_TEST_MODE_UPDATE_THROW == AppTestControl.Mode)
 //		throw 0;
@@ -167,7 +167,7 @@
 //	rtrn APP_TEST_MODE_DRAW_FAILURE == AppTestControl.Mode ? ::llc::APPLICATION_STATE_NORMAL : ::llc::APPLICATION_STATE_EXIT;
 //}
 //
-//sttc ::llc::err_t appTestMTDraw() {
+//sttc llc::err_t appTestMTDraw() {
 //	cnst ::llc::refcount_t drawCount = llc_sync_increment(AppTestControl.DrawCount);
 //	if(APP_TEST_MODE_DRAW_THROW == AppTestControl.Mode)
 //		throw 0;
@@ -183,10 +183,10 @@
 //	rtrn APP_TEST_MODE_DRAW_FAILURE == AppTestControl.Mode ? APP_TEST_DRAW_FAILURE : 0;
 //}
 //
-//::llc::err_t setup	(SAppTestSingle & app) { rtrn appTestSetup(app); }
-//::llc::err_t cleanup	(SAppTestSingle & app) { rtrn appTestCleanup(app); }
-//::llc::err_t update	(SAppTestSingle &, bool) { rtrn appTestSingleUpdate(); }
-//::llc::err_t draw	(SAppTestSingle &) { rtrn appTestSingleDraw(); }
+//llc::err_t setup	(SAppTestSingle & app) { rtrn appTestSetup(app); }
+//llc::err_t cleanup	(SAppTestSingle & app) { rtrn appTestCleanup(app); }
+//llc::err_t update	(SAppTestSingle &, bool) { rtrn appTestSingleUpdate(); }
+//llc::err_t draw	(SAppTestSingle &) { rtrn appTestSingleDraw(); }
 //
 //LLC_DEFINE_APPLICATION_ENTRY_POINT(SAppTestSingle, "LLC application test");
 //
@@ -215,10 +215,10 @@
 //#define threadRenderStart	appTestThreadRenderStart
 //#define lrt_Loop			appTestLoop
 //
-//::llc::err_t setup	(SAppTestMT & app) { rtrn appTestSetup(app); }
-//::llc::err_t cleanup	(SAppTestMT & app) { rtrn appTestCleanup(app); }
-//::llc::err_t update	(SAppTestMT &, bool) { rtrn appTestMTUpdate(); }
-//::llc::err_t draw	(SAppTestMT &) { rtrn appTestMTDraw(); }
+//llc::err_t setup	(SAppTestMT & app) { rtrn appTestSetup(app); }
+//llc::err_t cleanup	(SAppTestMT & app) { rtrn appTestCleanup(app); }
+//llc::err_t update	(SAppTestMT &, bool) { rtrn appTestMTUpdate(); }
+//llc::err_t draw	(SAppTestMT &) { rtrn appTestMTDraw(); }
 //
 //LLC_DEFINE_APPLICATION_ENTRY_POINT_MT(SAppTestMT, "LLC application test");
 //
@@ -327,12 +327,12 @@
 //GDEFINE_ENUM_VALUED(APP_TEST_RESULT, MT_DRAW_TIMEOUT				, 87, "Multithread runtime stalled after draw failure.");
 //GDEFINE_ENUM_VALUED(APP_TEST_RESULT, MT_CLEANUP_TIMEOUT			, 88, "Multithread runtime stalled before cleanup failure.");
 //
-//sttc ::llc::err_t appTestRunSilenced(::llc::err_t (*runner)(::llc::SRuntimeValues &), ::llc::SRuntimeValues & runtimeValues) {
-//	cnst ::llc::err_t result = runner(runtimeValues);
+//sttc llc::err_t appTestRunSilenced(llc::err_t (*runner)(::llc::SRuntimeValues &), ::llc::SRuntimeValues & runtimeValues) {
+//	cnst llc::err_t result = runner(runtimeValues);
 //	rtrn result;
 //}
 //
-//sttc ::llc::err_t testAppEntryPoint(::llc::ATestError & errors) {
+//sttc llc::err_t testAppEntryPoint(::llc::ATestError & errors) {
 //	appTestReset(APP_TEST_MODE_DIRECT);
 //	::llc::sc_t executable[] = "llc_test_core";
 //	::llc::sc_t* arguments[] = {executable, 0};
@@ -344,7 +344,7 @@
 //	rtrn 0;
 //}
 //
-//sttc ::llc::err_t testAppModule(::llc::ATestError & errors, ::llc::SRuntimeValues & runtimeValues) {
+//sttc llc::err_t testAppModule(::llc::ATestError & errors, ::llc::SRuntimeValues & runtimeValues) {
 //	::llc::u2_t version = {};
 //	LLC_TEST_CHECK(errors, APP_TEST_RESULT_MODULE_VERSION_NULL, ::llc::OS_INVALID_PARAMETER != appTestMTModuleVersion(0));
 //	LLC_TEST_CHECK(errors, APP_TEST_RESULT_MODULE_VERSION_RESULT, ::llc::failed(appTestMTModuleVersion(&version)));
@@ -403,9 +403,9 @@
 //	rtrn 0;
 //}
 //
-//sttc ::llc::err_t testAppSingleThread(::llc::ATestError & errors, ::llc::SRuntimeValues & runtimeValues) {
+//sttc llc::err_t testAppSingleThread(::llc::ATestError & errors, ::llc::SRuntimeValues & runtimeValues) {
 //	appTestReset(APP_TEST_MODE_NORMAL);
-//	::llc::err_t result = appTestRunSilenced(appTestSingleMain, runtimeValues);
+//	llc::err_t result = appTestRunSilenced(appTestSingleMain, runtimeValues);
 //	LLC_TEST_CHECKF(errors, APP_TEST_RESULT_SINGLE_NORMAL_RESULT, ::llc::failed(result), "Result:%i.", result);
 //	LLC_TEST_CHECKF(errors, APP_TEST_RESULT_SINGLE_NORMAL_CONSTRUCT, 1 != appTestRead(AppTestControl.ConstructCount), "Count:%" LLC_FMT_S3 ", expected:1.", (::llc::s3_t)appTestRead(AppTestControl.ConstructCount));
 //	LLC_TEST_CHECKF(errors, APP_TEST_RESULT_SINGLE_NORMAL_SETUP, 1 != appTestRead(AppTestControl.SetupCount), "Count:%" LLC_FMT_S3 ", expected:1.", (::llc::s3_t)appTestRead(AppTestControl.SetupCount));
@@ -438,10 +438,10 @@
 //	rtrn 0;
 //}
 //
-//sttc ::llc::err_t testAppMultiThread(::llc::ATestError & errors, ::llc::SRuntimeValues & runtimeValues) {
+//sttc llc::err_t testAppMultiThread(::llc::ATestError & errors, ::llc::SRuntimeValues & runtimeValues) {
 //	for(::llc::u0_t iRun = 0; iRun < 64; ++iRun) {
 //		appTestReset(APP_TEST_MODE_NORMAL);
-//		cnst ::llc::err_t result = appTestRunSilenced(appTestMTMain, runtimeValues);
+//		cnst llc::err_t result = appTestRunSilenced(appTestMTMain, runtimeValues);
 //		LLC_TEST_CHECKF(errors, APP_TEST_RESULT_MT_NORMAL_RESULT, ::llc::failed(result), "Run:%u, result:%i.", iRun, result);
 //		LLC_TEST_CHECKF(errors, APP_TEST_RESULT_MT_NORMAL_CONSTRUCT, 1 != appTestRead(AppTestControl.ConstructCount), "Run:%u, count:%" LLC_FMT_S3 ", expected:1.", iRun, (::llc::s3_t)appTestRead(AppTestControl.ConstructCount));
 //		LLC_TEST_CHECKF(errors, APP_TEST_RESULT_MT_NORMAL_SETUP, 1 != appTestRead(AppTestControl.SetupCount), "Run:%u, count:%" LLC_FMT_S3 ", expected:1.", iRun, (::llc::s3_t)appTestRead(AppTestControl.SetupCount));
@@ -455,7 +455,7 @@
 //	}
 //
 //	appTestReset(APP_TEST_MODE_EARLY_EXIT);
-//	::llc::err_t result = appTestRunSilenced(appTestMTMain, runtimeValues);
+//	llc::err_t result = appTestRunSilenced(appTestMTMain, runtimeValues);
 //	LLC_TEST_CHECKF(errors, APP_TEST_RESULT_MT_EARLY_RESULT, ::llc::failed(result), "Result:%i.", result);
 //	LLC_TEST_CHECKF(errors, APP_TEST_RESULT_MT_EARLY_UPDATE, 1 != appTestRead(AppTestControl.UpdateCount), "Count:%" LLC_FMT_S3 ", expected:1.", (::llc::s3_t)appTestRead(AppTestControl.UpdateCount));
 //	LLC_TEST_CHECKF(errors, APP_TEST_RESULT_MT_EARLY_DRAW, appTestRead(AppTestControl.DrawCount), "Count:%" LLC_FMT_S3 ", expected:0.", (::llc::s3_t)appTestRead(AppTestControl.DrawCount));
@@ -494,7 +494,7 @@
 //	rtrn 0;
 //}
 //
-//::llc::err_t test_app(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+//llc::err_t test_app(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 //	::llc::SRuntimeValues runtimeValues = {};
 //	if_fail_fe(testAppEntryPoint(errors));
 //	if_fail_fe(testAppModule(errors, runtimeValues));

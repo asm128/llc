@@ -67,40 +67,40 @@ namespace llc
 	GDEFINE_ENUM_VALUE(SHIP_ACTION, Hit			, 18);
 
 #pragma pack(push, 1)
-	struct SSpaceshipOrbiter {
+	stct SSpaceshipOrbiter {
 		SHIP_PART_TYPE		Type			= SHIP_PART_TYPE_Cargo;
 		::llc::gaugemaxs2_t	Health			= {};
 		::llc::u2_t			Weapon			= (::llc::u2_t)-1;
 		::llc::u2_t			ActiveAction	= ~0U;
 	};
 
-	struct SSpaceshipScore {
-		uint64_t			Score			= 0;
-		uint64_t			Hits			= 0;
-		uint64_t			Shots			= 0;
-		uint64_t			Bullets			= 0;
-		uint64_t			DamageDone		= 0;
-		uint64_t			DamageReceived	= 0;
-		uint64_t			HitsSurvived	= 0;
+	stct SSpaceshipScore {
+		u3_t			Score			= 0;
+		u3_t			Hits			= 0;
+		u3_t			Shots			= 0;
+		u3_t			Bullets			= 0;
+		u3_t			DamageDone		= 0;
+		u3_t			DamageReceived	= 0;
+		u3_t			HitsSurvived	= 0;
 		::llc::u2_t			OrbitersLost	= 0;
 		::llc::u2_t			KilledShips		= 0;
 		::llc::u2_t			KilledOrbiters	= 0;
 	};
 
-	struct SSpaceshipCore {
+	stct SSpaceshipCore {
 		// Generally constants, little or no variation during level gameplay
-		int32_t				Team			= {};
+		::llc::s2_t				Team			= {};
 		::llc::gaugemaxf2_t	Nitro			= {};
 
 		// Variable, may change at any time during 
-		int32_t				Health			= {};
+		::llc::s2_t				Health			= {};
 		::llc::u2_t			AvailableNitros	= {};
 		double				TimePlayed		= {};
 	};
 #pragma pack(pop)
 	tplt<tpnm _tPOD> 
-	::llc::err_t			loadView			(::llc::vcu0_t & input, ::llc::apapod<_tPOD> & output, const ::llc::u2_t index) { 
-		::llc::view<const _tPOD>	viewToLoad;
+	llc::err_t			loadView			(::llc::vcu0_t & input, ::llc::apapod<_tPOD> & output, cnst ::llc::u2_t index) { 
+		::llc::view<cnst _tPOD>	viewToLoad;
 		if_fail_fef(llc::loadView(input, viewToLoad), "index: %i", index);
 		if(0 == viewToLoad.size()) {
 			if(index >= output.size()) {
@@ -128,7 +128,7 @@ namespace llc
 		return 0;
 	}
 
-	struct SSpaceshipManager {
+	stct SSpaceshipManager {
 		::llc::apod<::llc::SSpaceshipScore	>	ShipScores					= {}; // One per core
 		::llc::apod<::llc::SSpaceshipCore	>	ShipCores					= {}; // One per core
 		::llc::aobj<::llc::au1_t				>	ShipParts					= {}; // One per core, each one mapping to a list of orbiters.
@@ -136,13 +136,13 @@ namespace llc
 		::llc::apod<::llc::SSpaceshipOrbiter>	Orbiters					= {};	// One per orbiter	
 		::llc::apapod<::llc::SHIP_ACTION	>	ShipOrbiterActionQueue		= {};
 
-		int32_t						Clear				()	{
+		::llc::s2_t						Clear				()	{
 			::llc::clear(ShipScores, ShipCores, ShipParts, Orbiters, ShipOrbiterActionQueue);
 			return 0;
 		}
 
-		int32_t						GetShipHealth		(::llc::u2_t iShipCore)				{ 
-			int32_t							totalHealth			= 0;
+		::llc::s2_t						GetShipHealth		(::llc::u2_t iShipCore)				{ 
+			::llc::s2_t							totalHealth			= 0;
 			::llc::vcu1_t					shipCoreParts		= ShipParts[iShipCore];
 			for(::llc::u2_t iShipCorePart = 0, countParts = shipCoreParts.size(); iShipCorePart < countParts; ++iShipCorePart)
 				totalHealth += Orbiters[shipCoreParts[iShipCorePart]].Health.Value;
@@ -150,8 +150,8 @@ namespace llc
 			return totalHealth;
 		}
 
-		int32_t						GetTeamHealth		(int32_t teamId) {
-			int32_t							totalHealth			= 0;
+		::llc::s2_t						GetTeamHealth		(::llc::s2_t teamId) {
+			::llc::s2_t							totalHealth			= 0;
 			for(::llc::u2_t iShipCore = 0, countShips = ShipCores.size(); iShipCore < countShips; ++iShipCore) {
 				if(ShipCores[iShipCore].Team != teamId) 
 					continue;
@@ -164,7 +164,7 @@ namespace llc
 		}
 
 
-		::llc::err_t				Save				(::llc::au0_t & output)	const	{ 
+		llc::err_t				Save				(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::saveView(output, ShipScores	));
 			if_fail_fe(llc::saveView(output, ShipCores	));
 			::llc::u2_t						totalEntityChildren	= 0;
@@ -189,7 +189,7 @@ namespace llc
 			}
 			return 0; 
 		}
-		::llc::err_t				Load				(::llc::vcu0_t & input) { 
+		llc::err_t				Load				(::llc::vcu0_t & input) { 
 			ShipScores	.clear();
 			ShipCores	.clear();
 			if_fail_fe(llc::loadView(input, ShipScores	));

@@ -13,8 +13,8 @@ namespace llc
 	GDEFINE_ENUM_VALUE(MATCH_TYPE, Tactical		, 4);
 
 #pragma pack(push, 1)
-	struct SStageSetup {
-		uint64_t		Seed					= {};
+	stct SStageSetup {
+		u3_t		Seed					= {};
 		::llc::u1_t		Players					= {};
 		MATCH_TYPE		MatchType				= {};
 		u0_t			Padding1				= {};
@@ -22,20 +22,20 @@ namespace llc
 	};
 	stxp	size_t SIZE_SSTAGESETUP = sizeof(SStageSetup);
 
-	struct SStageTime {
-		uint64_t		Started					= {};	// Timestamp
-		uint64_t		Loaded					= {};	// Timestamp
+	stct SStageTime {
+		u3_t		Started					= {};	// Timestamp
+		u3_t		Loaded					= {};	// Timestamp
 		double			Played					= {};	// This one represents the real-world time played, incremented on every tick while not paused.
 	};
 
-	struct SRelativeSpeed {
+	stct SRelativeSpeed {
 		float			Current					= -50;
 		float			Target					= 20;
 		float			Step					= 20;
 		float			AccelerationControl		= 0;
 
 		float			ClampEpsilon			(double epsilon = 0.0001) {
-			const float			diff					= Target - Current;
+			cnst float			diff					= Target - Current;
 			if(fabsf(diff < epsilon))
 				Current			= Target;
 			return diff;
@@ -45,7 +45,7 @@ namespace llc
 			if(AccelerationControl)
 				return Current += float(seconds * Step * AccelerationControl);
 
-			const bool			slowdown				= Current > Target;
+			cnst bool			slowdown				= Current > Target;
 			if(slowdown || Current < Target) {
 				Current			+= float(seconds * Step) * (slowdown ? -1 : 1);
 				ClampEpsilon();
@@ -55,7 +55,7 @@ namespace llc
 	};
 	stxp	size_t SIZE_SRELATIVESPEED = sizeof(SRelativeSpeed);
 
-	struct SRelativeTime {
+	stct SRelativeTime {
 		float			Scale					= 1.0f;
 		float			Step					= -.35f;	// the amount in which the scale decreases or increases PER SECOND.
 		double			Seconds					= 0;		// Relative seconds elapsed--could be the real-world time scaled by the `Scale` member. 
@@ -77,7 +77,7 @@ namespace llc
 	};
 	stxp	size_t SIZE_SRELATIVETIME = sizeof(SRelativeTime);
 
-	struct SStageState {
+	stct SStageState {
 		SStageSetup		Constants				= {};	// This sets up the root/default game mode
 		SStageTime		Time					= {};	// This is  
 		SRelativeTime	SimulatedTime			= {};	// this one represents the elapsed virtual-reality time. It gets scaled by special effects.

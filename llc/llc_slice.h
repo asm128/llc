@@ -7,7 +7,7 @@ namespace llc
 {
 #pragma pack(push, 1)
 	tpl_t
-	struct slice {
+	stct slice {
 		tydf	_t						T;
 		T								Begin, End;
 

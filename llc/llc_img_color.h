@@ -16,8 +16,8 @@ namespace llc
 
 	typedef rt<bgra, u2_t>	rtbgra8d32;
 	typedef rt<rgba, u2_t>	rtrgba8d32;
-	typedef rt<bgra, uint8_t>	rtbgra8s8;
-	typedef rt<rgba, uint8_t>	rtrgba8s8;
+	typedef rt<bgra, ::llc::u0_t>	rtbgra8s8;
+	typedef rt<rgba, ::llc::u0_t>	rtrgba8s8;
 
 	typedef	pobj<img8bgr		>		pimg8bgr ;
 	typedef	pobj<img8rgb		>		pimg8rgb ;

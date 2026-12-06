@@ -57,7 +57,7 @@ namespace llc
 			BoundShaderResourceCount = 0;
 		}
 
-		::llc::err_t						Render							(uint32_t iMesh, ::llc::rangeu2_t indexRange, ::llc::vcu2_t iTextures, uint32_t iShader, bool alpha, const::llc::SRenderNodeConstants & constantBufferModel) {
+		::llc::err_t						Render							(::llc::u2_t iMesh, ::llc::rangeu2_t indexRange, ::llc::vcu2_t iTextures, ::llc::u2_t iShader, bool alpha, const::llc::SRenderNodeConstants & constantBufferModel) {
 			if(iTextures.size() > D3D11_COMMONSHADER_INPUT_RESOURCE_SLOT_COUNT)
 				return -1;
 			auto										context							= DeviceResources->GetD3DDeviceContext();

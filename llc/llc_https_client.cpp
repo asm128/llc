@@ -92,5 +92,5 @@
 //
 //	if(NULL != ctx)
 //		SSL_CTX_free(ctx);
-//	return (::llc::err_t)res;
+//	return (llc::err_t)res;
 //}

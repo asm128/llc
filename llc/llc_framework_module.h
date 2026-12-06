@@ -70,18 +70,18 @@ nmsp llc
 }
 
 #define LLC_DEFINE_APP_MODULE_INTERFACE(_mainClass, _moduleTitle)																	\
-	::llc::err_t	setup		(_mainClass& app);																					\
-	::llc::err_t	cleanup		(_mainClass& app);																					\
-	::llc::err_t	update		(_mainClass& app, ::llc::b8_t systemRequestedExit);													\
-	::llc::err_t	draw		(_mainClass& app);																					\
-	::llc::err_t	LLC_STDCALL	llc_moduleVersion	()																{ return 1; }	\
-	::llc::err_t	LLC_STDCALL	llc_moduleCreate	(void*	* instanceApp, ::llc::SRuntimeValues* runtimeValues)	{ try { *instanceApp = new _mainClass{*runtimeValues};											return 0;		} catch(...) {} return -1; }	\
-	::llc::err_t	LLC_STDCALL	llc_moduleDelete	(void*	* instanceApp)											{ try { delete ((_mainClass*)*instanceApp);	*instanceApp = 0;									return 0;		} catch(...) {} return -1; }	\
-	::llc::err_t	LLC_STDCALL	llc_moduleSetup		(void	* instanceApp)											{ try { cnst ::llc::err_t result = setup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
-	::llc::err_t	LLC_STDCALL	llc_moduleCleanup	(void	* instanceApp)											{ try { cnst ::llc::err_t result = cleanup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
-	::llc::err_t	LLC_STDCALL	llc_moduleUpdate	(void	* instanceApp, ::llc::b8_t systemRequestedExit)			{ try { cnst ::llc::err_t result = update	(*(_mainClass*)instanceApp, systemRequestedExit);	return result;	} catch(...) {} return -1; }	\
-	::llc::err_t	LLC_STDCALL	llc_moduleRender	(void	* instanceApp)											{ try { cnst ::llc::err_t result = draw		(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
-	::llc::err_t	LLC_STDCALL	llc_moduleTitle		(::llc::sc_t * out_title, ::llc::u2_t *maxCount)				{	\
+	llc::err_t	setup		(_mainClass& app);																					\
+	llc::err_t	cleanup		(_mainClass& app);																					\
+	llc::err_t	update		(_mainClass& app, ::llc::b8_t systemRequestedExit);													\
+	llc::err_t	draw		(_mainClass& app);																					\
+	llc::err_t	LLC_STDCALL	llc_moduleVersion	()																{ return 1; }	\
+	llc::err_t	LLC_STDCALL	llc_moduleCreate	(void*	* instanceApp, ::llc::SRuntimeValues* runtimeValues)	{ try { *instanceApp = new _mainClass{*runtimeValues};											return 0;		} catch(...) {} return -1; }	\
+	llc::err_t	LLC_STDCALL	llc_moduleDelete	(void*	* instanceApp)											{ try { delete ((_mainClass*)*instanceApp);	*instanceApp = 0;									return 0;		} catch(...) {} return -1; }	\
+	llc::err_t	LLC_STDCALL	llc_moduleSetup		(void	* instanceApp)											{ try { cnst llc::err_t result = setup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
+	llc::err_t	LLC_STDCALL	llc_moduleCleanup	(void	* instanceApp)											{ try { cnst llc::err_t result = cleanup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
+	llc::err_t	LLC_STDCALL	llc_moduleUpdate	(void	* instanceApp, ::llc::b8_t systemRequestedExit)			{ try { cnst llc::err_t result = update	(*(_mainClass*)instanceApp, systemRequestedExit);	return result;	} catch(...) {} return -1; }	\
+	llc::err_t	LLC_STDCALL	llc_moduleRender	(void	* instanceApp)											{ try { cnst llc::err_t result = draw		(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
+	llc::err_t	LLC_STDCALL	llc_moduleTitle		(::llc::sc_t * out_title, ::llc::u2_t *maxCount)				{	\
 		stxp	::llc::sc_c			mylmoduleTitle[] = _moduleTitle;													\
 		if(0 == out_title) 																								\
 			return maxCount ? (*maxCount = ::llc::size(mylmoduleTitle)) : ::llc::size(mylmoduleTitle);					\

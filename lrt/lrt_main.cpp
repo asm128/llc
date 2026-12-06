@@ -1,4 +1,4 @@
-#include "llc_runtime_module.h"
+#include "llc_framework_module.h"
 #include "llc_sync.h"
 #include "llc_string_compose.h"
 
@@ -9,7 +9,7 @@
 
 namespace {
 
-struct SRuntimeState {
+stct SRuntimeState {
 	llc::refcount_t		RenderThreadUsers	= 0;
 	llc::refcount_t		RenderFinished		= 0;
 	llc::SRuntimeModule	* MainModule		= 0;
@@ -71,22 +71,22 @@ sttc llc::err_t lrt_Main(llc::SRuntimeValues & runtime) {
 	llc::string moduleName;
 	if_fail_fe(llc::append_strings(moduleName, fileName, '.', LLC_MODULE_EXTENSION));
 	for(;;) {
-		llc::SRuntimeModule module;
-		if_fail_fe(llc::loadRuntimeModule(module, moduleName));
-		llc::err_t result = module.Create(&module.Application, &runtime);
+		llc::SRuntimeModule runtimeModule;
+		if_fail_fe(llc::frameworkModuleLoad(runtimeModule, moduleName));
+		llc::err_t result = runtimeModule.Create(&runtimeModule.Application, &runtime);
 		if(llc::failed(result)) {
-			if(module.Application) { if_fail_fe(module.Delete(&module.Application)); }
-			if_fail_fe(llc::unloadRuntimeModule(module));
+			if(runtimeModule.Application) { if_fail_fe(runtimeModule.Delete(&runtimeModule.Application)); }
+			if_fail_fe(llc::frameworkModuleUnload(runtimeModule));
 			rtrn result;
 		}
-		result = module.Setup(module.Application);
+		result = runtimeModule.Setup(runtimeModule.Application);
 		if(llc::succeeded(result))
-			result = lrt_Loop(module);
+			result = lrt_Loop(runtimeModule);
 		// NWOL selector order: stop callbacks, clean up, delete the instance.
 		// A failed cleanup/delete stops recovery; do not unload possibly live code.
-		if_fail_fe(module.Cleanup(module.Application));
-		if_fail_fe(module.Delete(&module.Application));
-		if_fail_fe(llc::unloadRuntimeModule(module));
+		if_fail_fe(runtimeModule.Cleanup(runtimeModule.Application));
+		if_fail_fe(runtimeModule.Delete(&runtimeModule.Application));
+		if_fail_fe(llc::frameworkModuleUnload(runtimeModule));
 		if(result != llc::APPLICATION_STATE_RESTART)
 			rtrn result;
 		info_printf("Reloading module from disk: %s.", moduleName.begin());

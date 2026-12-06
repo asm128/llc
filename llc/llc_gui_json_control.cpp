@@ -22,7 +22,7 @@ llc::err_t llc::json(cnst SControlState & input, asc_t & output) {
 				rtrn 0;
 			if(nameSeparator)
 				if_fail_fe(output.push_back(','));
-			cnst vcst_t name = get_value_namev(value);
+			cnst vcst_t name = get_value_name(value);
 			cnst u2_t nameOffset = output.size() + 1;
 			if_fail_fe(appendQuoted(output, name));
 			vsc_t text = {output.begin() + nameOffset, name.size()};

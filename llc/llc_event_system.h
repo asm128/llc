@@ -1,39 +1,36 @@
 #include "llc_event.h"
 
-#include "llc_enum.h"
-
-#ifndef LLC_SYSTEM_EVENT_H_23627
-#define LLC_SYSTEM_EVENT_H_23627
+#ifndef LLC_EVENT_SYSTEM_H_23627
+#define LLC_EVENT_SYSTEM_H_23627
 
 nmsp llc
 {
-	CTTI_ENUM(SYSTEM_EVENT,
-	enum SYSTEM_EVENT : u0_t
-		{ SYSTEM_EVENT_Runtime		=  0
-		, SYSTEM_EVENT_Framework	=  1
-		, SYSTEM_EVENT_Screen		=  2
-		, SYSTEM_EVENT_Keyboard		=  3
-		, SYSTEM_EVENT_Mouse		=  4
-		, SYSTEM_EVENT_Touch		=  5
-		, SYSTEM_EVENT_Joypad		=  6
-		, SYSTEM_EVENT_Text			=  7
-		, SYSTEM_EVENT_GUI			=  8
-		, SYSTEM_EVENT_Audio		=  9
-		, SYSTEM_EVENT_Camera		= 10
-		, SYSTEM_EVENT_Raster		= 11
-		, SYSTEM_EVENT_Device		= 12
-		, SYSTEM_EVENT_Wire			= 13
-		, SYSTEM_EVENT_Bus			= 14
-		};
-	);
-	GDEFINE_ENUM_CTTI(SYSTEM_EVENT);
+	GDEFINE_ENUM_TYPE(EVENT_SYSTEM, u0_t);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Runtime	, 0);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Framework	, 1);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Screen		, 2);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Keyboard	, 3);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Mouse		, 4);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Touch		, 5);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Joypad		, 6);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Text		, 7);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, GUI		, 8);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Microphone	, 9);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Speaker	,10);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Audio		,11);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Camera		,12);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Raster		,13);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Device		,14);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Wire		,15);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Bus		,16);
+	GDEFINE_ENUM_VALUE(EVENT_SYSTEM, Command	,17); // Command events include 
 
-	tydf SEvent            <SYSTEM_EVENT>	SEventSystem;
-	tydf SEView            <SYSTEM_EVENT>	SEViewSystem;
-	tydf FEventHandler     <SYSTEM_EVENT>	FEventSystem;
-	tydf FEventHandlerConst<SYSTEM_EVENT>	FEventSystemConst;
-	tydf FEViewHandler     <SYSTEM_EVENT>	FEViewSystem;
-	tydf FEViewHandlerConst<SYSTEM_EVENT>	FEViewSystemConst;
+	tydf SEvent            <EVENT_SYSTEM>	SEventSystem;
+	tydf SEView            <EVENT_SYSTEM>	SEViewSystem;
+	tydf FEventHandler     <EVENT_SYSTEM>	FEventSystem;
+	tydf FEventHandlerConst<EVENT_SYSTEM>	FEventSystemConst;
+	tydf FEViewHandler     <EVENT_SYSTEM>	FEViewSystem;
+	tydf FEViewHandlerConst<EVENT_SYSTEM>	FEViewSystemConst;
 	tydf pobj <SEventSystem>				PEventSystem;
 	tydf apobj<SEventSystem>				TQueueSystemEvent;
 
@@ -44,4 +41,4 @@ nmsp llc
 	//GDEFINE_ENUM_VALUE(EVENT_RUNTIME, Process_event	, 3);
 } // nmsp
 
-#endif // LLC_SYSTEM_EVENT_H_23627
+#endif // LLC_EVENT_SYSTEM_H_23627

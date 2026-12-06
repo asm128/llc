@@ -8,7 +8,7 @@ using ::llc::sc_t;
 tydf int socklen_t;
 #endif
 
-sttc ::llc::err_t connectionReceive(::llc::SSocketConnection & client, cnst ::llc::SCommand & command, ::llc::au0_t & packet) {
+sttc llc::err_t connectionReceive(::llc::SSocketConnection & client, cnst ::llc::SCommand & command, ::llc::au0_t & packet) {
 	::llc::SPayloadHeader header = {};
 	sockaddr_in remote = {};
 	socklen_t remoteSize = (socklen_t)sizeof(remote);
@@ -50,7 +50,7 @@ sttc ::llc::err_t connectionReceive(::llc::SSocketConnection & client, cnst ::ll
 	return 0;
 }
 
-::llc::err_t llc::connectionSendQueue(SConnection & connection, SSocketConnection & client, apobj<SMessage> & messageCacheSent, apobj<SMessage> & messageCacheSend) {
+llc::err_t llc::connectionSendQueue(SConnection & connection, SSocketConnection & client, apobj<SMessage> & messageCacheSent, apobj<SMessage> & messageCacheSend) {
 	cnst FConnectionSend send = [&client](vcu0_c & frame) -> err_t {
 		sockaddr_in remote = {};
 		::llc::tcpipAddressToSockaddr(client.Address, remote);
@@ -60,7 +60,7 @@ sttc ::llc::err_t connectionReceive(::llc::SSocketConnection & client, cnst ::ll
 	return ::llc::connectionSendQueue(connection, messageCacheSent, messageCacheSend, send);
 }
 
-::llc::err_t llc::connectionHandleCommand(SConnection & connection, SSocketConnection & client, SCommand & command, au0_t & receiveBuffer) {
+llc::err_t llc::connectionHandleCommand(SConnection & connection, SSocketConnection & client, SCommand & command, au0_t & receiveBuffer) {
 	cnst FConnectionReceive receive = [&client, &command](au0_t & packet) -> err_t {
 		return ::connectionReceive(client, command, packet);
 	};

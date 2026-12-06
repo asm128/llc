@@ -2,21 +2,21 @@
 // The API is very simple and looks like this (I am using C99 <stdint.h>-style annotated types):
 //
 // /* Initialize context calling one of: */
-// void AES_init_ctx(struct AES_ctx* ctx, u0_c * key);
-// void AES_init_ctx_iv(struct AES_ctx* ctx, u0_c * key, u0_c * iv);
+// void AES_init_ctx(stct AES_ctx* ctx, u0_c * key);
+// void AES_init_ctx_iv(stct AES_ctx* ctx, u0_c * key, u0_c * iv);
 //
 // /* ... or reset IV at random point: */
-// void AES_ctx_set_iv(struct AES_ctx* ctx, u0_c * iv);
+// void AES_ctx_set_iv(stct AES_ctx* ctx, u0_c * iv);
 //
 // /* Then start encrypting and decrypting with the functions below: */
-// void AES_ECB_encrypt(struct AES_ctx* ctx, u0_t * buf);
-// void AES_ECB_decrypt(struct AES_ctx* ctx, u0_t * buf);
+// void AES_ECB_encrypt(stct AES_ctx* ctx, u0_t * buf);
+// void AES_ECB_decrypt(stct AES_ctx* ctx, u0_t * buf);
 //
-// void AES_CBC_encrypt_buffer(struct AES_ctx* ctx, u0_t * buf, ::llc::u2_t length);
-// void AES_CBC_decrypt_buffer(struct AES_ctx* ctx, u0_t * buf, ::llc::u2_t length);
+// void AES_CBC_encrypt_buffer(stct AES_ctx* ctx, u0_t * buf, ::llc::u2_t length);
+// void AES_CBC_decrypt_buffer(stct AES_ctx* ctx, u0_t * buf, ::llc::u2_t length);
 //
 // /* Same function for encrypting as for decrypting in CTR mode */
-// void AES_CTR_xcrypt_buffer(struct AES_ctx* ctx, u0_t * buf, ::llc::u2_t length);
+// void AES_CTR_xcrypt_buffer(stct AES_ctx* ctx, u0_t * buf, ::llc::u2_t length);
 // Note:
 //
 // No padding is provided so for CBC and ECB all buffers should be multiples of 16 bytes. For padding PKCS7 is recommendable.
@@ -96,7 +96,7 @@ stxp	u2_c				AES_Nb									= 4;
 // Private variables:
 tydf	u0_t						state_t[4][4];	// array holding the intermediate results during decryption.
 
-// The lookup-tables are marked const so they can be placed in read-only storage instead of RAM
+// The lookup-tables are marked cnst so they can be placed in read-only storage instead of RAM
 // The numbers below can be computed dynamically trading ROM for RAM -
 // This can be useful in (embedded) bootloader applications, where ROM is often limited.
 stxp	u0_c				sbox	[256]							= {
@@ -413,9 +413,9 @@ void											llc::aesCTRXCryptBuffer				(::llc::SAESContext* ctx, u0_t * buf, 
 	}
 }
 
-::llc::err_t			llc::aesEncode			(vcu0_c & messageToEncrypt, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputEncrypted)	{
+llc::err_t   llc::aesEncode			(vcu0_c & messageToEncrypt, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputEncrypted)	{
 	u0_t													iv		[::llc::AES_SIZEIV]				= {};
-	const double											fraction								= (1.0 / (65535>>1)) * 255.0;
+	cnst double											fraction								= (1.0 / (65535>>1)) * 255.0;
 	for(::llc::u2_t iVal = 0; iVal < ::llc::AES_SIZEIV; ++iVal)
 		iv[iVal]											= (u0_t)(::llc::noise1DBase(::llc::timeCurrentInUs()) * fraction);
 
@@ -425,18 +425,18 @@ void											llc::aesCTRXCryptBuffer				(::llc::SAESContext* ctx, u0_t * buf, 
 	return 0;
 }
 
-::llc::err_t			llc::aesDecode			(vcu0_c & messageEncrypted, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputDecrypted)	{
+llc::err_t   llc::aesDecode			(vcu0_c & messageEncrypted, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputDecrypted)	{
 	return ::llc::aesDecode({messageEncrypted.begin(), messageEncrypted.size() - ::llc::AES_SIZEIV}, {&messageEncrypted[messageEncrypted.size() - ::llc::AES_SIZEIV], ::llc::AES_SIZEIV}, encryptionKey, level, outputDecrypted);
 }
 
-::llc::err_t			llc::aesEncode		(vcu0_c & messageToEncrypt, vcu0_c & iv, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputEncrypted) {
+llc::err_t   llc::aesEncode		(vcu0_c & messageToEncrypt, vcu0_c & iv, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputEncrypted) {
 	if_true_fef(0 == messageToEncrypt.size(), "Cannot encode empty message at address %p.", messageToEncrypt);
 	if_true_fef(encryptionKey.size() != 32, "Invalid key length! Key must be exactly 32 bytes long. Key size: %" LLC_FMT_U2 ".", encryptionKey.size());
-	int8_t													excedent								= messageToEncrypt.size() % ::llc::AES_SIZEBLOCK;
-	int8_t													paddingRequired							= (int8_t)(::llc::AES_SIZEBLOCK - excedent);
+	::llc::s0_t													excedent								= messageToEncrypt.size() % ::llc::AES_SIZEBLOCK;
+	::llc::s0_t													paddingRequired							= (::llc::s0_t)(::llc::AES_SIZEBLOCK - excedent);
 	outputEncrypted.clear();
-	if_fail_fe(outputEncrypted.resize(messageToEncrypt.size() + (paddingRequired ? paddingRequired : ::llc::AES_SIZEBLOCK), (int8_t)0));
-	for(int8_t iPad = 0; iPad < paddingRequired; ++iPad)
+	if_fail_fe(outputEncrypted.resize(messageToEncrypt.size() + (paddingRequired ? paddingRequired : ::llc::AES_SIZEBLOCK), (::llc::s0_t)0));
+	for(::llc::s0_t iPad = 0; iPad < paddingRequired; ++iPad)
 		outputEncrypted[messageToEncrypt.size() + iPad]		= paddingRequired;
 	memcpy(outputEncrypted.begin(), messageToEncrypt.begin(), messageToEncrypt.size());
 
@@ -446,7 +446,7 @@ void											llc::aesCTRXCryptBuffer				(::llc::SAESContext* ctx, u0_t * buf, 
 	return 0;
 }
 
-::llc::err_t			llc::aesDecode		(vcu0_c & messageEncrypted, vcu0_c & iv, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputDecrypted) {
+llc::err_t   llc::aesDecode		(vcu0_c & messageEncrypted, vcu0_c & iv, vcu0_c & encryptionKey, ::llc::AES_LEVEL level, ::llc::au0_t & outputDecrypted) {
 	if_true_fef(0 == messageEncrypted.size(), "Cannot encode empty message at address %p.", messageEncrypted.begin());
 	if_true_fef(messageEncrypted.size() % ::llc::AES_SIZEBLOCK, "Invalid data length: %" LLC_FMT_U2 ".", messageEncrypted.size());
 	if_true_fef(encryptionKey.size() != 32, "Invalid key length! Key must be exactly 32 bytes long. Key size: %" LLC_FMT_U2 ".", encryptionKey.size());
@@ -459,8 +459,8 @@ void											llc::aesCTRXCryptBuffer				(::llc::SAESContext* ctx, u0_t * buf, 
 		if_fail_fe(outputDecrypted.resize(outputDecrypted.size() - ::llc::AES_SIZEBLOCK));
 	}
 	else {
-		const int32_t											padCunt									= outputDecrypted[outputDecrypted.size() - 1];
-		const int32_t											sizeOriginal							= outputDecrypted.size() - padCunt;
+		cnst ::llc::s2_t											padCunt									= outputDecrypted[outputDecrypted.size() - 1];
+		cnst ::llc::s2_t											sizeOriginal							= outputDecrypted.size() - padCunt;
 		if_fail_fe(outputDecrypted.resize(sizeOriginal));
 	}
 	return 0;

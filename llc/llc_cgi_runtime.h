@@ -108,13 +108,13 @@ nmsp llc
 	err_t				cgiMediaTypeDetect			(CGI_MEDIA_TYPE & mediaType, vcst_t filename, vcu0_t prefix);
 	bool				cgiMediaTypeIsText			(CGI_MEDIA_TYPE mediaType);
 
-	struct SCGIRequestContent {
+	stct SCGIRequestContent {
 		u2_t				Length						= {};
 		CGI_MEDIA_TYPE		Type						= {};
 		string				Body						= {};
 	};
 
-	struct SCGIRuntimeValues {
+	stct SCGIRuntimeValues {
 		SRuntimeValues		& RuntimeValues				;
 		aobj<vcst_t>		QueryStringElements			= {};
 		aobj<kv<vcst_t>>	QueryStringKeyVals			= {};
@@ -129,7 +129,7 @@ nmsp llc
 	err_t					cgiRuntimeValuesLoad		(SCGIRuntimeValues & cgiRuntimeValues);
 	err_t					cgiMain						(SRuntimeValues & runtimeValues);
 
-	struct SCGIFramework {
+	stct SCGIFramework {
 		SCGIRuntimeValues	RuntimeValues				;
 		vcst_t				ModuleName					= {};
 		n2s2_t				TargetSize					= {};
@@ -145,10 +145,10 @@ llc::err_t 			draw					(_mainClass& app, ::llc::string & output);	\
 llc::err_t LLC_STDCALL	llc_moduleVersion		()														{ return 1; }	\
 llc::err_t LLC_STDCALL	llc_moduleCreate		(void**	instanceApp, ::llc::SCGIFramework * framework)	{ try { *instanceApp = new _mainClass{*framework};													return 0;		} catch(...) {} return -1; }	\
 llc::err_t LLC_STDCALL	llc_moduleDelete		(void**	instanceApp)									{ try { delete ((_mainClass*)*instanceApp);	*instanceApp = 0;										return 0;		} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleSetup			(void*	instanceApp)									{ try { cnst ::llc::err_t result = setup		(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleCleanup		(void*	instanceApp)									{ try { cnst ::llc::err_t result = cleanup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleUpdate		(void*	instanceApp, llc::b8_t systemRequestedExit)			{ try { cnst ::llc::err_t result = update	(*(_mainClass*)instanceApp, systemRequestedExit);	return result;	} catch(...) {} return -1; }	\
-llc::err_t LLC_STDCALL	llc_moduleRender		(void*	instanceApp, ::llc::apod<sc_t>& output)			{ try { cnst ::llc::err_t result = draw		(*(_mainClass*)instanceApp, output);				return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleSetup			(void*	instanceApp)									{ try { cnst llc::err_t result = setup		(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleCleanup		(void*	instanceApp)									{ try { cnst llc::err_t result = cleanup	(*(_mainClass*)instanceApp);						return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleUpdate		(void*	instanceApp, llc::b8_t systemRequestedExit)			{ try { cnst llc::err_t result = update	(*(_mainClass*)instanceApp, systemRequestedExit);	return result;	} catch(...) {} return -1; }	\
+llc::err_t LLC_STDCALL	llc_moduleRender		(void*	instanceApp, ::llc::apod<sc_t>& output)			{ try { cnst llc::err_t result = draw		(*(_mainClass*)instanceApp, output);				return result;	} catch(...) {} return -1; }	\
 llc::err_t LLC_STDCALL	llc_moduleTitle			(sc_t* out_title, u2_t *maxCount)					{	\
 	stxp	sc_c					mylmoduleTitle[]		= _moduleTitle;							\
 	if(0 == out_title) 																				\

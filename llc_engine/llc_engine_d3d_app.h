@@ -14,71 +14,71 @@
 namespace llc
 {
 	tplt<tpnm _tColor>
-	struct SD3DGUIResources {
-		typedef	::llc::img<_tColor>				TRenderTarget;
+	stct SD3DGUIResources {
+		tydf	img<_tColor>			TRenderTarget;
 
-		TRenderTarget							RenderTarget		= {};
+		TRenderTarget					RenderTarget			= {};
 
 		// We need to render the GUI separately to compose DirectX target from a dynamic texture.
-		::llc::pcom<ID3D11BlendState>			BlendState			= {};
-		::llc::pcom<ID3D11RasterizerState>		RasterizerState		= {};
-		::llc::pcom<ID3D11SamplerState>			SamplerState		= {};
-		::llc::pcom<ID3D11DepthStencilState>	DepthStencilState	= {};	// - Size-dependent
-		//															= {}
-		::llc::pcom<ID3D11Buffer>				IndexBuffer			= {};
-		::llc::pcom<ID3D11Buffer>				VertexBuffer		= {};
-		::llc::pcom<ID3D11Buffer>				ConstantBufferScene	= {};
-		::llc::pcom<ID3D11Buffer>				ConstantBufferNode	= {};
-		::llc::pcom<ID3D11InputLayout>			InputLayout			= {};
-		::llc::pcom<ID3D11VertexShader>			VertexShader		= {};
-		::llc::pcom<ID3D11PixelShader>			PixelShader			= {};
-		::llc::pcom<ID3D11ShaderResourceView>	ShaderResourceView	= {};
-		::llc::pcom<ID3D11Texture2D>			Texture2D			= {};	// - Size-dependent
+		pcom<ID3D11BlendState>			BlendState				= {};
+		pcom<ID3D11RasterizerState>		RasterizerState			= {};
+		pcom<ID3D11SamplerState>		SamplerState			= {};
+		pcom<ID3D11DepthStencilState>	DepthStencilState		= {};	// - Size-dependent
+		//																= {}
+		pcom<ID3D11Buffer>				IndexBuffer				= {};
+		pcom<ID3D11Buffer>				VertexBuffer			= {};
+		pcom<ID3D11Buffer>				ConstantBufferScene		= {};
+		pcom<ID3D11Buffer>				ConstantBufferNode		= {};
+		pcom<ID3D11InputLayout>			InputLayout				= {};
+		pcom<ID3D11VertexShader>		VertexShader			= {};
+		pcom<ID3D11PixelShader>			PixelShader				= {};
+		pcom<ID3D11ShaderResourceView>	ShaderResourceView		= {};
+		pcom<ID3D11Texture2D>			Texture2D				= {};	// - Size-dependent
 
-		void					ReleaseDeviceResources		() {
-			BlendState				= {};
-			RasterizerState			= {};
-			SamplerState			= {};
-			DepthStencilState		= {};
+		void							ReleaseDeviceResources	() {
+			BlendState						= {};
+			RasterizerState					= {};
+			SamplerState					= {};
+			DepthStencilState				= {};
 
-			IndexBuffer				= {};
-			VertexBuffer			= {};
-			ConstantBufferScene		= {};
-			ConstantBufferNode		= {};
-			InputLayout				= {};
-			VertexShader			= {};
-			PixelShader				= {};
-			ShaderResourceView		= {};
-			Texture2D				= {};
+			IndexBuffer						= {};
+			VertexBuffer					= {};
+			ConstantBufferScene				= {};
+			ConstantBufferNode				= {};
+			InputLayout						= {};
+			VertexShader					= {};
+			PixelShader						= {};
+			ShaderResourceView				= {};
+			Texture2D						= {};
 		}
 
-		::llc::err_t			CreateSizeDependentResources(ID3D11Device3 * d3dDevice, ::llc::n2u1_t windowSize)	{
+		err_t			CreateSizeDependentResources(ID3D11Device3 * d3dDevice, n2u1_t windowSize)	{
 			if_fail_fe(RenderTarget.resize(windowSize.u2(), {0, 0, 0, 0}));
-			if_fail_fe(llc::d3dCreateTextureDynamic(d3dDevice, Texture2D, ShaderResourceView, RenderTarget));
+			if_fail_fe(d3dCreateTextureDynamic(d3dDevice, Texture2D, ShaderResourceView, RenderTarget));
 			return 0;
 		}
 
-		::llc::err_t			CreateDeviceResources		(ID3D11Device3 * d3dDevice)	{
+		err_t			CreateDeviceResources		(ID3D11Device3 * d3dDevice)	{
 			{		
-				::llc::pcom<ID3D11Buffer>	constantBuffer;
-				D3D11_BUFFER_DESC			constantBufferDesc			= {sizeof(::llc::SRenderNodeConstants)};
+				pcom<ID3D11Buffer>	constantBuffer;
+				D3D11_BUFFER_DESC			constantBufferDesc			= {sizeof(SRenderNodeConstants)};
 				constantBufferDesc.BindFlags= D3D11_BIND_CONSTANT_BUFFER;
 				llc_hrcall(d3dDevice->CreateBuffer(&constantBufferDesc, nullptr, &constantBuffer));
 				ConstantBufferNode		= constantBuffer;
 			}
 			{
-				::llc::pcom<ID3D11Buffer>	constantBuffer;
-				D3D11_BUFFER_DESC			constantBufferDesc			= {sizeof(::llc::SEngineSceneConstants)};
+				pcom<ID3D11Buffer>	constantBuffer;
+				D3D11_BUFFER_DESC			constantBufferDesc			= {sizeof(SEngineSceneConstants)};
 				constantBufferDesc.BindFlags= D3D11_BIND_CONSTANT_BUFFER;
 				llc_hrcall(d3dDevice->CreateBuffer(&constantBufferDesc, nullptr, &constantBuffer));
 				ConstantBufferScene		= constantBuffer;
 			}
 			{
 				// Load shaders asynchronously.
-				::llc::pcom<ID3D11InputLayout>	inputLayout	;
-				::llc::pcom<ID3D11VertexShader>	vertexShader;
+				pcom<ID3D11InputLayout>	inputLayout	;
+				pcom<ID3D11VertexShader>	vertexShader;
 
-				::llc::vcst_t					shaderName					= "vsGUI";
+				vcst_t					shaderName					= "vsGUI";
 				sc_t						shaderFileName	[1024]		= {};
 				cxpr	D3D11_INPUT_ELEMENT_DESC	vertexDesc []		=
 					{ { "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 00, D3D11_INPUT_PER_VERTEX_DATA, 0 }
@@ -86,8 +86,8 @@ namespace llc
 					};
 				sprintf_s(shaderFileName, "%s.cso", shaderName.begin());
 
-				::llc::as0_t				fileVS;
-				if_fail_fe(llc::fileToMemory(::llc::vcst_t{shaderFileName}, fileVS));
+				as0_t				fileVS;
+				if_fail_fe(fileToMemory(vcst_t{shaderFileName}, fileVS));
 				// After the vertex shader file is loaded, create the shader and input layout.
 				llc_hrcall(d3dDevice->CreateVertexShader(&fileVS[0], fileVS.size(), nullptr, &vertexShader));
 				llc_hrcall(d3dDevice->CreateInputLayout(vertexDesc, ARRAYSIZE(vertexDesc), &fileVS[0], fileVS.size(), &inputLayout)); 
@@ -95,21 +95,21 @@ namespace llc
 				VertexShader			= vertexShader;
 			}
 			{
-				::llc::vcst_t					shaderName							= "psGUI";
+				vcst_t					shaderName							= "psGUI";
 				sc_t							shaderFileName	[1024]				= {};
-				::llc::pcom<ID3D11PixelShader>	pixelShader;
+				pcom<ID3D11PixelShader>	pixelShader;
 				sprintf_s(shaderFileName, "%s.cso", shaderName.begin());
-				::llc::as0_t					filePS;
-				if_fail_fe(llc::fileToMemory(::llc::vcst_t{shaderFileName}, filePS));
+				as0_t					filePS;
+				if_fail_fe(fileToMemory(vcst_t{shaderFileName}, filePS));
 
 				llc_hrcall(d3dDevice->CreatePixelShader(&filePS[0], filePS.size(), nullptr, &pixelShader));
 				PixelShader					= pixelShader;
 			}
 			{
 #pragma pack(push, 1)
-				struct SPosUV  {
-					::llc::n3f2_t		Position;
-					::llc::n2f2_t		UV;
+				stct SPosUV  {
+					n3f2_t		Position;
+					n2f2_t		UV;
 				};
 #pragma pack(pop)
 				constexpr SPosUV			vertices[4]				= {{{-1, 1}, {0, 0}},{{1, 1}, {1, 0}},{{-1, -1}, {0, 1}}, {{1, -1}, {1, 1}}};
@@ -117,16 +117,16 @@ namespace llc
 				D3D11_SUBRESOURCE_DATA		vertexBufferData		= {vertices};
 				D3D11_BUFFER_DESC			vertexBufferDesc		= {sizeof(SPosUV) * 4};
 				vertexBufferDesc.BindFlags	= D3D11_BIND_VERTEX_BUFFER;
-				::llc::pcom<ID3D11Buffer>	d3dBuffer;
+				pcom<ID3D11Buffer>	d3dBuffer;
 				llc_hrcall(d3dDevice->CreateBuffer(&vertexBufferDesc, &vertexBufferData, &d3dBuffer));
 				VertexBuffer				= d3dBuffer;
 			}
 			{
-				constexpr uint16_t			indices[]							= {0, 1, 2, 1, 3, 2};
+				constexpr u1_t			indices[]							= {0, 1, 2, 1, 3, 2};
 				D3D11_SUBRESOURCE_DATA		vertexBufferData					= {indices};
-				D3D11_BUFFER_DESC			vertexBufferDesc					= {sizeof(uint16_t) * 6};
+				D3D11_BUFFER_DESC			vertexBufferDesc					= {sizeof(u1_t) * 6};
 				vertexBufferDesc.BindFlags	= D3D11_BIND_INDEX_BUFFER;
-				::llc::pcom<ID3D11Buffer>	d3dBuffer;
+				pcom<ID3D11Buffer>	d3dBuffer;
 				llc_hrcall(d3dDevice->CreateBuffer(&vertexBufferDesc, &vertexBufferData, &d3dBuffer));
 				IndexBuffer				= d3dBuffer;
 			}
@@ -142,7 +142,7 @@ namespace llc
 				samDesc.ComparisonFunc	= D3D11_COMPARISON_ALWAYS;
 				samDesc.MaxLOD			= D3D11_FLOAT32_MAX;
 
-				::llc::pcom<ID3D11SamplerState>	samplerState;
+				pcom<ID3D11SamplerState>	samplerState;
 				llc_hrcall(d3dDevice->CreateSamplerState(&samDesc, &samplerState));
 				SamplerState			= samplerState;
 			}
@@ -156,7 +156,7 @@ namespace llc
 				blendDesc.RenderTarget[0].BlendOp				=
 				blendDesc.RenderTarget[0].BlendOpAlpha			= D3D11_BLEND_OP_ADD;
 				blendDesc.RenderTarget[0].RenderTargetWriteMask	= D3D11_COLOR_WRITE_ENABLE_ALL;
-				::llc::pcom<ID3D11BlendState>	blendState;
+				pcom<ID3D11BlendState>	blendState;
 				llc_hrcall(d3dDevice->CreateBlendState(&blendDesc, &blendState));
 				BlendState					= blendState;
 			}
@@ -165,7 +165,7 @@ namespace llc
 				rsDesc.FillMode			= D3D11_FILL_SOLID;
 				rsDesc.CullMode			= D3D11_CULL_BACK;
 				rsDesc.DepthClipEnable	= false;
-				::llc::pcom<ID3D11RasterizerState>	rasterizerState;
+				pcom<ID3D11RasterizerState>	rasterizerState;
 				llc_hrcall(d3dDevice->CreateRasterizerState(&rsDesc, &rasterizerState));
 				RasterizerState			= rasterizerState;
 			}
@@ -174,7 +174,7 @@ namespace llc
 			//	rsDesc.FillMode			= D3D11_FILL_WIREFRAME;
 			//	rsDesc.CullMode			= D3D11_CULL_BACK;
 			//	rsDesc.DepthClipEnable	= false;
-			//	::llc::pcom<ID3D11RasterizerState>	rasterizerState;
+			//	pcom<ID3D11RasterizerState>	rasterizerState;
 			//	llc_hrcall(d3dDevice->CreateRasterizerState(&rsDesc, &rasterizerState));
 			//	RasterizerState			= rasterizerState;
 			//}
@@ -195,7 +195,7 @@ namespace llc
 				depthStencilDesc.BackFace.StencilDepthFailOp	= D3D11_STENCIL_OP_KEEP;
 				depthStencilDesc.BackFace.StencilPassOp			= D3D11_STENCIL_OP_KEEP;
 				depthStencilDesc.BackFace.StencilFailOp			= D3D11_STENCIL_OP_KEEP;
-				::llc::pcom<ID3D11DepthStencilState>	depthStencilState;
+				pcom<ID3D11DepthStencilState>	depthStencilState;
 				llc_hrcall(d3dDevice->CreateDepthStencilState(&depthStencilDesc, &depthStencilState));
 				DepthStencilState				= depthStencilState;
 			}
@@ -204,20 +204,20 @@ namespace llc
 
 	};
 
-	::llc::err_t			d3dGUIDraw				(::DX::D3DDeviceResources & d3dResources, ::llc::SD3DGUIResources<::llc::bgra> & guiStuff);
+	err_t			d3dGUIDraw				(::DX::D3DDeviceResources & d3dResources, SD3DGUIResources<bgra> & guiStuff);
 
-	struct SD3DApplication : DX::IDeviceNotify {
-		::llc::pobj<::llc::SEngineGraphics>		EngineGraphics;
+	stct SD3DApplication : DX::IDeviceNotify {
+		pobj<SEngineGraphics>		EngineGraphics;
 
-		::llc::pobj<::DX::D3DDeviceResources>	DeviceResources			;
-		::llc::Sample3DSceneRenderer			Scene					;
-		::llc::SampleFpsTextRenderer			Text					;
-		::llc::SD3DGUIResources<::llc::bgra>	GUIStuff				;
+		pobj<::DX::D3DDeviceResources>	DeviceResources			;
+		Sample3DSceneRenderer			Scene					;
+		SampleFpsTextRenderer			Text					;
+		SD3DGUIResources<bgra>	GUIStuff				;
 	
 		virtual void			OnDeviceLost			() { return ReleaseDeviceResources(); }
-		virtual ::llc::err_t	OnDeviceRestored		() { return CreateDeviceResources(*EngineGraphics); }
+		virtual err_t	OnDeviceRestored		() { return CreateDeviceResources(*EngineGraphics); }
 
-		::llc::err_t			Shutdown				()	{
+		err_t			Shutdown				()	{
 			DeviceResources->m_swapChain->SetFullscreenState(FALSE, 0);
 			ReleaseDeviceResources();
 			Scene			= {};
@@ -226,7 +226,7 @@ namespace llc
 			DeviceResources	= {};
 			return 0;
 		}
-		::llc::err_t			Initialize				(HWND hWnd, const ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{
+		err_t			Initialize				(HWND hWnd, cnst pobj<SEngineGraphics> & engineGraphics)	{
 			EngineGraphics			= engineGraphics;
 
 			if_fail_fe(DeviceResources->Initialize());
@@ -236,7 +236,7 @@ namespace llc
 			if_fail_fe(Text .Initialize(DeviceResources));
 			return 0;
 		}
-		::llc::error_t			Initialize				(::llc::SWindow & window, const ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
+		err_t			Initialize				(SWindow & window, cnst pobj<SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
 
 		// Notifies renderers that device resources need to be released.
 		void					ReleaseDeviceResources	()	{
@@ -246,13 +246,13 @@ namespace llc
 		}
 		// Notifies renderers that device resources may now be recreated.
 
-		::llc::err_t			CreateDeviceDependentEngineResources(ID3D11Device3 * d3dDevice,  const ::llc::SEngineGraphics & engineGraphics)	{
-			if_fail_fe(llc::d3dCreateBuffersFromEngineMeshes		(d3dDevice, engineGraphics.Meshes	, engineGraphics.Buffers, Scene.IndexBuffer, Scene.VertexBuffer));
-			if_fail_fe(llc::d3dCreateTexturesFromEngineSurfaces		(d3dDevice, engineGraphics.Surfaces	, Scene.ShaderResourceView));
-			if_fail_fe(llc::d3dCreatePixelShadersFromEngineShaders	(d3dDevice, engineGraphics.Shaders	, Scene.PixelShader));
+		err_t			CreateDeviceDependentEngineResources(ID3D11Device3 * d3dDevice,  cnst SEngineGraphics & engineGraphics)	{
+			if_fail_fe(d3dCreateBuffersFromEngineMeshes		(d3dDevice, engineGraphics.Meshes	, engineGraphics.Buffers, Scene.IndexBuffer, Scene.VertexBuffer));
+			if_fail_fe(d3dCreateTexturesFromEngineSurfaces		(d3dDevice, engineGraphics.Surfaces	, Scene.ShaderResourceView));
+			if_fail_fe(d3dCreatePixelShadersFromEngineShaders	(d3dDevice, engineGraphics.Shaders	, Scene.PixelShader));
 			return 0;
 		}
-		::llc::err_t			CreateDeviceResources	(const ::llc::SEngineGraphics & engineGraphics)	{
+		err_t			CreateDeviceResources	(cnst SEngineGraphics & engineGraphics)	{
 			ID3D11Device3				* pd3dDevice			= DeviceResources->GetD3DDevice();
 			if_fail_fe(Scene		.CreateDeviceResources(pd3dDevice));
 			if_fail_fe(Text		.CreateDeviceResources(DeviceResources->GetD2DDeviceContext()));
@@ -261,21 +261,21 @@ namespace llc
 			return 0; 
 		}
 
-		::llc::err_t			CreateSizeDependentResources(::llc::n2u1_t windowSize)	{
+		err_t			CreateSizeDependentResources(n2u1_t windowSize)	{
 			if_fail_fe(Scene		.CreateSizeDependentResources(DeviceResources->GetOutputSize(), DeviceResources->GetOrientationTransform3D()));
 			if_fail_fe(GUIStuff	.CreateSizeDependentResources(DeviceResources->GetD3DDevice(), windowSize));
 			return 0;
 		}
 
-		::llc::err_t			SetWindowSize			(::llc::n2u1_t windowSize)	{
+		err_t			SetWindowSize			(n2u1_t windowSize)	{
 			if_fail_fe(DeviceResources->SetLogicalSize(windowSize.f2()));
 			if_fail_fe(CreateSizeDependentResources(windowSize));
 			return 0;
 		}
 	};
 
-	::llc::err_t			d3dDrawEngineScene		(::llc::Sample3DSceneRenderer & d3dScene, const ::llc::SEngineScene & engineScene, const ::llc::n2u1_t & targetMetrics, const ::llc::n3f2_t & lightPos, const ::llc::n3f2_t & cameraPosition, const llc::n3f2_t & cameraTarget, const llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
-	::llc::err_t			d3dAppDraw				(::llc::SD3DApplication & d3dApp, const ::llc::SEngineScene & engineScene, const ::llc::rgbaf & clearColor, const ::llc::n3f2_t & lightPos, const ::llc::n3f2_t & cameraPosition, const llc::n3f2_t & cameraTarget, const llc::minmaxf2_t & nearFar, ::llc::f3_t time = 0);
+	err_t			d3dDrawEngineScene		(Sample3DSceneRenderer & d3dScene, cnst SEngineScene & engineScene, cnst n2u1_t & targetMetrics, cnst n3f2_t & lightPos, cnst n3f2_t & cameraPosition, cnst n3f2_t & cameraTarget, cnst minmaxf2_t & nearFar, f3_t time = 0);
+	err_t			d3dAppDraw				(SD3DApplication & d3dApp, cnst SEngineScene & engineScene, cnst rgbaf & clearColor, cnst n3f2_t & lightPos, cnst n3f2_t & cameraPosition, cnst n3f2_t & cameraTarget, cnst minmaxf2_t & nearFar, f3_t time = 0);
 };
 
 #endif // LLC_ENGINE_D3D_APP_H_28903749823

@@ -21,7 +21,7 @@ nmsp llc
 	GDEFINE_ENUM_VALUE(UI_SERVER_INFO, ClientCount		, 3);
 	GDEFINE_ENUM_VALUE(UI_SERVER_INFO, TimeStarted		, 4);
 
-	struct SServerUI {
+	stct SServerUI {
 		cid_t					Root				= -1;
 		acid					Info				= {};
 		acid					Input				= {};
@@ -30,7 +30,7 @@ nmsp llc
 		string					TextClientCount		= "-";
 	};
 
-	struct SServer {
+	stct SServer {
 		SSocketServer			SocketServer;
 
 		aobj<TPacketQueue>		QueueReceived;
@@ -44,6 +44,7 @@ nmsp llc
 		f3_t					ListeningSince		= {};
 	};
 
+	err_t			loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & port, vcst_t & adapter);
 	err_t			loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SServer & server);
 	err_t			serverStart			(SServer & server, SGUI & gui);
 	err_t			serverUpdate		(SServer & server, SGUI & gui);

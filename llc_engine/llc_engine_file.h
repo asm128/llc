@@ -14,9 +14,9 @@ namespace llc
 		::llc::au0_t					LoadCache;
 
 		::llc::err_t					AddFile			(::llc::vcst_t fileName, ::llc::vu0_t fileContents) {
-			const uint32_t						ssizes[]		= {Ranges.size(), Contents.size(), Names.size()};
-			uint32_t							itemIndex;
-			::llc::resize(::llc::min<const uint32_t>(ssizes), Ranges, Contents, Names);
+			const ::llc::u2_t						ssizes[]		= {Ranges.size(), Contents.size(), Names.size()};
+			::llc::u2_t							itemIndex;
+			::llc::resize(::llc::min<const ::llc::u2_t>(ssizes), Ranges, Contents, Names);
 			if_fail_fef(Ranges.push_back({Contents.size(), fileContents.size()})	, "Failed to store file: %s", toString(fileName).begin());
 			if_fail_fef(Contents.append(fileContents)							, "Failed to store file: %s", toString(fileName).begin());
 			if(failed(itemIndex = Names.push_back(fileName))) {
@@ -31,7 +31,7 @@ namespace llc
 			if_fail_fe(llc::fileToMemory(filePath, LoadCache));
 			return AddFile(filePath, LoadCache);
 		}
-		::llc::err_t					GetFile			(uint32_t index, ::llc::vcu0_t & view)		const	{ return (view = {&Contents[Ranges[index].Offset], Ranges[index].Count}).size(); }
+		::llc::err_t					GetFile			(::llc::u2_t index, ::llc::vcu0_t & view)		const	{ return (view = {&Contents[Ranges[index].Offset], Ranges[index].Count}).size(); }
 		::llc::err_t					GetFile			(::llc::vcst_t filePath, ::llc::vcu0_t & view)	const	{
 			::llc::err_t						index			= -1;
 			if_fail_fef(index = ::llc::find(filePath, ::llc::vcvcc{Names}), "File not found: '%s'", toString(filePath).begin());

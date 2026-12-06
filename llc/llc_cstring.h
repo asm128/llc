@@ -43,7 +43,7 @@ namespace llc
 	stin	int	_snprintf_s		(sc_t * buffer, u2_t bufferSize, u2_t count, sc_c * format, ...)			{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= vsnprintf(buffer, count < bufferSize ? count + 1 : bufferSize, format, args);
+		cnst int		result			= vsnprintf(buffer, count < bufferSize ? count + 1 : bufferSize, format, args);
 		va_end(args);
 		return result;
 	}
@@ -52,7 +52,7 @@ namespace llc
 	stin	int	_snprintf_s		(char (&buffer)[_bufferSize], u2_t count, sc_c * format, ...)				{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= vsnprintf(buffer, count < _bufferSize ? count + 1 : _bufferSize, format, args);
+		cnst int		result			= vsnprintf(buffer, count < _bufferSize ? count + 1 : _bufferSize, format, args);
 		va_end(args);
 		return result;
 	}
@@ -60,7 +60,7 @@ namespace llc
 	//stin	int	sprintf_s		(sc_t * buffer, u2_t bufferSize, sc_c * format, ...)							{
 	//	va_list			args			= {};
 	//	va_start(args, format);
-	//	const int		result			= vsprintf(buffer, format, args);
+	//	cnst int		result			= vsprintf(buffer, format, args);
 	//	va_end(args);
 	//	return result;
 	//}
@@ -69,7 +69,7 @@ namespace llc
 	stin	int	vsprintf_s		(sc_t * buffer, u2_t bufferSize, sc_c * format, ...)							{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= ::vsnprintf(buffer, bufferSize, format, args);
+		cnst int		result			= ::vsnprintf(buffer, bufferSize, format, args);
 		va_end(args);
 		return result;
 	}
@@ -78,7 +78,7 @@ namespace llc
 	stin	int	sprintf_s		(char (&buffer)[_bufferSize], sc_c * format, ...)								{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= ::vsnprintf(buffer, _bufferSize, format, args);
+		cnst int		result			= ::vsnprintf(buffer, _bufferSize, format, args);
 		va_end(args);
 		return result;
 	}
@@ -86,7 +86,7 @@ namespace llc
 	stin	int	sprintf_s		(sc_t * buffer , ::llc::u2_t bufferSize, sc_c * format, ...)								{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= ::vsnprintf(buffer, bufferSize, format, args);
+		cnst int		result			= ::vsnprintf(buffer, bufferSize, format, args);
 		va_end(args);
 		return result;
 	}
@@ -94,7 +94,7 @@ namespace llc
 	stin	int	vsprintf_s		(sc_t * buffer, u2_t bufferSize, sc_c * format, ...)							{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= std::vsnprintf(buffer, bufferSize, format, args);
+		cnst int		result			= std::vsnprintf(buffer, bufferSize, format, args);
 		va_end(args);
 		return result;
 	}
@@ -103,7 +103,7 @@ namespace llc
 	stin	int	sprintf_s		(char (&buffer)[_bufferSize], sc_c * format, ...)								{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= std::vsnprintf(buffer, _bufferSize, format, args);
+		cnst int		result			= std::vsnprintf(buffer, _bufferSize, format, args);
 		va_end(args);
 		return result;
 	}
@@ -111,7 +111,7 @@ namespace llc
 	stin	int	sprintf_s		(sc_t * buffer , u2_t bufferSize, sc_c * format, ...)								{
 		va_list			args			= {};
 		va_start(args, format);
-		const int		result			= std::vsnprintf(buffer, bufferSize, format, args);
+		cnst int		result			= std::vsnprintf(buffer, bufferSize, format, args);
 		va_end(args);
 		return result;
 	}

@@ -27,7 +27,7 @@ GDEFINE_ENUM_VALUED(ARRAY_BIT_TEST_RESULT, RESIZE_PRESERVATION	, 21, "Shrinking 
 GDEFINE_ENUM_VALUED(ARRAY_BIT_TEST_RESULT, EMPTY_ASSIGNMENT		, 22, "Assigning an empty bit view did not clear array_bit<>.");
 
 tplT 
-sttc ::llc::err_t testArrayBitResize(::llc::ATestError & errors) {
+sttc llc::err_t testArrayBitResize(::llc::ATestError & errors) {
 	stxp ::llc::u2_t ELEMENT_BITS = ::llc::view_bit<T>::ELEMENT_BITS;
 	stxp ::llc::u2_t BIT_COUNTS[] = {0, 1, ELEMENT_BITS - 1, ELEMENT_BITS, ELEMENT_BITS + 1, ELEMENT_BITS * 2, ELEMENT_BITS * 2 + 3};
 	::llc::array_bit<T> bits;
@@ -37,7 +37,7 @@ sttc ::llc::err_t testArrayBitResize(::llc::ATestError & errors) {
 	for(::llc::u2_t iCount = 0; iCount < ::llc::size(BIT_COUNTS); ++iCount) {
 		cnst ::llc::u2_t bitCount = BIT_COUNTS[iCount];
 		cnst ::llc::u2_t elementCount = ::llc::round_up(bitCount, ELEMENT_BITS);
-		::llc::err_t resizeResult;
+		llc::err_t resizeResult;
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_RESULT, ::llc::failed((resizeResult = bits.resize(bitCount))), "%u-bit backing type, resize bit count:%u, result:%i.", ELEMENT_BITS, bitCount, resizeResult);
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_SIZE, bits.size() != bitCount, "%u-bit backing type, logical size:%u, expected:%u.", ELEMENT_BITS, bits.size(), bitCount);
 		LLC_TEST_CHECKF(errors, ARRAY_BIT_TEST_RESULT_RESIZE_STORAGE, bits.Data.size() != elementCount, "%u-bit backing type, bit count:%u, storage count:%u, expected:%u.", ELEMENT_BITS, bitCount, bits.Data.size(), elementCount);
@@ -54,7 +54,7 @@ sttc ::llc::err_t testArrayBitResize(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testArrayBitViewCopy(::llc::ATestError & errors) {
+sttc llc::err_t testArrayBitViewCopy(::llc::ATestError & errors) {
 	stxp ::llc::u2_t ELEMENT_BITS = ::llc::view_bit<T>::ELEMENT_BITS;
 	stxp ::llc::u2_t BIT_COUNT = ELEMENT_BITS * 2 + 3;
 	T source[3] = {T(~T(0)), T(0x5A), T(5)};
@@ -116,7 +116,7 @@ sttc ::llc::err_t testArrayBitViewCopy(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testArrayBitPreservation(::llc::ATestError & errors) {
+sttc llc::err_t testArrayBitPreservation(::llc::ATestError & errors) {
 	stxp ::llc::u2_t ELEMENT_BITS = ::llc::view_bit<T>::ELEMENT_BITS;
 	stxp ::llc::u2_t LARGE_COUNT = ELEMENT_BITS * 2 + 3;
 	stxp ::llc::u2_t SMALL_COUNT = ELEMENT_BITS + 2;
@@ -133,13 +133,13 @@ sttc ::llc::err_t testArrayBitPreservation(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testArrayBitType(::llc::ATestError & errors) {
+sttc llc::err_t testArrayBitType(::llc::ATestError & errors) {
 	if_fail_fe(testArrayBitResize<T>(errors));
 	if_fail_fe(testArrayBitViewCopy<T>(errors));
 	return testArrayBitPreservation<T>(errors);
 }
 
-::llc::err_t test_array_bit(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_array_bit(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	static_assert(::std::is_same_v<::llc::abitu0_t, ::llc::array_bit<::llc::u0_t>>);
 	static_assert(::std::is_same_v<::llc::abitu1_t, ::llc::array_bit<::llc::u1_t>>);
 	static_assert(::std::is_same_v<::llc::abitu2_t, ::llc::array_bit<::llc::u2_t>>);

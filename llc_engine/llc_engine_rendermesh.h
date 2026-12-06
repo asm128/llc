@@ -11,7 +11,7 @@ namespace llc
 {
 	// ------------------ Geometry Mesh
 #pragma pack(push, 1)
-	struct SGeometrySlice {
+	stct SGeometrySlice {
 		::llc::rangeu2_t						Slice;
 	};
 
@@ -32,27 +32,27 @@ namespace llc
 	GDEFINE_ENUM_VALUE(GEOMETRY_TYPE, Triangle		, 2);
 	GDEFINE_ENUM_VALUE(GEOMETRY_TYPE, Quad			, 3);
 
-	struct SMeshDescription {
+	stct SMeshDescription {
 		::llc::GEOMETRY_TYPE				Type;
 		::llc::MESH_MODE					Mode;
 		::llc::NORMAL_MODE					NormalMode;
 	};
 #pragma pack(pop)
 
-	struct SGeometryMesh {
+	stct SGeometryMesh {
 		::llc::SMeshDescription				Desc;
 		::llc::au2_t						GeometryBuffers;
 		::llc::au2_t						ConstantBuffers;
 		::llc::apod<::llc::SGeometrySlice>	GeometrySlices;
 
-		::llc::err_t						Save			(::llc::au0_t & output) const { 
+		llc::err_t						Save			(::llc::au0_t & output) cnst { 
 			if_fail_fe(llc::savePOD(output, Desc));
 			if_fail_fe(llc::saveView(output, GeometryBuffers));
 			if_fail_fe(llc::saveView(output, ConstantBuffers));
 			if_fail_fe(llc::saveView(output, GeometrySlices));
 			return 0;
 		}
-		::llc::err_t						Load			(::llc::vcu0_t & input) {
+		llc::err_t						Load			(::llc::vcu0_t & input) {
 			if_fail_fe(llc::loadPOD(input, Desc));
 			if_fail_fe(llc::loadView(input, GeometryBuffers));
 			if_fail_fe(llc::loadView(input, ConstantBuffers));

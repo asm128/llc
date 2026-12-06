@@ -216,7 +216,7 @@ stxp SExpectedSystemKey SYSTEM_KEYS[] = {
 	{::llc::SYSTEM_KEY_OEM_FJ_jisho, 0x92, "OEM_FJ_jisho"},
 };
 
-::llc::err_t test_system_key(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_system_key(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	stxp bool correctUnderlyingType = ::std::is_same_v<::std::underlying_type_t<::llc::SYSTEM_KEY>, ::llc::u0_t>;
 	LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_STORAGE, false == correctUnderlyingType || sizeof(::llc::SYSTEM_KEY) != sizeof(::llc::u0_t), "Enum bytes:%u, expected:%u.", (::llc::u2_t)sizeof(::llc::SYSTEM_KEY), (::llc::u2_t)sizeof(::llc::u0_t));
 
@@ -229,8 +229,8 @@ stxp SExpectedSystemKey SYSTEM_KEYS[] = {
 		LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_REGISTRY_NAME, registry.Names[iKey] != expected.Name, "Index:%u, name:%.*s, expected:%.*s.", iKey, LLC_VIEW_ARGS(registry.Names[iKey]), LLC_VIEW_ARGS(expected.Name));
 		LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_NAME_LOOKUP, registry.get_value(expected.Name) != expected.Key, "Name:%.*s, lookup:0x%02X, expected:0x%02X.", LLC_VIEW_ARGS(expected.Name), (::llc::u2_t)registry.get_value(expected.Name), (::llc::u2_t)expected.Key);
 	}
-	LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_HANGUL_ALIAS, ::llc::get_value_namev(::llc::SYSTEM_KEY_Hangul) != "Kana", "Canonical:%.*s, expected:Kana.", LLC_VIEW_ARGS(::llc::get_value_namev(::llc::SYSTEM_KEY_Hangul)));
-	LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_HANJA_ALIAS, ::llc::get_value_namev(::llc::SYSTEM_KEY_Hanja) != "Kanji", "Canonical:%.*s, expected:Kanji.", LLC_VIEW_ARGS(::llc::get_value_namev(::llc::SYSTEM_KEY_Hanja)));
-	LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_JISHO_ALIAS, ::llc::get_value_namev(::llc::SYSTEM_KEY_OEM_FJ_jisho) != "OEM_NEC_equal", "Canonical:%.*s, expected:OEM_NEC_equal.", LLC_VIEW_ARGS(::llc::get_value_namev(::llc::SYSTEM_KEY_OEM_FJ_jisho)));
+	LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_HANGUL_ALIAS, ::llc::get_value_name(::llc::SYSTEM_KEY_Hangul) != "Kana", "Canonical:%.*s, expected:Kana.", LLC_VIEW_ARGS(::llc::get_value_name(::llc::SYSTEM_KEY_Hangul)));
+	LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_HANJA_ALIAS, ::llc::get_value_name(::llc::SYSTEM_KEY_Hanja) != "Kanji", "Canonical:%.*s, expected:Kanji.", LLC_VIEW_ARGS(::llc::get_value_name(::llc::SYSTEM_KEY_Hanja)));
+	LLC_TEST_CHECKF(errors, SYSTEM_KEY_TEST_RESULT_JISHO_ALIAS, ::llc::get_value_name(::llc::SYSTEM_KEY_OEM_FJ_jisho) != "OEM_NEC_equal", "Canonical:%.*s, expected:OEM_NEC_equal.", LLC_VIEW_ARGS(::llc::get_value_name(::llc::SYSTEM_KEY_OEM_FJ_jisho)));
 	rtrn 0;
 }

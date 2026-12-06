@@ -11,7 +11,7 @@
 
 namespace llc
 {
-    GDEFINE_ENUM_TYPE (EXPRESSION_READER_TYPE, int8_t);
+    GDEFINE_ENUM_TYPE (EXPRESSION_READER_TYPE, ::llc::s0_t);
     GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_ANY		,  0);
     GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_KEY		,  1);
     GDEFINE_ENUM_VALUE(EXPRESSION_READER_TYPE, TERM_INDEX	,  2);
@@ -48,13 +48,13 @@ namespace llc
         | EXPRESSION_PARSE_OPTION_ALLOW_TRAILING_CONTENT | EXPRESSION_PARSE_OPTION_ALLOW_UNESCAPED_CONTROLS};
 
 #pragma pack(push, 1)
-    struct SExpressionReaderState {
+    stct SExpressionReaderState {
         sc_t					ClosingQuotes					= '0';
         bool					ClosingCondition				= false;
     };
 #pragma pack(pop)
 
-    struct SExpressionReader : STokenizerBase <EXPRESSION_READER_TYPE> {
+    stct SExpressionReader : STokenizerBase <EXPRESSION_READER_TYPE> {
         SExpressionReaderState		State;
         pobj<SExpressionReader>		SubExpressionCache;
     };

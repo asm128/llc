@@ -1,86 +1,113 @@
 #include "llc_gui.h"
+#include "llc_label.h"
+#include "llc_array_static.h"
 
 #ifndef LLC_GUI_CONTROL_LIST_H_23627
 #define LLC_GUI_CONTROL_LIST_H_23627
 
-namespace llc
+nmsp llc
 {
-	::llc::cid_t			guiCreateControlList		(::llc::SGUI & gui, ::llc::DIRECTION direction, ::llc::view<::llc::vcst_c> buttonText, ::llc::cid_t iParent, const ::llc::SControlPlacement & args, ::llc::ALIGN textAlign, ::llc::vcid out_ids);
-	stin	::llc::cid_t	guiCreateControlList		(::llc::SGUI & gui, ::llc::DIRECTION direction, ::llc::view<::llc::vcst_c> buttonText, ::llc::cid_t iParent, const ::llc::SControlPlacement & args, ::llc::ALIGN textAlign, ::llc::acid & out_ids)									{ 
-		const ::llc::u2_t offset = out_ids.size();
-		if_fail_fe(out_ids.resize(offset + buttonText.size()));
-		return ::llc::guiCreateControlList(gui, direction, buttonText, iParent, args, textAlign, vcid{out_ids.begin() + offset, buttonText.size()}); 
-	}
-	tplt<tpnm _tUIEnum>
-	stin	::llc::cid_t	guiCreateControlList		(::llc::SGUI & gui, ::llc::DIRECTION direction, ::llc::cid_t iParent, const ::llc::SControlPlacement & args, ::llc::ALIGN textAlign, ::llc::acid & out_ids) {
-		return ::llc::guiCreateControlList(gui, direction, ::llc::get_value_labels<_tUIEnum>(), iParent, args, textAlign, out_ids);
-	}
-
-	::llc::cid_t			guiCreateControlList		(::llc::SGUI & gui, ::llc::view<::llc::vcst_c> buttonText, ::llc::cid_t iParent, const ::llc::n2u1_t & buttonSize, const ::llc::n2s1_t & offset, ::llc::ALIGN controlAlign, ::llc::ALIGN textAlign, ::llc::vcid out_ids);
-	tplt<tpnm _tUIEnum>
-	stin	::llc::cid_t	guiCreateControlList		(::llc::SGUI & gui, ::llc::cid_t iParent, const ::llc::n2u1_t & buttonSize, const ::llc::n2s1_t & offset, ::llc::ALIGN controlAlign, ::llc::ALIGN textAlign, ::llc::vcid out_ids) {
-		return ::llc::guiCreateControlList(gui, ::llc::get_value_labels<_tUIEnum>(), iParent, buttonSize, offset, controlAlign, textAlign, out_ids);
-	}
-	stin	::llc::cid_t	guiCreateControlList		(::llc::SGUI & gui, ::llc::view<::llc::vcst_c> buttonText, ::llc::cid_t iParent, const ::llc::n2u1_t & buttonSize, const ::llc::n2s1_t & offset, ::llc::ALIGN controlAlign, ::llc::ALIGN textAlign, ::llc::acid & out_ids)	{ 
-		const ::llc::u2_t offsetId = out_ids.size();
-		out_ids.resize(offsetId + buttonText.size()); 
-		return ::llc::guiCreateControlList(gui, buttonText, iParent, buttonSize, offset, controlAlign, textAlign, vcid{out_ids.begin() + offsetId, buttonText.size()}); 
-	}
-
-	tplt<tpnm _tUIEnum>
-	stin	::llc::cid_t	guiCreateControlList		(::llc::SGUI & gui, ::llc::cid_t iParent, ::llc::u1_t buttonWidth, int16_t yOffset, ::llc::ALIGN controlAlign, ::llc::ALIGN textAlign, ::llc::acid & out_ids) {
-		return ::llc::guiCreateControlList(gui, ::llc::get_value_labels<_tUIEnum>(), iParent, {buttonWidth, 20}, {0, yOffset}, controlAlign, textAlign, out_ids);
-	}
-	tplt<tpnm _tUIEnum>
-	stin	::llc::cid_t	guiCreateControlList		(::llc::SGUI & gui, ::llc::cid_t iParent, ::llc::u1_t buttonWidth, const ::llc::n2s1_t & offset, ::llc::ALIGN controlAlign, ::llc::ALIGN textAlign, ::llc::acid & out_ids) {
-		return ::llc::guiCreateControlList(gui, ::llc::get_value_labels<_tUIEnum>(), iParent, {buttonWidth, 20}, offset, controlAlign, textAlign, out_ids);
-	}
-	tplt<tpnm _tUIEnum>
-	stin	::llc::cid_t	guiCreateControlList		(::llc::SGUI & gui, ::llc::cid_t iParent, const ::llc::n2u1_t & buttonSize, const ::llc::n2s1_t & offset, ::llc::ALIGN controlAlign, ::llc::ALIGN textAlign, ::llc::acid & out_ids) {
-		return ::llc::guiCreateControlList(gui, ::llc::get_value_labels<_tUIEnum>(), iParent, buttonSize, offset, controlAlign, textAlign, out_ids);
-	} 
-
-	::llc::cid_t			createScreenLayout			(::llc::SGUI & gui, ::llc::cid_t parent = -1);
-
+    cid_t				guiCreateControlList			(SGUI & controls, DIRECTION direction, view<vcst_c> buttonText, cid_t iParent, cnst SControlPlacement & args, ALIGN textAlign, vcid out_ids);
+    cid_t				guiCreateControlList			(SGUI & controls, view<vcst_c> buttonText, cid_t iParent, cnst n2u1_t & buttonSize, n2s1_c & offset, ALIGN controlAlign, ALIGN textAlign, vcid out_ids);
+    stin	cid_t		guiCreateControlList			(SGUI & controls, DIRECTION direction, view<vcst_c> buttonText, cid_t iParent, cnst SControlPlacement & args, ALIGN textAlign, acid & out_ids)									{ 
+        u2_c offset = out_ids.size();
+        if_fail_fe(out_ids.resize(offset + buttonText.size()));
+        return guiCreateControlList(controls, direction, buttonText, iParent, args, textAlign, vcid{out_ids.begin() + offset, buttonText.size()}); 
+    }
+    tplt<tpnm _tUIEnum>
+    stin	cid_t		guiCreateControlList			(SGUI & controls, DIRECTION direction, cid_t iParent, cnst SControlPlacement & args, ALIGN textAlign, acid & out_ids) {
+        return guiCreateControlList(controls, direction, get_value_names<_tUIEnum>(), iParent, args, textAlign, out_ids);
+    }
+    tplt<tpnm _tUIEnum>
+    stin	cid_t		guiCreateControlList			(SGUI & controls, cid_t iParent, cnst n2u1_t & buttonSize, n2s1_c & offset, ALIGN controlAlign, ALIGN textAlign, vcid out_ids) {
+        return guiCreateControlList(controls, get_value_names<_tUIEnum>(), iParent, buttonSize, offset, controlAlign, textAlign, out_ids);
+    }
+    stin	cid_t		guiCreateControlList			(SGUI & controls, view<vcst_c> buttonText, cid_t iParent, cnst n2u1_t & buttonSize, n2s1_c & offset, ALIGN controlAlign, ALIGN textAlign, acid & out_ids)	{ 
+        u2_c offsetId = out_ids.size();
+        out_ids.resize(offsetId + buttonText.size()); 
+        return guiCreateControlList(controls, buttonText, iParent, buttonSize, offset, controlAlign, textAlign, vcid{out_ids.begin() + offsetId, buttonText.size()}); 
+    }
+    tplt<tpnm _tUIEnum>
+    stin	cid_t		guiCreateControlList			(SGUI & controls, cid_t iParent, u1_t buttonWidth, s1_t yOffset, ALIGN controlAlign, ALIGN textAlign, acid & out_ids) {
+        return guiCreateControlList(controls, get_value_names<_tUIEnum>(), iParent, {buttonWidth, 20}, {0, yOffset}, controlAlign, textAlign, out_ids);
+    }
+    tplt<tpnm _tUIEnum>
+    stin	cid_t		guiCreateControlList			(SGUI & controls, cid_t iParent, u1_t buttonWidth, n2s1_c & offset, ALIGN controlAlign, ALIGN textAlign, acid & out_ids) {
+        return guiCreateControlList(controls, get_value_names<_tUIEnum>(), iParent, {buttonWidth, 20}, offset, controlAlign, textAlign, out_ids);
+    }
+    tplt<tpnm _tUIEnum>
+    stin	cid_t		guiCreateControlList			(SGUI & controls, cid_t iParent, cnst n2u1_t & buttonSize, n2s1_c & offset, ALIGN controlAlign, ALIGN textAlign, acid & out_ids) {
+        return guiCreateControlList(controls, get_value_names<_tUIEnum>(), iParent, buttonSize, offset, controlAlign, textAlign, out_ids);
+    } 
+	cid_t				controlCreateLayout				(SGUI & controls, cid_t parent = -1);
 	tplt<tpnm _tEnum>
-	::llc::err_t			setupControlListWithRoot	(::llc::SGUI & gui, ::llc::acid & outIds, ::llc::cid_t parent, const ::llc::n2u1_t & buttonSize, ::llc::ALIGN controlAlign, ::llc::ALIGN textAlign = ::llc::ALIGN_CENTER)		{
-		::llc::cid_t				root						= outIds[outIds.push_back(::llc::createScreenLayout(gui, parent))];
-		::llc::view<vcst_c>			labels						= {::llc::get_value_labels<_tEnum>()};
-		if_fail_fe(labels.slice(labels, 1));
-
-		return ::llc::guiCreateControlList(gui, labels, root, buttonSize, {}, controlAlign, textAlign, outIds);
+	err_t				setupControlListWithRoot		(SGUI & controls, acid & outIds, cid_t parent, cnst n2u1_t & buttonSize, ALIGN controlAlign, ALIGN textAlign = ALIGN_CENTER) {
+		cid_t					root							= outIds[outIds.push_back(controlCreateLayout(controls, parent))];
+		view<vcst_c>			names							= get_value_names<_tEnum>();
+		if_fail_fe(names.slice(names, 1));
+		return guiCreateControlList(controls, names, root, buttonSize, {}, controlAlign, textAlign, outIds);
 	}
 
-	struct SControlList {
-		cid_t					IdControl				= (cid_t)-1;
-		::llc::DIRECTION		Orientation				= ::llc::DIRECTION_RIGHT;
-		cid_t					IndexParentList			= (cid_t)-1;
-		cid_t					IndexParentItem			= (cid_t)-1;
-		::llc::acid				IdControls				= {};
-		cid_t					IdSelected				= (cid_t)-1;
-		::llc::acid				IdMultiselect			= {};
-		::llc::as3_t			Events					= {};
+	stct SControlList {
+		cid_t			IdControl				= (cid_t)-1;
+		DIRECTION		Orientation				= DIRECTION_RIGHT;
+		cid_t			IndexParentList			= (cid_t)-1;
+		cid_t			IndexParentItem			= (cid_t)-1;
+		acid			IdControls				= {};
+		as3_t			Events					= {};
 	};
 
-	::llc::err_t			controlListInitialize	(::llc::SGUI & gui, ::llc::SControlList & menu);
-	::llc::err_t			controlListArrange		(::llc::SGUI & gui, ::llc::SControlList & menu);
-	::llc::err_t			controlListPush			(::llc::SGUI & gui, ::llc::SControlList & menu, ::llc::vcst_c & text, int64_t eventCode = -1);
+	err_t			controlListInitialize	(SGUI & gui, SControlList & menu);
+	err_t			controlListArrange		(SGUI & gui, SControlList & menu);
+	err_t			controlListPush			(SGUI & gui, SControlList & menu, vcst_c text, s2_t eventCode = -1);
+	tplT	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<T>  stringifiable, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT) {
+		if_fail_fe(controlListInitialize(gui, menu));
+		menu.Orientation	= orientation;
+		if(parent != CID_INVALID)
+			if_fail_fe(controlSetParent(gui.Controls, menu.IdControl, parent));
+		for(u2_t iControl = 0; iControl < stringifiable.size(); ++iControl) {
+			cnst auto itemView = ::llc::str(stringifiable[iControl]);
+			if_fail_fe(controlListPush(gui, menu, label(itemView.Storage)));
+		}
+		return 0;
+	}
+	tplT	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<cnst view<T>> strings, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT) {
+		if_fail_fe(controlListInitialize(gui, menu));
+		menu.Orientation	= orientation;
+		if(parent != CID_INVALID)
+			if_fail_fe(controlSetParent(gui.Controls, menu.IdControl, parent));
+		for(u2_t iControl = 0; iControl < strings.size(); ++iControl)
+			if_fail_fe(controlListPush(gui, menu, ::llc::str(view<sc_c>((sc_c*)(strings[iControl].begin()), strings[iControl].size()))));
+		return 0;
+	}
+	tplT	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<cnst apod<T>> strings, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT) {
+		if_fail_fe(controlListInitialize(gui, menu));
+		menu.Orientation	= orientation;
+		if(parent != CID_INVALID)
+			if_fail_fe(controlSetParent(gui.Controls, menu.IdControl, parent));
+		for(u2_t iControl = 0; iControl < strings.size(); ++iControl)
+			if_fail_fe(controlListPush(gui, menu, ::llc::str(view<sc_c>((sc_c*)(strings[iControl].begin()), strings[iControl].size())))); //::llc::str(strings[iControl])));
+		return 0;
+	}
+	stin	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<vcst_c> strings, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT)		{ return controlListCreate(gui, menu, view<vcsc_c>{strings.begin(), strings.size()}, parent, orientation); }
+	stin	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<vstr_c> strings, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT)		{ return controlListCreate(gui, menu, view<vsc_c> {strings.begin(), strings.size()}, parent, orientation); }
+	stin	err_t	controlListCreate		(SGUI & gui, SControlList & menu, view<cnst string> strings, cid_t parent = CID_INVALID, DIRECTION orientation = DIRECTION_RIGHT)	{ return controlListCreate(gui, menu, view<asc_c> {strings.begin(), strings.size()}, parent, orientation); }
 
-	struct SPaletteGrid {
-		cid_t					IdControl				= -1;
-		::llc::acid				IdControls				= {};
-		::llc::g8bgra			Colors					= {};
+	stct SPaletteGrid {
+		cid_t			IdControl				= -1;
+		acid			IdControls				= {};
+		g8bgra			Colors					= {};
 	};
 
-	struct SEditBox {
-		cid_t					IdControl				= -1;
-		::llc::acid				IdControls				= {};
-		::llc::g8bgra			Colors					= {};
+	stct SEditBox {
+		cid_t			IdControl				= -1;
+		acid			IdControls				= {};
+		g8bgra			Colors					= {};
 	};
 
 
-	::llc::err_t			paletteGridInitialize	(::llc::SGUI & gui, ::llc::SPaletteGrid & palette);
-	::llc::err_t			paletteGridColorsSet	(::llc::SGUI & gui, ::llc::SPaletteGrid & palette, const ::llc::g8bgra & colors);
+	err_t			paletteGridInitialize	(SGUI & gui, SPaletteGrid & palette);
+	err_t			paletteGridColorsSet	(SGUI & gui, SPaletteGrid & palette, cnst g8bgra & colors);
 }
 
 #endif // LLC_GUI_CONTROL_LIST_H_23627

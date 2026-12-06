@@ -8,7 +8,7 @@
 
 usns llc;
 
-::llc::err_t			llc::connectionPushData				(::llc::SConnection & client, ::llc::SClientQueue & queue, vcu0_t data, b8_t bEncrypt, b8_t bCompress, u0_t retryCount) {
+llc::err_t   llc::connectionPushData				(::llc::SConnection & client, ::llc::SClientQueue & queue, vcu0_t data, b8_t bEncrypt, b8_t bCompress, u0_t retryCount) {
 	if_true_fef(data.size() > ::llc::UDP_PAYLOAD_SIZE_LIMIT, "%s", "Invalid payload size.");
 
 	::llc::pobj<::llc::SMessage>	message;
@@ -33,7 +33,7 @@ usns llc;
 	return 0;
 }
 
-::llc::err_t			llc::connectionPayloadCollect		(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & receivedMessages)	{
+llc::err_t   llc::connectionPayloadCollect		(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & receivedMessages)	{
 	if(0 == client.KeyPing || client.State == ::llc::CONNECTION_STATE_HANDSHAKE)
 		return 1;
 
@@ -54,7 +54,7 @@ usns llc;
 stxp	u3_t		hashFromTime						(u3_t currentTime)		nxpt	{ return ::llc::noise1DBase(currentTime & 0xFFFFFFFF) + (currentTime >> 16); }
 stxp	u2_t		UDP_PAYLOAD_SENT_LIFETIME			= 1000000; // microseconds
 
-::llc::err_t			payloadQueueOptimize				(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & payloadsToSend) {
+llc::err_t			payloadQueueOptimize				(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & payloadsToSend) {
 	if(payloadsToSend.size() < 2)
 		return 0;
 
@@ -121,7 +121,7 @@ stxp	u2_t		UDP_PAYLOAD_SENT_LIFETIME			= 1000000; // microseconds
 	return 0;
 }
 
-::llc::err_t			payloadQueueSend					(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & payloadsToSend, cnst ::llc::FConnectionSend & send) {
+llc::err_t			payloadQueueSend					(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & payloadsToSend, cnst ::llc::FConnectionSend & send) {
 	::llc::au0_t				messageBytes;
 	for(u2_t iPayload = 0; iPayload < payloadsToSend.size(); ++iPayload) {
 		::llc::pobj<::llc::SMessage>	pMessageToSend						= payloadsToSend[iPayload];
@@ -192,7 +192,7 @@ stxp	u2_t		UDP_PAYLOAD_SENT_LIFETIME			= 1000000; // microseconds
 	return 0;
 }
 
-::llc::err_t			llc::connectionSendQueue			(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & messageCacheSend, cnst ::llc::FConnectionSend & send)				{
+llc::err_t   llc::connectionSendQueue			(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & messageCacheSend, cnst ::llc::FConnectionSend & send)				{
 	::llc::apobj<::llc::SMessage>	& queueToSend						= client.Queue.Send;
 
 	lock_guard					lock								(client.Queue.MutexSend);
@@ -251,8 +251,8 @@ stxp	u2_t		UDP_PAYLOAD_SENT_LIFETIME			= 1000000; // microseconds
 	return 0;
 }
 
-sttc	::llc::err_t	handleRequestDISCONNECT					(::llc::SCommand & command, ::llc::SConnection & client)												{
-	if_true_vef(-1, 0 != command.Packed || 0 != command.Encrypted || 0 != command.Compressed || ::llc::CONNECTION_STATE_IDLE != client.State, "Invalid command or client state: 0x%X '%s'.", client.State, ::llc::get_value_label(client.State).begin());
+sttc	llc::err_t	handleRequestDISCONNECT					(::llc::SCommand & command, ::llc::SConnection & client)												{
+	if_true_vef(-1, 0 != command.Packed || 0 != command.Encrypted || 0 != command.Compressed || ::llc::CONNECTION_STATE_IDLE != client.State, "Invalid command or client state: 0x%X '%s'.", client.State, ::llc::get_value_name(client.State).begin());
 	client.FirstPing				=
 	client.KeyPing					= 0;
 	client.LastPing					= llc::timeCurrentInUs();
@@ -261,8 +261,8 @@ sttc	::llc::err_t	handleRequestDISCONNECT					(::llc::SCommand & command, ::llc:
 	return 0;
 }
 
-sttc	::llc::err_t	handleRequestCONNECT						(::llc::SCommand & command, ::llc::SConnection & client)												{
-	if_true_vef(-1, 1 != command.Packed || ::llc::CONNECTION_STATE_HANDSHAKE != client.State, "Invalid client state: 0x%X '%s'.", client.State, ::llc::get_value_label(client.State).begin());
+sttc	llc::err_t	handleRequestCONNECT						(::llc::SCommand & command, ::llc::SConnection & client)												{
+	if_true_vef(-1, 1 != command.Packed || ::llc::CONNECTION_STATE_HANDSHAKE != client.State, "Invalid client state: 0x%X '%s'.", client.State, ::llc::get_value_name(client.State).begin());
 	client.LastPing					= llc::timeCurrentInUs();
 	{
 		lock_guard					lock								(client.Queue.MutexSend);
@@ -282,7 +282,7 @@ sttc	::llc::err_t	handleRequestCONNECT						(::llc::SCommand & command, ::llc::S
 tydf int socklen_t;
 #endif
 
-sttc	::llc::err_t	postConfirmationResponse			(::llc::SClientQueue & queue, cnst ::llc::SCommand command, cnst u3_t messageId)				{
+sttc	llc::err_t	postConfirmationResponse			(::llc::SClientQueue & queue, cnst ::llc::SCommand command, cnst u3_t messageId)				{
 	::llc::pobj<::llc::SMessage>		response							= {};
 	response->Command				= command;
 	response->Command.Type			= ::llc::ENDPOINT_COMMAND_TYPE_RESPONSE;
@@ -294,7 +294,7 @@ sttc	::llc::err_t	postConfirmationResponse			(::llc::SClientQueue & queue, cnst 
 	return 0;
 }
 
-sttc	::llc::err_t	handlePAYLOADResponse				(cnst ::llc::SPayloadHeader & header, ::llc::SConnection & client)		{
+sttc	llc::err_t	handlePAYLOADResponse				(cnst ::llc::SPayloadHeader & header, ::llc::SConnection & client)		{
 	// Remove from sent queue.
 	lock_guard					lock								(client.Queue.MutexSend);
 	info_printf("Received response to message id: %llx", header.MessageId);
@@ -330,7 +330,7 @@ sttc	::llc::err_t	handlePAYLOADResponse				(cnst ::llc::SPayloadHeader & header,
 
 stxp	s3_t			advantage							= 1000000;
 
-sttc	::llc::err_t	handlePAYLOADRequest				(cnst ::llc::SPayloadHeader & header, ::llc::SCommand & command, ::llc::SConnection & client, ::llc::au0_t & receiveBuffer)		{
+sttc	llc::err_t	handlePAYLOADRequest				(cnst ::llc::SPayloadHeader & header, ::llc::SCommand & command, ::llc::SConnection & client, ::llc::au0_t & receiveBuffer)		{
 	u3_t							estimatedTimeSent					= 0;
 	if(client.KeyPing == 0) {
 		for(s3_t iTime = 0, countLapse = 60000000; iTime < countLapse; ++iTime)
@@ -430,10 +430,10 @@ sttc	::llc::err_t	handlePAYLOADRequest				(cnst ::llc::SPayloadHeader & header, 
 	return 0;
 }
 
-sttc	::llc::err_t	handlePAYLOAD						(::llc::SCommand & command, ::llc::SConnection & client, cnst ::llc::FConnectionReceive & receive, ::llc::au0_t & receiveBuffer)		{
+sttc	llc::err_t	handlePAYLOAD						(::llc::SCommand & command, ::llc::SConnection & client, cnst ::llc::FConnectionReceive & receive, ::llc::au0_t & receiveBuffer)		{
 	if(::llc::CONNECTION_STATE_IDLE != client.State)
 		return 1;
-	cnst ::llc::err_t received = receive(receiveBuffer);
+	cnst llc::err_t received = receive(receiveBuffer);
 	if(received)
 		return received;
 	::llc::SPayloadHeader			header								= {};
@@ -445,9 +445,9 @@ sttc	::llc::err_t	handlePAYLOAD						(::llc::SCommand & command, ::llc::SConnect
 	}
 }
 
-::llc::err_t			llc::connectionHandleCommand		(::llc::SConnection & client, ::llc::SCommand & command, cnst ::llc::FConnectionReceive & receive, ::llc::au0_t & receiveBuffer)		{
-	::llc::vcst_t							labelCommand						= ::llc::get_value_label(command.Command);
-	::llc::vcst_t							labelType							= ::llc::get_value_label(command.Type	);
+llc::err_t   llc::connectionHandleCommand		(::llc::SConnection & client, ::llc::SCommand & command, cnst ::llc::FConnectionReceive & receive, ::llc::au0_t & receiveBuffer)		{
+	::llc::vcst_t							labelCommand						= ::llc::get_value_name(command.Command);
+	::llc::vcst_t							labelType							= ::llc::get_value_name(command.Type	);
 	(void)labelCommand	;
 	(void)labelType		;
 	info_printf("Command: %s. Type: %s."

@@ -15,21 +15,21 @@ namespace llc
 	stxp	::llc::u2_t		DEFLATE_DEFAULT_CHUNK_SIZE		= 1024 * 32;
 	stxp	::llc::u2_t		INFLATE_DEFAULT_CHUNK_SIZE		= 1024 * 32;
 #endif	
-	struct SDeflateSettings {
+	stct SDeflateSettings {
 		u2_t				SearchDepth			= 256;
 		u0_t				WindowBits			= 15;
 		u0_t				HashBits				= 16;
 		u0_t				CompressionLevel		= 3;
 	};
 
-	struct SZipStream {
+	stct SZipStream {
 		apod<u0_t>			Window, Previous, Head;
 		vcu0_t				Stream;
 		SDeflateSettings	Settings				= {};
 		LIFECYCLE_STATE		Status					= LIFECYCLE_STATE_IDLE;
 	};
 
-	struct SDeflateMatch {
+	stct SDeflateMatch {
 		rangeu3_t			Match					= {};
 		rangeu3_t			PreviousMatch			= {};
 	};

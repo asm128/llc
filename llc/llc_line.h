@@ -7,7 +7,7 @@ namespace llc
 {
 #pragma pack(push, 1)
 	tplT 
-	struct line {
+	stct line {
 		T	A, B;
 
 		cxpr	line	()							= default;

@@ -207,6 +207,9 @@
     <ClInclude Include="llc_bit.h">
       <Filter>base</Filter>
     </ClInclude>
+    <ClInclude Include="llc_bitmap_file.h">
+      <Filter>image</Filter>
+    </ClInclude>
     <ClInclude Include="llc_bitmap_target.h">
       <Filter>raster</Filter>
     </ClInclude>
@@ -339,7 +342,7 @@
     <ClInclude Include="llc_gui_control_list.h">
       <Filter>gui</Filter>
     </ClInclude>
-    <ClInclude Include="llc_gui_control_state.h">
+    <ClInclude Include="llc_gui_image_flag.h">
       <Filter>gui</Filter>
     </ClInclude>
     <ClInclude Include="llc_gui_json_control.h">
@@ -507,9 +510,6 @@
     <ClInclude Include="llc_runtime.h">
       <Filter>module</Filter>
     </ClInclude>
-    <ClInclude Include="llc_runtime_module.h">
-      <Filter>module</Filter>
-    </ClInclude>
     <ClInclude Include="llc_safe.h">
       <Filter>base</Filter>
     </ClInclude>
@@ -618,9 +618,6 @@
     <ClInclude Include="llc_event_screen.h">
       <Filter>event</Filter>
     </ClInclude>
-    <ClInclude Include="llc_system_event.h">
-      <Filter>event</Filter>
-    </ClInclude>
     <ClInclude Include="llc_system_key.h">
       <Filter>event</Filter>
     </ClInclude>
@@ -725,9 +722,6 @@
     </ClInclude>
     <ClInclude Include="llc_cpow.h">
       <Filter>math</Filter>
-    </ClInclude>
-    <ClInclude Include="llc_ctti.h">
-      <Filter>type</Filter>
     </ClInclude>
     <ClInclude Include="llc_gpio.h">
       <Filter>base</Filter>
@@ -873,6 +867,9 @@
     <ClInclude Include="llc_reader.h">
       <Filter>script</Filter>
     </ClInclude>
+    <ClInclude Include="llc_math_reader.h">
+      <Filter>script</Filter>
+    </ClInclude>
     <ClInclude Include="llc_index.h">
       <Filter>script</Filter>
     </ClInclude>
@@ -888,7 +885,7 @@
     <ClInclude Include="llc_gui_control_table.h">
       <Filter>gui</Filter>
     </ClInclude>
-    <ClInclude Include="llc_gui_control_script.h">
+    <ClInclude Include="llc_gui_control_theme.h">
       <Filter>gui</Filter>
     </ClInclude>
     <ClInclude Include="llc_astatic_n2.h">
@@ -908,6 +905,48 @@
     </ClInclude>
     <ClInclude Include="llc_index_path.h">
       <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_event_device.h">
+      <Filter>event</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_event_system.h">
+      <Filter>event</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_control_json.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_control_json_expression.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_core.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_desktop.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_image.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_json.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_keyboard.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_system.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_theme.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_widgets.h">
+      <Filter>gui</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_framework_module.h">
+      <Filter>module</Filter>
+    </ClInclude>
+    <ClInclude Include="llc_gui_control_flag.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -989,24 +1028,6 @@
     <ClCompile Include="llc_gui.cpp">
       <Filter>gui</Filter>
     </ClCompile>
-    <ClCompile Include="llc_gui_control.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_checkbox.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_input.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_layout.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_model.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_render.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
     <ClCompile Include="llc_gui_control_list.cpp">
       <Filter>gui</Filter>
     </ClCompile>
@@ -1058,6 +1079,9 @@
     <ClCompile Include="llc_path.cpp">
       <Filter>file</Filter>
     </ClCompile>
+    <ClCompile Include="llc_bitmap_file.cpp">
+      <Filter>image</Filter>
+    </ClCompile>
     <ClCompile Include="llc_png.cpp">
       <Filter>image</Filter>
     </ClCompile>
@@ -1069,9 +1093,6 @@
     </ClCompile>
     <ClCompile Include="llc_rsa.cpp">
       <Filter>encoding</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_runtime_module.cpp">
-      <Filter>module</Filter>
     </ClCompile>
     <ClCompile Include="llc_test_core.cpp">
       <Filter>test</Filter>
@@ -1172,9 +1193,6 @@
     <ClCompile Include="llc_view_color.cpp">
       <Filter>view</Filter>
     </ClCompile>
-    <ClCompile Include="llc_header_checkingg.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="llc_process_broker.cpp">
       <Filter>process</Filter>
     </ClCompile>
@@ -1205,9 +1223,6 @@
     <ClCompile Include="llc_crc.cpp">
       <Filter>encoding</Filter>
     </ClCompile>
-    <ClCompile Include="llc_gui_control_script.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
     <ClCompile Include="llc_index_catalog.cpp">
       <Filter>script</Filter>
     </ClCompile>
@@ -1216,6 +1231,30 @@
     </ClCompile>
     <ClCompile Include="llc_gui_control_table.cpp">
       <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_control_theme.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_debug.cpp">
+      <Filter>base</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_control_json.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_desktop.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_system.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_theme.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_gui_widgets.cpp">
+      <Filter>gui</Filter>
+    </ClCompile>
+    <ClCompile Include="llc_framework_module.cpp">
+      <Filter>module</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1232,5 +1271,6 @@
     <None Include="country_coords.json" />
     <None Include="..\.gitignore" />
     <None Include="README.md" />
+    <None Include="llc_cgi_interceptor.json" />
   </ItemGroup>
 </Project>

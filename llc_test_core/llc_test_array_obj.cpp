@@ -3,6 +3,7 @@
 #include "llc_test_core.h"
 
 #include <utility>
+usns llc;
 
 GDEFINE_ENUM_TYPE(ARRAY_OBJ_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ARRAY_OBJ_TEST_RESULT, EMPLACE_INDEX	, 0, "array_obj<>::emplace_back() did not return the appended element index.");
@@ -65,7 +66,7 @@ stct SArrayObjTestValue {
 ::llc::u2_t SArrayObjTestValue::CopyCount			= {};
 ::llc::u2_t SArrayObjTestValue::DestructorCount		= {};
 
-sttc ::llc::err_t arrayObjCheck(::llc::ATestError & errors, ARRAY_OBJ_TEST_RESULT result, cnst ::llc::aobj<SArrayObjTestValue> & actual, ::llc::view<cnst ::llc::u2_t> expected) {
+sttc llc::err_t arrayObjCheck(::llc::ATestError & errors, ARRAY_OBJ_TEST_RESULT result, cnst ::llc::aobj<SArrayObjTestValue> & actual, ::llc::view<cnst ::llc::u2_t> expected) {
 	LLC_TEST_CHECKF(errors, result, actual.size() != expected.size() , "Count:%u, expected:%u." , actual.size(), expected.size() );
 	for(::llc::u2_t iValue = 0; iValue < actual.size() && iValue < expected.size(); ++iValue) {
 		LLC_TEST_CHECKF(errors, result, actual[iValue].Index != expected[iValue] , "Element:%u index:%u, expected:%u." , iValue, actual[iValue].Index, expected[iValue] );
@@ -74,15 +75,15 @@ sttc ::llc::err_t arrayObjCheck(::llc::ATestError & errors, ARRAY_OBJ_TEST_RESUL
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArrayObjEmplace(::llc::ATestError & errors) {
+sttc llc::err_t testArrayObjEmplace(::llc::ATestError & errors) {
 	cnst ::llc::u2_t constructorsBefore	= SArrayObjTestValue::ConstructorCount;
 	cnst ::llc::u2_t copiesBefore		= SArrayObjTestValue::CopyCount;
 	cnst ::llc::u2_t liveBefore			= SArrayObjTestValue::LiveCount;
 	{
 		::llc::aobj<SArrayObjTestValue> values = {};
 		if_fail_fe(values.reserve(16));
-		::llc::err_t firstIndex;
-		::llc::err_t secondIndex;
+		llc::err_t firstIndex;
+		llc::err_t secondIndex;
 		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, (firstIndex = values.emplace_back(::llc::u2_t{0}, ::llc::u3_t{0})) , "First index:%i, expected:0." , firstIndex );
 		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, (secondIndex = values.emplace_back(::llc::u2_t{1}, ::llc::u3_t{10})) != 1 , "Second index:%i, expected:1." , secondIndex );
 		LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, values.size() != 2 , "Count:%u, expected:2." , values.size() );
@@ -91,8 +92,8 @@ sttc ::llc::err_t testArrayObjEmplace(::llc::ATestError & errors) {
 		LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_DIRECT, SArrayObjTestValue::LiveCount - liveBefore != 2 , "Live objects added:%u, expected:2." , SArrayObjTestValue::LiveCount - liveBefore );
 
 		for(::llc::u2_t iValue = 2; iValue < 64; ++iValue) {
-			::llc::err_t index;
-			LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, (index = values.emplace_back(iValue, (::llc::u3_t)iValue * 10)) != (::llc::err_t)iValue , "Value:%u returned index:%i, expected:%u." , iValue, index, iValue );
+			llc::err_t index;
+			LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, (index = values.emplace_back(iValue, (::llc::u3_t)iValue * 10)) != (llc::err_t)iValue , "Value:%u returned index:%i, expected:%u." , iValue, index, iValue );
 			LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_EMPLACE_INDEX, values.size() != iValue + 1 , "Value:%u left count:%u, expected:%u." , iValue, values.size(), iValue + 1 );
 		}
 		for(::llc::u2_t iValue = 0; iValue < values.size(); ++iValue) {
@@ -105,7 +106,7 @@ sttc ::llc::err_t testArrayObjEmplace(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArrayObjConstruction(::llc::ATestError & errors) {
+sttc llc::err_t testArrayObjConstruction(::llc::ATestError & errors) {
 	::llc::aobj<SArrayObjTestValue> empty = {};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_DEFAULT_STATE, empty.size() , "Default count:%u, expected:0." , empty.size() );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_DEFAULT_STATE, empty.begin() , "Default begin:%p, expected:null." , empty.begin() );
@@ -138,20 +139,20 @@ sttc ::llc::err_t testArrayObjConstruction(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArrayObjReserveResize(::llc::ATestError & errors) {
+sttc llc::err_t testArrayObjReserveResize(::llc::ATestError & errors) {
 	SArrayObjTestValue source[] = {SArrayObjTestValue{1}, SArrayObjTestValue{2}};
 	::llc::aobj<SArrayObjTestValue> values{source};
 	cnst ::llc::u2_t expectedInitial[] = {1, 2};
-	::llc::err_t capacity;
+	llc::err_t capacity;
 	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, (capacity = values.reserve(32)) < 32 , "Reserve capacity:%i, expected at least:32." , capacity );
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, values, {expectedInitial}));
 	cnst ::llc::view<SArrayObjTestValue> reservedStorage = values;
-	::llc::err_t stableCapacity;
+	llc::err_t stableCapacity;
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, (stableCapacity = values.reserve(16)) != capacity , "Stable reserve capacity:%i, expected:%i." , stableCapacity, capacity );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, values.begin() != reservedStorage.begin() , "Stable reserve moved storage. begin:%p, expected:%p." , values.begin(), reservedStorage.begin() );
 
 	SArrayObjTestValue fill{9};
-	::llc::err_t result;
+	llc::err_t result;
 	if_fail_e(result = values.resize(4, fill));
 	cnst ::llc::u2_t expectedFill[] = {1, 2, 9, 9};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, result != 4 , "Filled resize result:%i, expected:4." , result );
@@ -171,10 +172,10 @@ sttc ::llc::err_t testArrayObjReserveResize(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
+sttc llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	::llc::aobj<SArrayObjTestValue> values = {SArrayObjTestValue{1}, SArrayObjTestValue{2}};
 	SArrayObjTestValue third{3};
-	::llc::err_t result;
+	llc::err_t result;
 	if_fail_e(result = values.push_back(third));
 	cnst ::llc::u2_t expectedPush[] = {1, 2, 3};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_PUSH_BACK, result != 2 , "Push result:%i, expected index:2." , result );
@@ -198,13 +199,13 @@ sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	::llc::aobj<SArrayObjTestValue> inserted = {SArrayObjTestValue{2}, SArrayObjTestValue{5}};
 	if_fail_fe(inserted.reserve(32));
 	SArrayObjTestValue one{1};
-	::llc::err_t insertFront;
+	llc::err_t insertFront;
 	if_fail_e(insertFront = inserted.insert(0, one));
 	SArrayObjTestValue middle[] = {SArrayObjTestValue{3}, SArrayObjTestValue{4}};
-	::llc::err_t insertMiddle;
+	llc::err_t insertMiddle;
 	if_fail_e(insertMiddle = inserted.insert(2, middle));
 	SArrayObjTestValue six{6};
-	::llc::err_t insertEnd;
+	llc::err_t insertEnd;
 	if_fail_e(insertEnd = inserted.insert(inserted.size(), six));
 	cnst ::llc::u2_t expectedInsert[] = {1, 2, 3, 4, 5, 6};
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_INSERT, insertFront != 3 , "Front insertion result:%i, expected:3." , insertFront );
@@ -213,10 +214,10 @@ sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	if_fail_fe(arrayObjCheck(errors, ARRAY_OBJ_TEST_RESULT_INSERT, inserted, {expectedInsert}));
 
 	::llc::aobj<SArrayObjTestValue> reallocated = {SArrayObjTestValue{1}, SArrayObjTestValue{3}};
-	::llc::err_t reallocatedCapacity;
+	llc::err_t reallocatedCapacity;
 	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESERVE, (reallocatedCapacity = reallocated.reserve(reallocated.size())) < 2 , "Reallocation setup capacity:%i, expected at least:2." , reallocatedCapacity );
 	SArrayObjTestValue padding{8};
-	::llc::err_t fillResult;
+	llc::err_t fillResult;
 	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, (fillResult = reallocated.resize(reallocatedCapacity, padding)) != reallocatedCapacity , "Reallocation setup resize result:%i, expected:%i." , fillResult, reallocatedCapacity );
 	LLC_TEST_REQUIREF(errors, ARRAY_OBJ_TEST_RESULT_RESIZE, reallocated.size() != (::llc::u2_t)reallocatedCapacity , "Reallocation setup count:%u, expected:%i." , reallocated.size(), reallocatedCapacity );
 	SArrayObjTestValue two{2};
@@ -229,10 +230,10 @@ sttc ::llc::err_t testArrayObjAppendInsert(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArrayObjRemoveClear(::llc::ATestError & errors) {
+sttc llc::err_t testArrayObjRemoveClear(::llc::ATestError & errors) {
 	::llc::aobj<SArrayObjTestValue> values = {SArrayObjTestValue{1}, SArrayObjTestValue{2}, SArrayObjTestValue{3}, SArrayObjTestValue{4}, SArrayObjTestValue{5}};
 	SArrayObjTestValue removed = {};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, (result = values.pop_back(removed)) != 4 , "Value pop result:%i, expected:4." , result );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, removed.Index != 5 , "Value pop removed index:%u, expected:5." , removed.Index );
 	LLC_TEST_CHECKF(errors, ARRAY_OBJ_TEST_RESULT_POP_BACK, removed.Value != 50 , "Value pop removed value:%" LLC_FMT_U3 ", expected:50." , removed.Value );
@@ -272,7 +273,7 @@ sttc ::llc::err_t testArrayObjRemoveClear(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArrayObjFind(::llc::ATestError & errors) {
+sttc llc::err_t testArrayObjFind(::llc::ATestError & errors) {
 	::llc::sc_t targetA0[] = {'a'};
 	::llc::sc_t targetB0[] = {'b'};
 	::llc::sc_t targetA1[] = {'a'};
@@ -291,7 +292,7 @@ sttc ::llc::err_t testArrayObjFind(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArrayObjFreeWrappers(::llc::ATestError & errors) {
+sttc llc::err_t testArrayObjFreeWrappers(::llc::ATestError & errors) {
 	::llc::aobj<SArrayObjTestValue> values = {};
 	cnst SArrayObjTestValue source[] = {SArrayObjTestValue{3}, SArrayObjTestValue{4}};
 	cnst ::llc::view<cnst SArrayObjTestValue> one{source, 1};
@@ -309,7 +310,7 @@ sttc ::llc::err_t testArrayObjFreeWrappers(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_array_obj(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_array_obj(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	SArrayObjTestValue::LiveCount			= {};
 	SArrayObjTestValue::ConstructorCount	= {};
 	SArrayObjTestValue::CopyCount			= {};

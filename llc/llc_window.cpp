@@ -7,7 +7,7 @@
 #include "llc_system_key.h"
 #include <filesystem>
 
-::llc::err_t			llc::windowScreenshotHotkey(::llc::SWindow & window, ::llc::vcst_t programName, ::llc::vcst_t screenshotDirectory) {
+llc::err_t   llc::windowScreenshotHotkey(::llc::SWindow & window, ::llc::vcst_t programName, ::llc::vcst_t screenshotDirectory) {
 	cnst ::llc::SInput & input = *window.Input;
 	cnst ::llc::u0_t ctrl = ::llc::SYSTEM_KEY_Control, shift = ::llc::SYSTEM_KEY_Shift, s = 'S';
 	if(false == (input.KeyboardPrevious.KeyState[ctrl] && input.KeyboardPrevious.KeyState[shift] && input.KeyboardPrevious.KeyState[s]
@@ -44,7 +44,7 @@
 	rtrn 0;
 }
 
-::llc::err_t			llc::windowSaveFramebuffer(::llc::SWindow & window) {
+llc::err_t   llc::windowSaveFramebuffer(::llc::SWindow & window) {
 	if_zero_fe(window.ScreenshotFile.size());
 	if_null_fe(window.BackBuffer.get_ref());
 	if_zero_fe(window.BackBuffer->Color.View.size());
@@ -60,7 +60,7 @@
 #	include <xcb/xcb_image.h>
 #	include <xkbcommon/xkbcommon-keysyms.h>
 void xcbInputCleanup(::llc::SWindowPlatformDetail & detail);
-::llc::err_t xcbInputSetup(::llc::SWindowPlatformDetail & detail);
+llc::err_t xcbInputSetup(::llc::SWindowPlatformDetail & detail);
 #elif defined(LLC_FRAMEBUFFER)
 #	include <errno.h>
 #	include <string.h>
@@ -71,7 +71,7 @@ void xcbInputCleanup(::llc::SWindowPlatformDetail & detail);
 LLC_USING_TYPEINT();
 
 #if defined(LLC_FRAMEBUFFER)
-::llc::err_t llc::windowSetFramebufferFormat(SWindow & windowInstance, COLOR_TYPE sourceFormat) {
+llc::err_t llc::windowSetFramebufferFormat(SWindow & windowInstance, COLOR_TYPE sourceFormat) {
 	SWindowPlatformDetail & detail = windowInstance.PlatformDetail;
 	cnst ::fb_var_screeninfo & format = detail.FramebufferVariable;
 	// windowPresentTarget currently accepts BGRA8 grids.
@@ -89,7 +89,7 @@ LLC_USING_TYPEINT();
 }
 #endif
 
-::llc::err_t			llc::fullScreenExit			(::llc::SWindow & window) {
+llc::err_t   llc::fullScreenExit			(::llc::SWindow & window) {
 	if(false == window.FullScreen)
 		return 0;
 
@@ -117,7 +117,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-::llc::err_t			llc::fullScreenEnter		(::llc::SWindow & window) {
+llc::err_t   llc::fullScreenEnter		(::llc::SWindow & window) {
 	if(window.FullScreen)
 		return 1;
 
@@ -126,13 +126,13 @@ LLC_USING_TYPEINT();
 	MONITORINFO					monitor_info				= {sizeof(monitor_info)};
 	RECT						windowsRect					= {};
 	if_true_fef(FALSE == GetWindowRect(windowHandle, &windowsRect), "Cannot get window rect for hWnd(0x%x)", windowHandle);
-	window.WindowedWindowRect.Top		= (uint16_t)windowsRect.top		;
-	window.WindowedWindowRect.Left		= (uint16_t)windowsRect.left	;
-	window.WindowedWindowRect.Right		= (uint16_t)windowsRect.right	;
-	window.WindowedWindowRect.Bottom	= (uint16_t)windowsRect.bottom	;
+	window.WindowedWindowRect.Top		= (::llc::u1_t)windowsRect.top		;
+	window.WindowedWindowRect.Left		= (::llc::u1_t)windowsRect.left	;
+	window.WindowedWindowRect.Right		= (::llc::u1_t)windowsRect.right	;
+	window.WindowedWindowRect.Bottom	= (::llc::u1_t)windowsRect.bottom	;
 	if_true_fef(FALSE == GetMonitorInfoA(MonitorFromWindow(windowHandle, MONITOR_DEFAULTTOPRIMARY), &monitor_info), "Cannot get MONITORINFO for hWnd(0x%x)", windowHandle);
 
-	const DWORD					style						= GetWindowLong(windowHandle, GWL_STYLE);
+	cnst DWORD					style						= GetWindowLong(windowHandle, GWL_STYLE);
 	SetWindowLong(windowHandle, GWL_STYLE, style & ~WS_OVERLAPPEDWINDOW);
 	SetWindowPos(windowHandle, HWND_TOP, monitor_info.rcMonitor.left, monitor_info.rcMonitor.top
 		, monitor_info.rcMonitor.right - monitor_info.rcMonitor.left
@@ -141,8 +141,8 @@ LLC_USING_TYPEINT();
 	);
 
 	window.Size				= 
-		{ uint16_t(monitor_info.rcMonitor.right - monitor_info.rcMonitor.left)
-		, uint16_t(monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top)
+		{ ::llc::u1_t(monitor_info.rcMonitor.right - monitor_info.rcMonitor.left)
+		, ::llc::u1_t(monitor_info.rcMonitor.bottom - monitor_info.rcMonitor.top)
 		};
 #elif defined(LLC_XCB)
 	xcb_get_geometry_reply_t * geometry = xcb_get_geometry_reply(window.PlatformDetail.Connection, xcb_get_geometry(window.PlatformDetail.Connection, window.PlatformDetail.IdDrawable), 0);
@@ -417,7 +417,7 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 }
 #endif
 
-::llc::err_t			llc::windowUpdateTick		(::llc::SWindow& displayInstance)											{
+llc::err_t   llc::windowUpdateTick		(::llc::SWindow& displayInstance)											{
 	bool						quit						= false;
 #if defined(LLC_WINDOWS)
 	::MSG						msg							= {};
@@ -547,15 +547,15 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 	return quit ? 1 : 0;
 }
 
-::llc::err_t			llc::windowUpdate		(::llc::SWindow& displayInstance)											{
+llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 	::llc::view<::llc::pobj<::llc::SEventSystem>> events = displayInstance.EventQueue;
-	if_fail_fe(events.for_each([&displayInstance](cnst ::llc::pobj<::llc::SEventSystem> & event) -> ::llc::err_t {
+	if_fail_fe(events.for_each([&displayInstance](cnst ::llc::pobj<::llc::SEventSystem> & event) -> llc::err_t {
 		if_null_fe(event.get_ref());
-		if(event->Type != ::llc::SYSTEM_EVENT_Screen)
+		if(event->Type != ::llc::EVENT_SYSTEM_Screen)
 			rtrn 0;
-		rtrn ::llc::eventExtractAndHandle<::llc::EVENT_SCREEN>(*event, [&displayInstance](cnst ::llc::SScreenEventView & eventScreen) -> ::llc::err_t {
+		rtrn ::llc::eventExtractAndHandle<::llc::EVENT_SCREEN>(*event, [&displayInstance](cnst ::llc::SScreenEventView & eventScreen) -> llc::err_t {
 			if(eventScreen.Type == ::llc::EVENT_SCREEN_SaveFramebuffer) {
-				cnst ::llc::err_t result = ::llc::windowSaveFramebuffer(displayInstance);
+				cnst llc::err_t result = ::llc::windowSaveFramebuffer(displayInstance);
 				if(::llc::failed(result)) error_printf("Screenshot save failed: %.*s.", LLC_VIEW_ARGS(displayInstance.ScreenshotFile));
 			}
 			rtrn 0;
@@ -571,11 +571,11 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 		if(1 == windowUpdateTick(displayInstance))
 			quit					= true;
 #elif defined(LLC_XCB)
-	::llc::err_t updateResult;
+	llc::err_t updateResult;
 	if_fail_vef(updateResult, updateResult = windowUpdateTick(displayInstance), "updateResult:%" LLC_FMT_U2, updateResult);
 	quit = 1 == updateResult;
 #elif defined(LLC_FRAMEBUFFER)
-	::llc::err_t updateResult;
+	llc::err_t updateResult;
 	if_fail_vef(updateResult, updateResult = windowUpdateTick(displayInstance), "updateResult:%" LLC_FMT_U2, updateResult);
 	quit = 1 == updateResult;
 #endif // LLC_WINDOWS
@@ -583,10 +583,10 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 }
 
 #if defined(LLC_WINDOWS)
-::llc::err_t			drawBuffer				(::HDC hdc, ::llc::SWindowPlatformDetail & offscreenDetail, int width, int height, const ::llc::g8bgra& colorArray)				{
-	const uint32_t				bytesToCopy				= sizeof(::RGBQUAD) * colorArray.size();
+llc::err_t			drawBuffer				(::HDC hdc, ::llc::SWindowPlatformDetail & offscreenDetail, int width, int height, cnst ::llc::g8bgra& colorArray)				{
+	cnst ::llc::u2_t				bytesToCopy				= sizeof(::RGBQUAD) * colorArray.size();
 	::llc::n2u1_c				metricsSource			= colorArray.metrics().u1();
-	::llc::n2u1_c				prevSize				= {(uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth, (uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight};
+	::llc::n2u1_c				prevSize				= {(::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth, (::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight};
 	if( metricsSource.x != offscreenDetail.BitmapInfo.bmiHeader.biWidth 
 	 || metricsSource.y != offscreenDetail.BitmapInfo.bmiHeader.biHeight
 	 || width  != offscreenDetail.BitmapInfo.bmiHeader.biWidth 
@@ -616,16 +616,16 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 		if_true_fef(0 == (offscreenDetail.IntermediateBitmap		= ::CreateDIBSection(offscreenDetail.IntermediateDeviceContext, &offscreenDetail.BitmapInfo, DIB_RGB_COLORS, (void**) &pixelBits, NULL, 0)), "%s", "Failed to create intermediate dib section.");
 		offscreenDetail.PixelBits							= {pixelBits, colorArray.area()};
 	}
-	const uint32_t lineWidth	= metricsSource.x * sizeof(::llc::bgra);
-	const uint32_t lastLine		= metricsSource.y - 1;
-	const ::llc::bgra									* dest										= colorArray.begin();
-	for(uint32_t y = 0, yMax = metricsSource.y; y < yMax; ++y)
+	cnst ::llc::u2_t lineWidth	= metricsSource.x * sizeof(::llc::bgra);
+	cnst ::llc::u2_t lastLine		= metricsSource.y - 1;
+	cnst ::llc::bgra									* dest										= colorArray.begin();
+	for(::llc::u2_t y = 0, yMax = metricsSource.y; y < yMax; ++y)
 		memcpy(&offscreenDetail.PixelBits[y * metricsSource.x], &dest[(lastLine - y) * metricsSource.x], lineWidth);
 
 	::HBITMAP									hBmpOld										= (::HBITMAP)::SelectObject(offscreenDetail.IntermediateDeviceContext, offscreenDetail.IntermediateBitmap);    // <- altering state
 	if_true_ef(FALSE == ::BitBlt(hdc, 0, 0
-		, ::llc::min(metricsSource.x, (uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth)
-		, ::llc::min(metricsSource.y, (uint16_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight)
+		, ::llc::min(metricsSource.x, (::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biWidth)
+		, ::llc::min(metricsSource.y, (::llc::u1_t)offscreenDetail.BitmapInfo.bmiHeader.biHeight)
 		, offscreenDetail.IntermediateDeviceContext, 0, 0, SRCCOPY)
 		, "%s", "Not sure why would this happen but probably due to mismanagement of the target size or the system resources. I've had it failing when I acquired the device too much and never released it."
 	);
@@ -636,7 +636,7 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 }
 #endif // LLC_WINDOWS
 
-::llc::err_t			llc::windowPresentTarget					(::llc::SWindow& displayInstance, const ::llc::g8bgra& targetToPresent)		{
+llc::err_t   llc::windowPresentTarget					(::llc::SWindow& displayInstance, cnst ::llc::g8bgra& targetToPresent)		{
 	(void)displayInstance; (void)targetToPresent;
 #if defined(LLC_WINDOWS)
 	::HWND					windowHandle								= displayInstance.PlatformDetail.WindowHandle;

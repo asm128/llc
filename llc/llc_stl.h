@@ -6,13 +6,13 @@
 
 namespace llc {
 #pragma pack(push, 1)
-	struct SSTLTriangle {
+	stct SSTLTriangle {
 		n3f2_t				Normal			= {};
 		tri3f2_t			Triangle		= {};
 		u1_t				Attribute		= {};
 	};
 #pragma pack(pop)
-	struct SSTLFile {
+	stct SSTLFile {
 		au0_t				Raw				= {};
 		vcu0_t				Header			= {};
 		view<SSTLTriangle>	Triangles		= {};

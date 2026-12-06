@@ -26,38 +26,38 @@ namespace DirectX
 		class WaveBankReaderImpl;	// Private implementation.
 		std::unique_ptr<WaveBankReaderImpl>	pImpl;
 	public:
-								WaveBankReader		()						noexcept(false);
+								WaveBankReader		()						nxpt(false);
 								WaveBankReader		(WaveBankReader&&)		= default;
-								WaveBankReader		(WaveBankReader const&) = delete;
+								WaveBankReader		(WaveBankReader cnst&) = delete;
 
 		WaveBankReader&			operator=			(WaveBankReader&&)		= default;
-		WaveBankReader&			operator=			(WaveBankReader const&)	= delete;
+		WaveBankReader&			operator=			(WaveBankReader cnst&)	= delete;
 
-		HRESULT					Open				(_In_z_ const wchar_t * szFileName)	noexcept;
-		uint32_t				Find				(_In_z_ const sc_t * name)			const;
+		HRESULT					Open				(_In_z_ cnst wchar_t * szFileName)	nxpt;
+		::llc::u2_t				Find				(_In_z_ cnst sc_t * name)			cnst;
 
-		bool					IsPrepared			()	noexcept;
-		void					WaitOnPrepare		()	noexcept;
+		bool					IsPrepared			()	nxpt;
+		void					WaitOnPrepare		()	nxpt;
 
-		bool					HasNames			()	const noexcept;
-		bool					IsStreamingBank		()	const noexcept;
-		const sc_t*				BankName			()	const noexcept;
-		uint32_t				Count				()	const noexcept;
-		uint32_t				BankAudioSize		()	const noexcept;
-		HANDLE					GetAsyncHandle		()	const noexcept;
-		uint32_t				GetWaveAlignment	()	const noexcept;
-		HRESULT					GetFormat			(_In_ uint32_t index, _Out_writes_bytes_(maxsize) WAVEFORMATEX * pFormat, _In_ size_t maxsize)			const noexcept;
-		HRESULT					GetWaveData			(_In_ uint32_t index, _Outptr_ const uint8_t* * pData, _Out_ uint32_t & dataSize)						const noexcept;
-		HRESULT					GetSeekTable		(_In_ uint32_t index, _Out_ const uint32_t* * pData, _Out_ uint32_t & dataCount, _Out_ uint32_t & tag)	const noexcept;
+		bool					HasNames			()	csnx;
+		bool					IsStreamingBank		()	csnx;
+		cnst sc_t*				BankName			()	csnx;
+		::llc::u2_t				Count				()	csnx;
+		::llc::u2_t				BankAudioSize		()	csnx;
+		HANDLE					GetAsyncHandle		()	csnx;
+		::llc::u2_t				GetWaveAlignment	()	csnx;
+		HRESULT					GetFormat			(_In_ ::llc::u2_t index, _Out_writes_bytes_(maxsize) WAVEFORMATEX * pFormat, _In_ size_t maxsize)			csnx;
+		HRESULT					GetWaveData			(_In_ ::llc::u2_t index, _Outptr_ cnst ::llc::u0_t* * pData, _Out_ ::llc::u2_t & dataSize)						csnx;
+		HRESULT					GetSeekTable		(_In_ ::llc::u2_t index, _Out_ cnst ::llc::u2_t* * pData, _Out_ ::llc::u2_t & dataCount, _Out_ ::llc::u2_t & tag)	csnx;
 
-		struct Metadata {
-			uint32_t				Duration;
-			uint32_t				LoopStart;
-			uint32_t				LoopLength;
-			uint32_t				OffsetBytes;
-			uint32_t				LengthBytes;
+		stct Metadata {
+			::llc::u2_t				Duration;
+			::llc::u2_t				LoopStart;
+			::llc::u2_t				LoopLength;
+			::llc::u2_t				OffsetBytes;
+			::llc::u2_t				LengthBytes;
 		};
-		HRESULT					GetMetadata			(_In_ uint32_t index, _Out_ Metadata & metadata)	const noexcept;
+		HRESULT					GetMetadata			(_In_ ::llc::u2_t index, _Out_ Metadata & metadata)	csnx;
 	};
 }
 

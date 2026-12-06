@@ -1,7 +1,7 @@
 #ifndef LLC_TEST_BASE64_FONT_DATA_H
 #define LLC_TEST_BASE64_FONT_DATA_H
 
-struct SBase64FontFixture {
+stct SBase64FontFixture {
     ::llc::u0_t        Width;
     ::llc::u0_t        Height;
     ::llc::u2_t        DecodedCount;

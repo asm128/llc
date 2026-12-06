@@ -23,7 +23,7 @@ namespace llc
 	typedef	::llc::aobj<::llc::an3s2_t	>	aan3s2_t	;
 	typedef	::llc::aobj<::llc::an3s3_t	>	aan3s3_t	;
 
-	struct SShots	{
+	stct SShots	{
 		::llc::aan3f2_t				DistanceToTargets	= {};
 		::llc::af2_t				Lifetime			= {};
 		::llc::af2_t				Brightness			= {};
@@ -40,7 +40,7 @@ namespace llc
 			return PositionDraw	.remove_unordered(iShot);
 		}
 
-		int							SpawnForced			(const ::llc::n3f2_t & position, const ::llc::n3f2_t & direction, float speed, float brightness, float lifetime)	{
+		int							SpawnForced			(cnst ::llc::n3f2_t & position, cnst ::llc::n3f2_t & direction, float speed, float brightness, float lifetime)	{
 			PositionDraw.push_back(position);
 			PositionPrev.push_back(position);
 			Brightness	.push_back(brightness);
@@ -49,7 +49,7 @@ namespace llc
 			return Particles.Create(position, direction, speed);
 		}
 
-		int							SpawnForcedDirected	(double stabilityFactor, const ::llc::n3f2_t & position, const ::llc::n3f2_t & direction, float speed, float brightness, float lifetime)	{
+		int							SpawnForcedDirected	(double stabilityFactor, cnst ::llc::n3f2_t & position, cnst ::llc::n3f2_t & direction, float speed, float brightness, float lifetime)	{
 			stxp	double					randUnit			= ::llc::math_2pi / RAND_MAX;
 			::llc::n3f2_t					finalDirection		= {0, 1, 0};
 			finalDirection.RotateX(rand() * randUnit);
@@ -58,7 +58,7 @@ namespace llc
 			return SpawnForced(position, ::llc::interpolate_linear(finalDirection, direction, stabilityFactor), speed, brightness, lifetime);
 		}
 
-		::llc::err_t				Update				(float secondsLastFrame)	{
+		llc::err_t				Update				(float secondsLastFrame)	{
 			stxp	::llc::u2_t				maxRange			= 200;
 			stxp	::llc::u2_t				maxRangeSquared		= maxRange * maxRange;
 			memcpy(PositionPrev.begin(), Particles.Position.begin(), Particles.Position.size() * sizeof(::llc::n3f2_t));
@@ -73,7 +73,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t				Save				(::llc::au0_t & output)	const	{ 
+		llc::err_t				Save				(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(Particles.Save(output));
 			if_fail_fe(llc::saveView(output, PositionDraw	));
 			if_fail_fe(llc::saveView(output, PositionPrev	));
@@ -85,7 +85,7 @@ namespace llc
 			return 0; 
 		}
 
-		::llc::err_t				Load				(::llc::vcu0_t & input)			{ 
+		llc::err_t				Load				(::llc::vcu0_t & input)			{ 
 			if_fail_fe(Particles.Load(input));
 			if_fail_fe(llc::loadView(input, PositionPrev	));
 			if_fail_fe(llc::loadView(input, PositionDraw	));
@@ -101,20 +101,20 @@ namespace llc
 
 #pragma pack(push, 1)
 
-	struct SWeaponTrigger {
+	stct SWeaponTrigger {
 		gaugemaxf2_t		Delay				= {};	// Trigger delay
 		gaugemaxf2_t		Overheat			= {};	// Cooldown/Reload time in seconds
 		float			OverheatPerShot		= {};	// 
 		bool			CoolingDown			= {};	// Reloading
 
-		inxp	float	Busy				()	const			noexcept	{ 
+		inxp	float	Busy				()	cnst			nxpt	{ 
 			return CoolingDown					? ::llc::max(Delay.Limit - Delay.Value, Overheat.Value)
 				: (Delay.Value < Delay.Limit)	? Delay.Limit - Delay.Value
 				: 0
 				; 
 		}
-		float			Pull				()					noexcept	{ 
-			const float			busy				= Busy();
+		float			Pull				()					nxpt	{ 
+			cnst float			busy				= Busy();
 			if(busy)
 				return busy;
 
@@ -124,7 +124,7 @@ namespace llc
 				CoolingDown		= true;
 			return 0;
 		}
-		float			Update				(double seconds)	noexcept		{
+		float			Update				(double seconds)	nxpt		{
 			Delay.Value		+= (float)seconds;
 			if(0 >= Overheat.Value && CoolingDown)
 				CoolingDown		= Overheat.Value	= 0;
@@ -200,31 +200,31 @@ namespace llc
 	GDEFINE_ENUM_VALUE(WEAPON_TYPE, Mothership	, 7);
 	GDEFINE_ENUM_VALUE(WEAPON_TYPE, Shield		, 8);
 
-	struct SWeaponShot {
+	stct SWeaponShot {
 		WEAPON_LOAD		Type				= {};	//= WEAPON_LOAD_Bullet;
 		DAMAGE_TYPE		DamageType			= {};	//= WEAPON_DAMAGE_Pierce;
 		::llc::u1_t		ParticleCount		= 1;	//= 1;
-		int32_t			Damage				= 1;	//= 1;
+		::llc::s2_t			Damage				= 1;	//= 1;
 		float			Stability			= 1;	//= 1.0;
 		float			Lifetime			= .5f;	//= 0;
 		float			Speed				= {};	//= 150;
 	};
 
 	// One per orbiter
-	struct SWeapon {
+	stct SWeapon {
 		WEAPON_TYPE		Type				= {};
 		SWeaponTrigger	Trigger				= {};
 		SWeaponShot		Shot				= {};
 
-		int				Shoot				(::llc::SShots & shots, const ::llc::n3f2_t & position, const ::llc::n3f2_t & direction, float brightness)	{
+		int				Shoot				(::llc::SShots & shots, cnst ::llc::n3f2_t & position, cnst ::llc::n3f2_t & direction, float brightness)	{
 			if(Trigger.Pull())
 				return 0;
 
 			if(0 == Shot.ParticleCount) 
 				return shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
 
-			const int32_t		indexFirst			= shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
-			const ::llc::u2_t		stop				= ::llc::u2_t(Shot.ParticleCount - 1);
+			cnst ::llc::s2_t		indexFirst			= shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
+			cnst ::llc::u2_t		stop				= ::llc::u2_t(Shot.ParticleCount - 1);
 			for(::llc::u2_t iDebris = 0; iDebris < stop; ++iDebris)
 				shots.SpawnForcedDirected(Shot.Stability, position, direction, Shot.Speed, brightness, Shot.Lifetime);
 
@@ -232,27 +232,27 @@ namespace llc
 		}
 	};
 
-	struct SWeaponScore {
-		int64_t		ImpactTime		= 0;
-		int64_t		BulletsHit		= 0;
-		int64_t		BulletsUsed		= 0;
-		int64_t		BulletsLoaded	= 0;
-		int64_t		ShotsUsed		= 0;
-		int64_t		ShotsLoaded		= 0;
-		int64_t		ReloadCount		= 0;
-		int64_t		ReloadTime		= 0;
-		int64_t		OverheatCount	= 0;
-		int64_t		OverheatTime	= 0;
+	stct SWeaponScore {
+		::llc::s3_t		ImpactTime		= 0;
+		::llc::s3_t		BulletsHit		= 0;
+		::llc::s3_t		BulletsUsed		= 0;
+		::llc::s3_t		BulletsLoaded	= 0;
+		::llc::s3_t		ShotsUsed		= 0;
+		::llc::s3_t		ShotsLoaded		= 0;
+		::llc::s3_t		ReloadCount		= 0;
+		::llc::s3_t		ReloadTime		= 0;
+		::llc::s3_t		OverheatCount	= 0;
+		::llc::s3_t		OverheatTime	= 0;
 	};
 #pragma pack(pop)
 
-	struct SWeaponManager {
+	stct SWeaponManager {
 		::llc::apod<::llc::SWeapon>	Weapons			= {};	// 
 		::llc::aobj<::llc::SShots >	Shots			= {};	// One per weapon
 		::llc::apobj<::llc::an3f2_t>	WeaponTargets	= {};	// One per weapon
 
-		int32_t						Clear					()		{ ::llc::clear(Weapons, Shots, WeaponTargets); return 0; }
-		::llc::err_t				Save					(::llc::au0_t & output)	const	{ 
+		::llc::s2_t						Clear					()		{ ::llc::clear(Weapons, Shots, WeaponTargets); return 0; }
+		llc::err_t				Save					(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::saveView(output, Weapons));
 			info_printf("Saved %s, %i", "Weapons", Weapons.size());
 			for(::llc::u2_t iWeapon = 0; iWeapon < Weapons.size(); ++iWeapon) {
@@ -265,7 +265,7 @@ namespace llc
 			}
 			return 0;
 		}
-		::llc::err_t				Load				(::llc::vcu0_t & input) { 
+		llc::err_t				Load				(::llc::vcu0_t & input) { 
 			Weapons.clear();
 			if_fail_fe(llc::loadView(input, Weapons));
 			Shots.resize(Weapons.size());

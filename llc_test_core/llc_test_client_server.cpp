@@ -1,6 +1,6 @@
 #include "llc_server_app.h"
 #include "llc_client_app.h"
-#include "llc_system_event.h"
+#include "llc_event_system.h"
 #include "llc_sync.h"
 #include "llc_test_core.h"
 
@@ -23,13 +23,13 @@ GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, MALFORMED_INPUT		, 14, "The real 
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, RECONNECT			, 15, "SClient did not reconnect through SServer's recycled connection state.");
 GDEFINE_ENUM_VALUED(CLIENT_SERVER_TEST_RESULT, CLEANUP			, 16, "Owned client/server sockets, workers, or queues remained live after cleanup.");
 
-struct SClientServerDispatchState {
+stct SClientServerDispatchState {
 	::llc::au2_t			Client;
 	::llc::apod<::llc::COMMAND>	Command;
 	::llc::aobj<::llc::au0_t>	Data;
 };
 
-::llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_client_server(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	::llc::pobj<::llc::SServer>	server;
 	::llc::SClient			clients[2] = {};
 	::llc::SGUI			gui = {};
@@ -42,10 +42,10 @@ struct SClientServerDispatchState {
 	::llc::TQueueSystemEvent	reconnectEvents = {};
 	::llc::pobj<::llc::au0_t>	truncatedPayload;
 	::llc::pobj<::llc::au0_t>	malformedPayload;
-	::llc::SEventSystem		malformedEvent = {::llc::SYSTEM_EVENT_Command};
+	::llc::SEventSystem		malformedEvent = {::llc::EVENT_SYSTEM_Command};
 	::SClientServerDispatchState	dispatch = {};
-	::llc::err_t			result = 0;
-	::llc::err_t			waitResult = -1;
+	llc::err_t			result = 0;
+	llc::err_t			waitResult = -1;
 	::llc::s2_t			indexWrite = -1;
 	::llc::s2_t			indexRead = -1;
 	::llc::s2_t			indexOk = -1;
@@ -117,11 +117,11 @@ struct SClientServerDispatchState {
 	if(::llc::failed(waitResult))
 		goto cleanup;
 
-	result = ::llc::eventEnqueueChild(clientEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Write, "client-0-a");
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Read, "client-0-b"));
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Ok, "client-0-c"));
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Connected, "client-1-a"));
-	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Disconnected, "client-1-b"));
+	result = ::llc::eventEnqueueChild(clientEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Write, "client-0-a");
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Read, "client-0-b"));
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Ok, "client-0-c"));
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Connected, "client-1-a"));
+	result = ::llc::min(result, ::llc::eventEnqueueChild(clientEvents[1], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Disconnected, "client-1-b"));
 	result = ::llc::min(result, clientEvents[0].for_each([&clients](cnst ::llc::pobj<::llc::SEventSystem> & event) {
 		::llc::pobj<::llc::au0_t> payload;
 		if_null_fe(payload.create());
@@ -170,8 +170,8 @@ struct SClientServerDispatchState {
 		goto cleanup;
 
 	dispatch = {};
-	result = server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;
@@ -217,8 +217,8 @@ struct SClientServerDispatchState {
 	if(::llc::failed(waitResult))
 		goto cleanup;
 
-	result = ::llc::eventEnqueueChild(serverEvents[0], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Write, "server-0");
-	result = ::llc::min(result, ::llc::eventEnqueueChild(serverEvents[1], ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Read, "server-1"));
+	result = ::llc::eventEnqueueChild(serverEvents[0], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Write, "server-0");
+	result = ::llc::min(result, ::llc::eventEnqueueChild(serverEvents[1], ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Read, "server-1"));
 	result = ::llc::min(result, server->QueueToSend.resize(2));
 	result = ::llc::min(result, serverEvents[0].for_each([&server](cnst ::llc::pobj<::llc::SEventSystem> & event) {
 		::llc::pobj<::llc::au0_t> payload;
@@ -256,7 +256,7 @@ struct SClientServerDispatchState {
 	if(::llc::failed(result) || clients[0].QueueReceived.size() != 1 || clients[1].QueueReceived.size() != 1)
 		goto cleanup;
 	dispatch = {};
-	result = clients[0].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = clients[0].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 		if(!message)
 			return -1;
 		::llc::SEventSystem event;
@@ -268,7 +268,7 @@ struct SClientServerDispatchState {
 			return dispatch.Data.push_back(child.Data);
 		});
 	});
-	result = ::llc::min(result, clients[1].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = ::llc::min(result, clients[1].QueueReceived.for_each([&dispatch](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 		if(!message)
 			return -1;
 		::llc::SEventSystem event;
@@ -308,7 +308,7 @@ struct SClientServerDispatchState {
 	if(::llc::failed(waitResult))
 		goto cleanup;
 
-	result = ::llc::eventEnqueueChild(truncatedEvents, ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Write, "truncated");
+	result = ::llc::eventEnqueueChild(truncatedEvents, ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Write, "truncated");
 	if(0 == truncatedPayload.create()) {
 		result = -1;
 		goto cleanup;
@@ -339,8 +339,8 @@ struct SClientServerDispatchState {
 	if(::llc::failed(result))
 		goto cleanup;
 	dispatch = {};
-	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;
@@ -378,8 +378,8 @@ struct SClientServerDispatchState {
 	if(::llc::failed(result))
 		goto cleanup;
 	dispatch = {};
-	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = server->QueueReceived.for_each([](::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;
@@ -424,7 +424,7 @@ struct SClientServerDispatchState {
 	LLC_TEST_CHECKF(errors, CLIENT_SERVER_TEST_RESULT_RECONNECT, ::llc::failed(waitResult), "Connect result:%i, wait:%i, server clients:%u.", result, waitResult, server->SocketServer.Clients.size());
 	if(::llc::failed(waitResult))
 		goto cleanup;
-	result = ::llc::eventEnqueueChild(reconnectEvents, ::llc::SYSTEM_EVENT_Command, ::llc::COMMAND_Ok, "reconnected");
+	result = ::llc::eventEnqueueChild(reconnectEvents, ::llc::EVENT_SYSTEM_Command, ::llc::COMMAND_Ok, "reconnected");
 	result = ::llc::min(result, reconnectEvents.for_each([&clients](cnst ::llc::pobj<::llc::SEventSystem> & event) {
 		::llc::pobj<::llc::au0_t> payload;
 		if_null_fe(payload.create());
@@ -451,8 +451,8 @@ struct SClientServerDispatchState {
 		goto cleanup;
 	result = ::llc::serverUpdate(*server, gui);
 	dispatch = {};
-	result = ::llc::min(result, server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> ::llc::err_t {
-		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> ::llc::err_t {
+	result = ::llc::min(result, server->QueueReceived.enumerate([&dispatch](::llc::u2_t iClient, ::llc::TPacketQueue & messages) -> llc::err_t {
+		return messages.for_each([&dispatch, iClient](::llc::pobj<::llc::SMessage> & message) -> llc::err_t {
 			if(!message)
 				return -1;
 			::llc::SEventSystem event;

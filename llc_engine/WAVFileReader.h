@@ -15,20 +15,20 @@
 
 namespace DirectX
 {
-	HRESULT					LoadWAVAudioInMemory	(::llc::vcu0_t wavData, _Outptr_ const WAVEFORMATEX* * wfx, ::llc::vcu0_t & audioView) noexcept;
-	HRESULT					LoadWAVAudioFromFile	(::llc::vcst_t szFileName, ::llc::au0_t & wavData, const WAVEFORMATEX* * wfx, ::llc::vcu0_t & audioView) noexcept;
+	HRESULT					LoadWAVAudioInMemory	(::llc::vcu0_t wavData, _Outptr_ cnst WAVEFORMATEX* * wfx, ::llc::vcu0_t & audioView) nxpt;
+	HRESULT					LoadWAVAudioFromFile	(::llc::vcst_t szFileName, ::llc::au0_t & wavData, cnst WAVEFORMATEX* * wfx, ::llc::vcu0_t & audioView) nxpt;
 							
-	struct WAVData {		
-		const WAVEFORMATEX		* WaveFormat			= 0;
+	stct WAVData {		
+		cnst WAVEFORMATEX		* WaveFormat			= 0;
 		::llc::vcu0_t				AudioView				= {};
-		uint32_t				LoopStart				= 0;
-		uint32_t				LoopLength				= 0;
-		const uint32_t			* Seek					= 0;	// Note: XMA Seek data is Big-Endian
-		uint32_t				SeekCount				= 0;
+		::llc::u2_t				LoopStart				= 0;
+		::llc::u2_t				LoopLength				= 0;
+		cnst ::llc::u2_t			* Seek					= 0;	// Note: XMA Seek data is Big-Endian
+		::llc::u2_t				SeekCount				= 0;
 	};						
 							
-	HRESULT					LoadWAVAudioInMemoryEx	(::llc::vcu0_t wavData, WAVData & result) noexcept;
-	HRESULT					LoadWAVAudioFromFileEx	(::llc::vcst_t szFileName, ::llc::au0_t & wavData, WAVData & result) noexcept;
+	HRESULT					LoadWAVAudioInMemoryEx	(::llc::vcu0_t wavData, WAVData & result) nxpt;
+	HRESULT					LoadWAVAudioFromFileEx	(::llc::vcst_t szFileName, ::llc::au0_t & wavData, WAVData & result) nxpt;
 }
 
 #endif // LLC_WINDOWS

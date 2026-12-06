@@ -13,7 +13,7 @@
 namespace llc
 {
 	tplt<tpnm TCoord, tpnm TCell>
-	err_t	drawPixelBrightness	(grid<TCell>& target, n2<TCoord> const& sourcePosition, TCell const& lightColor, f2_t factor, f3_t range) {
+	err_t	drawPixelBrightness	(grid<TCell>& target, n2<TCoord> cnst& sourcePosition, TCell cnst& lightColor, f2_t factor, f3_t range) {
 		if(range <= 0)
 			rtrn 0;
 		f3_c rangeUnit = 1.0 / n2f3_t{range, range}.Length();
@@ -38,7 +38,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCell>
-	err_t	drawPixelLight		(grid<TCell>& target, n2<TCoord> const& sourcePosition, TCell const& lightColor, f2_t factor, f3_t range) {
+	err_t	drawPixelLight		(grid<TCell>& target, n2<TCoord> cnst& sourcePosition, TCell cnst& lightColor, f2_t factor, f3_t range) {
 		err_t pixelsDrawn = 0;
 		f3_c targetX = sourcePosition.x;
 		f3_c targetY = sourcePosition.y;
@@ -52,7 +52,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCell>
-	err_t	drawLineVertical	(grid<TCell>& target, TCell const& value, s2_t x, s2_t y1, s2_t y2) {
+	err_t	drawLineVertical	(grid<TCell>& target, TCell cnst& value, s2_t x, s2_t y1, s2_t y2) {
 		if(x < 0 || x >= s3_t(target.metrics().x) || 0 == target.metrics().y)
 			rtrn 0;
 		s3_t yStart = y1 < y2 ? y1 : y2;
@@ -67,7 +67,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCell>
-	err_t	drawLineHorizontal	(grid<TCell>& target, TCell const& value, s2_t y, s2_t x1, s2_t x2) {
+	err_t	drawLineHorizontal	(grid<TCell>& target, TCell cnst& value, s2_t y, s2_t x1, s2_t x2) {
 		if(y < 0 || y >= s3_t(target.metrics().y) || 0 == target.metrics().x)
 			rtrn 0;
 		s3_t xStart = x1 < x2 ? x1 : x2;
@@ -82,7 +82,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCell>
-	err_t	drawRectangleBorder	(grid<TCell>& target, TCell const& value, rect2<TCoord> const& rectangle) {
+	err_t	drawRectangleBorder	(grid<TCell>& target, TCell cnst& value, rect2<TCoord> cnst& rectangle) {
 		if(0 == target.metrics().x || 0 == target.metrics().y)
 			rtrn 0;
 		s3_c left = s3_t(rectangle.Offset.x);
@@ -122,7 +122,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCallback>
-	err_t	rasterCircle		(n2u2_c& targetMetrics, circle<TCoord> const& circleToRaster, TCallback&& callback) {
+	err_t	rasterCircle		(n2u2_c& targetMetrics, circle<TCoord> cnst& circleToRaster, TCallback&& callback) {
 		if(circleToRaster.Radius < 0 || 0 == targetMetrics.x || 0 == targetMetrics.y)
 			rtrn 0;
 		f3_c centerX = circleToRaster.Center.x;
@@ -154,12 +154,12 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCell>
-	err_t	drawCircle			(grid<TCell>& target, TCell const& value, circle<TCoord> const& circleToDraw) {
+	err_t	drawCircle			(grid<TCell>& target, TCell cnst& value, circle<TCoord> cnst& circleToDraw) {
 		rtrn rasterCircle(target.metrics(), circleToDraw, [&target, &value](n2u2_c& cell) -> err_t { target[cell] = value; rtrn 1; });
 	}
 
 	tplt<tpnm TCoord>
-	err_t	drawCircle			(n2u2_c& targetMetrics, circle<TCoord> const& circleToDraw, apod<n2s2_t>& output) {
+	err_t	drawCircle			(n2u2_c& targetMetrics, circle<TCoord> cnst& circleToDraw, apod<n2s2_t>& output) {
 		if_true_fef(targetMetrics.x > 0x80000000U || targetMetrics.y > 0x80000000U, "Circle target cannot be represented by 32-bit signed coordinates: %u x %u.", targetMetrics.x, targetMetrics.y);
 		apod<n2s2_t> points = {};
 		err_t rasterResult = rasterCircle(targetMetrics, circleToDraw, [&points](n2u2_c& cell) -> err_t { if_fail_fe(points.push_back(cell.s2())); rtrn 1; });
@@ -169,7 +169,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCallback>
-	err_t	rasterTriangle		(n2u2_c& targetMetrics, tri2<TCoord> const& triangle, TCallback&& callback) {
+	err_t	rasterTriangle		(n2u2_c& targetMetrics, tri2<TCoord> cnst& triangle, TCallback&& callback) {
 		if(0 == targetMetrics.x || 0 == targetMetrics.y)
 			rtrn 0;
 		n2f3_c pointA = triangle.A.f3();
@@ -207,12 +207,12 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCell>
-	err_t	drawTriangle		(grid<TCell>& target, TCell const& value, tri2<TCoord> const& triangle) {
+	err_t	drawTriangle		(grid<TCell>& target, TCell cnst& value, tri2<TCoord> cnst& triangle) {
 		rtrn rasterTriangle(target.metrics(), triangle, [&target, &value](n2u2_c& cell) -> err_t { target[cell] = value; rtrn 1; });
 	}
 
 	tplt<tpnm TCoord>
-	err_t	drawTriangle		(n2u2_c& targetMetrics, tri2<TCoord> const& triangle, apod<n2s1_t>& output) {
+	err_t	drawTriangle		(n2u2_c& targetMetrics, tri2<TCoord> cnst& triangle, apod<n2s1_t>& output) {
 		if_true_fef(targetMetrics.x > 0x8000U || targetMetrics.y > 0x8000U, "Triangle target cannot be represented by 16-bit signed coordinates: %u x %u.", targetMetrics.x, targetMetrics.y);
 		apod<n2s1_t> points = {};
 		err_t rasterResult = rasterTriangle(targetMetrics, triangle, [&points](n2u2_c& cell) -> err_t { if_fail_fe(points.push_back(cell.s1())); rtrn 1; });
@@ -222,7 +222,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCallback>
-	err_t	rasterLine			(n2u2_c& targetMetrics, line2<TCoord> const& line, TCallback&& callback) {
+	err_t	rasterLine			(n2u2_c& targetMetrics, line2<TCoord> cnst& line, TCallback&& callback) {
 		s3_t x = s3_t(line.A.x);
 		s3_t y = s3_t(line.A.y);
 		s3_c xStop = s3_t(line.B.x);
@@ -250,17 +250,17 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord, tpnm TCell, tpnm TCallback>
-	err_t	rasterLine			(grid<TCell>& target, TCell const& value, line2<TCoord> const& line, TCallback&& callback) {
+	err_t	rasterLine			(grid<TCell>& target, TCell cnst& value, line2<TCoord> cnst& line, TCallback&& callback) {
 		rtrn rasterLine(target.metrics(), line, [&target, &value, &callback](n2u2_c& cell) { rtrn callback(target, cell, value); });
 	}
 
 	tplt<tpnm TCoord, tpnm TCell>
-	err_t	drawLine			(grid<TCell>& target, TCell const& value, line2<TCoord> const& line) {
-		rtrn rasterLine(target, value, line, [](grid<TCell>& targetGrid, n2u2_c& cell, TCell const& cellValue) -> err_t { targetGrid[cell] = cellValue; rtrn 1; });
+	err_t	drawLine			(grid<TCell>& target, TCell cnst& value, line2<TCoord> cnst& line) {
+		rtrn rasterLine(target, value, line, [](grid<TCell>& targetGrid, n2u2_c& cell, TCell cnst& cellValue) -> err_t { targetGrid[cell] = cellValue; rtrn 1; });
 	}
 
 	tplt<tpnm TCoord>
-	err_t	drawLine			(n2u1_c& targetMetrics, line2<TCoord> const& line, apod<n2s1_t>& output) {
+	err_t	drawLine			(n2u1_c& targetMetrics, line2<TCoord> cnst& line, apod<n2s1_t>& output) {
 		if_true_fef(targetMetrics.x > 0x8000U || targetMetrics.y > 0x8000U, "Line target cannot be represented by 16-bit signed coordinates: %u x %u.", targetMetrics.x, targetMetrics.y);
 		apod<n2s1_t> points = {};
 		err_t rasterResult = rasterLine(targetMetrics.u2(), line, [&points](n2u2_c& cell) -> err_t { if_fail_fe(points.push_back(cell.s1())); rtrn 1; });
@@ -270,7 +270,7 @@ namespace llc
 	}
 
 	tplt<tpnm TCoord>
-	err_t	drawLine			(n2u1_c& targetMetrics, line3<TCoord> const& line, apod<n2s1_t>& output) {
+	err_t	drawLine			(n2u1_c& targetMetrics, line3<TCoord> cnst& line, apod<n2s1_t>& output) {
 		rtrn drawLine(targetMetrics, line2<TCoord>{{line.A.x, line.A.y}, {line.B.x, line.B.y}}, output);
 	}
 } // namespace

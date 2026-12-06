@@ -6,7 +6,7 @@
 #	endif
 #	include <Windows.h>
 
-::llc::apod<char>		llc::getWindowsErrorAsString	(const int32_t lastError)					{	// Get the error message, if any.
+::llc::apod<char>		llc::getWindowsErrorAsString	(cnst ::llc::s2_t lastError)					{	// Get the error message, if any.
 	if(0 == lastError)
 		return {};
 	char						* messageBuffer					= nullptr;
@@ -14,13 +14,13 @@
 
 	if_true_ve(::llc::apod<char>(), nullptr == messageBuffer)
 	else {
-		const ::llc::apod<char>		message							= ::llc::view<const char>{messageBuffer, size >= 2 ? size - 2 : size};
+		cnst ::llc::apod<char>		message							= ::llc::view<cnst char>{messageBuffer, size >= 2 ? size - 2 : size};
 		LocalFree(messageBuffer);
 		return message;
 	}
 }
 
-::llc::err_t			llc::wcstombs					(::llc::apod<char> & output, const ::llc::view<wchar_t> input)	{
+llc::err_t   llc::wcstombs					(::llc::apod<char> & output, cnst ::llc::view<wchar_t> input)	{
 	if(0 == input.size())
 		return 0;
 
@@ -35,7 +35,7 @@
 	return sizeNeededForMultiByte;
 }
 
-::llc::err_t			llc::mbstowcs					(::llc::apod<wchar_t> & output, ::llc::vcs0_t input)	{
+llc::err_t   llc::mbstowcs					(::llc::apod<wchar_t> & output, ::llc::vcs0_t input)	{
 	if(0 == input.size())
 		return 0;
 

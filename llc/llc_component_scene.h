@@ -105,7 +105,7 @@ nmsp llc {
 	GDEFINE_FLAG_VALUE(GPROJECTION_TYPE, SCREENCOORD	, 2);	// This mode uses 2D top-to-down screen coordinates as frame of reference
 
 #pragma pack(push, 1)
-	struct SBlendIndices {
+	stct SBlendIndices {
 		u0_t											A								= 0xFF
 			,											B								= 0xFF
 			,											C								= 0xFF
@@ -121,19 +121,19 @@ nmsp llc {
 		{}
 	};
 
-	struct SBodyVolumeOld {
+	stct SBodyVolumeOld {
 		f3_t							Radius							= 0;
 		minmax<n3f2_t>	Limits							= {{-1, -1, -1}, {1, 1, 1}};
 		n3f2_t					Center							= {0, 0, 0};
 		BOUNDINGPRIMITIVE_TYPE	Type							= BOUNDINGPRIMITIVE_TYPE_SPHERE;
 	};
 
-	struct SBufferSlice {
+	stct SBufferSlice {
 		ranges2_t			Indices							= {};
 		ranges2_t			Vertices						= {};
 	};
 
-	struct SLight {
+	stct SLight {
 		rgbaf			Ambient							= {};
 		rgbaf			Diffuse							= {};
 		rgbaf			Specular						= {};
@@ -145,7 +145,7 @@ nmsp llc {
 		u2_t				Disabled						: 1;
 	};
 
-	struct SCamera {
+	stct SCamera {
 		n3f2_t			Position						= {};
 		n3f2_t			Target							= {};
 		n3f2_t			Up								= {};
@@ -153,7 +153,7 @@ nmsp llc {
 		f3_t					Angle							= {};
 	};
 
-	struct SMaterial {
+	stct SMaterial {
 		rgbaf			Ambient							= {};
 		rgbaf			Diffuse							= {};
 		rgbaf			Specular						= {};
@@ -162,7 +162,7 @@ nmsp llc {
 		f2_t					Transparency					= {};
 
 	};
-	struct SRenderNodeTransform {
+	stct SRenderNodeTransform {
 		m4f2_t			Matrix							= {};
 		m4f2_t			MatrixInverse					= {};
 
@@ -172,7 +172,7 @@ nmsp llc {
 		}
 	};
 
-	struct SRenderNode {
+	stct SComponentRenderNode {
 		s2_t					BoundingVolume					= -1;
 		s2_t					TexCoords						= -1;
 		s2_t					BlendIndices					= -1;
@@ -205,7 +205,7 @@ nmsp llc {
 	tydf	apod<n2s1_t			>	TPixelCoordBuffer		;
 	tydf	apod<trif2_t		>	TTriangleWeightBuffer	;
 
-	struct SRendererCache {
+	stct SRendererCache {
 		au2_t					NodesToRender			= {};
 		aobj<n3f2_t>			NodeLightPositions		= {};	// an element for each node to render
 		aobj<n3f2_t>			NodeLightDirections		= {};	// an element for each node to render
@@ -228,7 +228,7 @@ nmsp llc {
 	};
 
 	tplt<tpnm _tContainer, tpnm _tValue>
-	struct SKeyedArray {
+	stct SKeyedArray {
 		aobj<vcst_t>		Names	;
 		_tContainer			Values	;
 
@@ -246,10 +246,10 @@ nmsp llc {
 		}
 	};
 
-	tplt<tpnm _tValue>	struct SKeyedArrayPOD : public SKeyedArray<apod<_tValue>, _tValue> {};
-	tplt<tpnm _tValue>	struct SKeyedArrayOBJ : public SKeyedArray<aobj<_tValue>, _tValue> {};
+	tplt<tpnm _tValue>	stct SKeyedArrayPOD : public SKeyedArray<apod<_tValue>, _tValue> {};
+	tplt<tpnm _tValue>	stct SKeyedArrayOBJ : public SKeyedArray<aobj<_tValue>, _tValue> {};
 
-	struct SNodeRenderer {
+	stct SNodeRenderer {
 		tydf	apod<n3u1_t>		TIndexBuffer		;
 		tydf	apod<n3f2_t>		TVertexBuffer		, TNormalBuffer,	TTangentBuffer;
 		tydf	a8bgra				TVertexColorBuffer	;
@@ -272,7 +272,7 @@ nmsp llc {
 		SKeyedArrayPOD<SRenderNodeTransform	>	Transforms				= {};
 		SKeyedArrayPOD<SBodyVolumeOld		>	BoundingVolumes			= {};
 		//
-		SKeyedArrayOBJ<SRenderNode>				Nodes					= {};
+		SKeyedArrayOBJ<SComponentRenderNode>				Nodes					= {};
 		//
 		SRendererCache							RenderCache				= {};
 	};
@@ -295,13 +295,13 @@ nmsp llc {
 		, b8_t							drawHidden			= false
 		);
 
-	struct SComponentData {
+	stct SComponentData {
 		s2_t											Parent					= -1;
 		as2_t									RenderNodes				= {};
 		apod<SRenderNodeTransform>		LocalTransforms			= {};
 	};
 
-	struct SComponentScene {
+	stct SComponentScene {
 		SKeyedArrayOBJ<SComponentData>	Components				= {};
 		apod<as2_t>						Children				= {};	// A children list for each component
 

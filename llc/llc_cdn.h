@@ -7,26 +7,26 @@ nmsp llc
 {
 #pragma pack(push, 1)
 	// Should fit in an u2_t
-	struct SContentIdLocals	{ 
+	stct SContentIdLocals	{ 
 		u2_t					Index				: 24;
 		u2_t					Block				: 8;
 	};
 
 	// Should fit in an u2_t
-	struct SContentIdSystem	{ 
+	stct SContentIdSystem	{ 
 		u2_t					Bucket				: 8;
 		u2_t					Server				: 12;
 		u2_t					System				: 12;
 	};
 
 	// Should fit in an u3_t
-	struct SContentId {
+	stct SContentId {
 		::llc::SContentIdLocals		Locals;
 		::llc::SContentIdSystem		System;
 	};
 
 	// 80 bytes
-	struct SSessionStateClient {
+	stct SSessionStateClient {
 		::llc::SContentId			Session		; // server_session
 		::llc::SContentId			Person		; // server_session
 		::llc::SContentId			Group		; // server_session

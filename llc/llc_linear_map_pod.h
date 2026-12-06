@@ -9,23 +9,23 @@
 namespace llc
 {
 	tplt <tpnm _tKey, tpnm _tValue>
-	struct linear_map_pod {
+	stct linear_map_pod {
 		typedef _tValue		T;
 		typedef _tKey		K;
 
 		::llc::apod<T>		Values			= {};
 		::llc::apod<K>		Keys			= {};
 
-		const T&			operator[]		(const K & key)	const	{ return Values[Keys.find(key)]; }
-		T&					operator[]		(const K & key)			{ return Values[Keys.find(key)]; }
+		cnst T&			operator[]		(cnst K & key)	cnst	{ return Values[Keys.find(key)]; }
+		T&					operator[]		(cnst K & key)			{ return Values[Keys.find(key)]; }
 
-		::llc::u2_t			size			()				const	{ return Keys.size(); }
+		::llc::u2_t			size			()				cnst	{ return Keys.size(); }
 
-		::llc::err_t		push_back		(const K & key, const T & instance)	{
+		llc::err_t		push_back		(cnst K & key, cnst T & instance)	{
 			if_true_fef(0 <= Keys.find(key), "%s", "Duplicate key.");
-			::llc::err_t				index			= 0;
+			llc::err_t				index			= 0;
 			if_fail_fe(index = Keys.push_back(key));
-			cnst ::llc::err_t		valueIndex		= Values.push_back(instance);
+			cnst llc::err_t		valueIndex		= Values.push_back(instance);
 			if(::llc::failed(valueIndex)) {
 				Keys.pop_back();
 				return valueIndex;
@@ -33,30 +33,30 @@ namespace llc
 			return index;
 		}
 
-		::llc::err_t		Create			(const K & key)							{
+		llc::err_t		Create			(cnst K & key)							{
 			return push_back(key, T{});
 		}
 
-		::llc::err_t		Delete			(const K & key)					{
-			cnst ::llc::err_t		index			= Keys.find(key);
+		llc::err_t		Delete			(cnst K & key)					{
+			cnst llc::err_t		index			= Keys.find(key);
 			if_fail_fe(index);
 			if_fail_fe(Keys.remove_unordered(index));
 			return Values.remove_unordered(index);
 		}
 
-		::llc::err_t		Clone			(const K & key, ::llc::u2_t index)	{
+		llc::err_t		Clone			(cnst K & key, ::llc::u2_t index)	{
 			if_true_fef(index >= Values.size(), "Invalid source index:%u. Value count:%u.", index, Values.size());
 			return push_back(key, Values[index]);
 		}
 
-		::llc::err_t		Save			(::llc::au0_t & output) const {
+		llc::err_t		Save			(::llc::au0_t & output) cnst {
 			if_true_fef(Keys.size() != Values.size(), "Key count:%u. Value count:%u.", Keys.size(), Values.size());
 			if_fail_fe(llc::saveView(output, Keys));
 			if_fail_fe(llc::saveView(output, Values));
 			return 0;
 		}
 
-		::llc::err_t		Load			(::llc::vcu0_t & input) {
+		llc::err_t		Load			(::llc::vcu0_t & input) {
 			::llc::vcu0_t			inputToRead		= input;
 			::llc::apod<K>			loadedKeys		= {};
 			::llc::apod<T>			loadedValues	= {};

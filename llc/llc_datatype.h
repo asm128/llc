@@ -64,7 +64,7 @@ namespace llc
                                                                                                                     \
     )
 
-    struct SDataTypeID {
+    stct SDataTypeID {
         u2_t            SizeInBits      :  7;
         u2_t            ElementPad      :  1;
         u2_t            IsBigEndian     :  1;

@@ -22,12 +22,12 @@ stxp	X3DAUDIO_CONE					Listener_DirectionalCone = { X3DAUDIO_PI*5.0f/6.0f, X3DAU
 
 // Specify LFE level distance curve such that it rolls off much sooner than all non-LFE channels, making use of the subwoofer more dramatic.
 stxp	X3DAUDIO_DISTANCE_CURVE_POINT	Emitter_LFE_CurvePoints[3]		= { 0.0f, 1.0f, 0.25f, 0.0f, 1.0f, 0.0f };
-sttc	const X3DAUDIO_DISTANCE_CURVE	Emitter_LFE_Curve				= { (X3DAUDIO_DISTANCE_CURVE_POINT*)&Emitter_LFE_CurvePoints[0], 3 };
+sttc	cnst X3DAUDIO_DISTANCE_CURVE	Emitter_LFE_Curve				= { (X3DAUDIO_DISTANCE_CURVE_POINT*)&Emitter_LFE_CurvePoints[0], 3 };
 
 // Specify reverb send level distance curve such that reverb send increases slightly with distance before rolling off to silence.
 // With the direct channels being increasingly attenuated with distance, this has the effect of increasing the reverb-to-direct sound ratio, reinforcing the perception of distance.
 stxp	X3DAUDIO_DISTANCE_CURVE_POINT	Emitter_Reverb_CurvePoints[3]	= { 0.0f, 0.5f, 0.75f, 1.0f, 1.0f, 0.0f };
-sttc	const X3DAUDIO_DISTANCE_CURVE	Emitter_Reverb_Curve			= { (X3DAUDIO_DISTANCE_CURVE_POINT*)&Emitter_Reverb_CurvePoints[0], 3 };
+sttc	cnst X3DAUDIO_DISTANCE_CURVE	Emitter_Reverb_Curve			= { (X3DAUDIO_DISTANCE_CURVE_POINT*)&Emitter_Reverb_CurvePoints[0], 3 };
 
 // Must match order of g_PRESET_NAMES
 stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
@@ -67,7 +67,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 //-----------------------------------------------------------------------------------------
 // Initialize the audio by creating the XAudio2 device, mastering voice, etc.
 //-----------------------------------------------------------------------------------------
-::llc::err_t			llc::AUDIO_STATE::InitAudio() {
+llc::err_t   llc::AUDIO_STATE::InitAudio() {
 	llc_hrcall(CoInitializeEx( nullptr, COINIT_MULTITHREADED ));
 
 #ifdef USING_XAUDIO2_7_DIRECTX
@@ -237,11 +237,11 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 //-----------------------------------------------------------------------------
 // Prepare a looping wave
 //-----------------------------------------------------------------------------
-::llc::err_t			llc::AUDIO_STATE::PrepareAudio(::llc::vcst_t wavname) {
+llc::err_t   llc::AUDIO_STATE::PrepareAudio(::llc::vcst_t wavname) {
 	safe_destroySourceVoice(SourceVoice);
 
 	// Read in the wave file
-	const WAVEFORMATEX			* pwfx				= 0;
+	cnst WAVEFORMATEX			* pwfx				= 0;
 	::llc::vcu0_t				audioView			= {};
 	if_fail_fe(DirectX::LoadWAVAudioFromFile(wavname, WaveData, &pwfx, audioView));
 
@@ -251,7 +251,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	XAUDIO2_SEND_DESCRIPTOR		sendDescriptors[2]	= {};
 	sendDescriptors[0]		= {XAUDIO2_SEND_USEFILTER, pMasterVoice}; // LPF direct-path
 	sendDescriptors[1]		= {XAUDIO2_SEND_USEFILTER, pSubmixVoice};// LPF reverb-path -- omit for better performance at the cost of less realistic occlusion
-	const XAUDIO2_VOICE_SENDS	sendList			= {2, sendDescriptors};
+	cnst XAUDIO2_VOICE_SENDS	sendList			= {2, sendDescriptors};
 
 	// create the source voice
 	llc_hrcall(XAudio2->CreateSourceVoice(&SourceVoice, pwfx, 0, 2.0f, nullptr, &sendList));
@@ -274,7 +274,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 //-----------------------------------------------------------------------------
 // Perform per-frame update of audio
 //-----------------------------------------------------------------------------
-::llc::err_t			llc::AUDIO_STATE::UpdateAudio(double fElapsedTime) {
+llc::err_t   llc::AUDIO_STATE::UpdateAudio(double fElapsedTime) {
 	if( nFrameToApply3DAudio == 0 ) {
 		// Calculate listener orientation in x-z plane
 		if (vListenerPos.x != listener.Position.x
@@ -312,7 +312,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 			emitter.Velocity		= {eVelocity.x, eVelocity.y, eVelocity.z};
 		}
 
-		uint32_t dwCalcFlags = X3DAUDIO_CALCULATE_MATRIX | X3DAUDIO_CALCULATE_DOPPLER
+		::llc::u2_t dwCalcFlags = X3DAUDIO_CALCULATE_MATRIX | X3DAUDIO_CALCULATE_DOPPLER
 			| X3DAUDIO_CALCULATE_LPF_DIRECT | X3DAUDIO_CALCULATE_LPF_REVERB
 			| X3DAUDIO_CALCULATE_REVERB;
 
@@ -344,7 +344,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	return S_OK;
 }
 
-::llc::err_t			llc::AUDIO_STATE::SetReverb(int nReverb) {
+llc::err_t   llc::AUDIO_STATE::SetReverb(int nReverb) {
 	if( nReverb < 0 || nReverb >= NUM_PRESETS )
 		return E_FAIL;
 
@@ -357,7 +357,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	return S_OK;
 }
 
-::llc::err_t			llc::AUDIO_STATE::PauseAudio(bool resume) { 
+llc::err_t   llc::AUDIO_STATE::PauseAudio(bool resume) { 
 	if(resume && false == Playing) 
 		XAudio2->StartEngine();
 	else if(Playing && false == resume) 
@@ -367,7 +367,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	return 0; 
 }
 
-::llc::err_t			llc::AUDIO_STATE::CleanupAudio	()					{
+llc::err_t   llc::AUDIO_STATE::CleanupAudio	()					{
 	safe_destroySourceVoice(SourceVoice);	
 	safe_destroyVoice(pSubmixVoice);	
 	safe_destroyVoice(pMasterVoice);
@@ -379,7 +379,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	return 0;
 }
 
-sttc	::llc::err_t	enumerateAudio		(_In_ IXAudio2* pXaudio2, _Inout_ ::llc::aobj<::llc::AudioDevice> & list) {
+sttc	llc::err_t	enumerateAudio		(_In_ IXAudio2* pXaudio2, _Inout_ ::llc::aobj<::llc::AudioDevice> & list) {
 #if (_WIN32_WINNT >= 0x0602 /*_WIN32_WINNT_WIN8*/)
 	UNREFERENCED_PARAMETER( pXaudio2 );
 
@@ -516,7 +516,7 @@ sttc	::llc::err_t	enumerateAudio		(_In_ IXAudio2* pXaudio2, _Inout_ ::llc::aobj<
 #else // USING_XAUDIO2_7_DIRECTX
 
 	// Enumerating with XAudio 2.7
-	uint32_t						count			= 0;
+	::llc::u2_t						count			= 0;
 	llc_hrcall(pXaudio2->GetDeviceCount(&count));
 	if(!count)
 		return S_FALSE;
@@ -547,7 +547,7 @@ HRESULT					llc::SSoundState::PrepareAudio	(::llc::vcst_t wavname, IXAudio2*	XAu
 	mbstowcs_s(&count, wstrFilePath, strFilePath, 4095);
 
 	// Read in the wave file
-	const WAVEFORMATEX			* pwfx				= 0;
+	cnst WAVEFORMATEX			* pwfx				= 0;
 	::llc::vcu0_t				audioView			= {};
 	WaveData.create();
 	llc_hrcall(DirectX::LoadWAVAudioFromFile(::llc::vcst_t{strFilePath}, *WaveData, &pwfx, audioView));
@@ -556,7 +556,7 @@ HRESULT					llc::SSoundState::PrepareAudio	(::llc::vcst_t wavname, IXAudio2*	XAu
 	XAUDIO2_SEND_DESCRIPTOR		sendDescriptors[2]	= {};
 	sendDescriptors[0]		= {XAUDIO2_SEND_USEFILTER, pMasterVoice}; // LPF direct-path
 	sendDescriptors[1]		= {XAUDIO2_SEND_USEFILTER, pSubmixVoice};// LPF reverb-path -- omit for better performance at the cost of less realistic occlusion
-	const XAUDIO2_VOICE_SENDS	sendList			= { 2, sendDescriptors };
+	cnst XAUDIO2_VOICE_SENDS	sendList			= { 2, sendDescriptors };
 
 	// create the source voice
 	llc_hrcall(XAudio2->CreateSourceVoice(&SourceVoice, pwfx, 0, 2.0f, nullptr, &sendList));

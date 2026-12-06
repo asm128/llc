@@ -8,7 +8,7 @@
 
 namespace llc
 {
-	struct SPlanetarySystemEntityMap {
+	stct SPlanetarySystemEntityMap {
 		::llc::aeid				GravityCenters	;
 		::llc::aeid				Orbits			;
 		::llc::aeid				Bodies			;
@@ -17,7 +17,7 @@ namespace llc
 		::llc::eid_t			Camera			= ::llc::EID_INVALID;
 		::llc::eid_t			Background		= ::llc::EID_INVALID;
 
-		::llc::err_t			Save			(::llc::au0_t & output)	const	{ 
+		llc::err_t			Save			(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(llc::saveView(output, GravityCenters	));
 			if_fail_fe(llc::saveView(output, Orbits			));
 			if_fail_fe(llc::saveView(output, Bodies			));
@@ -28,7 +28,7 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t			Load				(::llc::vcu0_t & input)	{ 
+		llc::err_t			Load				(::llc::vcu0_t & input)	{ 
 			if_fail_fe(llc::loadView(input, GravityCenters	));
 			if_fail_fe(llc::loadView(input, Orbits			));
 			if_fail_fe(llc::loadView(input, Bodies			));
@@ -40,28 +40,28 @@ namespace llc
 		}
 	};
 
-	struct SEnginePlanetarySystem {
+	stct SEnginePlanetarySystem {
 		SPlanetarySystem			PlanetarySystem;
 		SPlanetarySystemEntityMap	EntityMap;
 
-		::llc::err_t				Save			(::llc::au0_t & output)	const	{ 
+		llc::err_t				Save			(::llc::au0_t & output)	cnst	{ 
 			if_fail_fe(PlanetarySystem.Save(output));
 			if_fail_fe(EntityMap.Save(output));
 			return 0;
 		}
 
-		::llc::err_t				Load			(::llc::vcu0_t & input)	{ 
+		llc::err_t				Load			(::llc::vcu0_t & input)	{ 
 			if_fail_fe(PlanetarySystem.Load(input));
 			if_fail_fe(EntityMap.Load(input));
 			return 0;
 		}
 	};
 
-	::llc::err_t			planetarySystemReset			(const ::llc::SPlanetarySystem & solarSystem, const ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, const ::llc::vc8bgra & colors);
-	::llc::err_t			planetarySystemCreateEntities	(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
-	::llc::err_t			planetarySystemSetup			(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
-	::llc::err_t			planetarySystemSetup			(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, const ::llc::SJSONReader & jsonData, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
-	::llc::err_t			planetarySystemSetup			(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, ::llc::vcst_t jsonFilePath, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
+	llc::err_t			planetarySystemReset			(cnst ::llc::SPlanetarySystem & solarSystem, cnst ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, cnst ::llc::vc8bgra & colors);
+	llc::err_t			planetarySystemCreateEntities	(cnst ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
+	llc::err_t			planetarySystemSetup			(cnst ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
+	llc::err_t			planetarySystemSetup			(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, cnst ::llc::SJSONReader & jsonData, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
+	llc::err_t			planetarySystemSetup			(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, ::llc::vcst_t jsonFilePath, ::llc::vcst_t imageFolder = "../llc_samples_data/llc_solar_system");
 } // namespace
 
 #endif // LLC_ENGINE_PLANETARY_SYSTEM_H_23701

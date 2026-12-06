@@ -13,7 +13,7 @@ namespace llc
 	err_t	appendXmlTag		(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes = {}, vcst_c & innerHtml = {});
 	err_t	appendXmlTag		(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes, cnst FAppend & funcAppend);
 	err_t	appendXmlTag		(asc_t & output, vcst_c & tagName, vcst_c & tagAttributes, cnst function<err_t()> & funcAppend);
-	err_t	appendXmlTag		(asc_t & output, vcst_c & tagName, cnst function<err_t()> & funcAppendAttributes, const function<err_t()> & funcAppend);
+	err_t	appendXmlTag		(asc_t & output, vcst_c & tagName, cnst function<err_t()> & funcAppendAttributes, cnst function<err_t()> & funcAppend);
 
 } // namespace 
 

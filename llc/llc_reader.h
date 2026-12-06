@@ -12,23 +12,26 @@
 
 nmsp llc
 {
+    enum READER_COMMAND : u0_t { READER_COMMAND_OPEN_PAIR, READER_COMMAND_OPEN_LIST, READER_COMMAND_OPEN_PAIR_LIST, READER_COMMAND_CLOSE_CURRENT };
+
 #pragma pack(push, 1)
     tplt<tpnm TToken>
     stct SToken {
         s2_t	        ParentIndex ;   
-        TToken	        Type        : 7;
+        TToken	        Type        : 6;
+        TToken		    Pair        : 1;
         TToken		    Container   : 1;
         sliceu2_t       Span        ;   
 
         inxp            SToken      () = default;
-        inxp            SToken      (s2_t parentIndex, TToken tokenType, b8_t isContainer, sliceu2_t span)
-            : ParentIndex(parentIndex), Type(tokenType), Container((TToken)isContainer), Span(span) {}
+        inxp            SToken      (s2_t parentIndex, TToken tokenType, b8_t isList, sliceu2_t span)
+            : ParentIndex(parentIndex), Type(tokenType), Pair((TToken)false), Container((TToken)isList), Span(span) {}
 
         inln    err_t   str         (asc_t & output) cnst {
             rtrn append_strings(output
                 , "ParentIndex  :", ::llc::str      (ParentIndex  )
                 , "Type         :", ::llc::str      ((s2_t)Type   )
-                , "Container    :", ::llc::b82st    (Container)
+                , "Pair/List    :", ::llc::b82st    (Pair), '/', ::llc::b82st(Container)
                 , "Span         :", ::llc::str      (Span.Begin), ',', ::llc::str(Span.End)
                 );
         }
@@ -93,25 +96,12 @@ nmsp llc
     };
 #pragma pack(pop)
 
+    tplt<tpnm TToken> stct SReaderRule { TToken State = {}; vcst_t Symbol = {}; READER_COMMAND Command = {}; TToken Type = {}; };
     tplt<tpnm TToken>
     sinx err_t      readerStateParseStep	    (SReaderState<TToken> & readerState, vcst_t documentCharacters)	{
         if_true_fef(readerState.IndexCurrentChar >= documentCharacters.size(), "state.IndexCurrentChar:%u text.size():%u.", readerState.IndexCurrentChar, documentCharacters.size());
         readerState.CharCurrent	= documentCharacters[readerState.IndexCurrentChar];
         rtrn 0;
-    }
-    tplt<tpnm TToken, tpnm TOutput, tpnm TProcessCharacter>
-    sinx err_t      readerStateParseStep	    (SReaderState<TToken> & readerState, TOutput & outputTokens, vcst_t documentCharacters, const TProcessCharacter & funcProcessCharacter)	{
-        if_fail_fe(readerStateParseStep(readerState, documentCharacters));
-        if_true_block_log(error_printf
-            , failed(funcProcessCharacter(readerState, outputTokens, documentCharacters)
-            ), {
-                string              errorMessage;
-                if_fail_fe(readerState.str(errorMessage));
-                error_printf("%.*s", LLC_VIEW_ARGS(errorMessage));
-                rtrn -1;
-            }
-        );
-        return 0;
     }
     tplTstct SReader {
         tydf SToken<T>          TToken;
@@ -123,6 +113,7 @@ nmsp llc
         aobj    <vcst_t>        View;
         apobj   <TNode>	        Tree;
         apas2_t                 TreeMap;
+        view<cnst SReaderRule<T>> Rule; T Root, Term;
 
         ndix    cnst TToken&    oper[]	(u2_t index)	cnst	{ rtrn Token[index]; }
         ndix    cnst TToken*    begin	()				csnx	{ rtrn Token.begin(); }
@@ -139,7 +130,7 @@ nmsp llc
     };
 
     tplt<tpnm TToken>
-    stin err_t      readerParseStep		    (SReader<TToken> & reader, vcst_t documentCharacters, const FError<SReader<TToken>&, vcst_c&> & funcProcessCharacter)	{
+    stin err_t      readerParseStep		    (SReader<TToken> & reader, vcst_t documentCharacters, cnst FError<SReader<TToken>&, vcst_c&> & funcProcessCharacter)	{
         if_fail_fe(readerStateParseStep(reader.State, documentCharacters));
         if_true_block_log(error_printf
             , failed(funcProcessCharacter(reader, documentCharacters)
@@ -170,12 +161,12 @@ nmsp llc
     sttc	err_t	readerCloseType				(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, TToken type, s2_t indexCurrentChar) {
         if_null_fef(stateReader.CurrentElement, "%s", "No reader element is open.");
         if_true_fef((u2_t)stateReader.IndexCurrentElement >= tokens.size(), "Invalid reader element index: %i. Token count: %u.", stateReader.IndexCurrentElement, tokens.size());
-        if_true_fef(type != stateReader.CurrentElement->Type, "Invalid type to close: %s. Current type: %s.", get_value_label(type).begin(), get_value_label(stateReader.CurrentElement->Type).begin());
+        if_true_fef(type != stateReader.CurrentElement->Type, "Invalid type to close: %s. Current type: %s.", get_value_name(type).begin(), get_value_name(stateReader.CurrentElement->Type).begin());
         if_true_fef(indexCurrentChar < (s2_t)stateReader.CurrentElement->Span.Begin, "Invalid reader span: %u..%i.", stateReader.CurrentElement->Span.Begin, indexCurrentChar);
         stateReader.CurrentElement->Span.End						= indexCurrentChar;
         stateReader.IndexCurrentElement								= stateReader.CurrentElement->ParentIndex;
         stateReader.CurrentElement									= (-1 != stateReader.IndexCurrentElement) ? &tokens[stateReader.IndexCurrentElement] : nullptr;
-        llc_reader_info_printf("Closing reader type: %s. Parent type: %s. Nest level: %i.", get_value_label(type).begin(), stateReader.CurrentElement ? get_value_label(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
+        llc_reader_info_printf("Closing reader type: %s. Parent type: %s. Nest level: %i.", get_value_name(type).begin(), stateReader.CurrentElement ? get_value_name(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
         --stateReader.NestLevel;
         stateReader.Flags.DoneReading = 0 == stateReader.NestLevel;
         if(stateReader.Flags.DoneReading)
@@ -185,24 +176,48 @@ nmsp llc
 
     tplt<tpnm TToken>
     sttc	err_t	readerCloseIfType				(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, TToken type)	{
-        if_null_vif(0, stateReader.CurrentElement, "Cannot close %s. Nothing to close.", get_value_label(type).begin());
+        if_null_vif(0, stateReader.CurrentElement, "Cannot close %s. Nothing to close.", get_value_namep(type));
         if(type == stateReader.CurrentElement->Type) {
-            if_fail_fef(readerCloseType(stateReader, tokens, type, stateReader.IndexCurrentChar), "Failed to close type: %s. Why would this happen?", get_value_label(type).begin());
+            if_fail_fef(readerCloseType(stateReader, tokens, type, stateReader.IndexCurrentChar), "Failed to close type: %s. Why would this happen?", get_value_namep(type));
             return 1;
         }
         return 0;
     }
 
     tplt<tpnm TToken>
-    sttc	err_t	readerOpenLevel		(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, b8_t isContainer, TToken type, u2_t iChar)	{
-        cnst err_t indexToken = tokens.push_back({stateReader.IndexCurrentElement, type, isContainer, {iChar, iChar}});
+    sttc	err_t	readerOpenLevel		(SReaderState<TToken> & stateReader, apod<SToken<TToken>> & tokens, b8_t isList, TToken type, u2_t iChar)	{
+        cnst err_t indexToken = tokens.push_back({stateReader.IndexCurrentElement, type, isList, {iChar, iChar}});
         if_fail_fe(indexToken);
         stateReader.IndexCurrentElement = indexToken;
         stateReader.CurrentElement		        = &tokens[stateReader.IndexCurrentElement];
         ++stateReader.NestLevel;
         stateReader.Flags.DoneReading = false;
-        llc_reader_info_printf("Entering reader type: %s. Parent type: %s. Nest level: %u.", get_value_label(stateReader.CurrentElement->Type).begin(), stateReader.CurrentElement ? get_value_label(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
+        llc_reader_info_printf("Entering reader type: %s. Parent type: %s. Nest level: %u.", get_value_name(stateReader.CurrentElement->Type).begin(), stateReader.CurrentElement ? get_value_name(stateReader.CurrentElement->Type).begin() : "UNKNOWN", stateReader.NestLevel);
         return 0;
+    }
+
+    tplt<tpnm TToken>
+    stin err_t readerRuleParseStep(SReader<TToken> & reader, vcst_t source) {
+        cnst u2_t index = reader.State.IndexCurrentChar;
+        cnst err_t iRule = reader.Rule.find([&](cnst SReaderRule<TToken> & rule) { rtrn reader.State.CurrentElement && (rule.State == (TToken)-1 || reader.State.CurrentElement->Type == rule.State) && (rule.Symbol.size() || index == source.size()) && (err_t)index == source.find(rule.Symbol, index); });
+        if(0 > iRule) { ++reader.State.IndexCurrentChar; rtrn 0; }
+        cnst SReaderRule<TToken> & rule = reader.Rule[iRule]; cnst u2_t stop = index + rule.Symbol.size(), begin = reader.State.CurrentElement->Span.End;
+        if(begin <= index) { if_fail_fe(reader.Token.push_back({reader.State.IndexCurrentElement, reader.Term, false, {begin, index}})); reader.State.CurrentElement = &reader.Token[reader.State.IndexCurrentElement]; }
+        switch(rule.Command) {
+        case READER_COMMAND_OPEN_PAIR     : if_fail_fe(reader.Token.push_back({reader.State.IndexCurrentElement, rule.Type, false, {index, stop}})); reader.Token[reader.Token.size() - 1].Pair = (TToken)true; reader.State.CurrentElement = &reader.Token[reader.State.IndexCurrentElement]; reader.State.CurrentElement->Span.End = stop; break;
+        case READER_COMMAND_OPEN_LIST     : if_fail_fe(readerOpenLevel(reader.State, reader.Token, true, rule.Type, index)); reader.State.CurrentElement->Span.End = stop; break;
+        case READER_COMMAND_OPEN_PAIR_LIST: if_fail_fe(readerOpenLevel(reader.State, reader.Token, true, rule.Type, index)); reader.State.CurrentElement->Pair = (TToken)true; reader.State.CurrentElement->Span.End = stop; break;
+        case READER_COMMAND_CLOSE_CURRENT : if_fail_fe(readerCloseType(reader.State, reader.Token, reader.State.CurrentElement->Type, stop)); if(reader.State.CurrentElement) reader.State.CurrentElement->Span.End = stop; break;
+        default: rtrn -1;
+        }
+        reader.State.IndexCurrentChar = stop; rtrn 0;
+    }
+
+    tplt<tpnm TToken>
+    stin err_t readerRuleParse(SReader<TToken> & reader, vcst_t source) {
+        if_zero_fef(reader.Rule.size(), "%s", "No reader rules are installed."); if_fail_fe(reader.Reset()); if_fail_fe(readerOpenLevel(reader.State, reader.Token, true, reader.Root, 0));
+        if_fail_fe(source.for_each([&](sc_c &) { rtrn reader.State.IndexCurrentChar < source.size() ? readerRuleParseStep(reader, source) : 0; }));
+        if_fail_fe(readerRuleParseStep(reader, source)); if_true_fef(reader.State.NestLevel, "Unclosed reader levels: %i.", reader.State.NestLevel); rtrn reader.Token.size();
     }
 
     tplT    err_t	readerTreeRebuild		(view<cnst SToken<T>> in_object, apobj<SReaderNode<T>> & out_nodes)								{

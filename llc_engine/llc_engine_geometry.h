@@ -6,21 +6,21 @@
 
 namespace llc 
 {
-	::llc::err_t			createBuffers
-		( const ::llc::SGeometryBuffers	& geometry
+	llc::err_t			createBuffers
+		( cnst ::llc::SGeometryBuffers	& geometry
 		, ::llc::pobj<SRenderBuffer>	& pIndicesVertex
 		, ::llc::pobj<SRenderBuffer>	& pVertices
 		, ::llc::pobj<SRenderBuffer>	& pNormals
 		, ::llc::pobj<SRenderBuffer>	& pUV
 		);
 
-	::llc::err_t			createBuffers
+	llc::err_t			createBuffers
 		( SRenderBufferManager			& bufferManager 
-		, const ::llc::SGeometryBuffers	& geometry
-		, uint32_t						& iIndicesVertex
-		, uint32_t						& iVertices
-		, uint32_t						& iNormals
-		, uint32_t						& iUV
+		, cnst ::llc::SGeometryBuffers	& geometry
+		, ::llc::u2_t						& iIndicesVertex
+		, ::llc::u2_t						& iVertices
+		, ::llc::u2_t						& iNormals
+		, ::llc::u2_t						& iUV
 		);
 
 } // namespace

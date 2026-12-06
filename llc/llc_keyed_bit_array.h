@@ -7,7 +7,7 @@
 nmsp llc
 {
 	tplt<tpnm _tKey>
-	struct keyed_bit_array {
+	stct keyed_bit_array {
 		tydf	_tKey			K;
 		tydf	vbit<u3_t>	TView;
 		tydf	vbit<u3_c>	TViewConst;

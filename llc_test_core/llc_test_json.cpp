@@ -68,22 +68,22 @@ GDEFINE_ENUM_VALUED(JSON_READER_TEST_RESULT, CODEPOINT_VALUE		, 71, "jsonToCodeP
 static_assert(szof(::llc::JSON_PARSE_OPTION) == szof(::llc::u1_t), "JSON parse options must use one uniform 16-bit field.");
 static_assert(szof(::llc::SJSONParseOptions) == szof(::llc::JSON_PARSE_OPTION), "bit_field<> must not add storage overhead.");
 
-tydf ::llc::view<const ::llc::vcst_t> TJSONConstViews;
-tydf ::llc::err_t (*TJSONObjectValueGet)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::vcst_t);
-tydf ::llc::err_t (*TJSONObjectKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::aobj<::llc::vcst_t> &);
-tydf ::llc::err_t (*TJSONObjectIndexedKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::as2_t &, ::llc::aobj<::llc::vcst_t> &);
-tydf ::llc::err_t (*TJSONCompare)(cnst ::llc::SJSONNode &, TJSONConstViews, cnst ::llc::SJSONNode &, TJSONConstViews);
-tydf ::llc::err_t (*TJSONCompareSharedViews)(cnst ::llc::SJSONNode &, cnst ::llc::SJSONNode &, TJSONConstViews);
-tydf ::llc::err_t (*TJSONWrite)(cnst ::llc::SJSONNode *, cnst TJSONConstViews &, ::llc::asc_t &);
-tydf ::llc::err_t (*TJSONArraySplit)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::u2_t, ::llc::aobj<::llc::string> &);
+tydf ::llc::view<cnst ::llc::vcst_t> TJSONConstViews;
+tydf llc::err_t (*TJSONObjectValueGet)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::vcst_t);
+tydf llc::err_t (*TJSONObjectKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::aobj<::llc::vcst_t> &);
+tydf llc::err_t (*TJSONObjectIndexedKeyList)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::as2_t &, ::llc::aobj<::llc::vcst_t> &);
+tydf llc::err_t (*TJSONCompare)(cnst ::llc::SJSONNode &, TJSONConstViews, cnst ::llc::SJSONNode &, TJSONConstViews);
+tydf llc::err_t (*TJSONCompareSharedViews)(cnst ::llc::SJSONNode &, cnst ::llc::SJSONNode &, TJSONConstViews);
+tydf llc::err_t (*TJSONWrite)(cnst ::llc::SJSONNode *, cnst TJSONConstViews &, ::llc::asc_t &);
+tydf llc::err_t (*TJSONArraySplit)(cnst ::llc::SJSONNode &, TJSONConstViews, ::llc::u2_t, ::llc::aobj<::llc::string> &);
 
-static_assert(::llc::is_cnst<TJSONConstViews::T>::Value, "JSON view collections must expose const view descriptors.");
-static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "String views must expose const characters.");
+static_assert(::llc::is_cnst<TJSONConstViews::T>::Value, "JSON view collections must expose cnst view descriptors.");
+static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "String views must expose cnst characters.");
 static_assert(requires {
 	static_cast<TJSONObjectValueGet>(&::llc::jsonObjectValueGet);
 	static_cast<TJSONObjectKeyList>(&::llc::jsonObjectKeyList);
 	static_cast<TJSONObjectIndexedKeyList>(&::llc::jsonObjectKeyList);
-	}, "JSON object access must preserve const view collections.");
+	}, "JSON object access must preserve cnst view collections.");
 static_assert(requires {
 	static_cast<TJSONCompare>(&::llc::jsonCompareNumber);
 	static_cast<TJSONCompare>(&::llc::jsonCompareArray);
@@ -91,17 +91,17 @@ static_assert(requires {
 	static_cast<TJSONCompareSharedViews>(&::llc::jsonCompareNumber);
 	static_cast<TJSONCompareSharedViews>(&::llc::jsonCompareArray);
 	static_cast<TJSONCompareSharedViews>(&::llc::jsonCompareObject);
-	}, "JSON comparison must preserve const view collections.");
+	}, "JSON comparison must preserve cnst view collections.");
 static_assert(requires {
 	static_cast<TJSONWrite>(&::llc::jsonWrite);
 	static_cast<TJSONArraySplit>(&::llc::jsonArraySplit);
-	}, "JSON serialization must preserve const view collections.");
+	}, "JSON serialization must preserve cnst view collections.");
 
 sttc bool jsonTextMismatch(::llc::vcst_t actual, ::llc::vcst_t expected) {
 	rtrn actual != expected;
 }
 
-sttc ::llc::err_t testJSONStructure(::llc::ATestError & errors, cnst ::llc::SJSONReader & reader, ::llc::vcst_t input) {
+sttc llc::err_t testJSONStructure(::llc::ATestError & errors, cnst ::llc::SJSONReader & reader, ::llc::vcst_t input) {
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_STORAGE_VIEW_COUNT, reader.Reader.Token.size() != reader.Reader.View.size() , "Tokens:%u, views:%u." , reader.Reader.Token.size(), reader.Reader.View.size() );
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_STORAGE_TREE_COUNT, reader.Reader.Token.size() != reader.Reader.Tree.size() , "Tokens:%u, tree nodes:%u." , reader.Reader.Token.size(), reader.Reader.Tree.size() );
 	for(::llc::u2_t iToken = 0; iToken < reader.Reader.Token.size(); ++iToken) {
@@ -122,10 +122,10 @@ sttc ::llc::err_t testJSONStructure(::llc::ATestError & errors, cnst ::llc::SJSO
 	rtrn 0;
 }
 
-sttc ::llc::err_t testJSONDocument
+sttc llc::err_t testJSONDocument
 	(::llc::ATestError & errors, ::llc::vcst_t input, ::llc::vcst_t expected, ::llc::JSON_TYPE expectedType, JSON_READER_TEST_RESULT parseResult = JSON_READER_TEST_RESULT_PARSE) {
 	::llc::SJSONReader reader;
-	::llc::err_t result;
+	llc::err_t result;
 	if_fail_e(result = ::llc::jsonParse(reader, input));
 	always_printf("JSON parse: expected type:%s; return:%i; input (%u bytes):\n%.*s", ::llc::get_value_namep(expectedType), result, input.size(), LLC_VIEW_ARGS(input));
 	LLC_TEST_REQUIREF(errors, parseResult, ::llc::failed(result) , "Valid JSON parse failed. result:%i, input:'%.*s'." , result, LLC_VIEW_ARGS(input) );
@@ -144,7 +144,7 @@ sttc ::llc::err_t testJSONDocument
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_VALUE_REFERENCE, 0 == root.get_ref() , "Semantic root reference:%p, expected non-null." , root.get_ref() );
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_TYPE, root->Token->Type != expectedType , "Root type mismatch. actual:%i, expected:%i, tree nodes:%u." , (::llc::s2_t)root->Token->Type, (::llc::s2_t)expectedType, reader.Reader.Tree.size() );
 	::llc::string output;
-	::llc::err_t writeResult;
+	llc::err_t writeResult;
 	if_fail_e(writeResult = ::llc::jsonWrite(reader[0], reader.Reader.View, output));
 	always_printf("JSON write result:%i\nExpected:\n%.*s\nActual:\n%.*s\nText comparison:%s.", writeResult, LLC_VIEW_ARGS(expected), LLC_VIEW_ARGS(output), jsonTextMismatch(output, expected) ? "FAIL" : "PASS");
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_WRITE, ::llc::failed(writeResult) , "JSON write failed. result:%i, root type:%i." , writeResult, (::llc::s2_t)root->Token->Type );
@@ -152,7 +152,7 @@ sttc ::llc::err_t testJSONDocument
 	rtrn 0;
 }
 
-sttc ::llc::err_t testJSONValidDocuments(::llc::ATestError & errors) {
+sttc llc::err_t testJSONValidDocuments(::llc::ATestError & errors) {
 	if_fail_fe(testJSONDocument(errors, "true", "true", ::llc::JSON_TYPE_BOOLEAN));
 	if_fail_fe(testJSONDocument(errors, "-42", "-42", ::llc::JSON_TYPE_INTEGER));
 	if_fail_fe(testJSONDocument(errors, "12.5", "12.5", ::llc::JSON_TYPE_DECIMAL));
@@ -167,18 +167,18 @@ sttc ::llc::err_t testJSONValidDocuments(::llc::ATestError & errors) {
 	rtrn testJSONDocument(errors, {countedInput}, "true", ::llc::JSON_TYPE_BOOLEAN, JSON_READER_TEST_RESULT_COUNTED_INPUT);
 }
 
-sttc ::llc::err_t testJSONReset(::llc::ATestError & errors) {
+sttc llc::err_t testJSONReset(::llc::ATestError & errors) {
 	::llc::SJSONReader reader;
 	if_fail_fe(::llc::jsonParse(reader, "{\"values\":[1,2,3],\"flag\":true}"));
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_PRESENT, 0 == reader.Reader.Tree.size() , "Cached tree nodes:%u, expected at least one." , reader.Reader.Tree.size() );
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_RESET_ROOT_REFERENCE, 0 == reader[0].get_ref() , "Cached root reference:%p, expected non-null." , reader[0].get_ref() );
 	::llc::u2_c treeSize = reader.Reader.Tree.size();
 	::llc::u2_c viewSize = reader.Reader.View.size();
-	cnst ::llc::view<const ::llc::vcst_t> viewStorage = {reader.Reader.View.begin(), reader.Reader.View.size()};
-	cnst ::llc::view<const ::llc::pobj<::llc::SJSONNode>> treeStorage = {reader.Reader.Tree.begin(), reader.Reader.Tree.size()};
-	cnst ::llc::view<const ::llc::gref<::llc::SJSONNode>> rootReference = {reader[0].get_ref(), 1};
-	cnst ::llc::view<const ::llc::pobj<::llc::SJSONNode>> childStorage = {reader[0]->Children.begin(), reader[0]->Children.size()};
-	::llc::err_t result;
+	cnst ::llc::view<cnst ::llc::vcst_t> viewStorage = {reader.Reader.View.begin(), reader.Reader.View.size()};
+	cnst ::llc::view<cnst ::llc::pobj<::llc::SJSONNode>> treeStorage = {reader.Reader.Tree.begin(), reader.Reader.Tree.size()};
+	cnst ::llc::view<cnst ::llc::gref<::llc::SJSONNode>> rootReference = {reader[0].get_ref(), 1};
+	cnst ::llc::view<cnst ::llc::pobj<::llc::SJSONNode>> childStorage = {reader[0]->Children.begin(), reader[0]->Children.size()};
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_RESULT, ::llc::failed((result = reader.Reset())), "Reset result:%i.", result);
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_TOKENS, reader.Reader.Token.size(), "Tokens after reset:%u.", reader.Reader.Token.size());
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_RESET_VIEWS, reader.Reader.View.size() != viewSize || reader.Reader.View.begin() != viewStorage.begin(), "Views after reset:%u at %p, expected:%u at %p.", reader.Reader.View.size(), reader.Reader.View.begin(), viewSize, viewStorage.begin());
@@ -213,7 +213,7 @@ sttc ::llc::err_t testJSONReset(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testJSONSignedInteger(::llc::ATestError & errors) {
+sttc llc::err_t testJSONSignedInteger(::llc::ATestError & errors) {
 	::llc::SJSONReader reader;
 	if_fail_fe(::llc::jsonParse(reader, "-42"));
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_INTEGER_ROOT_PRESENT, 0 == reader.Reader.Tree.size() , "Missing signed-integer root. tree nodes:%u." , reader.Reader.Tree.size() );
@@ -222,13 +222,13 @@ sttc ::llc::err_t testJSONSignedInteger(::llc::ATestError & errors) {
 	cnst ::llc::pobj<::llc::SJSONNode> & root = treeRoot->Token->Type == ::llc::JSON_TYPE_VALUE && treeRoot->Children.size() ? treeRoot->Children[0] : treeRoot;
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_ROOT_VALUE_REFERENCE, 0 == root.get_ref() , "Signed-integer semantic root reference:%p, expected non-null." , root.get_ref() );
 	::llc::s3_t value = {};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_REQUIREF(errors, JSON_READER_TEST_RESULT_INTEGER_GET_RESULT, ::llc::failed((result = ::llc::jsonObjectGetInteger(reader, root->ObjectIndex, value))) , "Signed integer getter result:%i, expected success." , result );
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_INTEGER_GET_VALUE, value != -42 , "Signed integer value:%" LLC_FMT_S3 ", expected:-42." , value );
 	rtrn 0;
 }
 
-sttc ::llc::err_t testJSONCodePoints(::llc::ATestError & errors) {
+sttc llc::err_t testJSONCodePoints(::llc::ATestError & errors) {
 	stct SCodePointTest {
 		::llc::vcst_t	Input;
 		::llc::u2_t		Expected;
@@ -243,7 +243,7 @@ sttc ::llc::err_t testJSONCodePoints(::llc::ATestError & errors) {
 		};
 	for(::llc::u2_t iTest = 0; iTest < ::llc::size(valid); ++iTest) {
 		::llc::u2_t codePoint = {};
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_CODEPOINT_RESULT, ::llc::failed((result = ::llc::jsonToCodePoint(valid[iTest].Input, codePoint))), "Valid input rejected. input:'%.*s', result:%i.", LLC_VIEW_ARGS(valid[iTest].Input), result);
 		if(::llc::failed(result))
 			continue;
@@ -263,13 +263,13 @@ sttc ::llc::err_t testJSONCodePoints(::llc::ATestError & errors) {
 		};
 	for(::llc::u2_t iTest = 0; iTest < ::llc::size(invalid); ++iTest) {
 		::llc::u2_t codePoint = {};
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_CODEPOINT_RESULT, false == ::llc::failed((result = ::llc::jsonToCodePoint(invalid[iTest], codePoint))), "Invalid input accepted. input:'%.*s', code point:0x%08X.", LLC_VIEW_ARGS(invalid[iTest]), codePoint);
 	}
 	rtrn 0;
 }
 
-sttc ::llc::err_t testJSONOptions(::llc::ATestError & errors) {
+sttc llc::err_t testJSONOptions(::llc::ATestError & errors) {
 	cnst ::llc::JSON_PARSE_OPTION individual[] =
 		{ ::llc::JSON_PARSE_OPTION_BUILD_TREE, ::llc::JSON_PARSE_OPTION_BUILD_VIEWS, ::llc::JSON_PARSE_OPTION_FINAL_INPUT
 		, ::llc::JSON_PARSE_OPTION_ALLOW_LINE_COMMENTS, ::llc::JSON_PARSE_OPTION_ALLOW_TRAILING_COMMAS, ::llc::JSON_PARSE_OPTION_ALLOW_LEADING_PLUS
@@ -299,14 +299,14 @@ sttc ::llc::err_t testJSONOptions(::llc::ATestError & errors) {
 
 	::llc::SJSONReader reader;
 	cnst ::llc::SJSONParseOptions noOutputs = ::llc::JSON_PARSE_OPTION_FINAL_INPUT;
-	::llc::err_t parseResult;
+	llc::err_t parseResult;
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_OPTION_OUTPUT_PARSE, ::llc::failed((parseResult = ::llc::jsonParse(reader, "{}", noOutputs))) , "No-output parse result:%i." , parseResult );
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_OPTION_OUTPUT_VIEW, reader.Reader.View.size() != 1 , "No-output view count:%u, expected:1." , reader.Reader.View.size() );
 	LLC_TEST_CHECKF(errors, JSON_READER_TEST_RESULT_OPTION_OUTPUT_TREE, reader.Reader.Tree.size() , "No-output tree count:%u, expected:0." , reader.Reader.Tree.size() );
 	rtrn 0;
 }
 
-::llc::err_t test_json(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_json(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testJSONOptions(errors));
 	if_fail_fe(testJSONValidDocuments(errors));
 	if_fail_fe(testJSONSignedInteger(errors));

@@ -19,7 +19,7 @@ namespace llc
 {
 	
 #pragma pack(push, 1)
-	struct SEngineSceneConstants {
+	stct SEngineSceneConstants {
 		::llc::m4f2_t			View					= {}; 
 		::llc::m4f2_t			Perspective				= {}; 
 		::llc::m4f2_t			Screen					= {}; 
@@ -37,31 +37,31 @@ namespace llc
 	stxp size_t		SENGINESCENECONSTANTSSIZE = sizeof(SEngineSceneConstants);
 
 
-	struct SPSIn {
-		const ::llc::SRenderNodeConstants & NodeConstants;
+	stct SPSIn {
+		cnst ::llc::SRenderNodeConstants & NodeConstants;
 		::llc::n3f2_t			WeightedPosition	;
 		::llc::n3f2_t			WeightedNormal		;
 		::llc::n2f2_t			WeightedUV			;
 		::llc::SRenderMaterial	Material			;
-		::llc::view<const ::llc::gc8bgra>	Surfaces		;
+		::llc::view<cnst ::llc::gc8bgra>	Surfaces		;
 	};
 
 	stxp size_t		SPSINSIZE = sizeof(SPSIn);
 #pragma pack(pop)
 
-	typedef ::llc::err_t	(TFuncPixelShader)
-		( const ::llc::SEngineSceneConstants	& constants
-		, const ::llc::SPSIn					& inPS
+	typedef llc::err_t	(TFuncPixelShader)
+		( cnst ::llc::SEngineSceneConstants	& constants
+		, cnst ::llc::SPSIn					& inPS
 		, ::llc::bgra							& outputPixel
 		);
 
-	struct SVSCache {
+	stct SVSCache {
 		::llc::atrif2_t			TriangleWeights			= {};
 		::llc::an2s1_t			SolidPixelCoords		= {};
 		::llc::an3f2_t			WireframePixelCoords	= {};
 	};
 
-	struct SVSOutput {
+	stct SVSOutput {
 		::llc::atri3f2_t			PositionsWorld			= {};
 		::llc::atri3f2_t			PositionsScreen			= {};
 		::llc::atri3f2_t			Normals					= {};
@@ -69,21 +69,21 @@ namespace llc
 		::llc::atri2f2_t			UVs						= {};
 	};
 
-	struct SEngineRenderCache {
+	stct SEngineRenderCache {
 		::llc::SVSOutput		VertexShaderOutput		= {};
 		::llc::SVSCache			VertexShaderCache		= {};
 	};
 
-	struct SSkin {
+	stct SSkin {
 		::llc::SRenderMaterial	Material;
 		::llc::au2_t				Textures;
 
-		::llc::err_t			Save			(::llc::au0_t & output) const { 
+		llc::err_t			Save			(::llc::au0_t & output) cnst { 
 			if_fail_fe(llc::savePOD(output, Material));
 			if_fail_fe(llc::saveView(output, Textures));
 			return 0;
 		}
-		::llc::err_t			Load			(::llc::vcu0_t & input) {
+		llc::err_t			Load			(::llc::vcu0_t & input) {
 			if_fail_fe(llc::loadPOD(input, Material));
 			if_fail_fe(llc::loadView(input, Textures));
 			return 0;
@@ -93,7 +93,7 @@ namespace llc
 	typedef	::llc::llc_linear_map_pobj<::llc::SSkin>						SSkinManager;
 	typedef	::llc::llc_linear_map_pobj<::std::function<TFuncPixelShader>>	SShaderManager;
 
-	struct SEngineGraphics {
+	stct SEngineGraphics {
 		::llc::SRenderBufferManager	Buffers		= {};
 		::llc::SSurfaceManager		Surfaces	= {};
 		::llc::SMeshManager			Meshes		= {};
@@ -102,7 +102,7 @@ namespace llc
 		::llc::SShaderManager		Shaders		= {};
 		::llc::SRasterFontManager	Fonts		= {};
 
-		::llc::err_t				Save		(::llc::au0_t & output)		const	{
+		llc::err_t				Save		(::llc::au0_t & output)		cnst	{
 			if_fail_fe(Buffers	.Save(output));
 			if_fail_fe(Surfaces	.Save(output));
 			if_fail_fe(Meshes		.Save(output));
@@ -111,7 +111,7 @@ namespace llc
 			//llc_necs(Fonts	.Save(output));
 			return 0;
 		}
-		::llc::err_t				Load		(::llc::vcu0_t & input) {
+		llc::err_t				Load		(::llc::vcu0_t & input) {
 			if_fail_fe(Buffers	.Load(input));
 			if_fail_fe(Surfaces	.Load(input));
 			if_fail_fe(Meshes		.Load(input));
@@ -122,27 +122,27 @@ namespace llc
 		}
 	};
 
-	struct SRenderNodeList {
+	stct SRenderNodeList {
 		::llc::au2_t					Solid					= {};
 		::llc::au2_t					Alpha					= {};
 	};
 
-	struct SEngineScene {
+	stct SEngineScene {
 		::llc::pobj<SEngineGraphics>	Graphics				= {};
 		::llc::SRenderNodeManager		RenderNodes				= {};
 		::llc::SEngineRenderCache		RenderCache				= {};
 
-		::llc::err_t					BuildRenderList			(const ::llc::n3f2_t & cameraPosition, const ::llc::n3f2_t & cameraFront, ::llc::SRenderNodeList & renderList) const;
-		::llc::err_t					CreateRenderNode		(const ::llc::SGeometryBuffers & geometry, ::llc::vcst_c name, bool createSkin);
+		llc::err_t					BuildRenderList			(cnst ::llc::n3f2_t & cameraPosition, cnst ::llc::n3f2_t & cameraFront, ::llc::SRenderNodeList & renderList) cnst;
+		llc::err_t					CreateRenderNode		(cnst ::llc::SGeometryBuffers & geometry, ::llc::vcst_c name, bool createSkin);
 
-		::llc::err_t					Load					(::llc::vcu0_t & input) {
+		llc::err_t					Load					(::llc::vcu0_t & input) {
 			if_fail_fe(Graphics		->Load(input));
 			if_fail_fe(RenderNodes	 .Load(input));
 			//llc_necs(RenderCache	 .Load(input));
 			return 0;
 		}
 
-		::llc::err_t					Save					(::llc::au0_t & output)	const	{
+		llc::err_t					Save					(::llc::au0_t & output)	cnst	{
 			if(Graphics) {
 				if_fail_fe(Graphics->Save(output));
 			}
@@ -154,14 +154,14 @@ namespace llc
 			return 0;
 		}
 
-		::llc::err_t					Clone					(::llc::u2_t iRenderNode, bool cloneSkin, bool cloneSurfaces, bool cloneShaders) {
-			const ::llc::u2_t						iNewNode				= RenderNodes.Clone(iRenderNode);
-			const ::llc::u2_t						idShaderSource			= RenderNodes[iRenderNode].Shader;
+		llc::err_t					Clone					(::llc::u2_t iRenderNode, bool cloneSkin, bool cloneSurfaces, bool cloneShaders) {
+			cnst ::llc::u2_t						iNewNode				= RenderNodes.Clone(iRenderNode);
+			cnst ::llc::u2_t						idShaderSource			= RenderNodes[iRenderNode].Shader;
 			if(cloneShaders && idShaderSource < Graphics->Shaders.size()) {
 				if_fail_fe(RenderNodes[iNewNode].Shader = Graphics->Shaders.Clone(idShaderSource));
 			}
 
-			const ::llc::u2_t						idSkinSource			= RenderNodes[iNewNode].Skin;
+			cnst ::llc::u2_t						idSkinSource			= RenderNodes[iNewNode].Skin;
 			if(cloneSkin && idSkinSource < Graphics->Skins.size()) {
 				::llc::u2_t							idSkin;
 				if_fail_fe(idSkin = Graphics->Skins.Clone(idSkinSource));
@@ -180,16 +180,16 @@ namespace llc
 
 	};
 
-	::llc::err_t							drawScene
+	llc::err_t							drawScene
 		( ::llc::g8bgra				backBufferColors
 		, ::llc::gu2_t				backBufferDepth
 		, ::llc::SEngineRenderCache	& renderCache
-		, const ::llc::SEngineScene	& scene
-		, const ::llc::n3f2_t		& cameraPosition
-		, const ::llc::n3f2_t		& cameraTarget
-		, const ::llc::n3f2_t		& cameraUp
-		, const ::llc::minmaxf2_t	& nearFar
-		, const ::llc::n3f2_t		& lightPos = {}
+		, cnst ::llc::SEngineScene	& scene
+		, cnst ::llc::n3f2_t		& cameraPosition
+		, cnst ::llc::n3f2_t		& cameraTarget
+		, cnst ::llc::n3f2_t		& cameraUp
+		, cnst ::llc::minmaxf2_t	& nearFar
+		, cnst ::llc::n3f2_t		& lightPos = {}
 		, ::llc::f3_t				time = 0
 		);
 

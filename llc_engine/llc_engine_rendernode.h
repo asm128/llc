@@ -10,7 +10,7 @@ namespace llc
 {
 #pragma pack(push, 1)
 	// ------------------ Render Node
-	struct SRenderNodeFlags {
+	stct SRenderNodeFlags {
 		bool					NoAmbient			: 1;
 		bool					NoDiffuse			: 1;
 		bool					NoSpecular			: 1;
@@ -19,20 +19,20 @@ namespace llc
 		bool					NoDraw				: 1;
 		//bool					NoTransformInherit	: 1;
 	};
-	struct SRenderNode {
+	stct SRenderNode {
 		::llc::u2_t				Mesh			= (u2_t)-1;
 		::llc::u2_t				Slice			= (u2_t)-1;
 		::llc::u2_t				Shader			= (u2_t)-1;
 		::llc::u2_t				Skin			= (u2_t)-1;
 	};
-	struct SRenderMaterial {
+	stct SRenderMaterial {
 		::llc::SRenderColor		Color			= {};
 		::llc::n3f2_t			Emission		= {};
 		float					SpecularPower	= {};
 	};
 	stxp size_t		SRENDERMATERIALSIZE = sizeof(SRenderMaterial);
 
-	struct SRenderNodeConstants {
+	stct SRenderNodeConstants {
 		::llc::SRenderMaterial	Material				= {};
 		::llc::m4f2_t			MVP						= ::llc::m4f2_t::GetIdentity();
 		::llc::m4f2_t			Model					= ::llc::m4f2_t::GetIdentity();
@@ -49,28 +49,28 @@ namespace llc
 	GDEFINE_ENUM_VALUE(LIGHT_TYPE, Point		, 1);
 	GDEFINE_ENUM_VALUE(LIGHT_TYPE, Spot			, 2);
 
-	struct SLightSpot {
+	stct SLightSpot {
 		::llc::n3f2_t			Direction;
 		::llc::SRenderColor		Color;
 		float					SpotPower;
 		float					Range;
 	};
-	struct SLightPoint {
+	stct SLightPoint {
 		::llc::SRenderColor		Color;
 		float					Range;
 	};
-	struct SLightDirectional {
+	stct SLightDirectional {
 		::llc::n3f2_t			Direction;
 		::llc::SRenderColor		Color;
 	};
-	struct SLight {
+	stct SLight {
 		::llc::LIGHT_TYPE		Type;
 		::llc::u1_t				Index;
 	};
-	struct SCamera : SCameraPoints, SCameraRange, SCameraVectors {};
+	stct SCamera : SCameraPoints, SCameraRange, SCameraVectors {};
 #pragma pack(pop)
 
-	struct SRenderNodeManager {
+	stct SRenderNodeManager {
 		::llc::apod<::llc::SRenderNode>				RenderNodes			= {};
 		::llc::apod<::llc::SRenderNodeFlags>		Flags				= {};
 		::llc::apod<::llc::SRenderNodeConstants>	Transforms			= {};
@@ -83,37 +83,37 @@ namespace llc
 		::llc::apobj<::llc::apod<::llc::SLightPoint>>		LightsPoint			= {};
 		::llc::apobj<::llc::apod<::llc::SLightSpot>>		LightsSpot			= {};
 
-		const ::llc::SRenderNode&			operator[]		(::llc::u2_t index)							const	{ return RenderNodes[index]; }
+		cnst ::llc::SRenderNode&			operator[]		(::llc::u2_t index)							cnst	{ return RenderNodes[index]; }
 		SRenderNode&						operator[]		(::llc::u2_t index)									{ return RenderNodes[index]; }
 
-		::llc::u2_t							size			()											const	{ return RenderNodes.size(); }
+		::llc::u2_t							size			()											cnst	{ return RenderNodes.size(); }
 
-		::llc::err_t						Save			(::llc::apod<u0_t> & output) const { 
+		llc::err_t						Save			(::llc::apod<u0_t> & output) cnst { 
 			if_fail_fe(llc::saveView(output, RenderNodes	));
 			if_fail_fe(llc::saveView(output, Flags			));
 			if_fail_fe(llc::saveView(output, Transforms		));
 			if_fail_fe(llc::saveView(output, BaseTransforms	));
 			for(::llc::u2_t iEntity = 0; iEntity < RenderNodes.size(); ++iEntity) {
-				if_fail_fef(llc::saveView(output, Lights	[iEntity] ? ::llc::v1<const ::llc::SLight >{*Lights	[iEntity]} : ::llc::v1<const ::llc::SLight >{}), "iEntity: %i", iEntity);
-				if_fail_fef(llc::saveView(output, Cameras	[iEntity] ? ::llc::v1<const ::llc::SCamera>{*Cameras[iEntity]} : ::llc::v1<const ::llc::SCamera>{}), "iEntity: %i", iEntity);
+				if_fail_fef(llc::saveView(output, Lights	[iEntity] ? ::llc::v1<cnst ::llc::SLight >{*Lights	[iEntity]} : ::llc::v1<cnst ::llc::SLight >{}), "iEntity: %i", iEntity);
+				if_fail_fef(llc::saveView(output, Cameras	[iEntity] ? ::llc::v1<cnst ::llc::SCamera>{*Cameras[iEntity]} : ::llc::v1<cnst ::llc::SCamera>{}), "iEntity: %i", iEntity);
 			}
 			if_fail_fe(output.append({(u0_c*)&LightsDirectional.size(), 4}));
 			for(::llc::u2_t iEntity = 0; iEntity < LightsDirectional.size(); ++iEntity)
-				if_fail_fef(llc::saveView(output, LightsDirectional[iEntity] ? ::llc::v1<const ::llc::SLightDirectional>{*LightsDirectional[iEntity]} : ::llc::v1<const ::llc::SLightDirectional>{}), "iEntity: %i", iEntity);
+				if_fail_fef(llc::saveView(output, LightsDirectional[iEntity] ? ::llc::v1<cnst ::llc::SLightDirectional>{*LightsDirectional[iEntity]} : ::llc::v1<cnst ::llc::SLightDirectional>{}), "iEntity: %i", iEntity);
 
 			if_fail_fe(output.append({(u0_c*)&LightsPoint.size(), 4}));
 			for(::llc::u2_t iEntity = 0; iEntity < LightsPoint.size(); ++iEntity)
-				if_fail_fef(llc::saveView(output, LightsPoint[iEntity] ? ::llc::v1<const ::llc::SLightPoint>{*LightsPoint[iEntity]} : ::llc::v1<const ::llc::SLightPoint>{}), "iEntity: %i", iEntity);
+				if_fail_fef(llc::saveView(output, LightsPoint[iEntity] ? ::llc::v1<cnst ::llc::SLightPoint>{*LightsPoint[iEntity]} : ::llc::v1<cnst ::llc::SLightPoint>{}), "iEntity: %i", iEntity);
 
 			if_fail_fe(output.append({(u0_c*)&LightsSpot.size(), 4}));
 			for(::llc::u2_t iEntity = 0; iEntity < LightsSpot.size(); ++iEntity)
-				if_fail_fef(llc::saveView(output, LightsSpot[iEntity] ? ::llc::v1<const ::llc::SLightSpot>{*LightsSpot[iEntity]} : ::llc::v1<const ::llc::SLightSpot>{}), "iEntity: %i", iEntity);
+				if_fail_fef(llc::saveView(output, LightsSpot[iEntity] ? ::llc::v1<cnst ::llc::SLightSpot>{*LightsSpot[iEntity]} : ::llc::v1<cnst ::llc::SLightSpot>{}), "iEntity: %i", iEntity);
 
 			info_printf("Saved %s, %i", "RenderNodes", RenderNodes.size());
 			return 0;
 		}
 
-		::llc::err_t						Load			(::llc::vcu0_t & input) {
+		llc::err_t						Load			(::llc::vcu0_t & input) {
 			if_fail_fe(llc::loadView(input, RenderNodes		));
 			if_fail_fe(llc::loadView(input, Flags			));
 			if_fail_fe(llc::loadView(input, Transforms		));
@@ -154,7 +154,7 @@ namespace llc
 			}
 			return 0;
 		}
-		::llc::err_t						Create		()	{
+		llc::err_t						Create		()	{
 			if_fail_fe(Transforms		.push_back({}));
 			if_fail_fe(BaseTransforms	.push_back({}));
 			if_fail_fe(Lights			.push_back({}));
@@ -163,7 +163,7 @@ namespace llc
 			return RenderNodes.push_back({(::llc::u2_t)-1});
 		}
 
-		::llc::err_t						Clone		(::llc::u2_t iNode)	{
+		llc::err_t						Clone		(::llc::u2_t iNode)	{
 			if_fail_fe(Transforms		.push_back(::llc::SRenderNodeConstants					{Transforms		[iNode]}));
 			if_fail_fe(BaseTransforms	.push_back(::llc::SRenderNodeConstants					{BaseTransforms	[iNode]}));
 			if_fail_fe(Lights			.push_back(::llc::pobj<::llc::apod<::llc::SLight	>>	{Lights			[iNode]}));
@@ -172,7 +172,7 @@ namespace llc
 			return RenderNodes.push_back(::llc::SRenderNode{RenderNodes	[iNode]});
 		}
 
-		::llc::err_t						Delete		(::llc::u2_t indexNode)	{
+		llc::err_t						Delete		(::llc::u2_t indexNode)	{
 			if_fail_fe(Transforms			.remove_unordered(indexNode));
 			if_fail_fe(BaseTransforms		.remove_unordered(indexNode));
 			if_fail_fe(Lights				.remove_unordered(indexNode));

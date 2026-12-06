@@ -6,26 +6,30 @@
 
 LLC_USING_TYPEINT();
 
-llc::err_t			llc::loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SServer & server) {
-	if_fail_w(jsonExpressionResolve("listen_port", jsonConfig, parentNode, server.Port));
-	if_fail_w(jsonExpressionResolve("adapter", jsonConfig, parentNode, server.Adapter));
-	info_printf("\nListen port: %.*s.\nAdapter: %.*s.'", LLC_VIEW_ARGS(server.Port), LLC_VIEW_ARGS(server.Adapter));
+llc::err_t			llc::loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & port, vcst_t & adapter) {
+	if_fail_w(jsonExpressionResolve("listen_port", jsonConfig, parentNode, port));
+	if_fail_w(jsonExpressionResolve("adapter", jsonConfig, parentNode, adapter));
+	info_printf("\nListen port: %.*s.\nAdapter: %.*s.'", LLC_VIEW_ARGS(port), LLC_VIEW_ARGS(adapter));
 	return 0;
 }
 
-llc::err_t			llc::setupGUI		(SServerUI & serverUI, SGUI & gui) {
-	if_fail_fe(serverUI.Root = createScreenLayout(gui));
+llc::err_t			llc::loadServerConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SServer & server) {
+	return loadServerConfig(jsonConfig, parentNode, server.Port, server.Adapter);
+}
+
+llc::err_t			llc::setupGUI			(SServerUI & serverUI, SGUI & gui) {
+	if_fail_fe(serverUI.Root = controlCreateLayout(gui));
 
 	stxp	n2u1_t		CONTROL_SIZE		= {192, 20};
-	if_fail_fe(llc::setupControlListWithRoot<UI_SERVER_INPUT>(gui, serverUI.Input, serverUI.Root, CONTROL_SIZE, ALIGN_BOTTOM_RIGHT));
-	if_fail_fe(llc::setupControlListWithRoot<UI_SERVER_INFO> (gui, serverUI.Info , serverUI.Root, CONTROL_SIZE, ALIGN_TOP_LEFT));
+	if_fail_fe(setupControlListWithRoot<UI_SERVER_INPUT>(gui, serverUI.Input, serverUI.Root, CONTROL_SIZE, ALIGN_BOTTOM_RIGHT));
+	if_fail_fe(setupControlListWithRoot<UI_SERVER_INFO> (gui, serverUI.Info , serverUI.Root, CONTROL_SIZE, ALIGN_TOP_LEFT));
 	return 0;
 }
 
 llc::err_t			llc::serverStart	(SServer & server, SGUI & gui) {
-	if_fail_fe(llc::tcpipAddress({}, server.Port, server.SocketServer.Address));
-	if_fail_fe(llc::parseIntegerDecimal(server.Adapter, server.SocketServer.AdapterIndex));
-	if_fail_fe(llc::serverStart(server.SocketServer, server.SocketServer.Address.Port, server.SocketServer.AdapterIndex)); 
+	if_fail_fe(tcpipAddress({}, server.Port, server.SocketServer.Address));
+	if_fail_fe(parseIntegerDecimal(server.Adapter, server.SocketServer.AdapterIndex));
+	if_fail_fe(serverStart(server.SocketServer, server.SocketServer.Address.Port, server.SocketServer.AdapterIndex)); 
 	server.ListeningSince	= timeCurrentInMs() / 1000.0;
 	time_t						timeInt				= time(NULL);
 	tm							timeptr				= {};
@@ -37,14 +41,14 @@ llc::err_t			llc::serverStart	(SServer & server, SGUI & gui) {
 	sc_t						buf [64]			= {};
 	strftime(buf, 32, "%Y-%m-%d %H:%M:%S", &timeptr);	
 	server.UI.TextTimeStarted	= vcst_t(buf);
-	return controlTextSet(gui, server.UI.Info[UI_SERVER_INFO_TimeStarted], server.UI.TextTimeStarted);
+	return controlTextSet(gui.Controls, server.UI.Info[UI_SERVER_INFO_TimeStarted], server.UI.TextTimeStarted);
 }
 
 
-sttc	::llc::err_t	updateGUI		(::llc::SServer & server, ::llc::SGUI & gui)		{
+sttc	llc::err_t	updateGUI		(::llc::SServer & server, ::llc::SGUI & gui)		{
 	::llc::SSocketServer		& udpServer		= server.SocketServer;
-	if_fail_fe(llc::controlTextSet(gui, server.UI.Input[::llc::UI_SERVER_INPUT_Stop		], udpServer.Listen ? ::llc::vcst_t{"Stop"} : ::llc::vcst_t{"Start"})); 
-	if_fail_fe(llc::controlTextSet(gui, server.UI.Info [::llc::UI_SERVER_INFO_Listening	], udpServer.Listen ? ::llc::vcst_t{"Listening"} : ::llc::vcst_t{"Stopped"})); 
+	if_fail_fe(llc::controlTextSet(gui.Controls, server.UI.Input[::llc::UI_SERVER_INPUT_Stop		], udpServer.Listen ? ::llc::vcst_t{"Stop"} : ::llc::vcst_t{"Start"})); 
+	if_fail_fe(llc::controlTextSet(gui.Controls, server.UI.Info [::llc::UI_SERVER_INFO_Listening	], udpServer.Listen ? ::llc::vcst_t{"Listening"} : ::llc::vcst_t{"Stopped"})); 
 	sc_t						buf [128]		= {};
 	{	
 		u2_t					clientCount		= 0;
@@ -54,7 +58,7 @@ sttc	::llc::err_t	updateGUI		(::llc::SServer & server, ::llc::SGUI & gui)		{
 
 		::llc::sprintf_s(buf, "Clients: %i", clientCount);	
 		server.UI.TextClientCount	= ::llc::vcst_t(buf);
-		if_fail_fe(llc::controlTextSet(gui, server.UI.Info[::llc::UI_SERVER_INFO_ClientCount], server.UI.TextClientCount));
+		if_fail_fe(llc::controlTextSet(gui.Controls, server.UI.Info[::llc::UI_SERVER_INFO_ClientCount], server.UI.TextClientCount));
 	}
 	{ // update datetime field
 		time_t						timeInt			= time(0);
@@ -66,7 +70,7 @@ sttc	::llc::err_t	updateGUI		(::llc::SServer & server, ::llc::SGUI & gui)		{
 	#endif
 		strftime(buf, 32, "%Y-%m-%d %H:%M:%S", &timeptr);	
 		server.UI.TextDateTime	= ::llc::vcst_t(buf);
-		if_fail_fe(llc::controlTextSet(gui, server.UI.Info[::llc::UI_SERVER_INFO_DateTime], server.UI.TextDateTime)); 
+		if_fail_fe(llc::controlTextSet(gui.Controls, server.UI.Info[::llc::UI_SERVER_INFO_DateTime], server.UI.TextDateTime)); 
 	}
 
 	return 0;
@@ -82,7 +86,7 @@ llc::err_t			llc::serverUpdate		(SServer & server, SGUI & gui) {
 		else {
 			if_fail_e(server.QueueToSend[iClient]->for_each([&client](pau0_t & payload) {
 				if(payload && payload->size())
-					if_fail_fe(llc::connectionPushData(*client, client->Queue, *payload));
+					if_fail_fe(connectionPushData(*client, client->Queue, *payload));
 
 				payload.clear();
  				return 0;

@@ -71,7 +71,7 @@ GDEFINE_ENUM_VALUED(BITMAP_TARGET_TEST_RESULT, LIGHT_ZERO_RANGE_RESULT		, 64, "A
 GDEFINE_ENUM_VALUED(BITMAP_TARGET_TEST_RESULT, LIGHT_ZERO_RANGE_CELL		, 65, "A zero-range pixel light changed cells outside its center.");
 
 tplt<tpnm T, size_t N>
-sttc bool pointFound(T const (&points)[N], T const& point) {
+sttc bool pointFound(T cnst (&points)[N], T cnst& point) {
 	for(size_t iPoint = 0; iPoint < N; ++iPoint)
 		if(points[iPoint] == point)
 			rtrn true;
@@ -79,17 +79,17 @@ sttc bool pointFound(T const (&points)[N], T const& point) {
 }
 
 tplT 
-sttc bool pointFound(::llc::apod<T> const& points, T const& point, ::llc::u2_t offset = 0) {
+sttc bool pointFound(::llc::apod<T> cnst& points, T cnst& point, ::llc::u2_t offset = 0) {
 	for(::llc::u2_t iPoint = offset; iPoint < points.size(); ++iPoint)
 		if(points[iPoint] == point)
 			rtrn true;
 	rtrn false;
 }
 
-sttc ::llc::err_t testBitmapAxisLines(::llc::ATestError& errors) {
+sttc llc::err_t testBitmapAxisLines(::llc::ATestError& errors) {
 	::llc::u2_t cells[7][7] = {};
 	::llc::grid<::llc::u2_t> target = {cells};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_VERTICAL_RESULT, (result = ::llc::drawLineVertical(target, 7U, 2, 5, -2)) != 6, "Written cells:%i, expected:6.", result);
 	for(::llc::u2_t y = 0; y < target.metrics().y; ++y)
 	for(::llc::u2_t x = 0; x < target.metrics().x; ++x) {
@@ -115,11 +115,11 @@ sttc ::llc::err_t testBitmapAxisLines(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBitmapLines(::llc::ATestError& errors) {
+sttc llc::err_t testBitmapLines(::llc::ATestError& errors) {
 	::llc::u0_t cells[7][7] = {};
 	::llc::grid<::llc::u0_t> target = {cells};
 	cnst ::llc::line2s2_t diagonal = {{0, 0}, {6, 6}};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LINE_RESULT, (result = ::llc::drawLine(target, ::llc::u0_t(3), diagonal)) != 7, "Written cells:%i, expected:7.", result);
 	for(::llc::u2_t y = 0; y < target.metrics().y; ++y)
 	for(::llc::u2_t x = 0; x < target.metrics().x; ++x) {
@@ -140,7 +140,7 @@ sttc ::llc::err_t testBitmapLines(::llc::ATestError& errors) {
 	cnst ::llc::line2s2_t steep = {{1, 6}, {3, 0}};
 	cnst ::llc::n2s2_t steepPoints[] = {{1, 6}, {1, 5}, {2, 4}, {2, 3}, {2, 2}, {3, 1}, {3, 0}};
 
-	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LINE_STEEP_RESULT, (result = ::llc::drawLine(target, ::llc::u0_t(4), steep)) != ::llc::err_t(::llc::size(steepPoints)), "Written cells:%i, expected:%u.", result, (::llc::u2_t)::llc::size(steepPoints));
+	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LINE_STEEP_RESULT, (result = ::llc::drawLine(target, ::llc::u0_t(4), steep)) != llc::err_t(::llc::size(steepPoints)), "Written cells:%i, expected:%u.", result, (::llc::u2_t)::llc::size(steepPoints));
 	for(::llc::u2_t y = 0; y < target.metrics().y; ++y)
 	for(::llc::u2_t x = 0; x < target.metrics().x; ++x) {
 		cnst ::llc::u0_t expected = ::pointFound(steepPoints, ::llc::n2s2_t{(::llc::s2_t)x, (::llc::s2_t)y}) ? 4 : 0;
@@ -169,7 +169,7 @@ sttc ::llc::err_t testBitmapLines(::llc::ATestError& errors) {
 
 	::llc::u0_t callbackCells[3][5] = {};
 	cnst ::llc::n2u2_t callbackMetrics = {5, 3};
-	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LINE_CALLBACK_RESULT, (result = ::llc::rasterLine(callbackMetrics, ::llc::line2s2_t{{-2, 1}, {6, 1}}, [&callbackCells](::llc::n2u2_c& cell) -> ::llc::err_t { callbackCells[cell.y][cell.x] = 1; rtrn 2; })) != 10, "Aggregated result:%i, expected:10.", result);
+	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LINE_CALLBACK_RESULT, (result = ::llc::rasterLine(callbackMetrics, ::llc::line2s2_t{{-2, 1}, {6, 1}}, [&callbackCells](::llc::n2u2_c& cell) -> llc::err_t { callbackCells[cell.y][cell.x] = 1; rtrn 2; })) != 10, "Aggregated result:%i, expected:10.", result);
 	for(::llc::u2_t y = 0; y < callbackMetrics.y; ++y)
 	for(::llc::u2_t x = 0; x < callbackMetrics.x; ++x) {
 		cnst ::llc::u0_t expected = y == 1 ? 1 : 0;
@@ -178,10 +178,10 @@ sttc ::llc::err_t testBitmapLines(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBitmapLineOutput(::llc::ATestError& errors) {
+sttc llc::err_t testBitmapLineOutput(::llc::ATestError& errors) {
 	cnst ::llc::n2u1_t metrics = {7, 7};
 	::llc::apod<::llc::n2s1_t> points = {{99, 99}};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LINE_OUTPUT_RESULT, (result = ::llc::drawLine(metrics, ::llc::line2s2_t{{0, 0}, {6, 6}}, points)) != 7, "Point count:%i, expected:7.", result);
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LINE_OUTPUT_SIZE, points.size() != 8, "Output size:%u, expected:8.", points.size());
 	cnst ::llc::n2s1_t sentinel = {99, 99};
@@ -207,10 +207,10 @@ sttc ::llc::err_t testBitmapLineOutput(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBitmapRectangles(::llc::ATestError& errors) {
+sttc llc::err_t testBitmapRectangles(::llc::ATestError& errors) {
 	::llc::u0_t cells[6][7] = {};
 	::llc::grid<::llc::u0_t> target = {cells};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_RECTANGLE_RESULT, (result = ::llc::drawRectangleBorder(target, ::llc::u0_t(3), ::llc::rect2s2_t{{1, 1}, {4, 3}})) != 10, "Written cells:%i, expected:10.", result);
 	for(::llc::u2_t y = 0; y < target.metrics().y; ++y)
 	for(::llc::u2_t x = 0; x < target.metrics().x; ++x) {
@@ -247,11 +247,11 @@ sttc ::llc::err_t testBitmapRectangles(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBitmapCircles(::llc::ATestError& errors) {
+sttc llc::err_t testBitmapCircles(::llc::ATestError& errors) {
 	::llc::u0_t cells[7][7] = {};
 	::llc::grid<::llc::u0_t> target = {cells};
 	cnst ::llc::circles2_t circle = {2, {3, 3}};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_CIRCLE_RESULT, (result = ::llc::drawCircle(target, ::llc::u0_t(7), circle)) != 13, "Written cells:%i, expected:13.", result);
 	for(::llc::s2_t y = 0; y < 7; ++y)
 	for(::llc::s2_t x = 0; x < 7; ++x) {
@@ -280,7 +280,7 @@ sttc ::llc::err_t testBitmapCircles(::llc::ATestError& errors) {
 	}
 
 	cnst ::llc::n2u2_t metrics = {7, 7};
-	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_CIRCLE_CALLBACK_RESULT, (result = ::llc::rasterCircle(metrics, circle, [](::llc::n2u2_c&) -> ::llc::err_t { rtrn 2; })) != 26, "Aggregated result:%i, expected:26.", result);
+	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_CIRCLE_CALLBACK_RESULT, (result = ::llc::rasterCircle(metrics, circle, [](::llc::n2u2_c&) -> llc::err_t { rtrn 2; })) != 26, "Aggregated result:%i, expected:26.", result);
 	::llc::apod<::llc::n2s2_t> points = {{99, 99}};
 
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_CIRCLE_OUTPUT_RESULT, (result = ::llc::drawCircle(metrics, circle, points)) != 13, "Point count:%i, expected:13.", result);
@@ -302,11 +302,11 @@ sttc ::llc::err_t testBitmapCircles(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBitmapTriangles(::llc::ATestError& errors) {
+sttc llc::err_t testBitmapTriangles(::llc::ATestError& errors) {
 	::llc::u0_t cells[7][7] = {};
 	::llc::grid<::llc::u0_t> target = {cells};
 	cnst ::llc::tri2s2_t triangle = {{1, 1}, {5, 1}, {1, 5}};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_TRIANGLE_RESULT, (result = ::llc::drawTriangle(target, ::llc::u0_t(3), triangle)) != 15, "Written cells:%i, expected:15.", result);
 	for(::llc::s2_t y = 0; y < 7; ++y)
 	for(::llc::s2_t x = 0; x < 7; ++x) {
@@ -332,7 +332,7 @@ sttc ::llc::err_t testBitmapTriangles(::llc::ATestError& errors) {
 		LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_TRIANGLE_DEGENERATE_CELL, target[y][x] != 0, "Cell:{%u,%u}, value:%u, expected:0.", x, y, (::llc::u2_t)target[y][x]);
 
 	cnst ::llc::n2u2_t metrics = {7, 7};
-	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_TRIANGLE_CALLBACK_RESULT, (result = ::llc::rasterTriangle(metrics, triangle, [](::llc::n2u2_c&) -> ::llc::err_t { rtrn 2; })) != 30, "Aggregated result:%i, expected:30.", result);
+	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_TRIANGLE_CALLBACK_RESULT, (result = ::llc::rasterTriangle(metrics, triangle, [](::llc::n2u2_c&) -> llc::err_t { rtrn 2; })) != 30, "Aggregated result:%i, expected:30.", result);
 	::llc::apod<::llc::n2s1_t> points = {{99, 99}};
 
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_TRIANGLE_OUTPUT_RESULT, (result = ::llc::drawTriangle(metrics, triangle, points)) != 15, "Point count:%i, expected:15.", result);
@@ -354,10 +354,10 @@ sttc ::llc::err_t testBitmapTriangles(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testBitmapLight(::llc::ATestError& errors) {
+sttc llc::err_t testBitmapLight(::llc::ATestError& errors) {
 	::llc::u2_t cells[5][5] = {};
 	::llc::grid<::llc::u2_t> target = {cells};
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, BITMAP_TARGET_TEST_RESULT_LIGHT_RESULT, (result = ::llc::drawPixelLight(target, ::llc::n2s2_t{2, 2}, 100U, 1.0F, 1.0)) != 9, "Affected cells:%i, expected:9.", result);
 	for(::llc::s2_t y = 0; y < 5; ++y)
 	for(::llc::s2_t x = 0; x < 5; ++x) {
@@ -387,7 +387,7 @@ sttc ::llc::err_t testBitmapLight(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_bitmap_target(::llc::ATestError& errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_bitmap_target(::llc::ATestError& errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testBitmapAxisLines(errors));
 	if_fail_fe(::testBitmapLines(errors));
 	if_fail_fe(::testBitmapLineOutput(errors));

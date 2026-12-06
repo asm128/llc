@@ -13,14 +13,14 @@ GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, COUNTED_INPUT	, 6, "xmlParse() depen
 GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, RESET_REUSE		, 7, "The XML reader did not clear and reuse its token storage.");
 GDEFINE_ENUM_VALUED(XML_READER_TEST_RESULT, STEP_PARSE		, 8, "xmlParseStep() did not reproduce xmlParse().");
 
-tydf ::llc::err_t (*TXMLParse)(::llc::SXMLReader &, ::llc::vcst_c &);
-tydf ::llc::err_t (*TXMLTokenView)(::llc::vcst_c &, cnst ::llc::SXMLToken &, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeView)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeAttribute)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &, ::llc::vcst_t &);
-tydf ::llc::err_t (*TXMLNodeChild)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &);
-tydf ::llc::err_t (*TXMLFileRead)(::llc::SXMLFile &, ::llc::vcst_c &);
+tydf llc::err_t (*TXMLParse)(::llc::SXMLReader &, ::llc::vcst_c &);
+tydf llc::err_t (*TXMLTokenView)(::llc::vcst_c &, cnst ::llc::SXMLToken &, ::llc::vcst_t &);
+tydf llc::err_t (*TXMLNodeView)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_t &);
+tydf llc::err_t (*TXMLNodeAttribute)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &, ::llc::vcst_t &);
+tydf llc::err_t (*TXMLNodeChild)(cnst ::llc::SXMLReader &, ::llc::vcst_c &, ::llc::u2_t, ::llc::vcst_c &);
+tydf llc::err_t (*TXMLFileRead)(::llc::SXMLFile &, ::llc::vcst_c &);
 
-static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "XML string views must expose const characters.");
+static_assert(::llc::is_cnst<::llc::vcst_t::T>::Value, "XML string views must expose cnst characters.");
 static_assert(requires {
 	static_cast<TXMLParse>(&::llc::xmlParse);
 	static_cast<TXMLParse>(&::llc::xmlParseStep);
@@ -32,10 +32,10 @@ static_assert(requires {
 	static_cast<TXMLFileRead>(&::llc::xmlFileRead);
 	}, "XML operations must preserve their string-view contracts.");
 
-sttc ::llc::err_t testXMLDocument
+sttc llc::err_t testXMLDocument
 	(::llc::ATestError & errors, ::llc::vcst_t input, XML_READER_TEST_RESULT parseTest = XML_READER_TEST_RESULT_PARSE) {
 	::llc::SXMLReader reader;
-	::llc::err_t parseResult;
+	llc::err_t parseResult;
 	if_fail_e(parseResult = ::llc::xmlParse(reader, input));
 	always_printf("XML input (%u bytes):\n%.*s\nExpected parse success; return:%i, tokens:%u.", input.size(), LLC_VIEW_ARGS(input), parseResult, reader.Token.size());
 	LLC_TEST_REQUIREF(errors, parseTest, ::llc::failed(parseResult) , "Valid XML parse failed. result:%i, input:'%.*s'." , parseResult, LLC_VIEW_ARGS(input) );
@@ -64,7 +64,7 @@ sttc ::llc::err_t testXMLDocument
 	rtrn 0;
 }
 
-sttc ::llc::err_t testXMLDocuments(::llc::ATestError & errors) {
+sttc llc::err_t testXMLDocuments(::llc::ATestError & errors) {
 	cnst ::llc::sc_t countedInput[] = {'<', 'A', '/', '>'};
 	cnst ::llc::vcst_t documents[] =
 		{ "<Root/>"
@@ -78,21 +78,21 @@ sttc ::llc::err_t testXMLDocuments(::llc::ATestError & errors) {
 	rtrn ::testXMLDocument(errors, {countedInput}, XML_READER_TEST_RESULT_COUNTED_INPUT);
 }
 
-sttc ::llc::err_t testXMLFailures(::llc::ATestError & errors) {
+sttc llc::err_t testXMLFailures(::llc::ATestError & errors) {
 	::llc::SXMLReader reader;
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_CLOSING_TAG, false == ::llc::failed((result = ::llc::xmlParse(reader, "<Root><Child></Root>"))), "Mismatched closing tag accepted. result:%i.", result);
 	always_printf("XML mismatched tags: '<Root><Child></Root>'; expected rejection; result:%i.", result);
 	rtrn 0;
 }
 
-sttc ::llc::err_t testXMLStorage(::llc::ATestError & errors) {
+sttc llc::err_t testXMLStorage(::llc::ATestError & errors) {
 	cnst ::llc::sc_t countedInput[] = {'<', 'A', '/', '>'};
 	::llc::SXMLReader reader;
 	if_fail_fe(::llc::xmlParse(reader, {countedInput}));
-	cnst ::llc::view<const ::llc::SXMLToken> storage = {reader.Token.begin(), reader.Token.size()};
-	::llc::err_t resetResult;
-	::llc::err_t parseResult;
+	cnst ::llc::view<cnst ::llc::SXMLToken> storage = {reader.Token.begin(), reader.Token.size()};
+	llc::err_t resetResult;
+	llc::err_t parseResult;
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, (resetResult = reader.Reset()) , "Reader reset result:%i, expected:0.", resetResult );
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, ::llc::failed((parseResult = ::llc::xmlParse(reader, {countedInput}))) , "Reader reuse parse result:%i, expected success.", parseResult );
 	LLC_TEST_CHECKF(errors, XML_READER_TEST_RESULT_RESET_REUSE, reader.Token.begin() != storage.begin() , "Reader reuse storage:%p, expected:%p.", reader.Token.begin(), storage.begin() );
@@ -102,13 +102,13 @@ sttc ::llc::err_t testXMLStorage(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testXMLStep(::llc::ATestError & errors) {
+sttc llc::err_t testXMLStep(::llc::ATestError & errors) {
 	cnst ::llc::vcst_t input = "<?xml version=\"1.0\"?><Root single='quoted'><!--comment--><![CDATA[<raw>]]><Child>text</Child><Child/></Root>";
 	::llc::SXMLReader parsed;
 	::llc::SXMLReader stepped;
 	if_fail_fe(::llc::xmlParse(parsed, input));
 	for(stepped.State.IndexCurrentChar = 0; stepped.State.IndexCurrentChar < input.size(); ++stepped.State.IndexCurrentChar) {
-		::llc::err_t result;
+		llc::err_t result;
 		LLC_TEST_REQUIREF(errors, XML_READER_TEST_RESULT_STEP_PARSE, ::llc::failed((result = ::llc::xmlParseStep(stepped, input))), "Step parse failed at offset:%u with result:%i.", stepped.State.IndexCurrentChar, result);
 	}
 	LLC_TEST_REQUIREF(errors, XML_READER_TEST_RESULT_STEP_PARSE, parsed.Token.size() != stepped.Token.size(), "Step token count:%u, whole parse token count:%u.", stepped.Token.size(), parsed.Token.size());
@@ -128,7 +128,7 @@ sttc ::llc::err_t testXMLStep(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_xml(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_xml(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	cnst ::llc::u2_t failureCountBefore = testErrorCount(errors);
 	if_fail_fe(::testXMLDocuments(errors));
 	if_fail_fe(::testXMLFailures(errors));

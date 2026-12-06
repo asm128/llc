@@ -34,7 +34,7 @@ namespace llc
 		"This means it could be 0 for 1-bit values, 1 for 2-bit values, 2 for 3-bit values and 3 for 4-bit values");
 
 #pragma pack(push, 1)
-	struct SRenderBufferDescription {
+	stct SRenderBufferDescription {
 		::llc::SDataTypeID			Format			= {};
 		BUFFER_USAGE				Usage			= {};
 		u0_t						PitchStride		= {};
@@ -42,24 +42,24 @@ namespace llc
 		::llc::u1_t					Frequency		: 1;
 	};
 #pragma pack(pop)
-	struct SRenderBuffer {
+	stct SRenderBuffer {
 		SRenderBufferDescription	Desc			= {};
 		::llc::au0_t				Data			= {};
 
-		::llc::err_t				Save			(::llc::apod<u0_t> & output)	const	{ 			
+		llc::err_t				Save			(::llc::apod<u0_t> & output)	cnst	{ 			
 			if_fail_fe(llc::savePOD	(output, Desc));
 			if_fail_fe(llc::saveView(output, Data));
 			return 0; 
 		}
 
-		::llc::err_t				Load			(::llc::vcu0_t & input)	{ 
+		llc::err_t				Load			(::llc::vcu0_t & input)	{ 
 			if_fail_fe(llc::loadPOD (input, Desc));
 			if_fail_fe(llc::loadView(input, Data));
 			return 0;
 		}
 	};
 
-	::llc::err_t				createBuffers
+	llc::err_t				createBuffers
 		( ::llc::u2_t						vertexCount
 		, ::llc::pobj<SRenderBuffer>	& pIndicesVertex
 		, ::llc::pobj<SRenderBuffer>	& pVertices

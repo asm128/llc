@@ -9,7 +9,7 @@
 
 stxp	double			MICROSECOND_SCALE		= 0.000001;
 
-void					llc::STimer::Reset		()				noexcept				{
+void					llc::STimer::Reset		()				nxpt				{
 	LastTimeSeconds			= double(LastTimeMicroseconds = 0);
 #if !(defined(LLC_WINDOWS) || defined(LLC_CMSIS))
 #	ifdef LLC_ARDUINO
@@ -30,25 +30,25 @@ void					llc::STimer::Reset		()				noexcept				{
 #endif // !(LLC_WINDOWS || LLC_CMSIS)
 }
 
-double			llc::STimer::Frame		()				noexcept				{
+double			llc::STimer::Frame		()				nxpt				{
 #if defined(LLC_WINDOWS) || defined(LLC_CMSIS) 
 #	ifdef LLC_WINDOWS
-	int64_t				currentTimeStamp		= 0;
+	::llc::s3_t				currentTimeStamp		= 0;
 	QueryPerformanceCounter((::LARGE_INTEGER*)&currentTimeStamp);
 #	elif defined(LLC_CMSIS)
-	int64_t				currentTimeStamp		= osKernelGetTickCount();
+	::llc::s3_t				currentTimeStamp		= osKernelGetTickCount();
 #	endif // LLC_WINDOWS
 	LastTimeSeconds			= (currentTimeStamp - PrevTimeStamp) * SecondsPerCount;
-	LastTimeMicroseconds	= uint64_t((currentTimeStamp - PrevTimeStamp) * MicrosecondsPerCount);
+	LastTimeMicroseconds	= u3_t((currentTimeStamp - PrevTimeStamp) * MicrosecondsPerCount);
 	PrevTimeStamp			= currentTimeStamp;
 	return LastTimeSeconds;
 #else // !(LLC_WINDOWS || LLC_CMSIS) 
 #	ifdef LLC_ARDUINO
-	int64_t		currentTimeStamp	= (int64_t)micros();
+	::llc::s3_t		currentTimeStamp	= (::llc::s3_t)micros();
 	LastTimeMicroseconds	= currentTimeStamp - PrevTimeStamp;
 #	else // !LLC_ARDUINO
 	auto		currentTimeStamp		= ::std::chrono::high_resolution_clock::now();
-	LastTimeMicroseconds	= (int64_t)::std::chrono::duration_cast<std::chrono::microseconds>(currentTimeStamp - PrevTimeStamp).count();
+	LastTimeMicroseconds	= (::llc::s3_t)::std::chrono::duration_cast<std::chrono::microseconds>(currentTimeStamp - PrevTimeStamp).count();
 #	endif // LLC_ARDUINO
 	PrevTimeStamp			= currentTimeStamp;
 	return LastTimeSeconds	= LastTimeMicroseconds * MICROSECOND_SCALE;

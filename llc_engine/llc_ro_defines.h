@@ -22,7 +22,7 @@
 #define LLC_RO_DEFINES_H
 
 namespace llc {
-	struct SROVersion {
+	stct SROVersion {
 		u0_t				Major					= {};
 		u0_t				Minor					= {};
 	};

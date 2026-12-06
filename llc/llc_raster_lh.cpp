@@ -4,9 +4,9 @@
 
 #include <algorithm>
 
-::llc::err_t			llc::pixelBlend			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::llc::bgra color)	{
-	if( (position.x >= 0 && position.x < (int32_t)pixels.metrics().x)
-	 && (position.y >= 0 && position.y < (int32_t)pixels.metrics().y)
+llc::err_t   llc::pixelBlend			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::llc::bgra color)	{
+	if( (position.x >= 0 && position.x < (::llc::s2_t)pixels.metrics().x)
+	 && (position.y >= 0 && position.y < (::llc::s2_t)pixels.metrics().y)
 	) {
 		::llc::bgra					& targetPixel	= pixels[position.y][position.x];
 		::llc::rgbaf				srcPixel		= targetPixel;
@@ -16,9 +16,9 @@
 	return 0;
 }
 
-::llc::err_t			llc::setPixel			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::llc::bgra color)	{
-	if( (position.x >= 0 && position.x < (int32_t)pixels.metrics().x)
-	 && (position.y >= 0 && position.y < (int32_t)pixels.metrics().y)
+llc::err_t   llc::setPixel			(::llc::g8bgra pixels, ::llc::n2s1_t position, ::llc::bgra color)	{
+	if( (position.x >= 0 && position.x < (::llc::s2_t)pixels.metrics().x)
+	 && (position.y >= 0 && position.y < (::llc::s2_t)pixels.metrics().y)
 	) {
 		::llc::bgra					& targetPixel = pixels[position.y][position.x];
 		targetPixel				= {color.b, color.g, color.r, (u0_t)::llc::clamped(targetPixel.a + (::llc::u2_t)color.a, 0U, 255U)};
@@ -27,45 +27,45 @@
 	return 0;
 }
 
-::llc::err_t			llc::drawRectangle		(::llc::g8bgra pixels, ::llc::rect2<int16_t> rectangle, ::llc::bgra color)	{
-	int32_t						countPixels				= 0;
-	for(int16_t y = 0; y < (int16_t)rectangle.Size.y; ++y)
-	for(int16_t x = 0; x < (int16_t)rectangle.Size.x; ++x)
-		countPixels += ::llc::setPixel(pixels, {(int16_t)(rectangle.Offset.x + x), (int16_t)(rectangle.Offset.y + y)}, color);
+llc::err_t   llc::drawRectangle		(::llc::g8bgra pixels, ::llc::rect2<::llc::s1_t> rectangle, ::llc::bgra color)	{
+	::llc::s2_t						countPixels				= 0;
+	for(::llc::s1_t y = 0; y < (::llc::s1_t)rectangle.Size.y; ++y)
+	for(::llc::s1_t x = 0; x < (::llc::s1_t)rectangle.Size.x; ++x)
+		countPixels += ::llc::setPixel(pixels, {(::llc::s1_t)(rectangle.Offset.x + x), (::llc::s1_t)(rectangle.Offset.y + y)}, color);
 	return countPixels;
 }
 
-::llc::err_t			llc::drawCircle			(::llc::g8bgra pixels, ::llc::circle<int16_t> circle, ::llc::bgra color)	{
-	int32_t						countPixels				= 0;
-	for(int16_t y = (int16_t)-circle.Radius; y < (int16_t)circle.Radius; ++y)
-	for(int16_t x = (int16_t)-circle.Radius; x < (int16_t)circle.Radius; ++x) {
+llc::err_t   llc::drawCircle			(::llc::g8bgra pixels, ::llc::circle<::llc::s1_t> circle, ::llc::bgra color)	{
+	::llc::s2_t						countPixels				= 0;
+	for(::llc::s1_t y = (::llc::s1_t)-circle.Radius; y < (::llc::s1_t)circle.Radius; ++y)
+	for(::llc::s1_t x = (::llc::s1_t)-circle.Radius; x < (::llc::s1_t)circle.Radius; ++x) {
 		::llc::n2s1_t				position			= {x, y};
 		if(position.Length() <= circle.Radius)
-			countPixels += ::llc::setPixel(pixels, {int16_t(circle.Center.x + x), int16_t(circle.Center.y + y)}, color);
+			countPixels += ::llc::setPixel(pixels, {::llc::s1_t(circle.Center.x + x), ::llc::s1_t(circle.Center.y + y)}, color);
 	}
 	return countPixels;
 }
 
 // https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm
-::llc::err_t			llc::drawLine       	(::llc::g8bgra pixels, ::llc::line2s1_t line, ::llc::bgra color)	{
-	int32_t						countPixels				= 0;
-	int32_t						dx						= (int32_t)fabs(line.B.x - line.A.x);
-	int32_t						sx						= (int32_t)line.A.x < line.B.x ? 1 : -1;
-	int32_t						dy						= (int32_t)-fabs(line.B.y - line.A.y);
-	int32_t						sy						= (int32_t)line.A.y < line.B.y ? 1 : -1;
-	int32_t						err						= dx + dy;  /* error value e_xy */
+llc::err_t   llc::drawLine       	(::llc::g8bgra pixels, ::llc::line2s1_t line, ::llc::bgra color)	{
+	::llc::s2_t						countPixels				= 0;
+	::llc::s2_t						dx						= (::llc::s2_t)fabs(line.B.x - line.A.x);
+	::llc::s2_t						sx						= (::llc::s2_t)line.A.x < line.B.x ? 1 : -1;
+	::llc::s2_t						dy						= (::llc::s2_t)-fabs(line.B.y - line.A.y);
+	::llc::s2_t						sy						= (::llc::s2_t)line.A.y < line.B.y ? 1 : -1;
+	::llc::s2_t						err						= dx + dy;  /* error value e_xy */
 	while (true) {   /* loop */
 		if (line.A.x == line.B.x && line.A.y == line.B.y)
 			break;
-		int32_t						e2						= 2 * err;
+		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= dy) {
 			err						+= dy; /* e_xy+e_x > 0 */
-			line.A.x				+= (int16_t)sx;
+			line.A.x				+= (::llc::s1_t)sx;
 			countPixels += setPixel(pixels, {line.A.x, line.A.y}, color);
 		}
 		if (e2 <= dx) { /* e_xy+e_y < 0 */
 			err						+= dx;
-			line.A.y				+= (int16_t)sy;
+			line.A.y				+= (::llc::s1_t)sy;
 			countPixels += setPixel(pixels, {line.A.x, line.A.y}, color);
 		}
 
@@ -75,31 +75,31 @@
 
 
 // https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm
-::llc::err_t			llc::drawLine       	(const ::llc::n2u1_t offscreenMetrics, ::llc::line2s1_t line, ::llc::apod<::llc::n2s1_t> & pixelCoords)	{
-	int32_t						dx						= (int32_t)fabs(line.B.x - line.A.x);
-	int32_t						sx						= (int32_t)line.A.x < line.B.x ? 1 : -1;
-	int32_t						dy						= (int32_t)-fabs(line.B.y - line.A.y );
-	int32_t						sy						= (int32_t)line.A.y < line.B.y ? 1 : -1;
-	int32_t						err						= dx + dy;  /* error value e_xy */
+llc::err_t   llc::drawLine       	(cnst ::llc::n2u1_t offscreenMetrics, ::llc::line2s1_t line, ::llc::apod<::llc::n2s1_t> & pixelCoords)	{
+	::llc::s2_t						dx						= (::llc::s2_t)fabs(line.B.x - line.A.x);
+	::llc::s2_t						sx						= (::llc::s2_t)line.A.x < line.B.x ? 1 : -1;
+	::llc::s2_t						dy						= (::llc::s2_t)-fabs(line.B.y - line.A.y );
+	::llc::s2_t						sy						= (::llc::s2_t)line.A.y < line.B.y ? 1 : -1;
+	::llc::s2_t						err						= dx + dy;  /* error value e_xy */
 	pixelCoords.push_back({line.A.x, line.A.y});
 	while (true) {   /* loop */
 		if (line.A.x == line.B.x && line.A.y == line.B.y)
 			break;
-		int32_t						e2						= 2 * err;
+		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= dy) {
 			err						+= dy; /* e_xy+e_x > 0 */
-			line.A.x				+= (int16_t)sx;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			line.A.x				+= (::llc::s1_t)sx;
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			)
 				pixelCoords.push_back({line.A.x, line.A.y});
 
 		}
 		if (e2 <= dx) { /* e_xy+e_y < 0 */
 			err						+= dx;
-			line.A.y				+= (int16_t)sy;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			line.A.y				+= (::llc::s1_t)sy;
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			)
 				pixelCoords.push_back({line.A.x, line.A.y});
 		}
@@ -110,23 +110,23 @@
 
 
 // https://en.wikipedia.org/wiki/Bresenham%27s_line_algorithm
-::llc::err_t			llc::drawLine
-	( const ::llc::n2u1_t		offscreenMetrics
-	, const ::llc::line3f2_t		& lineFloat
+llc::err_t   llc::drawLine
+	( cnst ::llc::n2u1_t		offscreenMetrics
+	, cnst ::llc::line3f2_t		& lineFloat
 	, ::llc::apod<::llc::n3f2_t>	& pixelCoords
 	, ::llc::grid<::llc::u2_t>	depthBuffer
 	) {
-	::llc::line2s2_t				line					= {{(int32_t)lineFloat.A.x, (int32_t)lineFloat.A.y}, {(int32_t)lineFloat.B.x, (int32_t)lineFloat.B.y}};
-	int32_t						xDiff					= (int32_t)fabs(line.B.x - line.A.x);
-	int32_t						yDiff					= (int32_t)-fabs(line.B.y - line.A.y);
-	int32_t						sx						= (int32_t)line.A.x < line.B.x ? 1 : -1;
-	int32_t						sy						= (int32_t)line.A.y < line.B.y ? 1 : -1;
-	int32_t						err						= xDiff + yDiff;  /* error value e_xy */
+	::llc::line2s2_t				line					= {{(::llc::s2_t)lineFloat.A.x, (::llc::s2_t)lineFloat.A.y}, {(::llc::s2_t)lineFloat.B.x, (::llc::s2_t)lineFloat.B.y}};
+	::llc::s2_t						xDiff					= (::llc::s2_t)fabs(line.B.x - line.A.x);
+	::llc::s2_t						yDiff					= (::llc::s2_t)-fabs(line.B.y - line.A.y);
+	::llc::s2_t						sx						= (::llc::s2_t)line.A.x < line.B.x ? 1 : -1;
+	::llc::s2_t						sy						= (::llc::s2_t)line.A.y < line.B.y ? 1 : -1;
+	::llc::s2_t						err						= xDiff + yDiff;  /* error value e_xy */
 
 	bool						yAxis					= fabs(yDiff) > xDiff;
 	::llc::vu2_t					depthBufferRow			= {};
-	if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-	 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+	if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+	 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 	 && lineFloat.A.z >= 0 && lineFloat.A.z <= 1
 	) {
 		depthBufferRow			= depthBuffer[line.A.y];
@@ -134,29 +134,29 @@
 		::llc::u2_t					intZ					= ::llc::u2_t((double)0xFFFFFFFU * lineFloat.A.z);
 		if( depthCell > intZ ) {
 			depthCell				= intZ;
-			//pixelCoords.push_back({(int32_t)line.A.x, (int32_t)line.A.y});
+			//pixelCoords.push_back({(::llc::s2_t)line.A.x, (::llc::s2_t)line.A.y});
 			pixelCoords.push_back(lineFloat.A);
 		}
 	}
 
 	//bool								outside				= true;
-	const double				factorUnit				= 1.0 / (yAxis ? fabs(yDiff) : xDiff);
+	cnst double				factorUnit				= 1.0 / (yAxis ? fabs(yDiff) : xDiff);
 	while (true) {   /* loop */
 		if (line.A.x == line.B.x && line.A.y == line.B.y)
 			break;
-		int32_t						e2						= 2 * err;
+		::llc::s2_t						e2						= 2 * err;
 		if (e2 >= yDiff) {
 			err						+= yDiff; /* e_xy+e_x > 0 */
 			line.A.x				+= sx;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			) {
 				depthBufferRow			= depthBuffer[line.A.y];
-				const double				factor					= 1.0 / (yAxis ? factorUnit * line.A.y : factorUnit * line.A.x);
-				const double				finalZ					= ::llc::interpolate_linear(lineFloat.A.z, lineFloat.B.z, factor);// lineFloat.B.z * factor + (lineFloat.A.z * (1.0 - factor));
+				cnst double				factor					= 1.0 / (yAxis ? factorUnit * line.A.y : factorUnit * line.A.x);
+				cnst double				finalZ					= ::llc::interpolate_linear(lineFloat.A.z, lineFloat.B.z, factor);// lineFloat.B.z * factor + (lineFloat.A.z * (1.0 - factor));
 				if (finalZ <= 0 || finalZ >= 1)
 					continue;
-				const ::llc::u2_t				intZ					= ::llc::u2_t(0xFFFFFFFU * finalZ);
+				cnst ::llc::u2_t				intZ					= ::llc::u2_t(0xFFFFFFFU * finalZ);
 				::llc::u2_t					& depthCell				= depthBufferRow[line.A.x];
 				if(depthCell <= intZ)
 					continue;
@@ -170,15 +170,15 @@
 		if (e2 <= xDiff) { /* e_xy+e_y < 0 */
 			err						+= xDiff;
 			line.A.y				+= sy;
-			if( line.A.x >= 0 && line.A.x < (int32_t)offscreenMetrics.x
-			 && line.A.y >= 0 && line.A.y < (int32_t)offscreenMetrics.y
+			if( line.A.x >= 0 && line.A.x < (::llc::s2_t)offscreenMetrics.x
+			 && line.A.y >= 0 && line.A.y < (::llc::s2_t)offscreenMetrics.y
 			) {
 				depthBufferRow					= depthBuffer[line.A.y];
-				const double				factor					= 1.0 / (yAxis ? factorUnit * line.A.y : factorUnit * line.A.x);
-				const double				finalZ					= ::llc::interpolate_linear(lineFloat.A.z, lineFloat.B.z, factor);// lineFloat.B.z * factor + (lineFloat.A.z * (1.0 - factor));
+				cnst double				factor					= 1.0 / (yAxis ? factorUnit * line.A.y : factorUnit * line.A.x);
+				cnst double				finalZ					= ::llc::interpolate_linear(lineFloat.A.z, lineFloat.B.z, factor);// lineFloat.B.z * factor + (lineFloat.A.z * (1.0 - factor));
 				if (finalZ <= 0 || finalZ >= 1)
 					continue;
-				const ::llc::u2_t				intZ					= ::llc::u2_t(0xFFFFFFFU * finalZ);
+				cnst ::llc::u2_t				intZ					= ::llc::u2_t(0xFFFFFFFU * finalZ);
 				::llc::u2_t					& depthCell				= depthBufferRow[line.A.x];
 				if(depthCell <= intZ)
 					continue;
@@ -195,30 +195,30 @@
 }
 
 //https://fgiesen.wordpress.com/2013/02/08/triangle-rasterization-in-practice/
-sttc	double		orient2d		(const ::llc::line2s1_t & segment, const ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
-//sttc	double		orient2d		(const ::llc::line3s1_t & segment, const ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
-//sttc	double		orient2d		(const ::llc::line3f2_t & segment, const ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
-sttc	double		orient2d		(const ::llc::line2f2_t & segment, const ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
-sttc	double		orient2d		(const ::llc::n3f2_t & start, const ::llc::n2f2_t & edge, const ::llc::n2s1_t & point)	{ return edge.x * (point.y - (double)start.y) - edge.y * (point.x - (double)start.x); }
+sttc	double		orient2d		(cnst ::llc::line2s1_t & segment, cnst ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
+//sttc	double		orient2d		(cnst ::llc::line3s1_t & segment, cnst ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
+//sttc	double		orient2d		(cnst ::llc::line3f2_t & segment, cnst ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
+sttc	double		orient2d		(cnst ::llc::line2f2_t & segment, cnst ::llc::n2s1_t & point)	{ return (segment.B.x - segment.A.x) * (point.y - (double)segment.A.y) - (segment.B.y - segment.A.y) * (point.x - (double)segment.A.x); }
+sttc	double		orient2d		(cnst ::llc::n3f2_t & start, cnst ::llc::n2f2_t & edge, cnst ::llc::n2s1_t & point)	{ return edge.x * (point.y - (double)start.y) - edge.y * (point.x - (double)start.x); }
 
 tplt <tpnm _tValue>	_tValue	max3		(_tValue & a, _tValue & b, _tValue & c)			{ return ::std::max(::std::max(a, b), c); }
 tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ return ::std::min(::std::min(a, b), c); }
 
-::llc::err_t			llc::drawTriangle		(::llc::g8bgra pixels, const ::llc::tri2<int16_t> & triangle, ::llc::bgra color){
+llc::err_t   llc::drawTriangle		(::llc::g8bgra pixels, cnst ::llc::tri2<::llc::s1_t> & triangle, ::llc::bgra color){
 	// Compute triangle bounding box
-	int16_t						minX					= ::min3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						minY					= ::min3(triangle.A.y, triangle.B.y, triangle.C.y);
-	int16_t						maxX					= ::max3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						maxY					= ::max3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						minX					= ::min3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						minY					= ::min3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						maxX					= ::max3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						maxY					= ::max3(triangle.A.y, triangle.B.y, triangle.C.y);
 
 	// Clip against screen bounds
-	minX							= ::std::max(minX, (int16_t)0);
-	minY							= ::std::max(minY, (int16_t)0);
-	maxX							= ::std::min(maxX, int16_t(int16_t(pixels.metrics().x)	- 1));
-	maxY							= ::std::min(maxY, int16_t(int16_t(pixels.metrics().y)	- 1));
+	minX							= ::std::max(minX, (::llc::s1_t)0);
+	minY							= ::std::max(minY, (::llc::s1_t)0);
+	maxX							= ::std::min(maxX, ::llc::s1_t(::llc::s1_t(pixels.metrics().x)	- 1));
+	maxY							= ::std::min(maxY, ::llc::s1_t(::llc::s1_t(pixels.metrics().y)	- 1));
 
 	// Rasterize
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	::llc::n2s1_t				p;
 	for (p.y = minY; p.y <= maxY; ++p.y) 
 	for (p.x = minX; p.x <= maxX; ++p.x) {
@@ -234,29 +234,29 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return countPixels;
 }
 
-::llc::err_t			llc::drawTriangle
-	( const ::llc::n2u2_t			targetSize
-	, const ::llc::tri3f2_t			& triangle
+llc::err_t   llc::drawTriangle
+	( cnst ::llc::n2u2_t			targetSize
+	, cnst ::llc::tri3f2_t			& triangle
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& proportions
 	, ::llc::grid<::llc::u2_t>		depthBuffer
 	)	{
 	// Compute triangle bounding box
-	int16_t						minX					= (int16_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						minY					= (int16_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
-	int16_t						maxX					= (int16_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						maxY					= (int16_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						minX					= (::llc::s1_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						minY					= (::llc::s1_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						maxX					= (::llc::s1_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						maxY					= (::llc::s1_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
 
 	// Clip against screen bounds
-	minX					= ::std::max(minX, (int16_t)0);
-	minY					= ::std::max(minY, (int16_t)0);
-	maxX					= ::std::min(maxX, (int16_t)((int32_t)targetSize.x - 1));
-	maxY					= ::std::min(maxY, (int16_t)((int32_t)targetSize.y - 1));
+	minX					= ::std::max(minX, (::llc::s1_t)0);
+	minY					= ::std::max(minY, (::llc::s1_t)0);
+	maxX					= ::std::min(maxX, (::llc::s1_t)((::llc::s2_t)targetSize.x - 1));
+	maxY					= ::std::min(maxY, (::llc::s1_t)((::llc::s2_t)targetSize.y - 1));
 
 	// Rasterize
-	const ::llc::n2f2_t			edgeBC					= {triangle.C.x - triangle.B.x, triangle.C.y - triangle.B.y};
-	const ::llc::n2f2_t			edgeCA					= {triangle.A.x - triangle.C.x, triangle.A.y - triangle.C.y};
-	const ::llc::n2f2_t			edgeAB					= {triangle.B.x - triangle.A.x, triangle.B.y - triangle.A.y};
+	cnst ::llc::n2f2_t			edgeBC					= {triangle.C.x - triangle.B.x, triangle.C.y - triangle.B.y};
+	cnst ::llc::n2f2_t			edgeCA					= {triangle.A.x - triangle.C.x, triangle.A.y - triangle.C.y};
+	cnst ::llc::n2f2_t			edgeAB					= {triangle.B.x - triangle.A.x, triangle.B.y - triangle.A.y};
 	::llc::n2s1_t				p;
 	for (p.y = minY; p.y <= maxY; ++p.y)
 	for (p.x = minX; p.x <= maxX; ++p.x) {
@@ -295,23 +295,23 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return 0;
 }
 
-::llc::err_t			llc::drawTriangle
-	( const ::llc::n2u2_t			targetSize
-	, const ::llc::tri2f2_t			& triangle
+llc::err_t   llc::drawTriangle
+	( cnst ::llc::n2u2_t			targetSize
+	, cnst ::llc::tri2f2_t			& triangle
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& proportions
 	)	{
 	// Compute triangle bounding box
-	int16_t						minX					= (int16_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						minY					= (int16_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
-	int16_t						maxX					= (int16_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
-	int16_t						maxY					= (int16_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						minX					= (::llc::s1_t)::min3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						minY					= (::llc::s1_t)::min3(triangle.A.y, triangle.B.y, triangle.C.y);
+	::llc::s1_t						maxX					= (::llc::s1_t)::max3(triangle.A.x, triangle.B.x, triangle.C.x);
+	::llc::s1_t						maxY					= (::llc::s1_t)::max3(triangle.A.y, triangle.B.y, triangle.C.y);
 
 	// Clip against screen bounds
-	minX					= ::std::max(minX, (int16_t)0);
-	minY					= ::std::max(minY, (int16_t)0);
-	maxX					= ::std::min(maxX, (int16_t)((int32_t)targetSize.x - 1));
-	maxY					= ::std::min(maxY, (int16_t)((int32_t)targetSize.y - 1));
+	minX					= ::std::max(minX, (::llc::s1_t)0);
+	minY					= ::std::max(minY, (::llc::s1_t)0);
+	maxX					= ::std::min(maxX, (::llc::s1_t)((::llc::s2_t)targetSize.x - 1));
+	maxY					= ::std::min(maxY, (::llc::s1_t)((::llc::s2_t)targetSize.y - 1));
 
 	// Rasterize
 	::llc::n2s1_t p;
@@ -339,45 +339,45 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return 0;
 }
 
-::llc::err_t			llc::drawPixels
+llc::err_t   llc::drawPixels
 	( ::llc::g8bgra		targetPixels
-	, const ::llc::tri3f2_t				& triangleWorld
-	, const ::llc::n3f2_t				& normal
-	, const ::llc::tri2f2_t				& triangleTexCoords
-	, const ::llc::n3f2_t				& lightVector
+	, cnst ::llc::tri3f2_t				& triangleWorld
+	, cnst ::llc::n3f2_t				& normal
+	, cnst ::llc::tri2f2_t				& triangleTexCoords
+	, cnst ::llc::n3f2_t				& lightVector
 	, ::llc::apod<::llc::n2s1_t>			& pixelCoords
 	, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 	, ::llc::gc8bgra					textureImage
 	, ::llc::apod<::llc::n3f2_t>			& lightPoints
 	, ::llc::a8bgra			& lightColors
-	, const ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, const ::llc::n2s1_t & pixelCoord, const ::llc::bgra & color)> & funcSetPixel
+	, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 	) {
-	const ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
+	cnst ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
 	double						lightFactorDirectional	= normal.Dot(lightVector);
 	(void)lightFactorDirectional;
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
 		::llc::n2s1_t				pixelCoord				= pixelCoords		[iPixelCoord];
-		const ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
-		const ::llc::n2f2_t			texCoord				= ::llc::triangleWeight(vertexWeights, triangleTexCoords);
-		const ::llc::n3f2_t			position				= ::llc::triangleWeight(vertexWeights, triangleWorld);
-		const ::llc::rgbaf			texelColor				= textureImage.size() ? textureImage[(::llc::u2_t)(texCoord.y * imageUnit.y) % textureImage.metrics().y][(::llc::u2_t)(texCoord.x * imageUnit.x) % textureImage.metrics().x] : ::llc::bgra{::llc::GRAY};
-		const ::llc::u2_t				countLights				= lightPoints.size();
-		const ::llc::rgbaf			ambientPerLight			= countLights ? texelColor / (10.0 * countLights) : ::llc::rgbaf{};
+		cnst ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
+		cnst ::llc::n2f2_t			texCoord				= ::llc::triangleWeight(vertexWeights, triangleTexCoords);
+		cnst ::llc::n3f2_t			position				= ::llc::triangleWeight(vertexWeights, triangleWorld);
+		cnst ::llc::rgbaf			texelColor				= textureImage.size() ? textureImage[(::llc::u2_t)(texCoord.y * imageUnit.y) % textureImage.metrics().y][(::llc::u2_t)(texCoord.x * imageUnit.x) % textureImage.metrics().x] : ::llc::bgra{::llc::GRAY};
+		cnst ::llc::u2_t				countLights				= lightPoints.size();
+		cnst ::llc::rgbaf			ambientPerLight			= countLights ? texelColor / (10.0 * countLights) : ::llc::rgbaf{};
 		::llc::rgbaf				fragmentColor			= {};
 		stxp	double				rangeLight				= 10.0;
 		stxp	double				rangeLightSquared		= rangeLight * rangeLight;
 		stxp	double				rangeUnit				= 1.0 / rangeLightSquared;
 		for(::llc::u2_t iLight = 0; iLight < countLights; ++iLight) {
-			const ::llc::n3f2_t			lightToPoint			= lightPoints[iLight] - position;
-			const double				distanceToLight			= lightToPoint.LengthSquared();
+			cnst ::llc::n3f2_t			lightToPoint			= lightPoints[iLight] - position;
+			cnst double				distanceToLight			= lightToPoint.LengthSquared();
 			if(distanceToLight > rangeLightSquared)
 				continue;
 			fragmentColor			+= ambientPerLight;
-			const double				lightFactor				= lightToPoint.Dot(normal);
+			cnst double				lightFactor				= lightToPoint.Dot(normal);
 			if(lightFactor <= 0)
 				continue;
-			const double				invAttenuation			= ::std::max(0.0, 1.0 - (distanceToLight * rangeUnit));
+			cnst double				invAttenuation			= ::std::max(0.0, 1.0 - (distanceToLight * rangeUnit));
 			fragmentColor			+= (texelColor * lightColors[iLight]) * (invAttenuation);
 		}
 		countPixels += funcSetPixel(targetPixels, pixelCoord, (texelColor * .2 + (texelColor * lightFactorDirectional).Clamp() + fragmentColor.Clamp()).Clamp());
@@ -385,12 +385,12 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return countPixels;
 }
 
-::llc::err_t			llc::drawPixels
+llc::err_t   llc::drawPixels
 	( ::llc::g8bgra	targetPixels
-	, const ::llc::tri3f2_t			& triangleWorld
-	, const ::llc::n3f2_t			& normal
-	, const ::llc::tri2f2_t			& triangleTexCoords
-	, const ::llc::n3f2_t			& lightVector
+	, cnst ::llc::tri3f2_t			& triangleWorld
+	, cnst ::llc::n3f2_t			& normal
+	, cnst ::llc::tri2f2_t			& triangleTexCoords
+	, cnst ::llc::n3f2_t			& lightVector
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 	, ::llc::gc8bgra	textureImage
@@ -401,9 +401,9 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return llc::drawPixels(targetPixels, triangleWorld, normal, triangleTexCoords, lightVector, pixelCoords, pixelVertexWeights, textureImage, lightPoints, lightColors, setPixel);
 }
 
-::llc::err_t			llc::drawQuadTriangle
-	( const ::llc::n2u2_t			& targetSize
-	, const ::llc::tri3f2_t		& triangleScreen
+llc::err_t   llc::drawQuadTriangle
+	( cnst ::llc::n2u2_t			& targetSize
+	, cnst ::llc::tri3f2_t		& triangleScreen
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 	, ::llc::grid<::llc::u2_t>		depthBuffer
@@ -411,10 +411,10 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return ::llc::drawTriangle(targetSize, triangleScreen, pixelCoords, pixelVertexWeights, depthBuffer);
 }
 
-::llc::err_t			llc::drawQuadTriangle
-	( const ::llc::n2u2_t			& targetSize
+llc::err_t   llc::drawQuadTriangle
+	( cnst ::llc::n2u2_t			& targetSize
 	, ::llc::tri3f2_t				triangle
-	, const ::llc::m4f2_t			& matrixTransformVP
+	, cnst ::llc::m4f2_t			& matrixTransformVP
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 	, ::llc::grid<::llc::u2_t>		depthBuffer
@@ -428,13 +428,13 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return ::llc::drawQuadTriangle(targetSize, triangle, pixelCoords, pixelVertexWeights, depthBuffer);
 }
 
-::llc::err_t			llc::drawQuadTriangle
+llc::err_t   llc::drawQuadTriangle
 	( ::llc::g8bgra	targetPixels
-	, const ::llc::SGeometryQuads	& geometry
-	, const int						iTriangle
-	, const ::llc::m4f2_t			& matrixTransform
-	, const ::llc::m4f2_t			& matrixTransformVP
-	, const ::llc::n3f2_t			& lightVector
+	, cnst ::llc::SGeometryQuads	& geometry
+	, cnst int						iTriangle
+	, cnst ::llc::m4f2_t			& matrixTransform
+	, cnst ::llc::m4f2_t			& matrixTransformVP
+	, cnst ::llc::n3f2_t			& lightVector
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 	, ::llc::gc8bgra	textureImage
@@ -445,39 +445,39 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return ::llc::drawQuadTriangle(targetPixels, geometry, iTriangle, matrixTransform, matrixTransformVP, lightVector, pixelCoords, pixelVertexWeights, textureImage, lightPoints, lightColors, depthBuffer, setPixel);
 }
 
-::llc::err_t			llc::drawQuadTriangle
+llc::err_t   llc::drawQuadTriangle
 	( ::llc::g8bgra	targetPixels
-	, const ::llc::SGeometryQuads	& geometry
-	, const int						iTriangle
-	, const ::llc::m4f2_t			& matrixTransform
-	, const ::llc::m4f2_t			& matrixTransformVP
-	, const ::llc::n3f2_t			& lightVector
+	, cnst ::llc::SGeometryQuads	& geometry
+	, cnst int						iTriangle
+	, cnst ::llc::m4f2_t			& matrixTransform
+	, cnst ::llc::m4f2_t			& matrixTransformVP
+	, cnst ::llc::n3f2_t			& lightVector
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 	, ::llc::gc8bgra	textureImage
 	, ::llc::apod<::llc::n3f2_t>		& lightPoints
 	, ::llc::a8bgra		& lightColors
 	, ::llc::grid<::llc::u2_t>		depthBuffer
-	, const ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, const ::llc::n2s1_t & pixelCoord, const ::llc::bgra & color)> & funcSetPixel
+	, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 	) {
-	const ::llc::tri3f2_t		& triangle			= geometry.Triangles	[iTriangle];;
-	const ::llc::tri2f2_t		& triangleTexCoords	= geometry.TextureCoords[iTriangle];
-	const ::llc::n3f2_t			& normal			= geometry.Normals		[iTriangle / 2];
+	cnst ::llc::tri3f2_t		& triangle			= geometry.Triangles	[iTriangle];;
+	cnst ::llc::tri2f2_t		& triangleTexCoords	= geometry.TextureCoords[iTriangle];
+	cnst ::llc::n3f2_t			& normal			= geometry.Normals		[iTriangle / 2];
 	::llc::drawQuadTriangle(targetPixels.metrics(), triangle, matrixTransformVP, pixelCoords, pixelVertexWeights, depthBuffer);
-	const ::llc::n3f2_t			xnormal				= matrixTransform.TransformDirection(normal).Normalize();
+	cnst ::llc::n3f2_t			xnormal				= matrixTransform.TransformDirection(normal).Normalize();
 	::llc::tri3f2_t				triangleWorld		= triangle;
 	::llc::transform(triangleWorld, matrixTransform);
 	return ::llc::drawPixels(targetPixels, triangleWorld, xnormal, triangleTexCoords, lightVector, pixelCoords, pixelVertexWeights, textureImage, lightPoints, lightColors, funcSetPixel);
 }
 
-::llc::err_t			llc::drawQuadTriangle
+llc::err_t   llc::drawQuadTriangle
 	( ::llc::g8bgra	targetPixels
-	, const ::llc::SGeometryQuads	& geometry
-	, const int						iTriangle
-	, const ::llc::m4f2_t			& matrixTransform
-	, const ::llc::m4f2_t			& matrixTransformView
-	, const ::llc::n3f2_t			& lightVector
-	, const ::llc::bgra				color
+	, cnst ::llc::SGeometryQuads	& geometry
+	, cnst int						iTriangle
+	, cnst ::llc::m4f2_t			& matrixTransform
+	, cnst ::llc::m4f2_t			& matrixTransformView
+	, cnst ::llc::n3f2_t			& lightVector
+	, cnst ::llc::bgra				color
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 	, ::llc::grid<::llc::u2_t>		depthBuffer
@@ -494,7 +494,7 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 
 	double						lightFactor			= normal.Dot(lightVector);
 
-	int32_t						countPixels			= 0;
+	::llc::s2_t						countPixels			= 0;
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
 		::llc::n2s1_t				pixelCoord			= pixelCoords[iPixelCoord];
@@ -503,20 +503,20 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return countPixels;
 }
 
-::llc::err_t			llc::drawTriangle
+llc::err_t   llc::drawTriangle
 	( ::llc::g8bgra	targetPixels
-	, const ::llc::SGeometryTriangles	& geometry
-	, const int						iTriangle
-	, const ::llc::m4f2_t			& matrixTransform
-	, const ::llc::m4f2_t			& matrixTransformView
-	, const ::llc::n3f2_t			& lightVector
-	, const ::llc::bgra				color
+	, cnst ::llc::SGeometryTriangles	& geometry
+	, cnst int						iTriangle
+	, cnst ::llc::m4f2_t			& matrixTransform
+	, cnst ::llc::m4f2_t			& matrixTransformView
+	, cnst ::llc::n3f2_t			& lightVector
+	, cnst ::llc::bgra				color
 	, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 	, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 	, ::llc::grid<::llc::u2_t>		depthBuffer
 	) {
 	::llc::tri3f2_t				triangle			= geometry.Triangles	[iTriangle];
-	const ::llc::tri3f2_t		& triangleNormals	= geometry.Normals		[iTriangle];
+	cnst ::llc::tri3f2_t		& triangleNormals	= geometry.Normals		[iTriangle];
 	::llc::transform(triangle, matrixTransformView);
 	if( triangle.A.z <= 0 || triangle.A.z >= 1
 	 || triangle.B.z <= 0 || triangle.B.z >= 1
@@ -525,10 +525,10 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 		return 0;
 
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
-		const ::llc::n2s1_t			pixelCoord				= pixelCoords		[iPixelCoord];
-		const ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
+		cnst ::llc::n2s1_t			pixelCoord				= pixelCoords		[iPixelCoord];
+		cnst ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
 		::llc::n3f2_t				normal					= ::llc::triangleWeight(vertexWeights, triangleNormals);
 		normal					= matrixTransform.TransformDirection(normal).Normalize();
 		double						lightFactor				= normal.Dot(lightVector);
@@ -537,21 +537,21 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return countPixels;
 }
 
-::llc::err_t			llc::drawTriangle
-	( const ::llc::g8bgra	targetPixels
-	, const ::llc::SGeometryTriangles	& geometry
-	, const int							iTriangle
-	, const ::llc::m4f2_t				& matrixTransform
-	, const ::llc::m4f2_t				& matrixTransformView
-	, const ::llc::n3f2_t				& lightVector
+llc::err_t   llc::drawTriangle
+	( cnst ::llc::g8bgra	targetPixels
+	, cnst ::llc::SGeometryTriangles	& geometry
+	, cnst int							iTriangle
+	, cnst ::llc::m4f2_t				& matrixTransform
+	, cnst ::llc::m4f2_t				& matrixTransformView
+	, cnst ::llc::n3f2_t				& lightVector
 	, ::llc::apod<::llc::n2s1_t>			& pixelCoords
 	, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 	, ::llc::gc8bgra	textureImage
 	, ::llc::grid<::llc::u2_t>			depthBuffer
 	) {
 	::llc::tri3f2_t				triangle			= geometry.Triangles		[iTriangle];
-	const ::llc::tri3f2_t		& triangleNormals	= geometry.Normals			[iTriangle];
-	const ::llc::tri2f2_t		& triangleTexCoords	= geometry.TextureCoords	[iTriangle];
+	cnst ::llc::tri3f2_t		& triangleNormals	= geometry.Normals			[iTriangle];
+	cnst ::llc::tri2f2_t		& triangleTexCoords	= geometry.TextureCoords	[iTriangle];
 	::llc::transform(triangle, matrixTransformView);
 	if( triangle.A.z <= 0 || triangle.A.z >= 1
 	 || triangle.B.z <= 0 || triangle.B.z >= 1
@@ -559,12 +559,12 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	)
 		return 0;
 
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
-	const ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
+	cnst ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
-		const ::llc::n2s1_t			pixelCoord				= pixelCoords		[iPixelCoord];
-		const ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
+		cnst ::llc::n2s1_t			pixelCoord				= pixelCoords		[iPixelCoord];
+		cnst ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
 		::llc::n3f2_t				normal					= ::llc::triangleWeight(vertexWeights, triangleNormals);
 		normal					= matrixTransform.TransformDirection(normal).Normalize();
 
@@ -579,14 +579,14 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	return countPixels;
 }
 
-::llc::err_t			llc::drawTriangle
-	( const ::llc::g8bgra	targetPixels
-	, const ::llc::SGeometryTriangles	& geometry
-	, const int							iTriangle
-	, const ::llc::m4f2_t				& matrixTransform
-	, const ::llc::m4f2_t				& matrixTransformView
-	, const ::llc::n3f2_t				& lightVector
-	, const ::llc::rgbaf				& lightColor
+llc::err_t   llc::drawTriangle
+	( cnst ::llc::g8bgra	targetPixels
+	, cnst ::llc::SGeometryTriangles	& geometry
+	, cnst int							iTriangle
+	, cnst ::llc::m4f2_t				& matrixTransform
+	, cnst ::llc::m4f2_t				& matrixTransformView
+	, cnst ::llc::n3f2_t				& lightVector
+	, cnst ::llc::rgbaf				& lightColor
 	, ::llc::apod<::llc::n2s1_t>			& pixelCoords
 	, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 	, ::llc::gc8bgra	textureImage
@@ -603,16 +603,16 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 	)
 		return 0;
 
-	int32_t						countPixels				= 0;
+	::llc::s2_t						countPixels				= 0;
 	::llc::transform(triangleWorld, matrixTransform);
 	::llc::drawTriangle(targetPixels.metrics(), triangle, pixelCoords, pixelVertexWeights, depthBuffer);
 
-	const ::llc::tri3f2_t		& triangleNormals		= geometry.Normals			[iTriangle];
-	const ::llc::tri2f2_t		& triangleTexCoords		= geometry.TextureCoords	[iTriangle];
-	const ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
+	cnst ::llc::tri3f2_t		& triangleNormals		= geometry.Normals			[iTriangle];
+	cnst ::llc::tri2f2_t		& triangleTexCoords		= geometry.TextureCoords	[iTriangle];
+	cnst ::llc::n2f2_t			imageUnit				= {textureImage.metrics().x - 0.000001f, textureImage.metrics().y - 0.000001f};
 	for(::llc::u2_t iPixelCoord = 0; iPixelCoord < pixelCoords.size(); ++iPixelCoord) {
-		const ::llc::n2s1_t			pixelCoord				= pixelCoords		[iPixelCoord];
-		const ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
+		cnst ::llc::n2s1_t			pixelCoord				= pixelCoords		[iPixelCoord];
+		cnst ::llc::trif2_t			& vertexWeights			= pixelVertexWeights[iPixelCoord];
 
 		::llc::n3f2_t				normal					= ::llc::triangleWeight(vertexWeights, triangleNormals);
 		normal					= matrixTransform.TransformDirection(normal).Normalize();
@@ -623,7 +623,7 @@ tplt <tpnm _tValue>	_tValue	min3		(_tValue & a, _tValue & b, _tValue & c)			{ re
 		::llc::rgbaf				fragmentColor			= {};
 
 		for(::llc::u2_t iLight = 0; iLight < lightPoints.size(); ++iLight) {
-			const ::llc::SLight3		& light					= lightPoints[iLight];
+			cnst ::llc::SLight3		& light					= lightPoints[iLight];
 
 			::llc::n3f2_t				lightToPoint			= light.Position - position;
 			::llc::n3f2_t				vectorToLight			= lightToPoint;

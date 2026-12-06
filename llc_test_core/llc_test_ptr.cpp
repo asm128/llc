@@ -119,7 +119,7 @@ stct SPtrObject {
 ::llc::u2_t SPtrObject::Constructions = 0;
 ::llc::u2_t SPtrObject::Destructions = 0;
 
-sttc ::llc::err_t testPointerDefaultState(::llc::ATestError & errors) {
+sttc llc::err_t testPointerDefaultState(::llc::ATestError & errors) {
 	cnst ::llc::pnco<SPtrObject>	nco;
 	cnst ::llc::ppod<SPtrPodValue>	pod;
 	cnst ::llc::pobj<SPtrObject>	obj;
@@ -129,7 +129,7 @@ sttc ::llc::err_t testPointerDefaultState(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerPOD(::llc::ATestError & errors) {
+sttc llc::err_t testPointerPOD(::llc::ATestError & errors) {
 	::llc::ppod<SPtrPodValue>	pointer;
 	SPtrPodValue					* instance			= pointer.operator->();
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_POD_INSTANCE, 0 == instance, "Lazy POD instance:%p.", instance);
@@ -145,12 +145,12 @@ sttc ::llc::err_t testPointerPOD(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_MOVED_FROM, copy.get_ref() , "POD moved-from reference:%p.", copy.get_ref());
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_MOVE_IDENTITY, moved.get_ref() != pointer.get_ref() , "POD moved reference:%p, source:%p.", moved.get_ref(), pointer.get_ref());
 
-	::llc::err_t firstRelease;
+	llc::err_t firstRelease;
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_RESULT, ::llc::failed((firstRelease = pointer.clear())), "POD release result:%i.", firstRelease);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_POD_SHARED_REFERENCE, 0 == moved.get_ref(), "Remaining POD reference:%p.", moved.get_ref());
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_COUNT, moved.get_ref()->References != 1 , "Remaining POD references:%" LLC_FMT_S2 ".", (::llc::s2_t)moved.get_ref()->References);
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_RELEASE_VALUE, moved->Value != 0x12345678U , "Remaining POD value:%" LLC_FMT_U2 ".", moved->Value);
-	::llc::err_t finalRelease;
+	llc::err_t finalRelease;
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_FINAL_RESULT, ::llc::failed((finalRelease = moved.clear())), "POD final release result:%i.", finalRelease);
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_POD_FINAL_REFERENCE, moved.get_ref(), "POD reference after final release:%p.", moved.get_ref());
 
@@ -174,7 +174,7 @@ sttc ::llc::err_t testPointerPOD(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerObject(::llc::ATestError & errors) {
+sttc llc::err_t testPointerObject(::llc::ATestError & errors) {
 	SPtrObject::reset();
 	::llc::pobj<SPtrObject>	pointer;
 	SPtrObject					* instance			= pointer.operator->();
@@ -214,7 +214,7 @@ sttc ::llc::err_t testPointerObject(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerNCO(::llc::ATestError & errors) {
+sttc llc::err_t testPointerNCO(::llc::ATestError & errors) {
 	SPtrObject::reset();
 	::llc::pobj<SPtrObject>	owner;
 	SPtrObject					* instance			= owner.create(0x77U);
@@ -251,10 +251,12 @@ sttc ::llc::err_t testPointerNCO(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
+sttc llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	SPtrObject::reset();
-	::llc::pnco<SPtrObject>	pointer;
-	SPtrObject					* instance			= ::llc::ref_create(&pointer, 0x11U);
+	::llc::gref<SPtrObject>	* pointerRef		= 0;
+	SPtrObject					* instance			= ::llc::ref_create(pointerRef, 0x11U);
+	::llc::pnco<SPtrObject>	pointer			= pointerRef;
+	pointerRef = 0;
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_INSTANCE, 0 == instance, "Created boundary instance:%p.", instance);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_REFERENCE, 0 == pointer.get_ref(), "Created boundary reference:%p.", pointer.get_ref());
 	SPtrObject					* typedInstance		= 0;
@@ -264,7 +266,7 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_BOUNDARY_AS_COUNT, pointer.get_ref()->References != 1 , "Typed boundary references:%" LLC_FMT_S2 ".", (::llc::s2_t)pointer.get_ref()->References);
 
 	::llc::gref<SPtrObject>	* replacementRef		= 0;
-	SPtrObject					* replacement			= ::llc::ref_create(&replacementRef, 0x22U);
+	SPtrObject					* replacement			= ::llc::ref_create(replacementRef, 0x22U);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_REPLACEMENT_INSTANCE, 0 == replacement , "Replacement instance:%p.", replacement);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_REPLACEMENT_REFERENCE, 0 == replacementRef , "Replacement reference:%p.", replacementRef);
 	pointer.set_ref(replacementRef);
@@ -278,7 +280,7 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_BOUNDARY_SET_DESTRUCTIONS, SPtrObject::Destructions != 1 , "set_ref() destructions:%u.", SPtrObject::Destructions);
 
 	::llc::gref<SPtrObject>	* adoptedRef			= 0;
-	SPtrObject					* adoptedInstance		= ::llc::ref_create(&adoptedRef, 0x33U);
+	SPtrObject					* adoptedInstance		= ::llc::ref_create(adoptedRef, 0x33U);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_ADOPT_INSTANCE, 0 == adoptedInstance , "Adopted instance:%p.", adoptedInstance);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_BOUNDARY_ADOPT_REFERENCE, 0 == adoptedRef , "Adopted reference:%p.", adoptedRef);
 	::llc::pnco<SPtrObject>	adopted				= adoptedRef;
@@ -295,8 +297,10 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, PTR_TEST_RESULT_BOUNDARY_FINAL_DESTRUCTIONS, SPtrObject::Destructions != 3 , "Boundary lifecycle destructions:%u.", SPtrObject::Destructions);
 	stct SPtrDerived : SPtrObject {};
 	SPtrDerived sentinel;
-	::llc::pnco<SPtrObject> castSource;
-	SPtrObject * castInstance = ::llc::ref_create(&castSource, 0x44U);
+	::llc::gref<SPtrObject> * castRef = 0;
+	SPtrObject * castInstance = ::llc::ref_create(castRef, 0x44U);
+	::llc::pnco<SPtrObject> castSource = castRef;
+	castRef = 0;
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_AS_FAILURE_SOURCE_INSTANCE, 0 == castInstance, "Failed-cast source instance:%p.", castInstance);
 	LLC_TEST_REQUIREF(errors, PTR_TEST_RESULT_AS_FAILURE_SOURCE_REFERENCE, 0 == castSource.get_ref(), "Failed-cast source reference:%p.", castSource.get_ref());
 	SPtrDerived * failedOutput = &sentinel;
@@ -313,7 +317,7 @@ sttc ::llc::err_t testPointerReferenceBoundary(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_ptr(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_ptr(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testPointerDefaultState(errors));
 	if_fail_fe(testPointerPOD(errors));
 	if_fail_fe(testPointerObject(errors));

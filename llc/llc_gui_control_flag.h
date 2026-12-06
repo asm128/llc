@@ -1,10 +1,4 @@
-#include "llc_event_system.h"
-
-#include "llc_bit.h"
-#include "llc_ctti_enum.h"
-#include "llc_ctti_stct.h"
-
-#define llc_gui_printf verbose_printf
+#include "llc_gui_core.h"
 
 #ifndef LLC_GUI_CONTROL_FLAG_H_23627
 #define LLC_GUI_CONTROL_FLAG_H_23627
@@ -12,28 +6,17 @@
 nmsp llc
 {
 #pragma pack(push, 1)
-	tydf	s1_t			cid_t;
-	stxp	cid_t			CID_INVALID		= cid_t(-1);
-
-	tydf	cnst cid_t		ccid_t;
-	tydf	apod<cid_t>		acid;
-	tydf	view<cid_t>		vcid;
-	tydf	view<ccid_t>	vccid;
-
-	CTTI_ENUM(GUI_CONTROL_FLAG,
-	enum GUI_CONTROL_FLAG : u1_t
-		{ GUI_CONTROL_FLAG_Hidden	= 0x01U	// Prevents from drawing the control and its children
-		, GUI_CONTROL_FLAG_Disabled	= 0x02U	// Prevents the control from responding to user interaction
-		, GUI_CONTROL_FLAG_Hovered	= 0x04U	// Modifies behavior depending on whether the mouse pointer top is inside the control area.
-		, GUI_CONTROL_FLAG_Focused	= 0x08U	// Modified behavior depending on wether the control is selected for receiving user input.
-		, GUI_CONTROL_FLAG_Pressed	= 0x10U	// Modifies behavior depending on whether the control is being pressed by holding the mouse button, a key or a touch event.
-		, GUI_CONTROL_FLAG_Dragging	= 0x20U
-		, GUI_CONTROL_FLAG_Selected	= 0x40U	//
-		, GUI_CONTROL_FLAG_Updated	= 0x80U
-		, GUI_CONTROL_FLAG_Action	= 0x100U
-		, GUI_CONTROL_FLAG_Unused	= 0xFFFFU
-		};
-	);
+	GDEFINE_ENUM_TYPE(GUI_CONTROL_FLAG, u1_t);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Hidden, 0x01U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Disabled, 0x02U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Hovered, 0x04U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Focused, 0x08U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Pressed, 0x10U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Dragging, 0x20U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Selected, 0x40U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Updated, 0x80U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Action, 0x100U);
+	GDEFINE_ENUM_VALUE(GUI_CONTROL_FLAG, Unused, 0xFFFFU);
 	stxp	GUI_CONTROL_FLAG	GUI_CONTROL_FLAG_All	= GUI_CONTROL_FLAG_Unused;
 	inxp	GUI_CONTROL_FLAG	setFlag			(GUI_CONTROL_FLAG & state, cnst GUI_CONTROL_FLAG mask, b8_t value)	nxpt	{ return state = bit_set_masked(state, mask, GUI_CONTROL_FLAG_Hidden	, value); }
 
@@ -64,19 +47,14 @@ nmsp llc
 	inxp	GUI_CONTROL_FLAG	setUpdated		(GUI_CONTROL_FLAG & state, cnst GUI_CONTROL_FLAG mask, b8_t value)	nxpt	{ return state = bit_set_masked(state, mask, GUI_CONTROL_FLAG_Updated	, value); }
 	inxp	GUI_CONTROL_FLAG	setAction		(GUI_CONTROL_FLAG & state, cnst GUI_CONTROL_FLAG mask, b8_t value)	nxpt	{ return state = bit_set_masked(state, mask, GUI_CONTROL_FLAG_Action	, value); }
 
-	CTTI_ENUM(EVENT_GUI_CONTROL,
-	enum EVENT_GUI_CONTROL : u0_t
-		{ EVENT_GUI_CONTROL_StateChange = 2
-		};
-	);
+	GDEFINE_ENUM_TYPE(EVENT_GUI_CONTROL, u0_t);
+	GDEFINE_ENUM_VALUE(EVENT_GUI_CONTROL, StateChange, 2);
 
-	CTTI_STCT(SChangeControlState,
 	struct SChangeControlState { 
 		cid_t				Id		= -1; 
 		GUI_CONTROL_FLAG	Clear	= {}; 
 		GUI_CONTROL_FLAG	Set		= {};
 	};
-	);
 
 	stin	llc::err_t eventEnqueueGuiControlStateChange(apobj<SEventSystem> & queue, cid_t iControl, GUI_CONTROL_FLAG oldState, GUI_CONTROL_FLAG newState) {
 		SChangeControlState			stateChange				= {iControl};
@@ -85,10 +63,10 @@ nmsp llc
 		llc_gui_printf("Control state change: %i", iControl);
 		for(u2_t i = 0; i < 8 * sizeof(GUI_CONTROL_FLAG); ++i) {
 			cnst GUI_CONTROL_FLAG bit = bit_make<GUI_CONTROL_FLAG>((u0_t)i);
-			if(bit & stateChange.Set  ) { cnst vcst_t name = cttiValueName(bit); llc_gui_printf("State set  : (0x%X) %.*s", (u2_t)bit, LLC_VIEW_ARGS(name)); }
-			if(bit & stateChange.Clear) { cnst vcst_t name = cttiValueName(bit); llc_gui_printf("State clear: (0x%X) %.*s", (u2_t)bit, LLC_VIEW_ARGS(name)); }
+			if(bit & stateChange.Set  ) { llc_gui_printf("State set  : (0x%X) %s", (u2_t)bit, get_value_namep(bit)); }
+			if(bit & stateChange.Clear) { llc_gui_printf("State clear: (0x%X) %s", (u2_t)bit, get_value_namep(bit)); }
 		}
-		return eventEnqueueChild(queue, SYSTEM_EVENT_GUI, EVENT_GUI_CONTROL_StateChange, stateChange); 
+		return eventEnqueueChild(queue, EVENT_SYSTEM_GUI, EVENT_GUI_CONTROL_StateChange, stateChange); 
 	}
 
 	tplt<tpnm _tState>
@@ -103,7 +81,6 @@ nmsp llc
 		return state;
 	}
 
-	CTTI_STCT(SControlState,
 	struct SControlState {
 		cid_t				Parent			= -1;
 		GUI_CONTROL_FLAG	Flag			= {};
@@ -130,7 +107,6 @@ nmsp llc
 		inxp	b8_t		IsAction		()	csnx	{ return isAction   (Flag, Mask); }
 		inxp	b8_t		IsUnused		()	csnx	{ return isUnused   (Flag); }
 	};
-	);
 	stxp	size_t SIZEOF_SCONTROL	= sizeof(SControlState);
 #pragma pack(pop)
 

@@ -7,7 +7,7 @@ namespace llc
 {
 #pragma pack(push, 1)
 	tplT 
-	struct quad {
+	stct quad {
 		T	A, B, C, D;
 
 		cxpr	quad	()											= default;

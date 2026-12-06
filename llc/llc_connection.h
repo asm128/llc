@@ -18,7 +18,7 @@ nmsp llc
 	GDEFINE_ENUM_VALUE(ENDPOINT_COMMAND_TYPE, REQUEST	, 0);
 	GDEFINE_ENUM_VALUE(ENDPOINT_COMMAND_TYPE, RESPONSE	, 1);
 
-	struct SCommand {
+	stct SCommand {
 		ENDPOINT_COMMAND		Command						: 2;
 		ENDPOINT_COMMAND_TYPE	Type						: 1;
 		u0_t					Packed						: 1;
@@ -28,14 +28,14 @@ nmsp llc
 		u0_t					Resend						: 1;
 	};
 
-	struct SPayloadHeader {
+	stct SPayloadHeader {
 		SCommand			Command		;
 		u2_t				Size		;
 		u3_t				MessageId	;
 	};
 #pragma pack(pop)
 
-	struct SMessage {
+	stct SMessage {
 		au0_t				Payload		;
 		u3_t				Time		;
 		SCommand			Command		;
@@ -43,7 +43,7 @@ nmsp llc
 		au3_t				Hashes		;
 	};
 
-	struct SClientQueue {
+	stct SClientQueue {
 		apobj<SMessage>		Received	;
 		apobj<SMessage>		Send		;
 		apobj<SMessage>		Sent		;
@@ -56,7 +56,7 @@ nmsp llc
 	GDEFINE_ENUM_VALUE(CONNECTION_STATE, HANDSHAKE					, 1);	// - Payload 0: Request connect. - Payload 1: Confirm connect
 	GDEFINE_ENUM_VALUE(CONNECTION_STATE, IDLE						, 2);	// - Payload 0: Single payload. - Payload 1: Payload combo.
 
-	struct SConnection {
+	stct SConnection {
 		SClientQueue		Queue		= {};
 		u3_t				LastPing	= 0;
 		u3_t				FirstPing	= 0;

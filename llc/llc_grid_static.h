@@ -7,7 +7,7 @@
 namespace llc
 {
 	tplt<tpnm T, size_t _sizeWidth, size_t _sizeDepth>
-	struct grid_static : public grid<T> {
+	stct grid_static : public grid<T> {
 		typedef	T			TCell;
 		typedef	grid<T>		TGridView;
 
@@ -18,14 +18,14 @@ namespace llc
 
 		inxp				grid_static								()																		: grid<T>(&Cells[0][0], _sizeWidth, _sizeDepth)	{}
 
-		::llc::err_t		read					(cnst s0_t* input, u2_t* inout_bytesRead)							{
+		llc::err_t		read					(cnst s0_t* input, u2_t* inout_bytesRead)							{
 			if_true_fef(0 == input || 0 == inout_bytesRead, "%s", "Invalid input!");
 			*inout_bytesRead												+= sizeof(T) * Width * Depth;
 			memcpy(Cells, input, sizeof(Cells));
 			return 0;
 		}
 
-		::llc::err_t		write									(s0_t* output, u2_t* inout_bytesWritten)			const				{
+		llc::err_t		write									(s0_t* output, u2_t* inout_bytesWritten)			cnst				{
 			if_true_fef(0 == output && 0 == inout_bytesWritten, "%s", "Invalid input!");
 			if(0 != inout_bytesWritten)
 				*inout_bytesWritten												+= sizeof(T) * Width * Depth;	// Just return the size required to store this.

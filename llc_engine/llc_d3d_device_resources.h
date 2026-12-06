@@ -32,13 +32,13 @@ namespace DX
 	};
 
 	// Provides an interface for an application that owns DeviceResources to be notified of the device being lost or created.
-	struct IDeviceNotify {
+	stct IDeviceNotify {
 		virtual void			OnDeviceLost				() = 0;
-		virtual ::llc::err_t	OnDeviceRestored			() = 0;
+		virtual llc::err_t	OnDeviceRestored			() = 0;
 	};
 
 	// Controls all the DirectX device resources
-	struct D3DDeviceResources {
+	stct D3DDeviceResources {
 		HWND					m_window					= 0;	// Cached reference to the Window.
 		DEVMODE					DeviceMode					= {sizeof(DEVMODE)};
 
@@ -78,14 +78,14 @@ namespace DX
 		D2D1::Matrix3x2F						m_orientationTransform2D	= {};
 		DirectX::XMFLOAT4X4						m_orientationTransform3D	= {};
 
-		inline	::llc::err_t					Initialize					()									{
+		inline	llc::err_t					Initialize					()									{
 			if_fail_fe(CreateIndependentResources());
 			if_fail_fe(CreateDeviceResources());
 			return 0;
 		}
 
 		// These resources need to be recreated every time the window size is changed.
-		::llc::err_t							CreateSizeDependentResources()	{
+		llc::err_t							CreateSizeDependentResources()	{
 			// These resources need to be recreated every time the window size is changed.
 			// Clear the previous window size specific context.
 			ID3D11RenderTargetView						* nullViews	[]				= {{}};
@@ -232,7 +232,7 @@ namespace DX
 			return rotation;
 		}
 
-		::llc::err_t							CreateIndependentResources	() {
+		llc::err_t							CreateIndependentResources	() {
 			D2D1_FACTORY_OPTIONS						options						= {};	// Initialize Direct2D resources.
 		#if defined(_DEBUG)
 			options.debugLevel						= D2D1_DEBUG_LEVEL_INFORMATION;		// If the project is in a debug build, enable Direct2D debugging via SDK Layers.
@@ -257,33 +257,33 @@ namespace DX
 			m_outputSize.y									= std::max(1.0f, DX::ConvertDipsToPixels(m_logicalSize.y, m_effectiveDpi));
 		}
 
-		::llc::n2f2_t							GetOutputSize				()	const									{ return m_outputSize; }	// The size of the render target, in pixels.
-		::llc::n2f2_t							GetLogicalSize				()	const									{ return m_logicalSize; }	// The size of the render target, in dips.
-		float									GetDpi						()	const									{ return m_effectiveDpi; }
+		::llc::n2f2_t							GetOutputSize				()	cnst									{ return m_outputSize; }	// The size of the render target, in pixels.
+		::llc::n2f2_t							GetLogicalSize				()	cnst									{ return m_logicalSize; }	// The size of the render target, in dips.
+		float									GetDpi						()	cnst									{ return m_effectiveDpi; }
 
 		// D3D Accessors.
-		ID3D11Device3*							GetD3DDevice				()	const									{ return m_d3dDevice.get(); }
-		ID3D11DeviceContext3*					GetD3DDeviceContext			()	const									{ return m_d3dContext.get(); }
-		IDXGISwapChain3*						GetSwapChain				()	const									{ return m_swapChain.get(); }
-		D3D_FEATURE_LEVEL						GetDeviceFeatureLevel		()	const									{ return m_d3dFeatureLevel; }
-		ID3D11RenderTargetView1*				GetBackBufferRenderTargetView()	const									{ return m_d3dRenderTargetView.get(); }
-		ID3D11DepthStencilView*					GetDepthStencilView			()	const									{ return m_d3dDepthStencilView.get(); }
-		D3D11_VIEWPORT							GetScreenViewport			()	const									{ return m_screenViewport; }
-		DirectX::XMFLOAT4X4						GetOrientationTransform3D	()	const									{ return m_orientationTransform3D; }
+		ID3D11Device3*							GetD3DDevice				()	cnst									{ return m_d3dDevice.get(); }
+		ID3D11DeviceContext3*					GetD3DDeviceContext			()	cnst									{ return m_d3dContext.get(); }
+		IDXGISwapChain3*						GetSwapChain				()	cnst									{ return m_swapChain.get(); }
+		D3D_FEATURE_LEVEL						GetDeviceFeatureLevel		()	cnst									{ return m_d3dFeatureLevel; }
+		ID3D11RenderTargetView1*				GetBackBufferRenderTargetView()	cnst									{ return m_d3dRenderTargetView.get(); }
+		ID3D11DepthStencilView*					GetDepthStencilView			()	cnst									{ return m_d3dDepthStencilView.get(); }
+		D3D11_VIEWPORT							GetScreenViewport			()	cnst									{ return m_screenViewport; }
+		DirectX::XMFLOAT4X4						GetOrientationTransform3D	()	cnst									{ return m_orientationTransform3D; }
 
 		// D2D Accessors.
-		ID2D1Factory3*							GetD2DFactory				()	const									{ return m_d2dFactory.get(); }
-		ID2D1Device2*							GetD2DDevice				()	const									{ return m_d2dDevice.get(); }
-		ID2D1DeviceContext2*					GetD2DDeviceContext			()	const									{ return m_d2dContext.get(); }
-		ID2D1Bitmap1*							GetD2DTargetBitmap			()	const									{ return m_d2dTargetBitmap.get(); }
-		IDWriteFactory3*						GetDWriteFactory			()	const									{ return m_dwriteFactory.get(); }
-		IWICImagingFactory2*					GetWicImagingFactory		()	const									{ return m_wicFactory.get(); }
-		D2D1::Matrix3x2F						GetOrientationTransform2D	()	const									{ return m_orientationTransform2D; }
+		ID2D1Factory3*							GetD2DFactory				()	cnst									{ return m_d2dFactory.get(); }
+		ID2D1Device2*							GetD2DDevice				()	cnst									{ return m_d2dDevice.get(); }
+		ID2D1DeviceContext2*					GetD2DDeviceContext			()	cnst									{ return m_d2dContext.get(); }
+		ID2D1Bitmap1*							GetD2DTargetBitmap			()	cnst									{ return m_d2dTargetBitmap.get(); }
+		IDWriteFactory3*						GetDWriteFactory			()	cnst									{ return m_dwriteFactory.get(); }
+		IWICImagingFactory2*					GetWicImagingFactory		()	cnst									{ return m_wicFactory.get(); }
+		D2D1::Matrix3x2F						GetOrientationTransform2D	()	cnst									{ return m_orientationTransform2D; }
 
 		void									RegisterDeviceNotify		(DX::IDeviceNotify * deviceNotify)			{ m_deviceNotify = deviceNotify; }
-		::llc::err_t							SetLogicalSize				(const ::llc::n2f2_t & logicalSize)			{ if (m_logicalSize			!= logicalSize			) { m_logicalSize			= logicalSize;			if_fail_fe(CreateSizeDependentResources()); } return 0; } 
-		::llc::err_t							SetCurrentOrientation		(::llc::GRID_ROTATION currentOrientation)	{ if (m_currentOrientation	!= currentOrientation	) { m_currentOrientation	= currentOrientation;	if_fail_fe(CreateSizeDependentResources()); } return 0; } 
-		::llc::err_t							SetDpi						(float dpi)									{
+		llc::err_t							SetLogicalSize				(cnst ::llc::n2f2_t & logicalSize)			{ if (m_logicalSize			!= logicalSize			) { m_logicalSize			= logicalSize;			if_fail_fe(CreateSizeDependentResources()); } return 0; } 
+		llc::err_t							SetCurrentOrientation		(::llc::GRID_ROTATION currentOrientation)	{ if (m_currentOrientation	!= currentOrientation	) { m_currentOrientation	= currentOrientation;	if_fail_fe(CreateSizeDependentResources()); } return 0; } 
+		llc::err_t							SetDpi						(float dpi)									{
 			if (dpi != m_dpi) {
 				m_dpi									= dpi;
 				RECT										rect						= {};
@@ -296,15 +296,15 @@ namespace DX
 		}
 
 		// Call this method when the app suspends. It provides a hint to the driver that the app is entering an idle state and that temporary buffers can be reclaimed for use by other apps.
-		::llc::err_t							Trim						() {
+		llc::err_t							Trim						() {
 			::llc::pcom<IDXGIDevice3>				dxgiDevice;
 			if_fail_fe(m_d3dDevice.as(&dxgiDevice));
 			dxgiDevice->Trim();
 		}
 
 		// Recreate all device resources and set them back to the current state.
-		::llc::err_t							ValidateDevice				()											{ return ::llc::d3dDeviceValidate(m_d3dDevice) ? HandleDeviceLost() : 0; }
-		::llc::err_t							HandleDeviceLost			()											{
+		llc::err_t							ValidateDevice				()											{ return ::llc::d3dDeviceValidate(m_d3dDevice) ? HandleDeviceLost() : 0; }
+		llc::err_t							HandleDeviceLost			()											{
 			m_swapChain								= nullptr;
 			if (m_deviceNotify) 
 				m_deviceNotify->OnDeviceLost();
@@ -317,7 +317,7 @@ namespace DX
 			return 0;
 		}
 
-		::llc::err_t							SetWindow					(HWND window)		{
+		llc::err_t							SetWindow					(HWND window)		{
 			m_window								= window;
 
 			RECT										rect						= {};
@@ -334,7 +334,7 @@ namespace DX
 		}
 
 		// Present the contents of the swap chain to the screen.
-		::llc::err_t							Present						() {
+		llc::err_t							Present						() {
 			DXGI_PRESENT_PARAMETERS						parameters					= {};
 			HRESULT										hr							= m_swapChain->Present1(1, 0, &parameters);	// The first argument instructs DXGI to block until VSync, putting the application to sleep until the next VSync. This ensures we don't waste any cycles rendering frames that will never be displayed to the screen.
 			m_d3dContext->DiscardView1(m_d3dRenderTargetView, nullptr, 0);	// Discard the contents of the render target. This is a valid operation only when the existing contents will be entirely overwritten. If dirty or scroll rects are used, this call should be removed.
@@ -362,7 +362,7 @@ namespace DX
 
 
 		// Configures the Direct3D device, and stores handles to it and the device context.
-		::llc::err_t							CreateDeviceResources		() {
+		llc::err_t							CreateDeviceResources		() {
 			// This flag adds support for surfaces with a different color channel ordering than the API default. It is required for compatibility with Direct2D.
 			::llc::u2_t									creationFlags				= D3D11_CREATE_DEVICE_BGRA_SUPPORT;
 		#if defined(_DEBUG)

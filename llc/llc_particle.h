@@ -12,18 +12,18 @@ namespace llc
 {
 #pragma pack(push, 1)
 	tplt<tpnm _tElement>
-	struct SParticle2Forces {
+	stct SParticle2Forces {
 		typedef	::llc::n2<_tElement>	TCoord;
 
-		stxp	const _tElement		VelocityEpsilon				= 0.0001f;
+		stxp	cnst _tElement		VelocityEpsilon				= 0.0001f;
 
 		TCoord						AccumulatedForce			= {};
 		TCoord						Acceleration				= {};	// A vector representing the speed in a given direction
 		TCoord						Velocity					= {};	// A vector representing the speed in a given direction
 
-		inxp	bool				VelocityDepleted			()				const	noexcept	{ return (Velocity + Acceleration).LengthSquared() < (VelocityEpsilon * VelocityEpsilon); }
+		inxp	bool				VelocityDepleted			()				csnx	{ return (Velocity + Acceleration).LengthSquared() < (VelocityEpsilon * VelocityEpsilon); }
 		// This basically does Acceleration += (Force * 1 / Mass) and Velocity += (Acceleration * Time).
-		void						IntegrateAccumulatedForce	(const _tElement inverseMass, const _tElement damping, const double timeElapsed)			noexcept	{
+		void						IntegrateAccumulatedForce	(cnst _tElement inverseMass, cnst _tElement damping, cnst double timeElapsed)			nxpt	{
 			Acceleration				+= AccumulatedForce * inverseMass;				// Calculate linear acceleration from force inputs.
 			AccumulatedForce			= {};											// Clear this out now that we've used it already.
 
@@ -33,32 +33,32 @@ namespace llc
 	};
 
 	tplt<tpnm _tElement>
-	struct SParticle2 {
+	stct SParticle2 {
 		// The member variables are organized such that matches the order in which they are used.
 		::llc::n2<_tElement>		Position					= {};
 		SParticle2Forces<_tElement>	Forces						= {};
 		_tElement					InverseMass					= 0;
 		_tElement					Damping						= .99f;	// A vector representing the speed in a given direction
 
-		inline	void				SetMass						(const double mass)																			noexcept	{ InverseMass = mass ? ((_tElement)(1.0 / mass)) : 0;		}
-		inxp	double				GetMass						()				const	noexcept	{ return (InverseMass == 0) ? DBL_MAX : 1.0 / InverseMass;	}
-		inxp	bool				HasFiniteMass				()				const	noexcept	{ return InverseMass >= 0.0f;								}
+		inline	void				SetMass						(cnst double mass)																			nxpt	{ InverseMass = mass ? ((_tElement)(1.0 / mass)) : 0;		}
+		inxp	double				GetMass						()				csnx	{ return (InverseMass == 0) ? DBL_MAX : 1.0 / InverseMass;	}
+		inxp	bool				HasFiniteMass				()				csnx	{ return InverseMass >= 0.0f;								}
 	};
 
 	// This compact structure allows to define all the boolean states of the particle packed in a single byte.
-	struct SParticle2State {
+	stct SParticle2State {
 		bool					Unused						: 1;
 		bool					Active						: 1;
 
-		inxp	bool			RequiresProcessing			()				const	noexcept	{ return (false == Unused) && Active; }
+		inxp	bool			RequiresProcessing			()				csnx	{ return (false == Unused) && Active; }
 	};
 #pragma pack(pop)
 	// This basically does FinalPosition = InitialPosition + Velocity * Time.
 	tplt<tpnm _tElement>
 	stin	void			particleIntegratePosition
-		(	const ::llc::n2<_tElement>	& velocity
-		,	const double				timeElapsed
-		,	const double				timeElapsedHalfSquared
+		(	cnst ::llc::n2<_tElement>	& velocity
+		,	cnst double				timeElapsed
+		,	cnst double				timeElapsedHalfSquared
 		,	::llc::n2<_tElement>		& position
 		) {
 		position				+= velocity * timeElapsed;
@@ -66,7 +66,7 @@ namespace llc
 	}
 
 	tplt<tpnm _tElement>
-	::llc::err_t			integrate					(const ::llc::view<::llc::SParticle2<_tElement>>& particles, ::llc::apod<::llc::SParticle2State>& particleStates, ::llc::view<::llc::SParticle2<_tElement>>& particlesNext, double timeElapsed, double timeElapsedHalfSquared)			{
+	llc::err_t			integrate					(cnst ::llc::view<::llc::SParticle2<_tElement>>& particles, ::llc::apod<::llc::SParticle2State>& particleStates, ::llc::view<::llc::SParticle2<_tElement>>& particlesNext, double timeElapsed, double timeElapsedHalfSquared)			{
 		for(::llc::u2_t iParticle = 0, particleCount = (::llc::u2_t)particleStates.size(); iParticle < particleCount; ++iParticle)
 			if(particleStates[iParticle].RequiresProcessing()) {
 				::llc::SParticle2<_tElement>												& particleNext								= particlesNext[iParticle] = particles[iParticle];	// Copy the current particle state to the next
@@ -79,7 +79,7 @@ namespace llc
 	}
 
 	tplt<tpnm _tElement>
-	struct SParticle2Integrator {
+	stct SParticle2Integrator {
 		typedef	::llc::SParticle2	<_tElement>	TParticle;
 		typedef	::llc::n2			<_tElement>	TCoord;
 
@@ -87,12 +87,12 @@ namespace llc
 		::llc::apod<TParticle>					Particle									= {};
 		::llc::apod<TParticle>					ParticleNext								= {};
 		// -----------------------------------------------------	---
-		inline	::llc::err_t					Integrate									(double timeElapsed, double timeElapsedHalfSquared)														{ return Integrate(ParticleNext, timeElapsed, timeElapsedHalfSquared);	}
-		::llc::err_t							Integrate									(::llc::view<TParticle>& particleNext, double timeElapsed, double timeElapsedHalfSquared)			{ return ::llc::integrate(Particle, ParticleState, particleNext, timeElapsed, timeElapsedHalfSquared);		}
+		inline	llc::err_t					Integrate									(double timeElapsed, double timeElapsedHalfSquared)														{ return Integrate(ParticleNext, timeElapsed, timeElapsedHalfSquared);	}
+		llc::err_t							Integrate									(::llc::view<TParticle>& particleNext, double timeElapsed, double timeElapsedHalfSquared)			{ return ::llc::integrate(Particle, ParticleState, particleNext, timeElapsed, timeElapsedHalfSquared);		}
 		// --------------------------------------------------------
-		::llc::err_t							AddParticle					(const TParticle& particleData)																			{
-			const ::llc::u2_t								particleCount								= (::llc::u2_t)ParticleState.size();
-			stxp	const ::llc::SParticle2State		initialParticleState						= {false, true};
+		llc::err_t							AddParticle					(cnst TParticle& particleData)																			{
+			cnst ::llc::u2_t								particleCount								= (::llc::u2_t)ParticleState.size();
+			stxp	cnst ::llc::SParticle2State		initialParticleState						= {false, true};
 
 			for(::llc::u2_t iBody = 0; iBody < particleCount; ++iBody)	// Check if there is any unused particle that we can recycle.
 				if( ParticleState	[iBody].Unused ) {
@@ -123,19 +123,19 @@ namespace llc
 	};
 
 	tplt<tpnm _tParticleType>
-	struct SParticleBinding {
+	stct SParticleBinding {
 		typedef	_tParticleType	TParticleType;
 
 		TParticleType			Binding										= {};
-		int32_t					IndexParticlePhysics						= -1;
+		::llc::s2_t					IndexParticlePhysics						= -1;
 	};
 
 	tplt<tpnm _tParticleType, tpnm _tCoord>
-	::llc::err_t			addParticle
-		(	const _tParticleType										& particleType
+	llc::err_t			addParticle
+		(	cnst _tParticleType										& particleType
 		,	::llc::apod<::llc::SParticleBinding<_tParticleType>>	& particleInstances
 		,	::llc::SParticle2Integrator<_tCoord>						& particleIntegrator
-		,	const ::llc::SParticle2<_tCoord>							& particleDefinition
+		,	cnst ::llc::SParticle2<_tCoord>							& particleDefinition
 		)
 	{
 		::llc::SParticleBinding<_tParticleType>	newInstance									= {};
@@ -145,7 +145,7 @@ namespace llc
 	}
 
 	tplt<tpnm _tParticleType, tpnm _tCoord>
-	struct SParticleSystem {
+	stct SParticleSystem {
 		typedef	::llc::SParticleBinding<_tParticleType>	TParticleInstance;
 		typedef	::llc::SParticle2Integrator<_tCoord>	TIntegrator;
 
@@ -154,24 +154,24 @@ namespace llc
 	};
 
 	tplt<tpnm _tParticleType, tpnm _tCoord>
-	stin	::llc::err_t			addParticle					(const _tParticleType& particleType, ::llc::SParticleSystem<_tParticleType, _tCoord> & particleSystem,	const ::llc::SParticle2<_tCoord> & particleDefinition)	{
+	stin	llc::err_t			addParticle					(cnst _tParticleType& particleType, ::llc::SParticleSystem<_tParticleType, _tCoord> & particleSystem,	cnst ::llc::SParticle2<_tCoord> & particleDefinition)	{
 		return addParticle(particleType, particleSystem.Instances, particleSystem.Integrator, particleDefinition);
 	}
 
 	// simple particle force integrator
-	struct SParticles3 {
+	stct SParticles3 {
 		::llc::an3f2_t					OldPosition			= {};
 		::llc::an3f2_t					Position			= {};
 		::llc::an3f2_t					Direction			= {};
 		::llc::af2_t					Speed				= {};
 
-		::llc::err_t					IntegrateSpeed		(double secondsLastFrame);
+		llc::err_t					IntegrateSpeed		(double secondsLastFrame);
 
-		::llc::err_t					Create				(n3f2_c & position, n3f2_c & direction, float speed);
-		::llc::err_t					Remove				(int32_t iParticle);
+		llc::err_t					Create				(n3f2_c & position, n3f2_c & direction, float speed);
+		llc::err_t					Remove				(::llc::s2_t iParticle);
 
-		::llc::err_t					Load				(::llc::vcu0_t & input);
-		::llc::err_t					Save				(::llc::au0_t & output)	const;
+		llc::err_t					Load				(::llc::vcu0_t & input);
+		llc::err_t					Save				(::llc::au0_t & output)	cnst;
 	};
 } // namespace
 

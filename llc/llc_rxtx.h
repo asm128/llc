@@ -5,10 +5,10 @@
 
 namespace llc
 {
-    struct SRXTX {
+    stct SRXTX {
         u0_t    RX      = {};
         u0_t    TX      = {};
     };
-} // namespace 
+} // namespace s
 
 #endif // LLC_RXTX_H

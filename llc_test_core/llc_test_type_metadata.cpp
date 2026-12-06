@@ -64,7 +64,7 @@ GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_NON_UNIFORM          , 55, "S
 GDEFINE_ENUM_VALUED(TYPE_METADATA_TEST_RESULT, POD_LARGE_OFFSET         , 56, "SPODDefinition truncated an offset larger than 65535 bytes.");
 
 namespace llc {
-	struct STypeMetadataSample {
+	stct STypeMetadataSample {
 		LLCM(::llc, u0_t, Index , ::llc::DATA_TYPE_UINT8  , "Index display" , "Index description" );
 		LLCM(::llc, f2_t, Weight, ::llc::DATA_TYPE_FLOAT32, "Weight display", "Weight description");
 		LLCM_REGISTRY(LLCM_NAME(Index), LLCM_NAME(Weight));
@@ -72,11 +72,11 @@ namespace llc {
 }
 
 tplt<tpnm TCall>
-sttc ::llc::err_t typeMetadataExpectedFailure(TCall call) {
+sttc llc::err_t typeMetadataExpectedFailure(TCall call) {
 	rtrn call();
 }
 
-sttc ::llc::err_t testDataTypeMatrix(::llc::ATestError & errors) {
+sttc llc::err_t testDataTypeMatrix(::llc::ATestError & errors) {
 	cnst ::llc::u0_t bitCounts[] = {1, 5, 8, 9, 16, 32, 64, 128};
 	cnst ::llc::u2_t elementCounts[] = {1, 2, 3, 8, 257, 0x100000};
 	for(cnst ::llc::u0_t bitCount : bitCounts)
@@ -107,7 +107,7 @@ sttc ::llc::err_t testDataTypeMatrix(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testDataTypeConstants(::llc::ATestError & errors) {
+sttc llc::err_t testDataTypeConstants(::llc::ATestError & errors) {
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_TYPE_INT64_NORM_256, 64 != GTYPEID_ELEMENTSIZE(::llc::DATA_TYPE_INT64_NORM_256), "Bits:%u, expected:64.", GTYPEID_ELEMENTSIZE(::llc::DATA_TYPE_INT64_NORM_256));
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_TYPE_INT64_NORM_256, 256 != GTYPEID_ELEMENTCOUNT(::llc::DATA_TYPE_INT64_NORM_256), "Count:%u, expected:256.", GTYPEID_ELEMENTCOUNT(::llc::DATA_TYPE_INT64_NORM_256));
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_TYPE_INT64_NORM_256, !GTYPEID_ISSIGNED(::llc::DATA_TYPE_INT64_NORM_256), "%s", "INT64_NORM_256 was encoded unsigned.");
@@ -132,7 +132,7 @@ sttc ::llc::err_t testDataTypeConstants(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testTypeIdentifier(::llc::ATestError & errors) {
+sttc llc::err_t testTypeIdentifier(::llc::ATestError & errors) {
 	cnst ::llc::STypeIdentifier type = {"llc", "u2_t"}, equal = {"llc", "u2_t"}, otherNamespace = {"std", "u2_t"}, otherName = {"llc", "u3_t"};
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_IDENTIFIER_NAMESPACE, type.NameSpace != "llc", "Namespace:'%.*s'.", LLC_VIEW_ARGS(type.NameSpace));
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_IDENTIFIER_NAME, type.Name != "u2_t", "Name:'%.*s'.", LLC_VIEW_ARGS(type.Name));
@@ -144,7 +144,7 @@ sttc ::llc::err_t testTypeIdentifier(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testMemberRegistry(::llc::ATestError & errors) {
+sttc llc::err_t testMemberRegistry(::llc::ATestError & errors) {
 	cnst ::llc::member_registry<> empty = {};
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_REGISTRY_EMPTY, empty.get_member_count(), "Members:%u.", empty.get_member_count());
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_REGISTRY_EMPTY, empty.get_types().size(), "Types:%u.", empty.get_types().size());
@@ -179,11 +179,11 @@ sttc ::llc::err_t testMemberRegistry(::llc::ATestError & errors) {
 }
 
 tplT 
-sttc ::llc::err_t testPODValue(::llc::ATestError & errors, ::llc::SPODDefinition & definition, ::llc::vcst_t labelName, cnst T value, ::llc::DATA_TYPE expectedType) {
+sttc llc::err_t testPODValue(::llc::ATestError & errors, ::llc::SPODDefinition & definition, ::llc::vcst_t labelName, cnst T value, ::llc::DATA_TYPE expectedType) {
 	cnst ::llc::u2_t oldMemberCount = definition.Labels.size(), oldByteCount = definition.DefaultData.size();
-	::llc::err_t pushResult;
+	llc::err_t pushResult;
 	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_PUSH_RESULT, ::llc::failed((pushResult = definition.push_any(labelName, value))), "Label:'%.*s' result:%i.", LLC_VIEW_ARGS(labelName), pushResult);
-	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_PUSH_RESULT, (::llc::err_t)oldMemberCount != pushResult, "Label:'%.*s' result:%i expected:%u.", LLC_VIEW_ARGS(labelName), pushResult, oldMemberCount);
+	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_PUSH_RESULT, (llc::err_t)oldMemberCount != pushResult, "Label:'%.*s' result:%i expected:%u.", LLC_VIEW_ARGS(labelName), pushResult, oldMemberCount);
 	LLC_TEST_REQUIRE(errors, TYPE_METADATA_TEST_RESULT_POD_COUNTS, oldMemberCount + 1 != definition.Labels.size());
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_COUNTS, definition.Labels.size() != definition.Types.size(), "Labels:%u types:%u.", definition.Labels.size(), definition.Types.size());
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_COUNTS, definition.Labels.size() != definition.Offsets.size(), "Labels:%u offsets:%u.", definition.Labels.size(), definition.Offsets.size());
@@ -198,7 +198,7 @@ sttc ::llc::err_t testPODValue(::llc::ATestError & errors, ::llc::SPODDefinition
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPODDefinition(::llc::ATestError & errors) {
+sttc llc::err_t testPODDefinition(::llc::ATestError & errors) {
 	::llc::SPODDefinition definition = {};
 	if_fail_fe(::testPODValue(errors, definition, "bool", ::llc::b8_t{true}, ::llc::DATA_TYPE_BOOL));
 	if_fail_fe(::testPODValue(errors, definition, "u8", ::llc::u0_t{0xA5}, ::llc::DATA_TYPE_UINT8));
@@ -215,13 +215,13 @@ sttc ::llc::err_t testPODDefinition(::llc::ATestError & errors) {
 
 	::llc::sc_t mutableName[] = {'o', 'w', 'n', 'e', 'd', 0};
 	cnst ::llc::vcst_t mutableNameView = {mutableName, 5};
-	::llc::err_t ownedResult;
+	llc::err_t ownedResult;
 	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_PUSH_RESULT, ::llc::failed((ownedResult = definition.push_any(mutableNameView, ::llc::u0_t{7}))), "Owned-label result:%i.", ownedResult);
 	mutableName[0] = 'x';
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_LABEL_OWNERSHIP, false == (definition.Labels[ownedResult] == "owned"), "Stored:'%.*s'.", LLC_VIEW_ARGS(definition.Labels[ownedResult]));
 
 	cnst ::llc::u2_t memberCountBeforeFailure = definition.Labels.size(), byteCountBeforeFailure = definition.DefaultData.size();
-	::llc::err_t duplicateResult;
+	llc::err_t duplicateResult;
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_REJECTION, false == ::llc::failed((duplicateResult = ::typeMetadataExpectedFailure([&]() { rtrn definition.push_any("u8", ::llc::u0_t{9}); }))), "Result:%i.", duplicateResult);
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_STATE, memberCountBeforeFailure != definition.Labels.size(), "Labels:%u expected:%u.", definition.Labels.size(), memberCountBeforeFailure);
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_DUPLICATE_STATE, memberCountBeforeFailure != definition.Types.size(), "Types:%u expected:%u.", definition.Types.size(), memberCountBeforeFailure);
@@ -230,7 +230,7 @@ sttc ::llc::err_t testPODDefinition(::llc::ATestError & errors) {
 
 	cnst ::llc::u0_t shortDefault[] = {0x11};
 	cnst ::llc::vcu0_t shortDefaultView = shortDefault;
-	::llc::err_t widthResult;
+	llc::err_t widthResult;
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_REJECTION, false == ::llc::failed((widthResult = ::typeMetadataExpectedFailure([&]() { rtrn definition.push_any(::llc::DATA_TYPE_UINT32, "bad width", shortDefaultView); }))), "Result:%i.", widthResult);
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_STATE, memberCountBeforeFailure != definition.Labels.size(), "Labels:%u expected:%u.", definition.Labels.size(), memberCountBeforeFailure);
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_WIDTH_STATE, memberCountBeforeFailure != definition.Types.size(), "Types:%u expected:%u.", definition.Types.size(), memberCountBeforeFailure);
@@ -239,29 +239,29 @@ sttc ::llc::err_t testPODDefinition(::llc::ATestError & errors) {
 
 	cnst ::llc::u0_t packedDefault[] = {0xAA, 0x55};
 	cnst ::llc::vcu0_t packedDefaultView = packedDefault;
-	::llc::err_t packedResult;
+	llc::err_t packedResult;
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_PACKED_WIDTH, ::llc::failed((packedResult = definition.push_any(::llc::DATA_TYPE_UINT5_3, "packed", packedDefaultView))), "Result:%i.", packedResult);
 	cnst ::llc::DATA_TYPE paddedType = ::llc::SDataTypeID{5, 3, false, false, false, true};
 	cnst ::llc::u0_t paddedDefault[] = {0x01, 0x02, 0x03};
 	cnst ::llc::vcu0_t paddedDefaultView = paddedDefault;
-	::llc::err_t paddedResult;
+	llc::err_t paddedResult;
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_PADDED_WIDTH, ::llc::failed((paddedResult = definition.push_any(paddedType, "padded", paddedDefaultView))), "Result:%i.", paddedResult);
 
 	::llc::SPODDefinition largeDefinition = {};
 	::llc::au0_t arbitraryDefault = {};
 	if_fail_fe(arbitraryDefault.resize(70000, 0x5A));
 	cnst ::llc::vcu0_t arbitraryDefaultView = arbitraryDefault;
-	::llc::err_t customResult;
+	llc::err_t customResult;
 	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_NON_UNIFORM, ::llc::failed((customResult = largeDefinition.push_any(::llc::DATA_TYPE_CUSTOM, "custom", arbitraryDefaultView))), "Result:%i.", customResult);
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_NON_UNIFORM, 70000 != largeDefinition.DefaultData.size(), "Bytes:%u expected:70000.", largeDefinition.DefaultData.size());
-	::llc::err_t followingResult;
+	llc::err_t followingResult;
 	LLC_TEST_REQUIREF(errors, TYPE_METADATA_TEST_RESULT_POD_LARGE_OFFSET, ::llc::failed((followingResult = largeDefinition.push_any("following", ::llc::u0_t{3}))), "Result:%i.", followingResult);
 	LLC_TEST_REQUIRE(errors, TYPE_METADATA_TEST_RESULT_POD_LARGE_OFFSET, 2 != largeDefinition.Offsets.size());
 	LLC_TEST_CHECKF(errors, TYPE_METADATA_TEST_RESULT_POD_LARGE_OFFSET, 70000 != largeDefinition.Offsets[1], "Offset:%u expected:70000.", largeDefinition.Offsets[1]);
 	rtrn 0;
 }
 
-::llc::err_t test_type_metadata(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_type_metadata(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testDataTypeMatrix(errors));
 	if_fail_fe(::testDataTypeConstants(errors));
 	if_fail_fe(::testTypeIdentifier(errors));

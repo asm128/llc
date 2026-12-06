@@ -26,7 +26,7 @@ nmsp llc
 		, SERIAL_STOP_BITS_TWO	= 2
 		};
 
-	struct SSerialPlaftormDetail {
+	stct SSerialPlaftormDetail {
 #ifdef LLC_WINDOWS
 		HANDLE					Handle			= INVALID_HANDLE_VALUE;
 		DCB						Params			= {sizeof(DCB)};
@@ -35,7 +35,7 @@ nmsp llc
 #endif
 	};
 
-	struct SSerial {
+	stct SSerial {
 		SSerialPlaftormDetail	PlatformDetail	= {};
 		::llc::vcst_t				Port			= "";
 

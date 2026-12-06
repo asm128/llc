@@ -1,0 +1,9 @@
+[
+    "llc_test_core",
+    "llc_test_engine",
+    "llc_test_circuit",
+    "jen",
+    "img",
+    "script",
+    "llc_json_reference"
+]

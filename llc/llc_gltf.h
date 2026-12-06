@@ -5,13 +5,13 @@
 
 nmsp llc
 {
-	struct SGLTFHeader {
+	stct SGLTFHeader {
 		u2_t				Magic			= {};
 		u2_t				Version			= {};
 		u2_t				Length			= {};
 	};
 
-	struct SGLTF {
+	stct SGLTF {
 		SGLTFHeader				Header			= {};
 		::llc::SGeometryBuffers	Geometry;
 

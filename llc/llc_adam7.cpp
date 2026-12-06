@@ -1,6 +1,6 @@
 #include "llc_adam7.h"
 
-::llc::err_t			llc::adam7ScaleIndex
+llc::err_t   llc::adam7ScaleIndex
 	( ::llc::s2_t			iImage
 	, ::llc::n2u2_t		& offsetMultiplier
 	, ::llc::n2u2_t		& offsetBase
@@ -19,7 +19,7 @@
 	return 0;
 }
 
-::llc::err_t	llc::adam7Sizes	(::llc::view<::llc::n2u2_t> & imageSizes, cnst ::llc::n2u2_t & imageSize) {
+llc::err_t	llc::adam7Sizes	(::llc::view<::llc::n2u2_t> & imageSizes, cnst ::llc::n2u2_t & imageSize) {
 	if_true_fef(imageSizes.size() < 7, "Pass storage:%u, required:7.", imageSizes.size());
 	for(::llc::u2_t iPass = 0; iPass < 7; ++iPass) {
 		::llc::n2u2_t multiplier = {}, base = {};

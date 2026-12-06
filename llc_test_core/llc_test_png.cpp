@@ -59,7 +59,7 @@ stxp ::llc::kv<::llc::vcst_t, ::llc::PNG_TAG> PNG_METADATA_TESTS[] =
 	, {"cm0n0g04.png", ::llc::PNG_TAG_tIME}
 	};
 
-sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
+sttc llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 	::llc::SPNGData pngData = {};
 	cnst ::llc::vcu0_t emptySource;
 	LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_INVALID_SOURCE, 0 <= ::llc::pngFileLoad(pngData, emptySource), "%s", "Empty source was accepted.");
@@ -74,23 +74,23 @@ sttc ::llc::err_t testPNGInvalidSource(::llc::ATestError & errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPNGMetadata(::llc::ATestError & errors) {
+sttc llc::err_t testPNGMetadata(::llc::ATestError & errors) {
 	::llc::SPNGData pngData = {};
 	cnst ::llc::view<cnst ::llc::kv<::llc::vcst_t, ::llc::PNG_TAG>> tests = PNG_METADATA_TESTS;
 	cnst ::llc::err_t tested = tests.for_each([&](cnst ::llc::kv<::llc::vcst_t, ::llc::PNG_TAG> & test) -> ::llc::err_t {
 		::llc::string path;
 		if_fail_fe(::llc::pathNameCompose(PNG_SUITE_DIRECTORY, test.Key, path));
 		if_fail_fef(::llc::pngFileLoad(pngData, path), "File:'%.*s'.", LLC_VIEW_ARGS(test.Key));
-		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_METADATA_FEATURE, 0 > pngData.Feature[test.Val], "File:'%.*s', chunk:'%.*s'.", LLC_VIEW_ARGS(test.Key), LLC_VIEW_ARGS(::llc::get_value_namev(test.Val)));
+		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_METADATA_FEATURE, 0 > pngData.Feature[test.Val], "File:'%.*s', chunk:'%.*s'.", LLC_VIEW_ARGS(test.Key), LLC_VIEW_ARGS(::llc::get_value_name(test.Val)));
 		rtrn 0;
 	});
 	if_fail_fe(tested);
 	rtrn 0;
 }
 
-sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
+sttc llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::string imageFolder;
-	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_namev(PNG_TEST_RESULT_INTERLACED_TEXEL), imageFolder));
+	if_fail_fe(::llc::pathNameCompose(outputFolder, ::llc::get_value_name(PNG_TEST_RESULT_INTERLACED_TEXEL), imageFolder));
 	if_fail_fe(::llc::pathCreate(imageFolder));
 	cnst ::llc::vcst_t notices[] = {"PngSuite.LICENSE", "PngSuite.README"};
 	for(::llc::vcst_t notice : notices) {
@@ -100,7 +100,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 		if_fail_fe(::llc::fileToMemory(sourcePath, contents));
 		if_fail_fe(::llc::fileFromMemory(imageFolder, notice, contents, false));
 	}
-	always_printf("PNG fixtures: PngSuite, (c) Willem van Schaik, 1996, 2011. Original license and README accompany %.*s outputs. Filenames identify source fixtures; saved PNGs are LLC-decoded pixels re-encoded by LLC, not byte-identical originals. Expected: interlaced/non-interlaced/memory decodes have identical pixels.", LLC_VIEW_ARGS(::llc::get_value_namev(PNG_TEST_RESULT_INTERLACED_TEXEL)));
+	always_printf("PNG fixtures: PngSuite, (c) Willem van Schaik, 1996, 2011. Original license and README accompany %.*s outputs. Filenames identify source fixtures; saved PNGs are LLC-decoded pixels re-encoded by LLC, not byte-identical originals. Expected: interlaced/non-interlaced/memory decodes have identical pixels.", LLC_VIEW_ARGS(::llc::get_value_name(PNG_TEST_RESULT_INTERLACED_TEXEL)));
 	::llc::SPNGData pngData = {};
 	for(::llc::u2_t iPair = 0; iPair < ::llc::size(PNG_TEST_PAIRS); ++iPair) {
 		cnst SPNGTestPair & pair = PNG_TEST_PAIRS[iPair];
@@ -111,7 +111,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 		cnst ::llc::vcst_t nonInterlacedPathView = {nonInterlacedPath.begin(), nonInterlacedPath.size()};
 
 		::llc::img8bgra interlacedImage = {}, nonInterlacedImage = {}, sourceImage = {};
-		::llc::err_t interlacedResult;
+		llc::err_t interlacedResult;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed((interlacedResult = ::llc::pngFileLoad(pngData, interlacedPathView, interlacedImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), interlacedResult );
 		if(::llc::failed(interlacedResult))
 			continue;
@@ -121,7 +121,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_BIT_DEPTH, pair.BitDepth != pngData.Header.BitDepth , "File:'%.*s', bit depth:%i, expected:%i." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.BitDepth, pair.BitDepth );
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_HEADER_INTERLACE, 1 != pngData.Header.MethodInterlace , "File:'%.*s', interlace:%i, expected:1." , LLC_VIEW_ARGS(pair.Interlaced), pngData.Header.MethodInterlace );
 
-		::llc::err_t nonInterlacedResult;
+		llc::err_t nonInterlacedResult;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_FILE_LOAD, ::llc::failed((nonInterlacedResult = ::llc::pngFileLoad(pngData, nonInterlacedPathView, nonInterlacedImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(nonInterlacedPathView), nonInterlacedResult );
 		if(::llc::failed(nonInterlacedResult))
 			continue;
@@ -133,7 +133,7 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 
 		::llc::au0_t source = {};
 		if_fail_fef(::llc::fileToMemory(interlacedPathView, source), "Failed to read:'%.*s'.", LLC_VIEW_ARGS(interlacedPathView));
-		::llc::err_t sourceResult;
+		llc::err_t sourceResult;
 		LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_LOAD, ::llc::failed((sourceResult = ::llc::pngFileLoad(pngData, source, sourceImage))) , "File:'%.*s', result:%i." , LLC_VIEW_ARGS(interlacedPathView), sourceResult );
 		if(::llc::failed(sourceResult))
 			continue;
@@ -160,12 +160,12 @@ sttc ::llc::err_t testPNGLoadPairs(::llc::ATestError & errors, ::llc::vcst_t out
 				LLC_TEST_CHECKF(errors, PNG_TEST_RESULT_SOURCE_TEXEL, interlacedTexel != sourceTexel , "File:'%.*s', cell:{%u,%u}, file:0x%08X, source:0x%08X." , LLC_VIEW_ARGS(pair.Interlaced) , x, y, interlacedTexel, sourceTexel );
 			}
 		}
-		always_printf("PNG pair '%.*s' / '%.*s': expected 32x32, color type:%u, bit depth:%i; actual:%ux%u / %ux%u; file-load returns:%i/%i, memory-load:%i; pixel comparison:%s. Images: %.*s.", LLC_VIEW_ARGS(pair.Interlaced), LLC_VIEW_ARGS(pair.NonInterlaced), (::llc::u2_t)pair.ColorType, pair.BitDepth, interlacedImage.metrics().x, interlacedImage.metrics().y, nonInterlacedImage.metrics().x, nonInterlacedImage.metrics().y, interlacedResult, nonInterlacedResult, sourceResult, testErrorCount(errors) == failuresBefore ? "PASS" : "FAIL", LLC_VIEW_ARGS(::llc::get_value_namev(PNG_TEST_RESULT_INTERLACED_TEXEL)));
+		always_printf("PNG pair '%.*s' / '%.*s': expected 32x32, color type:%u, bit depth:%i; actual:%ux%u / %ux%u; file-load returns:%i/%i, memory-load:%i; pixel comparison:%s. Images: %.*s.", LLC_VIEW_ARGS(pair.Interlaced), LLC_VIEW_ARGS(pair.NonInterlaced), (::llc::u2_t)pair.ColorType, pair.BitDepth, interlacedImage.metrics().x, interlacedImage.metrics().y, nonInterlacedImage.metrics().x, nonInterlacedImage.metrics().y, interlacedResult, nonInterlacedResult, sourceResult, testErrorCount(errors) == failuresBefore ? "PASS" : "FAIL", LLC_VIEW_ARGS(::llc::get_value_name(PNG_TEST_RESULT_INTERLACED_TEXEL)));
 	}
 	rtrn 0;
 }
 
-::llc::err_t test_png(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_png(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(::testPNGInvalidSource(errors));
 	if_fail_fe(::testPNGMetadata(errors));
 	rtrn ::testPNGLoadPairs(errors, outputFolder);

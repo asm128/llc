@@ -17,7 +17,7 @@
 
 namespace llc
 {
-	struct SLight3 {
+	stct SLight3 {
 		::llc::n3f2_t	Position;
 		float			Range;
 	};
@@ -29,33 +29,33 @@ namespace llc
 	int				drawLine			(::llc::g8bgra pixels, ::llc::line2s1_t  line		, ::llc::bgra color);
 	int				drawLine			(::llc::n2u1_c offscreenMetrics, ::llc::line2s1_t line, ::llc::apod<::llc::n2s1_t> & pixelCoords);
 	int				drawLine
-		( const ::llc::n2<::llc::u1_t>	offscreenMetrics
-		, const ::llc::line3f2_t		& lineFloat
+		( cnst ::llc::n2<::llc::u1_t>	offscreenMetrics
+		, cnst ::llc::line3f2_t		& lineFloat
 		, ::llc::apod<::llc::n3f2_t>	& pixelCoords
 		, ::llc::grid<::llc::u2_t>	depthBuffer
 		);
-	int				drawTriangle		(::llc::g8bgra pixels, const ::llc::tri2s1_t & triangle, ::llc::bgra color);
-	int				drawTriangle		(::llc::n2u2_t targetSize, const ::llc::tri3f2_t & triangle, ::llc::apod<::llc::n2s1_t> & pixelCoords, ::llc::apod<::llc::trif2_t> & proportions, ::llc::grid<::llc::u2_t> depthBuffer);
-	int				drawTriangle		(::llc::n2u2_t targetSize, const ::llc::tri2f2_t & triangle, ::llc::apod<::llc::n2s1_t> & pixelCoords, ::llc::apod<::llc::trif2_t> & proportions);
+	int				drawTriangle		(::llc::g8bgra pixels, cnst ::llc::tri2s1_t & triangle, ::llc::bgra color);
+	int				drawTriangle		(::llc::n2u2_t targetSize, cnst ::llc::tri3f2_t & triangle, ::llc::apod<::llc::n2s1_t> & pixelCoords, ::llc::apod<::llc::trif2_t> & proportions, ::llc::grid<::llc::u2_t> depthBuffer);
+	int				drawTriangle		(::llc::n2u2_t targetSize, cnst ::llc::tri2f2_t & triangle, ::llc::apod<::llc::n2s1_t> & pixelCoords, ::llc::apod<::llc::trif2_t> & proportions);
 	int				drawQuadTriangle
 		( ::llc::g8bgra					targetPixels
-		, const ::llc::SGeometryQuads	& geometry
-		, const int						iTriangle
-		, const ::llc::m4f2_t			& matrixTransform
-		, const ::llc::m4f2_t			& matrixTransformView
-		, const ::llc::n3f2_t			& lightVector
-		, const ::llc::bgra				color
+		, cnst ::llc::SGeometryQuads	& geometry
+		, cnst int						iTriangle
+		, cnst ::llc::m4f2_t			& matrixTransform
+		, cnst ::llc::m4f2_t			& matrixTransformView
+		, cnst ::llc::n3f2_t			& lightVector
+		, cnst ::llc::bgra				color
 		, ::llc::apod<::llc::n2s1_t>	& pixelCoords
 		, ::llc::apod<::llc::trif2_t>	& pixelVertexWeights
 		, ::llc::grid<::llc::u2_t>			depthBuffer
 		);
 	int				drawQuadTriangle
 		( ::llc::g8bgra						targetPixels
-		, const ::llc::SGeometryQuads		& geometry
-		, const int							iTriangle
-		, const ::llc::m4f2_t				& matrixTransform
-		, const ::llc::m4f2_t				& matrixTransformView
-		, const ::llc::n3f2_t				& lightVector
+		, cnst ::llc::SGeometryQuads		& geometry
+		, cnst int							iTriangle
+		, cnst ::llc::m4f2_t				& matrixTransform
+		, cnst ::llc::m4f2_t				& matrixTransformView
+		, cnst ::llc::n3f2_t				& lightVector
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::gc8bgra					textureImage
@@ -66,42 +66,42 @@ namespace llc
 
 	int				drawQuadTriangle
 		( ::llc::g8bgra						targetPixels
-		, const ::llc::SGeometryQuads		& geometry
-		, const int							iTriangle
-		, const ::llc::m4f2_t				& matrixTransform
-		, const ::llc::m4f2_t				& matrixTransformView
-		, const ::llc::n3f2_t				& lightVector
+		, cnst ::llc::SGeometryQuads		& geometry
+		, cnst int							iTriangle
+		, cnst ::llc::m4f2_t				& matrixTransform
+		, cnst ::llc::m4f2_t				& matrixTransformView
+		, cnst ::llc::n3f2_t				& lightVector
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::gc8bgra					textureImage
 		, ::llc::apod<::llc::n3f2_t>		& lightPoints
 		, ::llc::a8bgra						& lightColors
 		, ::llc::grid<::llc::u2_t>				depthBuffer
-		, const ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, const ::llc::n2s1_t & pixelCoord, const ::llc::bgra & color)> & funcSetPixel
+		, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, cnst ::llc::n2s1_t & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 		);
 
 	int				drawQuadTriangle
 		( ::llc::n2u2_c						& targetSize
 		, ::llc::tri3f2_t					triangle
-		, const ::llc::m4f2_t				& matrixTransformView
+		, cnst ::llc::m4f2_t				& matrixTransformView
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::grid<::llc::u2_t>				depthBuffer
 		);
 	int				drawQuadTriangle
 		( ::llc::n2u2_c						& targetSize
-		, const ::llc::tri3f2_t				& triangleScreen
+		, cnst ::llc::tri3f2_t				& triangleScreen
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::grid<::llc::u2_t>				depthBuffer
 		);
 	int				drawTriangle
 		( ::llc::g8bgra						targetPixels
-		, const ::llc::SGeometryTriangles	& geometry
-		, const int							iTriangle
-		, const ::llc::m4f2_t				& matrixTransform
-		, const ::llc::m4f2_t				& matrixTransformView
-		, const ::llc::n3f2_t				& lightVector
+		, cnst ::llc::SGeometryTriangles	& geometry
+		, cnst int							iTriangle
+		, cnst ::llc::m4f2_t				& matrixTransform
+		, cnst ::llc::m4f2_t				& matrixTransformView
+		, cnst ::llc::n3f2_t				& lightVector
 		, ::llc::bgra						color
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
@@ -109,11 +109,11 @@ namespace llc
 		);
 	int				drawTriangle
 		( ::llc::g8bgra						targetPixels
-		, const ::llc::SGeometryTriangles	& geometry
-		, const int							iTriangle
-		, const ::llc::m4f2_t				& matrixTransform
-		, const ::llc::m4f2_t				& matrixTransformView
-		, const ::llc::n3f2_t				& lightVector
+		, cnst ::llc::SGeometryTriangles	& geometry
+		, cnst int							iTriangle
+		, cnst ::llc::m4f2_t				& matrixTransform
+		, cnst ::llc::m4f2_t				& matrixTransformView
+		, cnst ::llc::n3f2_t				& lightVector
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::gc8bgra					textureImage
@@ -121,12 +121,12 @@ namespace llc
 		);
 	int				drawTriangle
 		( ::llc::g8bgra						targetPixels
-		, const ::llc::SGeometryTriangles	& geometry
-		, const int							iTriangle
-		, const ::llc::m4f2_t				& matrixTransform
-		, const ::llc::m4f2_t				& matrixTransformView
-		, const ::llc::n3f2_t				& lightVector
-		, const ::llc::rgbaf				& lightColor
+		, cnst ::llc::SGeometryTriangles	& geometry
+		, cnst int							iTriangle
+		, cnst ::llc::m4f2_t				& matrixTransform
+		, cnst ::llc::m4f2_t				& matrixTransformView
+		, cnst ::llc::n3f2_t				& lightVector
+		, cnst ::llc::rgbaf				& lightColor
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::gc8bgra					textureImage
@@ -137,24 +137,24 @@ namespace llc
 
 	int				drawPixels
 		( ::llc::g8bgra						targetPixels
-		, const ::llc::tri3f2_t				& triangleWorld
-		, const ::llc::n3f2_t				& normal
-		, const ::llc::tri2f2_t				& triangleTexCoords
-		, const ::llc::n3f2_t				& lightVector
+		, cnst ::llc::tri3f2_t				& triangleWorld
+		, cnst ::llc::n3f2_t				& normal
+		, cnst ::llc::tri2f2_t				& triangleTexCoords
+		, cnst ::llc::n3f2_t				& lightVector
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::gc8bgra					textureImage
 		, ::llc::apod<::llc::n3f2_t>		& lightPoints
 		, ::llc::a8bgra						& lightColors
-		, const ::llc::function<::llc::err_t(::llc::g8bgra targetPixels, ::llc::n2s1_c & pixelCoord, const ::llc::bgra & color)> & funcSetPixel
+		, cnst ::llc::function<llc::err_t(::llc::g8bgra targetPixels, ::llc::n2s1_c & pixelCoord, cnst ::llc::bgra & color)> & funcSetPixel
 		);
 
 	int				drawPixels
 		( ::llc::g8bgra						targetPixels
-		, const ::llc::tri3f2_t				& triangleWorld
-		, const ::llc::n3f2_t				& normal
-		, const ::llc::tri2f2_t				& triangleTexCoords
-		, const ::llc::n3f2_t				& lightVector
+		, cnst ::llc::tri3f2_t				& triangleWorld
+		, cnst ::llc::n3f2_t				& normal
+		, cnst ::llc::tri2f2_t				& triangleTexCoords
+		, cnst ::llc::n3f2_t				& lightVector
 		, ::llc::apod<::llc::n2s1_t>		& pixelCoords
 		, ::llc::apod<::llc::trif2_t>		& pixelVertexWeights
 		, ::llc::gc8bgra					textureImage

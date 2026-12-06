@@ -22,7 +22,7 @@
 
 LLC_USING_TYPEINT();
 
-sttc	::llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
+sttc	llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
 	::llc::apobj<::llc::SSocketConnection>	clientsToProcess;
 	::llc::au0_t						receiveBuffer;
 	::llc::apobj<::llc::SMessage>		cacheSent						= {};
@@ -126,7 +126,7 @@ sttc	::llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
 					while(0 < socketsReady && FD_ISSET(clientSocket.Socket, &sockets)) {
 #endif
 						sockaddr_in									sa_client							= {};						// Information about the client
-						socklen_t								sa_length							= sizeof(sockaddr_in);	// Length of client struct
+						socklen_t								sa_length							= sizeof(sockaddr_in);	// Length of client stct
 						::llc::SCommand							command								= {};						// Where to store received data
 						int											bytes_received						= 0;
 						if (::llc::failed(bytes_received = ::recvfrom(clientSocket.Socket, (sc_t*)&command, (int)sizeof(::llc::SCommand), MSG_PEEK, (sockaddr*)&sa_client, &sa_length))) {
@@ -170,7 +170,7 @@ sttc	::llc::err_t	updateClients			(llc::SSocketServer & serverInstance)		{
 	return 0;
 }
 
-sttc	::llc::err_t	recycleClient					(::llc::SSocketServer& serverInstance, ::llc::pobj<::llc::SConnection> & pClient, ::llc::pobj<::llc::SSocketConnection> & pSocket)		{
+sttc	llc::err_t	recycleClient					(::llc::SSocketServer& serverInstance, ::llc::pobj<::llc::SConnection> & pClient, ::llc::pobj<::llc::SSocketConnection> & pSocket)		{
 	for(u2_t iClient = 0, countClients = serverInstance.Clients.size(); iClient < countClients; ++iClient) {
 		pClient										= serverInstance.Clients[iClient];
 		pSocket										= serverInstance.Sockets[iClient];
@@ -203,7 +203,7 @@ sttc	::llc::err_t	recycleClient					(::llc::SSocketServer& serverInstance, ::llc
 	return -1;
 }
 
-sttc	::llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::llc::SCommand command, cnst sockaddr_in & sa_client, SOCKET acceptedSocket = INVALID_SOCKET)		{
+sttc	llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::llc::SCommand command, cnst sockaddr_in & sa_client, SOCKET acceptedSocket = INVALID_SOCKET)		{
 	llc::pobj<llc::SConnection>		pClient				= {};
 	llc::pobj<llc::SSocketConnection>	pSocket				= {};
 	{ // accept
@@ -236,8 +236,8 @@ sttc	::llc::err_t	serverAcceptClient		(::llc::SSocketServer& serverInstance, ::l
 	return 0;
 }
 
-sttc	::llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst sockaddr_in & server)		{
-	socklen_t				client_length			= sizeof(sockaddr_in);		// Length of client struct
+sttc	llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst sockaddr_in & server)		{
+	socklen_t				client_length			= sizeof(sockaddr_in);		// Length of client stct
 	::llc::SCommand			command					= {};	// Where to store received data
 	int							bytes_received			= 0;
 	sockaddr_in					sa_client				= {};	// Information about the client
@@ -259,10 +259,10 @@ sttc	::llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst 
 	}
 	if_true_vif(0, 0 == bytes_received, "%s", "Offline?");
 
-	if_true_vef(-1, command.Type		!= ::llc::ENDPOINT_COMMAND_TYPE_REQUEST, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_label(command.Type).begin()); 
+	if_true_vef(-1, command.Type		!= ::llc::ENDPOINT_COMMAND_TYPE_REQUEST, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_name(command.Type).begin()); 
 	if_true_vef(-1, command.Command	!= ::llc::ENDPOINT_COMMAND_DISCONNECT
 		&& command.Command	!= ::llc::ENDPOINT_COMMAND_CONNECT
-		, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_label(command.Type).begin()); 
+		, "Invalid message type: 0x%x '%s'", command.Type, ::llc::get_value_name(command.Type).begin()); 
 
 	switch(command.Command) {
 	case ::llc::ENDPOINT_COMMAND_CONNECT	: 
@@ -296,7 +296,7 @@ sttc	::llc::err_t	serverListenTick		(::llc::SSocketServer& serverInstance, cnst 
 }
 
 sttc	void			threadUpdateClients		(void* serverInstance)					{ ::updateClients(*(::llc::SSocketServer*)serverInstance); }
-sttc	::llc::err_t	server					(::llc::SSocketServer& serverInstance)		{
+sttc	llc::err_t	server					(::llc::SSocketServer& serverInstance)		{
 	serverInstance.Listen	= true;
 	if_fail_fe(llc::tcpipAddress(serverInstance.Address.Port, serverInstance.AdapterIndex, serverInstance.Protocol, serverInstance.Address));
 	sockaddr_in					server					= {};
@@ -328,7 +328,7 @@ sttc	void			threadServer			(void* pServerInstance)				{
 	}
 }
 
-::llc::err_t			llc::serverStart		(::llc::SSocketServer& serverInstance, u1_t port, s1_t adapterIndex, ::llc::TRANSPORT_PROTOCOL protocol)		{
+llc::err_t   llc::serverStart		(::llc::SSocketServer& serverInstance, u1_t port, s1_t adapterIndex, ::llc::TRANSPORT_PROTOCOL protocol)		{
 	serverInstance.Listen		= true;
 	serverInstance.Address.Port	= port;
 	serverInstance.AdapterIndex	= adapterIndex;
@@ -337,14 +337,14 @@ sttc	void			threadServer			(void* pServerInstance)				{
 	return 0;
 }
 
-::llc::err_t			llc::serverStop			(::llc::SSocketServer& serverInstance)		{
+llc::err_t   llc::serverStop			(::llc::SSocketServer& serverInstance)		{
 	serverInstance.Listen	= false;
 	if(::llc::TRANSPORT_PROTOCOL_TCP == serverInstance.Protocol) {
 		serverInstance.Socket.close();
 		return 0;
 	}
 	sockaddr_in					sa_srv					= {};							// Information about the client
-	int							sa_length				= (int)sizeof(sockaddr_in);		// Length of client struct
+	int							sa_length				= (int)sizeof(sockaddr_in);		// Length of client stct
 	::llc::SCommand			command					= {::llc::ENDPOINT_COMMAND_DISCONNECT, ::llc::ENDPOINT_COMMAND_TYPE_REQUEST, };							// Where to store received data
 	::llc::tcpipAddressToSockaddr(serverInstance.Address, sa_srv);
 	u2_t					attempt					= 0;
@@ -357,7 +357,7 @@ sttc	void			threadServer			(void* pServerInstance)				{
 	return 0;
 }
 
-::llc::err_t			llc::serverPayloadCollect(::llc::SSocketServer & server, ::llc::aobj<::llc::apobj<::llc::SMessage>> & receivedMessages)		{
+llc::err_t   llc::serverPayloadCollect(::llc::SSocketServer & server, ::llc::aobj<::llc::apobj<::llc::SMessage>> & receivedMessages)		{
 	lock_guard			lock					(server.Mutex);
 	if_fail_fe(receivedMessages.resize(server.Clients.size()));
 	for(u2_t iClient = 0, countClients = server.Clients.size(); iClient < countClients; ++iClient) {

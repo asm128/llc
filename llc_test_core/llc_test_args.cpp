@@ -2,6 +2,7 @@
 #include "llc_log.h"
 
 #include "llc_test_core.h"
+usns llc;
 
 GDEFINE_ENUM_TYPE(ARGS_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ARGS_TEST_RESULT, PARSE_RESULT		, 0, "argsParse() returned an unexpected argument count.");
@@ -17,7 +18,7 @@ GDEFINE_ENUM_VALUED(ARGS_TEST_RESULT, MISSING_VALUE		, 9, "The option accessors 
 GDEFINE_ENUM_VALUED(ARGS_TEST_RESULT, REUSE				, 10, "argsParse() retained state from an earlier parse.");
 GDEFINE_ENUM_VALUED(ARGS_TEST_RESULT, EMPTY_VALUE		, 11, "argsParse() did not preserve empty inline and valueless options.");
 
-sttc ::llc::err_t testArgsParsedValues(::llc::ATestError & errors, cnst ::llc::SCommandLineArgs & args) {
+sttc llc::err_t testArgsParsedValues(::llc::ATestError & errors, cnst ::llc::SCommandLineArgs & args) {
 	cnst ::llc::keyval<::llc::vcst_t> expectedOptions[] =
 		{ {"include", "a"}
 		, {"include", "b"}
@@ -39,18 +40,18 @@ sttc ::llc::err_t testArgsParsedValues(::llc::ATestError & errors, cnst ::llc::S
 	rtrn 0;
 }
 
-sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCommandLineArgs & args) {
-	::llc::err_t firstInclude;
-	::llc::err_t secondInclude;
-	::llc::err_t thirdInclude;
-	::llc::err_t afterInclude;
+sttc llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCommandLineArgs & args) {
+	llc::err_t firstInclude;
+	llc::err_t secondInclude;
+	llc::err_t thirdInclude;
+	llc::err_t afterInclude;
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_INDEX, (firstInclude = ::llc::argsOptionIndex(args, "include")) != 0 , "First --include index:%i, expected:0.", firstInclude);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_INDEX, (secondInclude = ::llc::argsOptionIndex(args, "include", 1)) != 1 , "Second --include index:%i, expected:1.", secondInclude);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_INDEX, (thirdInclude = ::llc::argsOptionIndex(args, "include", 2)) != 3 , "Third --include index:%i, expected:3.", thirdInclude);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_INDEX, (afterInclude = ::llc::argsOptionIndex(args, "include", 4)) != -1 , "--include index after offset 4:%i, expected:-1.", afterInclude);
 
 	::llc::aobj<::llc::vcst_t> values = {"seed"};
-	::llc::err_t valueCount;
+	llc::err_t valueCount;
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_VALUES, (valueCount = ::llc::argsOptionValues(args, "include", values)) != 3 , "Collected --include value count:%i, expected:3.", valueCount);
 	LLC_TEST_REQUIREF(errors, ARGS_TEST_RESULT_OPTION_VALUES, values.size() != 4 , "Collected --include output size:%u, expected:4 including the seed.", values.size());
 	cnst ::llc::vcst_t expectedValues[] = {"seed", "a", "b", "c"};
@@ -58,15 +59,15 @@ sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCom
 		LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_VALUES, values[iValue] != expectedValues[iValue] , "Collected value:%u is '%.*s', expected '%.*s'." , iValue, LLC_VIEW_ARGS(values[iValue]), LLC_VIEW_ARGS(expectedValues[iValue]) );
 
 	::llc::vcst_t singleValue = {};
-	::llc::err_t singleIndex;
+	llc::err_t singleIndex;
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_VALUE, (singleIndex = ::llc::argsOptionValue(args, "output", singleValue)) != 4 , "--output index:%i, expected:4.", singleIndex);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_OPTION_VALUE, singleValue != "result" , "--output value:'%.*s', expected:'result'.", LLC_VIEW_ARGS(singleValue));
 
 	::llc::vcst_t ambiguousValue = "stale";
 	::llc::vcst_t missingValue = "stale";
-	::llc::err_t ambiguous;
-	::llc::err_t missing;
-	::llc::err_t missingCount;
+	llc::err_t ambiguous;
+	llc::err_t missing;
+	llc::err_t missingCount;
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_AMBIGUOUS_VALUE, (ambiguous = ::llc::argsOptionValue(args, "include", ambiguousValue)) != -2 , "Repeated --include single-value result:%i, expected:-2.", ambiguous);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_MISSING_VALUE, (missing = ::llc::argsOptionValue(args, "missing", missingValue)) != -1 , "Missing option single-value result:%i, expected:-1.", missing);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_MISSING_VALUE, (missingCount = ::llc::argsOptionValues(args, "missing", values)) , "Missing option collected value count:%i, expected:0.", missingCount);
@@ -74,7 +75,7 @@ sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCom
 	rtrn 0;
 }
 
-::llc::err_t test_args(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_args(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	::llc::vcst_t argv[] =
 		{ "app"
 		, "first"
@@ -86,7 +87,7 @@ sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCom
 		};
 	::llc::vcst_t envp[] = {"A=B"};
 	::llc::SCommandLineArgs args = {};
-	::llc::err_t parsed;
+	llc::err_t parsed;
 	if_fail_e(parsed = ::llc::argsParse(args, argv, envp));
 	for(::llc::u2_t iArg = 0; iArg < ::llc::size(argv); ++iArg)
 		always_printf("ARGS input[%u] (%u bytes): '%.*s'.", iArg, argv[iArg].size(), LLC_VIEW_ARGS(argv[iArg]));
@@ -105,7 +106,7 @@ sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCom
 
 	::llc::vcst_t reuseArgv[] = {"other", "only"};
 	::llc::vcst_t reuseEnvp[] = {"C=D"};
-	::llc::err_t reused;
+	llc::err_t reused;
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, (reused = ::llc::argsParse(args, reuseArgv, reuseEnvp)) != 1 , "Reused parse result:%i, expected:1.", reused);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.ProgramName != "other" , "Reused program name:'%.*s', expected:'other'." , LLC_VIEW_ARGS(args.ProgramName));
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.Options.size() , "Reused option count:%u, expected:0.", args.Options.size());
@@ -118,7 +119,7 @@ sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCom
 		LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.Environment[0] != "C=D" , "Reused environment entry 0:'%.*s', expected:'C=D'." , LLC_VIEW_ARGS(args.Environment[0]));
 	}
 	cnst ::llc::view<::llc::vcst_t> emptyArguments;
-	::llc::err_t cleared;
+	llc::err_t cleared;
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, (cleared = ::llc::argsParse(args, emptyArguments)) , "Empty reused parse result:%i, expected:0.", cleared);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.ProgramName.size() , "Empty reused program name length:%u, expected:0.", args.ProgramName.size());
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_REUSE, args.Options.size() , "Empty reused option count:%u, expected:0.", args.Options.size());
@@ -131,7 +132,7 @@ sttc ::llc::err_t testArgsAccessors(::llc::ATestError & errors, cnst ::llc::SCom
 		, "-"
 		, "--flag"
 		};
-	::llc::err_t emptyParsed;
+	llc::err_t emptyParsed;
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_EMPTY_VALUE, (emptyParsed = ::llc::argsParse(args, emptyArgv)) != 3 , "Empty-value parse result:%i, expected:3.", emptyParsed);
 	LLC_TEST_CHECKF(errors, ARGS_TEST_RESULT_EMPTY_VALUE, args.Options.size() != 2 , "Empty-value option count:%u, expected:2.", args.Options.size());
 	if(1 <= args.Options.size()) {

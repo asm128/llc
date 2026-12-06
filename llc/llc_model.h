@@ -6,13 +6,13 @@
 namespace llc
 {
 #pragma pack(push, 1)
-	struct SModelMatrices {
+	stct SModelMatrices {
 		::llc::m4f2_t	Scale		;
 		::llc::m4f2_t	Rotation	;
 		::llc::m4f2_t	Position	;
 	};
 
-	struct SModel3 {
+	stct SModel3 {
 		::llc::n3f2_t	Scale		;
 		::llc::n3f2_t	Rotation	;
 		::llc::n3f2_t	Position	;

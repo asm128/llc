@@ -7,43 +7,43 @@
 namespace llc
 {
 	tplt<tpnm _tType>
-	struct array_bit {
+	stct array_bit {
 		typedef	_tType			T;
 		typedef	vbit<T>	TView;
 
 		apod<T>			Data			;
 		view_bit<T>		View			;
 
-		cxpr					array_bit		()					noexcept	= default;
-								array_bit		(const view_bit<T> & other)
+		cxpr					array_bit		()					nxpt	= default;
+								array_bit		(cnst view_bit<T> & other)
 			:	Data(view<cnst T>{other.begin().Begin, round_up(other.size(), TView::ELEMENT_BITS)})
 			,	View(Data.begin(), other.size())
 			{}
-								array_bit		(const array_bit<T> & other)
+								array_bit		(cnst array_bit<T> & other)
 			: Data(other.Data)
 			, View(Data.begin(), other.View.size())
 			{}
 
-		array_bit<T>&	operator=			(const view_bit<T> & other) {
+		array_bit<T>&	operator=			(cnst view_bit<T> & other) {
 			Data					= view<cnst T>{other.begin().Begin, round_up(other.size(), TView::ELEMENT_BITS)};
 			View					= {Data.begin(), other.size()};
 			return *this;
 		}
 
-		array_bit<T>&	operator=			(const array_bit<T> & other) {
+		array_bit<T>&	operator=			(cnst array_bit<T> & other) {
 			Data					= other.Data;
 			View					= {Data.begin(), other.View.size()};
 			return *this;
 		}
 
-		inxp	const u2_t&		size			()				const	noexcept	{ return View.size(); }
+		inxp	cnst u2_t&		size			()				csnx	{ return View.size(); }
 
-		err_t			resize			(u2_t newSize)			noexcept	{
+		err_t			resize			(u2_t newSize)			nxpt	{
 			if_fail_fe(Data.resize(round_up(newSize, TView::ELEMENT_BITS)));
 			View					= {Data.begin(), newSize};
 			return 0;
 		}
-	}; // struct
+	}; // stct
 
 	tplTusng	abit	= array_bit<T>;
 	tydf		abit<u0_t>	abitu0_t;

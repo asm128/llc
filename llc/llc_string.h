@@ -9,7 +9,7 @@
 nmsp llc
 {
 
-    struct string : asc_t {
+    stct string : asc_t {
         usng    asc_t       ::Data;
         usng    asc_t       ::Count;
 
@@ -39,7 +39,7 @@ nmsp llc
         ndin        sc_t*   begin       ()                              { return vstr_t{Data, Count}.begin(); }
         ndin        sc_t*   end         ()                              { return vstr_t{Data, Count}.end  (); }
 
-    }; // struct
+    }; // stct
 
 #ifdef LLC_ARDUINO
     ndsi        string  str         (cnst IPAddress & s)            { return s.toString(); }

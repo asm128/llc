@@ -12,13 +12,13 @@ sttc	bool			roRSMVersionAtLeast		(::llc::u0_t major, ::llc::u0_t minor, ::llc::u
 }
 
 tplt<tpnm _tArray>
-sttc	::llc::err_t	roRSMResize				(_tArray & output, ::llc::u2_t count, ::llc::u2_t bytesPerItem, ::llc::vcu0_t input, ::llc::vcst_t section) {
+sttc	llc::err_t	roRSMResize				(_tArray & output, ::llc::u2_t count, ::llc::u2_t bytesPerItem, ::llc::vcu0_t input, ::llc::vcst_t section) {
 	if_true_fef(bytesPerItem && count > input.size() / bytesPerItem, "Invalid %.*s count: %u. Remaining bytes: %u.", LLC_VIEW_ARGS(section), count, input.size());
 	if_fail_fef(output.resize(count, {}), "Cannot resize %.*s to %u elements.", LLC_VIEW_ARGS(section), count);
 	return 0;
 }
 
-sttc	::llc::err_t	roRSMNodeLoad
+sttc	llc::err_t	roRSMNodeLoad
 	( ::llc::SRORSMNode	& output
 	, ::llc::vcu0_t		& input
 	, ::llc::u0_t			  versionMajor
@@ -90,7 +90,7 @@ sttc	::llc::err_t	roRSMNodeLoad
 	return 0;
 }
 
-::llc::err_t			llc::roRSMLoad				(::llc::SRORSM & output, ::llc::vcu0_t input) {
+llc::err_t   llc::roRSMLoad				(::llc::SRORSM & output, ::llc::vcu0_t input) {
 	output						= {};
 	::llc::astsc_t<4>		magic				= {};
 	if_fail_fe(::llc::loadPOD(input, magic));
@@ -132,21 +132,21 @@ sttc	::llc::err_t	roRSMNodeLoad
 	return 0;
 }
 
-sttc ::llc::err_t roRSMViewTake(::llc::vcu0_t & input, ::llc::u2_t size, ::llc::vcu0_t & output) {
+sttc llc::err_t roRSMViewTake(::llc::vcu0_t & input, ::llc::u2_t size, ::llc::vcu0_t & output) {
 	if_fail_fe(input.slice(output, 0, size));
 	if_fail_fe(input.slice(input, size));
 	return 0;
 }
 
 tplT 
-sttc ::llc::err_t roRSMViewTakeArray(::llc::vcu0_t & input, ::llc::u2_t count, ::llc::view<cnst T> & output, ::llc::vcst_t section) {
+sttc llc::err_t roRSMViewTakeArray(::llc::vcu0_t & input, ::llc::u2_t count, ::llc::view<cnst T> & output, ::llc::vcst_t section) {
 	if_true_fef(count > input.size() / szof(T), "Invalid %.*s count: %u. Remaining bytes: %u.", LLC_VIEW_ARGS(section), count, input.size());
 	output = count ? ::llc::view<cnst T>{reinterpret_cast<cnst T*>(input.begin()), count} : ::llc::view<cnst T>{};
 	if_fail_fe(input.slice(input, count * szof(T)));
 	return 0;
 }
 
-sttc ::llc::err_t roRSMViewInvalidate(::llc::SRORSMView & output) {
+sttc llc::err_t roRSMViewInvalidate(::llc::SRORSMView & output) {
 	output.VersionMajor = output.VersionMinor = 0;
 	output.FrameCount = 0;
 	output.ShadeType = 0;
@@ -159,7 +159,7 @@ sttc ::llc::err_t roRSMViewInvalidate(::llc::SRORSMView & output) {
 	return output.Nodes.clear();
 }
 
-sttc ::llc::err_t roRSMViewParse(::llc::vcu0_t input, ::llc::SRORSMView & output) {
+sttc llc::err_t roRSMViewParse(::llc::vcu0_t input, ::llc::SRORSMView & output) {
 	::llc::astsc_t<4> magic = {};
 	if_fail_fe(::llc::loadPOD(input, magic));
 	if_true_fef(0 != memcmp(magic.begin(), "GRSM", 4), "Invalid RSM magic: '%c%c%c%c'.", magic[0], magic[1], magic[2], magic[3]);
@@ -222,12 +222,12 @@ sttc ::llc::err_t roRSMViewParse(::llc::vcu0_t input, ::llc::SRORSMView & output
 	return 0;
 }
 
-::llc::err_t llc::roRSMViewLoad(::llc::vcu0_t input, ::llc::SRORSMView & output) {
+llc::err_t llc::roRSMViewLoad(::llc::vcu0_t input, ::llc::SRORSMView & output) {
 	if_fail_fe(::roRSMViewInvalidate(output));
 	return ::roRSMViewParse(input, output);
 }
 
-::llc::err_t llc::roRSMViewLoad(::llc::vcst_t filename, ::llc::SRORSMFile & file) {
+llc::err_t llc::roRSMViewLoad(::llc::vcst_t filename, ::llc::SRORSMFile & file) {
 	if_fail_fe(::roRSMViewInvalidate(file.View));
 	if_fail_fe(file.Raw.clear());
 	if_fail_fef(::llc::fileToMemory(filename, file.Raw), "Failed to load file '%.*s'.", LLC_VIEW_ARGS(filename));

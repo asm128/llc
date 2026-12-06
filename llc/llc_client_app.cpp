@@ -1,32 +1,35 @@
 #include "llc_client_app.h"
-#include "llc_parse.h"
 #include "llc_gui_control_list.h"
 #include "llc_json_expression.h"
 #include "llc_chrono.h"
 
-::llc::err_t	llc::loadClientConfig	(cnst ::llc::SJSONReader & jsonConfig, s2_t parentNode, ::llc::SClient & client) {
-	if_fail_w(::llc::jsonExpressionResolve("remote_ip"  , jsonConfig, parentNode, client.RemoteIp));
-	if_fail_w(::llc::jsonExpressionResolve("remote_port", jsonConfig, parentNode, client.RemotePort));
-	if_fail_w(::llc::jsonExpressionResolve("adapter"    , jsonConfig, parentNode, client.Adapter));
-	info_printf("Remote server address '%.*s:%.*s'. Adapter: %.*s.", LLC_VIEW_ARGS(client.RemoteIp), LLC_VIEW_ARGS(client.RemotePort), LLC_VIEW_ARGS(client.Adapter));
+llc::err_t	llc::loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & remote_ip, vcst_t & remote_port, vcst_t & adapter) {
+	if_fail_w(jsonExpressionResolve("remote_ip"  , jsonConfig, parentNode, remote_ip));
+	if_fail_w(jsonExpressionResolve("remote_port", jsonConfig, parentNode, remote_port));
+	if_fail_w(jsonExpressionResolve("adapter"    , jsonConfig, parentNode, adapter));
+	info_printf("Remote server address '%.*s:%.*s'. Adapter: %.*s.", LLC_VIEW_ARGS(remote_ip), LLC_VIEW_ARGS(remote_port), LLC_VIEW_ARGS(adapter));
 	return 0;
 }
 
-::llc::err_t		llc::setupGUI			(::llc::SClientUI & clientUI, ::llc::SGUI & gui)		{
-	if_fail_fe(clientUI.Root = ::llc::createScreenLayout(gui));
+llc::err_t	llc::loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SClient & client) {
+	return loadClientConfig(jsonConfig, parentNode, client.RemoteIp, client.RemotePort, client.Adapter);
+}
 
-	stxp	::llc::n2u1_t	CONTROL_SIZE			= {192, 20};
-	if_fail_fe(llc::setupControlListWithRoot<::llc::UI_CLIENT_INPUT>(gui, clientUI.Input, clientUI.Root, CONTROL_SIZE, ::llc::ALIGN_BOTTOM_RIGHT));
-	if_fail_fe(llc::setupControlListWithRoot<::llc::UI_CLIENT_INFO> (gui, clientUI.Info , clientUI.Root, CONTROL_SIZE, ::llc::ALIGN_TOP_LEFT));
+llc::err_t  llc::setupGUI			(SClientUI & clientUI, SGUI & gui)		{
+	if_fail_fe(clientUI.Root = controlCreateLayout(gui));
+
+	stxp	n2u1_t	CONTROL_SIZE			= {192, 20};
+	if_fail_fe(setupControlListWithRoot<UI_CLIENT_INPUT>(gui, clientUI.Input, clientUI.Root, CONTROL_SIZE, ALIGN_BOTTOM_RIGHT));
+	if_fail_fe(setupControlListWithRoot<UI_CLIENT_INFO> (gui, clientUI.Info , clientUI.Root, CONTROL_SIZE, ALIGN_TOP_LEFT));
 	return 0;
 }
 
-::llc::err_t		llc::clientConnect		(::llc::SClient & client, ::llc::SGUI & gui) {
-	if_fail_fe(llc::tcpipAddress(client.RemoteIp, client.RemotePort, client.SocketClient.AddressConnect));
-	if_fail_fe(llc::parseIntegerDecimal(client.Adapter, client.SocketClient.AdapterIndex));
-	if_fail_fe(llc::clientConnect(client.SocketClient)); 
+llc::err_t  llc::clientConnect		(SClient & client, SGUI & gui) {
+	if_fail_fe(tcpipAddress(client.RemoteIp, client.RemotePort, client.SocketClient.AddressConnect));
+	if_fail_fe(parseIntegerDecimal(client.Adapter, client.SocketClient.AdapterIndex));
+	if_fail_fe(clientConnect(client.SocketClient)); 
 
-	client.ConnectedSince	= ::llc::timeCurrentInMs() / 1000.0;
+	client.ConnectedSince	= timeCurrentInMs() / 1000.0;
 	{
 		time_t					timeInt					= time(0);
 		tm						timeptr					= {};
@@ -39,7 +42,7 @@
 		strftime(buf, 32, "%Y-%m-%d %H:%M:%S", &timeptr);	
 		client.UI.TextConnectedSince	= buf;
 	}
-	return ::llc::controlTextSet(gui, client.UI.Info[::llc::UI_CLIENT_INFO_ConnectedSince], client.UI.TextConnectedSince);
+	return controlTextSet(gui.Controls, client.UI.Info[UI_CLIENT_INFO_ConnectedSince], client.UI.TextConnectedSince);
 }
 
 llc::err_t		llc::processGUIEvent	(SClient & client, SGUI & gui, cnst SEventView<EVENT_GUI_CONTROL> & screenEvent) { 
@@ -78,7 +81,7 @@ llc::err_t			llc::updateGUI		(SClient & client, SGUI & gui) {
 	u2_t					dots				= timeCurrent() % 4;
 	string					textConnecting		= "Connecting";
 	textConnecting.append(llc::vcst_t{"...", dots});
-	if_fail_fe(controlTextSet(gui, client.UI.Input[UI_CLIENT_INPUT_Connect]
+	if_fail_fe(controlTextSet(gui.Controls, client.UI.Input[UI_CLIENT_INPUT_Connect]
 		, (client.SocketClient.Connection.State == CONNECTION_STATE_IDLE		) ? vcst_t{"Disconnect"} 
 		: (client.SocketClient.Connection.State == CONNECTION_STATE_HANDSHAKE	) ? vcst_t{textConnecting}
 		: vcst_t{"Connect"}
@@ -89,12 +92,12 @@ llc::err_t			llc::updateGUI		(SClient & client, SGUI & gui) {
 		cnst s2_t				hours				= int(minutes / 60);
 		cnst s2_t				days				= hours / 24;
 		if(days > 0)
-			::llc::sprintf_s(buf, "%u day%s %.2i:%.2i:%05.2f", days, days == 1 ? "s" : "", hours % 24, minutes % 60, (int(seconds) % 60) + (seconds - int(seconds)));
+			sprintf_s(buf, "%u day%s %.2i:%.2i:%05.2f", days, days == 1 ? "s" : "", hours % 24, minutes % 60, (int(seconds) % 60) + (seconds - int(seconds)));
 		else
-			::llc::sprintf_s(buf, "%.2i:%.2i:%05.2f", hours % 24, minutes % 60, (int(seconds) % 60) + (seconds - int(seconds)));
+			sprintf_s(buf, "%.2i:%.2i:%05.2f", hours % 24, minutes % 60, (int(seconds) % 60) + (seconds - int(seconds)));
 
 		client.UI.TextConnected	= buf;
-		if_fail_fe(controlTextSet(gui, client.UI.Info[UI_CLIENT_INFO_Connected], client.UI.TextConnected));
+		if_fail_fe(controlTextSet(gui.Controls, client.UI.Info[UI_CLIENT_INFO_Connected], client.UI.TextConnected));
 	}
 	{
 		time_t						timeInt				= time(NULL);
@@ -107,7 +110,7 @@ llc::err_t			llc::updateGUI		(SClient & client, SGUI & gui) {
 		strftime(buf, 32, "%Y-%m-%d %H:%M:%S", &timeptr);	
 
 		client.UI.TextDateTime	= buf;
-		if_fail_fe(controlTextSet(gui, client.UI.Info[UI_CLIENT_INFO_DateTime], client.UI.TextDateTime));
+		if_fail_fe(controlTextSet(gui.Controls, client.UI.Info[UI_CLIENT_INFO_DateTime], client.UI.TextDateTime));
 	}
 	return 0;
 }

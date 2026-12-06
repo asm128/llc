@@ -9,7 +9,7 @@ namespace llc
 	stxp vcst_c	INDEX_PATH_INCLUSIONS_DEFAULT[]	= {".cpp", ".h", ".txt", ".log"};
 
 	// Source views alias caller-owned storage that must outlive indexing.
-	struct SPathIndexData {
+	stct SPathIndexData {
 		vcst_t			RelativePath		= {};
 		vcst_t			FilePath			= {};
 		vcst_t			FileContents		= {};

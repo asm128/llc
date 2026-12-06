@@ -13,10 +13,10 @@ namespace llc
 	};
 
 	tplT	gref<T>*	ref_acquire				(gref<T> * llc_reference)	nxpt	{ if(llc_reference) llc_sync_increment(llc_reference->References); return llc_reference; }
-	tplT	err_t		ref_release				(gref<T>* * llc_reference)			{
+	tplT	err_t		ref_release				(gref<T>* & llc_reference)			{
 		tydf	gref<T>			TRef;
-		TRef					* oldRef				= *llc_reference;
-		*llc_reference		= 0;
+		TRef					* oldRef				= llc_reference;
+		llc_reference		= 0;
 		if(oldRef)
 			switch(refcount_c referenceCount = llc_sync_decrement(oldRef->References)) {
 			default: if_fail_fef(referenceCount, "Reference count error! (%i).", referenceCount); break;
@@ -31,25 +31,25 @@ namespace llc
 			}
 		return 0;
 	}
-	tplT	T*			ref_allocate			(gref<T>* * llc_reference)	nxpt	{
+	tplT	T*			ref_allocate			(gref<T>* & llc_reference)	nxpt	{
 		tydf	gref<T>			TRef;
 		TRef					* newRef;
 		if_null_ve(0, newRef = malloc(newRef));
 		if_true_block_log(error_printf, 0 == (newRef->References = one_if(malloc(newRef->Instance))), llc_free(newRef); return 0;);
-		TRef					* oldRef				= *llc_reference;
-		*llc_reference		= newRef;
-		ref_release(&oldRef);
-		return (*llc_reference)->Instance;
+		TRef					* oldRef				= llc_reference;
+		llc_reference		= newRef;
+		ref_release(oldRef);
+		return llc_reference->Instance;
 	}
-	tplT_vtArgs	T*		ref_create				(gref<T>* * llc_reference, _tArgs&&... argsConstructor)	{
+	tplT_vtArgs	T*		ref_create				(gref<T>* & llc_reference, _tArgs&&... argsConstructor)	{
 		tydf	gref<T>			TRef;
 		TRef					* newRef				= 0;
-		if_null_ve(0, ref_allocate(&newRef));
+		if_null_ve(0, ref_allocate(newRef));
 		new (newRef->Instance) T{argsConstructor...};
-		TRef					* oldRef				= *llc_reference;
-		*llc_reference		= newRef;
-		ref_release(&oldRef);
-		return (*llc_reference)->Instance;
+		TRef					* oldRef				= llc_reference;
+		llc_reference		= newRef;
+		ref_release(oldRef);
+		return llc_reference->Instance;
 	}
 } // namespace
 

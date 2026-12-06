@@ -5,7 +5,7 @@
 
 nmsp llc
 {
-	struct SItemViews {
+	stct SItemViews {
 		u2_t			ItemIndex			= 0;
 		vcst_t			URL					= {};
 		vcst_t			Name				= {};
@@ -30,7 +30,7 @@ nmsp llc
 
 	err_t	getItemViews		(SJSONReader & content, cnst AD_SHOP_CATEGORY category, vcst_t /*lang*/, aobj<SItemViews> & indicesToDisplay);
 
-	struct SBarrio {
+	stct SBarrio {
 		vcst_t	Name				= {};
 		vcst_t	Area				= {};
 		vcst_t	Population			= {};

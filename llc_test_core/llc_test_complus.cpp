@@ -65,7 +65,7 @@ GDEFINE_ENUM_VALUED(COMPLUS_TEST_RESULT, QUERY_NULL_RELEASE			, 61, "A null sour
 
 #ifdef LLC_WINDOWS
 
-struct __declspec(uuid("D1F1944D-3460-43E0-9692-D41D9614653D")) ICOMTestMissing : IUnknown {};
+stct __declspec(uuid("D1F1944D-3460-43E0-9692-D41D9614653D")) ICOMTestMissing : IUnknown {};
 
 stct SCOMTestUnknown final : IUnknown {
 	ULONG References = 1;
@@ -105,7 +105,7 @@ stct SCOMTestMissing final : ICOMTestMissing {
 	ULONG STDMETHODCALLTYPE Release() override { rtrn --References; }
 };
 
-sttc ::llc::err_t testCOMSafeFunctions(::llc::ATestError& errors) {
+sttc llc::err_t testCOMSafeFunctions(::llc::ATestError& errors) {
 	SCOMTestUnknown released;
 	IUnknown* pointer = &released;
 	::llc::u2_c releaseResult = ::llc::safe_release(&pointer);
@@ -127,7 +127,7 @@ sttc ::llc::err_t testCOMSafeFunctions(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testCOMOwnership(::llc::ATestError& errors) {
+sttc llc::err_t testCOMOwnership(::llc::ATestError& errors) {
 	cnst ::llc::pcom<IUnknown> empty;
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_DEFAULT_POINTER, empty.get_ref(), "Default pointer:%p, expected:null.", empty.get_ref());
 
@@ -157,7 +157,7 @@ sttc ::llc::err_t testCOMOwnership(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testCOMReplacement(::llc::ATestError& errors) {
+sttc llc::err_t testCOMReplacement(::llc::ATestError& errors) {
 	SCOMTestUnknown source, replaced;
 	::llc::pcom<IUnknown> sourceOwner = &source;
 	::llc::pcom<IUnknown> destination = &replaced;
@@ -185,11 +185,11 @@ sttc ::llc::err_t testCOMReplacement(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testCOMQuery(::llc::ATestError& errors) {
+sttc llc::err_t testCOMQuery(::llc::ATestError& errors) {
 	SCOMTestUnknown source, rawReplaced;
 	::llc::pcom<IUnknown> sourceOwner = &source;
 	IUnknown* rawOutput = &rawReplaced;
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_RESULT, ::llc::failed((result = sourceOwner.as(&rawOutput))), "Query result:0x%X.", (::llc::u2_t)result);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_IDENTITY, rawOutput != &source, "Query pointer:%p, expected:%p.", rawOutput, &source);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_QUERY_RAW_ACQUIRE, source.References != 3, "Source references:%lu, expected:3.", source.References);
@@ -229,11 +229,11 @@ sttc ::llc::err_t testCOMQuery(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-sttc ::llc::err_t testCOMArray(::llc::ATestError& errors) {
+sttc llc::err_t testCOMArray(::llc::ATestError& errors) {
 	SCOMTestUnknown element;
 	::llc::pcom<IUnknown> owner = &element;
 	::llc::acom<IUnknown> array;
-	::llc::err_t result;
+	llc::err_t result;
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_APPEND_RESULT, ::llc::failed((result = array.push_back(owner))), "Append result:%i.", result);
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_SIZE, array.size() != 1, "Array size:%u, expected:1.", array.size());
 	LLC_TEST_CHECKF(errors, COMPLUS_TEST_RESULT_ARRAY_IDENTITY, array[0].get() != &element, "Array pointer:%p, expected:%p.", array[0].get(), &element);
@@ -248,7 +248,7 @@ sttc ::llc::err_t testCOMArray(::llc::ATestError& errors) {
 	rtrn 0;
 }
 
-::llc::err_t test_complus(::llc::ATestError& errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_complus(::llc::ATestError& errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	if_fail_fe(testCOMSafeFunctions(errors));
 	if_fail_fe(testCOMOwnership(errors));
 	if_fail_fe(testCOMReplacement(errors));
@@ -258,6 +258,6 @@ sttc ::llc::err_t testCOMArray(::llc::ATestError& errors) {
 
 #else
 
-::llc::err_t test_complus(::llc::ATestError&, [[maybe_unused]] ::llc::vcst_t outputFolder) { rtrn 0; }
+llc::err_t test_complus(::llc::ATestError&, [[maybe_unused]] ::llc::vcst_t outputFolder) { rtrn 0; }
 
 #endif

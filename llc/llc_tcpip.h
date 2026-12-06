@@ -14,9 +14,9 @@ namespace llc
 		
 							SIPv4				(vcst_t strIP)							{ tcpipAddress(strIP, IP); }
 							
-		inxp				SIPv4				()								noexcept	= default;
-		inxp				SIPv4				(const SIPv4 &)					noexcept	= default;
-		inxp				SIPv4				(u2_t little_endian)		noexcept	: IP(little_endian) {}
+		inxp				SIPv4				()								nxpt	= default;
+		inxp				SIPv4				(cnst SIPv4 &)					nxpt	= default;
+		inxp				SIPv4				(u2_t little_endian)		nxpt	: IP(little_endian) {}
 		cxpr				SIPv4				(u0_t _0, u0_t _1, u0_t _2, u0_t _3 = 0)
 			: IP
 			{ byte_to<u2_t>(_0, 0)
@@ -27,11 +27,11 @@ namespace llc
 
 		LLC_DEFAULT_OPERATOR(SIPv4, IP == other.IP);
 
-		inxp	u0_t		oper[]			(u0_t index)		const	noexcept	{ return byte_at(IP, index); }
-		u0_t&			oper[]			(u0_t index)				noexcept	{ return *(((u0_t*)&IP) + index); }
+		inxp	u0_t		oper[]			(u0_t index)		csnx	{ return byte_at(IP, index); }
+		u0_t&			oper[]			(u0_t index)				nxpt	{ return *(((u0_t*)&IP) + index); }
 
-		inxp	oper	u2_t			()					const	noexcept	{ return IP; }
-		cxpr	oper	astu0_t<4>		()					const	noexcept	{
+		inxp	oper	u2_t			()					csnx	{ return IP; }
+		cxpr	oper	astu0_t<4>		()					csnx	{
 			return 
 				{ byte_at(IP, 0)
 				, byte_at(IP, 1) 
@@ -41,15 +41,15 @@ namespace llc
 		}
 
 		template<size_t buflen>
-		sstring<(buflen > 16) ? buflen : 16>	toString			(char separator = '.')						const	noexcept	{
+		sstring<(buflen > 16) ? buflen : 16>	toString			(char separator = '.')						csnx	{
 			sstring<(buflen > 16) ? buflen : 16>	result	= {};
 			print(result.Storage, separator);
 			return result; 
 		}
 
 		tplt<size_t bufferSize>
-		err_t 		print				(char (&target)[bufferSize], char separator = '.')	const	noexcept	{
-			const char format[] = {'%', 'u', separator, '%', 'u', separator, '%', 'u', separator, '%', 'u', 0};
+		err_t 		print				(char (&target)[bufferSize], char separator = '.')	csnx	{
+			cnst char format[] = {'%', 'u', separator, '%', 'u', separator, '%', 'u', separator, '%', 'u', 0};
 			return sprintf_s(target, format
 				, byte_at(IP, 0)
 				, byte_at(IP, 1)
@@ -60,17 +60,17 @@ namespace llc
 	};
 
 	tplN2unsix
-	sstring<N>	str			(const SIPv4 ip)	{ return ip.toString<16>(); }
+	sstring<N>	str			(cnst SIPv4 ip)	{ return ip.toString<16>(); }
 
-	tydf struct SIPv4End : SIPv4 {
+	tydf stct SIPv4End : SIPv4 {
 		u1_t			Port				= {};
 
 		LLC_DEFAULT_OPERATOR(SIPv4End, IP == other.IP && Port == other.Port);
 
 		template<size_t buflen>
-		oper			sstring<min((size_t)22, buflen)>	()		const	noexcept	{
+		oper			sstring<min((size_t)22, buflen)>	()		csnx	{
 			if(0 == Port)
-				return *(const SIPv4*)this;
+				return *(cnst SIPv4*)this;
 
 			sstring<buflen>	result;
 			sprintf_s(result.Storage, "%u.%u.%u.%u:%u"
@@ -89,7 +89,7 @@ namespace llc
 		SIPv4	Gateway		= {};
 		SIPv4	NetMask		= {};
 
-		cxpr	SIPv4	NetworkID	()	const	noexcept	{
+		cxpr	SIPv4	NetworkID	()	csnx	{
 			return SIPv4
 				( NetMask[0] & IPv4[0]
 				, NetMask[1] & IPv4[1]
@@ -98,7 +98,7 @@ namespace llc
 				);
 		}
 
-		cxpr	SIPv4	BroadcastIP	()	const	noexcept	{
+		cxpr	SIPv4	BroadcastIP	()	csnx	{
 			return SIPv4
 				( ~NetMask[0] & IPv4[0]
 				, ~NetMask[1] & IPv4[1]
@@ -135,11 +135,11 @@ namespace llc
 	stin	err_t	tcpipAddress		(vcst_t strIP, SIPv4 & ipv4) { return tcpipAddress(strIP, ipv4.IP); }
 
 
-			err_t	tcpipAddress		(const char* szHostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u2_t & address, u1_t & port);
-			err_t	tcpipAddress		(const char* szHostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u0_t * a1, u0_t * a2, u0_t * a3, u0_t * a4, u1_t* port = 0);
+			err_t	tcpipAddress		(cnst char* szHostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u2_t & address, u1_t & port);
+			err_t	tcpipAddress		(cnst char* szHostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u0_t * a1, u0_t * a2, u0_t * a3, u0_t * a4, u1_t* port = 0);
 
 			err_t	tcpipAddress		(vcst_t hostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u0_t * a1, u0_t * a2, u0_t * a3, u0_t * a4, u1_t* port = 0);
-	stin	err_t	tcpipAddress		(const char* szHostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u2_t & address)				{
+	stin	err_t	tcpipAddress		(cnst char* szHostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, u2_t & address)				{
 		u1_t port = 0;
 		return tcpipAddress(szHostName, portRequested, adapterIndex, mode, address, port);
 	}
@@ -151,7 +151,7 @@ namespace llc
 		if_fail_fe(tcpipAddress(portRequested, adapterIndex, mode, address.IP));
 		return 0;
 	}
-	stin	err_t	tcpipAddress		(const char * hostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, SIPv4End & address)	{
+	stin	err_t	tcpipAddress		(cnst char * hostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, SIPv4End & address)	{
 		return tcpipAddress(hostName, portRequested, adapterIndex, mode, address.IP, (address.Port = portRequested));
 	}
 	stin	err_t	tcpipAddress		(vcst_c & hostName, u1_t portRequested, u2_t adapterIndex, TRANSPORT_PROTOCOL mode, SIPv4End & address)	{

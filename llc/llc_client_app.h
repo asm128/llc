@@ -18,7 +18,7 @@ nmsp llc
 	GDEFINE_ENUM_VALUE(UI_CLIENT_INFO, ConnectedSince	, 2);
 	GDEFINE_ENUM_VALUE(UI_CLIENT_INFO, Connected		, 3);
 
-	struct SClientUI {
+	stct SClientUI {
 		cid_t		Root				= CID_INVALID;
 		acid			Info				= {};
 		acid			Input				= {};
@@ -27,7 +27,7 @@ nmsp llc
 		string		TextConnectedSince	= {};
 	};
 
-	struct SClient {
+	stct SClient {
 		SSocketClient		SocketClient;
 
 		TPacketQueue		QueueReceived		= {};
@@ -47,6 +47,7 @@ nmsp llc
 		}
 	};
 
+	err_t		loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, vcst_t & remote_ip, vcst_t & remote_port, vcst_t & adapter);
 	err_t		loadClientConfig	(cnst SJSONReader & jsonConfig, s2_t parentNode, SClient & client);
 	err_t		clientConnect		(SClient & client, SGUI & gui);
 	err_t		clientUpdate		(SClient & client, SGUI & gui);

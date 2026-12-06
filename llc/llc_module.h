@@ -1,4 +1,4 @@
-#include "llc_error.h"
+#include "llc_typeint.h"
 
 #ifndef LLC_MODULE_H_23627
 #define LLC_MODULE_H_23627
@@ -23,15 +23,16 @@
 
 #define LLC_MODULE_FUNCTION_NAME(functionName)	LLC_func_##functionName
 
-#define LLC_DECLARE_MODULE_FUNCTION(functionName, ...) 																	\
-	extern "C"	::llc::err_t		 LLC_STDCALL			functionName									(__VA_ARGS__);	\
-	typedef		::llc::err_t		(LLC_STDCALL			* LLC_MODULE_FUNCTION_NAME(functionName))		(__VA_ARGS__);	\
+#define LLC_DECLARE_MODULE_FUNCTION(functionName, ...) 																\
+	extern "C"	llc::err_t	 LLC_STDCALL			functionName								(__VA_ARGS__);	\
+	tydf		llc::err_t	(LLC_STDCALL			* LLC_MODULE_FUNCTION_NAME(functionName))	(__VA_ARGS__);	\
 
 #if defined(LLC_WINDOWS)
 #	define	LLC_LOAD_MODULE(moduleName)								LoadLibraryA	(moduleName)
-#	define	LLC_FREE_MODULE(moduleAddr)								FreeLibrary		((HMODULE)(moduleAddr))
-#	define	LLC_LOAD_MODULE_FUNCTION(moduleHandle, symbolName)		GetProcAddress((HMODULE)moduleHandle, symbolName)
+#	define	LLC_FREE_MODULE(moduleAddr)								FreeLibrary		((HMODULE)moduleAddr)
+#	define	LLC_LOAD_MODULE_FUNCTION(moduleHandle, symbolName)		GetProcAddress	((HMODULE)moduleHandle, symbolName)
 #elif defined(LLC_LINUX) || defined(LLC_ANDROID)
+#	include <dlfcn.h>
 #	define	LLC_LOAD_MODULE(moduleName)								dlopen	(moduleName, RTLD_GLOBAL)
 #	define	LLC_FREE_MODULE(moduleAddr)								dlclose	(moduleAddr)
 #	define	LLC_LOAD_MODULE_FUNCTION(moduleHandle, symbolName)		dlsym	(moduleHandle, symbolName)
@@ -47,15 +48,15 @@
 #	define LLC_MODULE_EXTENSION "so"
 #endif
 
-/*#define LLC_DECLARE_MODULE_EXPORT_FUNCTION(functionName, ...) 															\
-//	extern "C"	::llc::err_t		 LLC_MODULE_API_EXPORT	functionName									(__VA_ARGS__);	\
-//	typedef		::llc::err_t		(LLC_MODULE_API_EXPORT	* LLC_MODULE_FUNCTION_NAME(functionName))		(__VA_ARGS__);
+/*#define LLC_DECLARE_MODULE_EXPORT_FUNCTION(functionName, ...) 													\
+//	extern "C"	llc::err_t	 LLC_MODULE_API_EXPORT	functionName								(__VA_ARGS__);	\
+//	tydf		llc::err_t	(LLC_MODULE_API_EXPORT	* LLC_MODULE_FUNCTION_NAME(functionName))	(__VA_ARGS__);
 */
-namespace llc
+nmsp llc
 {
 #pragma pack(push, 1)
-	struct SModuleBase {
-						void				* Handle				= 0;
+	stct SModuleBase {
+		void	* Handle	= {};
 	};
 #pragma pack(pop)
 }

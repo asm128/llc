@@ -8,7 +8,7 @@ namespace llc
 		stxp rangeu1_t	DEFLATE_MATCH_LENGTHS	= {3, 256};
 		stxp u2_t		ZLIB_ADLER_MODULUS		= 65521;
 
-		struct SZLibMethod {
+		stct SZLibMethod {
 			u0_t				CompressionMethod	: 4;
 			u0_t				CompressionInfo		: 4;
 
@@ -24,7 +24,7 @@ namespace llc
 				rtrn CompressionMethod + CompressionInfo * ::llc::bit_make<u0_t>(4);
 			}
 		};
-		struct SZLibFlags {
+		stct SZLibFlags {
 			u0_t				CheckBits				: 5;
 			u0_t				PresetDictionary		: 1;
 			u0_t				CompressionLevel		: 2;
@@ -49,7 +49,7 @@ namespace llc
 		GDEFINE_ENUM_VALUE(DEFLATE_BLOCK_TYPE, DYNAMIC	, 2);
 		GDEFINE_ENUM_VALUE(DEFLATE_BLOCK_TYPE, RESERVED	, 3);
 
-		struct SDeflateBlockHeader {
+		stct SDeflateBlockHeader {
 			stxp u0_t					BIT_COUNT				= 3;
 
 			u0_t						Final				: 1;
@@ -66,7 +66,7 @@ namespace llc
 			inxp u0_t					Encode				()								csnx	{ rtrn Final + (u0_t)Type * ::llc::bit_make<u0_t>(1); }
 		};
 
-		struct SZlibHeader {
+		stct SZlibHeader {
 			SZLibMethod		Method					= {};
 			SZLibFlags		Flags					= {};
 
@@ -83,30 +83,30 @@ namespace llc
 			inxp bool		Valid				() csnx { rtrn 8 == Method.CompressionMethod && Method.CompressionInfo <= 7 && 0 == CheckValue() % 31U && 0 == Flags.PresetDictionary; }
 		};
 
-		struct SBitWindow {
+		stct SBitWindow {
 			u3_t				Value					= 0;
 			u0_t				Width					= 0;
 		};
-		struct SBitReader {
+		stct SBitReader {
 			vcu0_t				Remaining				= {};
 			SBitWindow			Pending					= {};
 		};
-		struct SDeflateLink {
+		stct SDeflateLink {
 			u2_t				Position					= 0;
 			u2_t				Previous					= 0;
 		};
-		struct SDeflateHistory {
+		stct SDeflateHistory {
 			vu0_t				Window					= {};
 			view<SDeflateLink>	Links					= {};
 			vu2_t				Heads					= {};
 		};
-		struct SHuffmanTable {
+		stct SHuffmanTable {
 			astu1_t<16>			Counts					= {};
 			astu1_t<288>		Symbols					= {};
 			u1_t				SymbolCount				= 0;
 			u0_t				MaxWidth				= 0;
 		};
-		struct SAdler32 {
+		stct SAdler32 {
 			u2_t				A						= 1;
 			u2_t				B						= 0;
 		};

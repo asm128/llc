@@ -52,6 +52,7 @@ llc::err_t test_keyval			(::llc::ATestError & errors, [[maybe_unused]] vcst_t ou
 llc::err_t test_label			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_linear_map		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_weight			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+llc::err_t test_math_reader		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_msbuild_xml		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_xml				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_path			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
@@ -70,7 +71,7 @@ llc::err_t test_view_serialize	(::llc::ATestError & errors, [[maybe_unused]] vcs
 llc::err_t test_view_stream		(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_vox				(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
 llc::err_t test_voxel			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
-//::llc::err_t test_app			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
-//::llc::err_t test_runtime_module	(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder);
+//llc::err_t test_app			(::llc::ATestError & errors, [[maybe_unused]] vcst_t outputFolder);
+//llc::err_t test_runtime_module	(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder);
 
 #endif // LLC_TEST_CORE_SUITES_H

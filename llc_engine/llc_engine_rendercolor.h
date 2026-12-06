@@ -6,7 +6,7 @@
 namespace llc 
 {
 #pragma pack(push, 1)
-	struct SRenderColor {
+	stct SRenderColor {
 		::llc::rgbaf							Diffuse		= ::llc::RED;
 		::llc::rgbaf							Ambient		= ::llc::GREEN;
 		::llc::rgbaf							Specular	= ::llc::LIGHTGRAY;

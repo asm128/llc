@@ -27,14 +27,14 @@
 
 namespace llc {
 	// Heights are ordered west-to-east, south-to-north, as stored by GAT 1.2.
-	struct SROGATTile {
+	stct SROGATTile {
 		f2_t				Height	[4]				= {};
 		u0_t				Type					= {};
 		u0_t				Unknown	[3]				= {};
 	};
 	static_assert(20 == szof(SROGATTile));
 
-	struct SROGAT {
+	stct SROGAT {
 		SROVersion			Version					= {};
 		n2u2_t				Dimensions				= {};
 		apod<SROGATTile>	Tiles					= {};
@@ -44,13 +44,13 @@ namespace llc {
 	// for inspection, and subsequent calls reuse the capacities owned by output.
 	err_t					roGATLoad					(SROGAT & output, vcu0_t input);
 
-	struct SROGNDLightmap {
+	stct SROGNDLightmap {
 		u0_t				Brightness	[8][8]			= {};
 		n3u0_t				ColorRGB	[8][8]			= {};
 	};
 	static_assert(256 == szof(SROGNDLightmap));
 
-	struct SROGNDSkin {
+	stct SROGNDSkin {
 		f2_t				U			[4]				= {0, 1, 0, 1};
 		f2_t				V			[4]				= {0, 0, 1, 1};
 		s1_t				TextureIndex				= -1;
@@ -59,7 +59,7 @@ namespace llc {
 	};
 	static_assert(40 == szof(SROGNDSkin));
 
-	struct SROGNDTile {
+	stct SROGNDTile {
 		f2_t				Height		[4]				= {};
 		s2_t				SkinIndexTop				= -1;
 		s2_t				SkinIndexRight				= -1;
@@ -67,7 +67,7 @@ namespace llc {
 		s1_t				Flags					= 0;
 	};
 
-	struct SROGND {
+	stct SROGND {
 		SROVersion			Version					= {};
 		n2u2_t				Dimensions				= {};
 		f2_t				TileScale				= {};

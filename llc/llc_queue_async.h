@@ -11,7 +11,7 @@
 namespace llc
 {
 	tplt<tpnm _t, tpnm _tContainer>
-	struct queue_async {
+	stct queue_async {
 		tydf	_t	 		T;
 		tydf	_tContainer	TContainer;
 
@@ -20,7 +20,7 @@ namespace llc
 
 		inline	err_t 	Size	()						{ ::llc::lock_guard locked(Lock); return Queue.size(); }
 		inline	err_t	Clear	()						{ ::llc::lock_guard	locked(Lock); return Queue.clear(); }
-		inline	err_t	Post	(const T & item) 		{ ::llc::lock_guard locked(Lock); return Queue.push_back(item); }
+		inline	err_t	Post	(cnst T & item) 		{ ::llc::lock_guard locked(Lock); return Queue.push_back(item); }
 		// Appends to the `output` container all the messages from the queue
 		inline	err_t	Read	(TContainer & output, bool clearQueue = true) {
 			::llc::lock_guard		locked(Lock);

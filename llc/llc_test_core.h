@@ -14,49 +14,49 @@ LLC_USING_VIEW();
 namespace llc
 {
 
-	struct STestError {
-		::llc::s3_t		Value			= {};
-		::llc::vcst_t	EnumName		= {};
-		::llc::vcst_t	ValueName		= {};
-		::llc::vcst_t	Description		= {};
-		::llc::u2_t		Count			= {};
-		::llc::u2_t		SuccessCount	= {};
+	stct STestError {
+		s3_t		Value			= {};
+		vcst_t		EnumName		= {};
+		vcst_t		ValueName		= {};
+		vcst_t		Description		= {};
+		u2_t		Count			= {};
+		u2_t		SuccessCount	= {};
 	};
 
-	tydf ::llc::aobj<STestError> ATestError;
+	tydf aobj<STestError> ATestError;
 
-	::llc::u3_t testSeed(::llc::u3_t fallback);
+	u3_t testSeed(u3_t fallback);
 
-	tplt<tpnm TEnum>			::llc::err_t testResultRecord(ATestError & errors, TEnum value, bool failed) {
-		cnst ::llc::vcst_t enumName = ::llc::get_enum_namev(value);
-		for(::llc::u2_t iError = 0; iError < errors.size(); ++iError)
-			if(errors[iError].Value == (::llc::s3_t)value && errors[iError].EnumName == enumName) {
-				failed ? ++errors[iError].Count : ++errors[iError].SuccessCount;
+	tplt<tpnm TEnum>			err_t testResultRecord(ATestError & errors, TEnum value, bool failedRun) {
+		vcst_c enumName = get_enum_name(value);
+		for(u2_t iError = 0; iError < errors.size(); ++iError)
+			if(errors[iError].Value == (s3_t)value && errors[iError].EnumName == enumName) {
+				failedRun ? ++errors[iError].Count : ++errors[iError].SuccessCount;
 				return 0;
 			}
-		cnst ::llc::err_t result = errors.push_back
-			({ (::llc::s3_t)value
+		err_c result = errors.push_back
+			({ (s3_t)value
 			, enumName
-			, ::llc::get_value_namev(value)
-			, ::llc::get_value_descv(value)
-			, failed ? 1U : 0U
-			, failed ? 0U : 1U
+			, get_value_name(value)
+			, get_value_desc(value)
+			, failedRun ? 1U : 0U
+			, failedRun ? 0U : 1U
 			});
-		return ::llc::failed(result) ? result : 0;
+		return failed(result) ? result : 0;
 	}
-	tplt<tpnm TEnum>	stin	::llc::err_t testErrorRecord	(ATestError & errors, TEnum value) { return testResultRecord(errors, value, true); }
-	tplt<tpnm TEnum>	stin	::llc::err_t testSuccessRecord	(ATestError & errors, TEnum value) { return testResultRecord(errors, value, false); }
+	tplt<tpnm TEnum>	stin	err_t testErrorRecord	(ATestError & errors, TEnum value) { return testResultRecord(errors, value, true); }
+	tplt<tpnm TEnum>	stin	err_t testSuccessRecord	(ATestError & errors, TEnum value) { return testResultRecord(errors, value, false); }
 
 	tplt<tpnm TGetter>
-	inln ::llc::u2_t testResultCount(cnst ATestError & errors, TGetter getter) {
-		::llc::u2_t count = 0;
-		for(::llc::u2_t iError = 0; iError < errors.size(); ++iError)
+	inln u2_t testResultCount(cnst ATestError & errors, TGetter getter) {
+		u2_t count = 0;
+		for(u2_t iError = 0; iError < errors.size(); ++iError)
 			count += getter(errors[iError]);
 		return count;
 	}
-	stin ::llc::u2_t testErrorCount		(cnst ATestError & errors) { return testResultCount(errors, [](cnst STestError & error) { return error.Count; }); }
-	stin ::llc::u2_t testSuccessCount	(cnst ATestError & errors) { return testResultCount(errors, [](cnst STestError & error) { return error.SuccessCount; }); }
-	stin ::llc::u2_t testCheckCount		(cnst ATestError & errors) { return testErrorCount(errors) + testSuccessCount(errors); }
+	stin u2_t testErrorCount		(cnst ATestError & errors) { return testResultCount(errors, [](cnst STestError & error) { return error.Count; }); }
+	stin u2_t testSuccessCount	(cnst ATestError & errors) { return testResultCount(errors, [](cnst STestError & error) { return error.SuccessCount; }); }
+	stin u2_t testCheckCount		(cnst ATestError & errors) { return testErrorCount(errors) + testSuccessCount(errors); }
 
 	#ifdef LLC_WINDOWS
 	tplt<tpnm TCall>
@@ -69,13 +69,13 @@ namespace llc
 	#endif
 
 	#define LLC_TEST_CHECK_BASE(errors, result, condition, statement, format, ...) do {																		\
-		::llc::err_t recordResult;																															\
+		err_t recordResult;																															\
 		if_true_block_logf(error_printf, (condition)																										\
-			, { if_fail_fef(recordResult = ::llc::testErrorRecord((errors), (result)),  "0x%X, %" LLC_FMT_S2 ", %" LLC_FMT_U2, LLCREP2(recordResult)); statement }	\
+			, { if_fail_fef(recordResult = testErrorRecord((errors), (result)),  "0x%X, %" LLC_FMT_S2 ", %" LLC_FMT_U2, LLCREP2(recordResult)); statement }	\
 			, "%s::%s(%" LLC_FMT_S3 "):\"%s\"::!" format																											\
-			, ::llc::get_enum_namep(result), ::llc::get_value_namep(result), ::llc::s3_t(result), ::llc::get_value_descp(result), __VA_ARGS__ )				\
+			, get_enum_namep(result), get_value_namep(result), s3_t(result), get_value_descp(result), __VA_ARGS__ )				\
 		else {																																				\
-			if_fail_fef(recordResult = ::llc::testSuccessRecord((errors), (result)), "0x%X, %" LLC_FMT_S2 ", %" LLC_FMT_U2, LLCREP2(recordResult));				\
+			if_fail_fef(recordResult = testSuccessRecord((errors), (result)), "0x%X, %" LLC_FMT_S2 ", %" LLC_FMT_U2, LLCREP2(recordResult));				\
 		}																																					\
 	} while(0)
 
@@ -86,40 +86,43 @@ namespace llc
 #define LLC_TEST_REQUIRE(errors, result, condition)					LLC_TEST_REQUIREF	(errors, result, (condition), "%s", "")
 
 	// Bounded previews keep generated binary cases readable; always disclose omitted bytes.
-	stin void testTraceBytes(::llc::vcst_t label, ::llc::vcu0_t bytes) {
+	stin void testTraceBytes(vcst_t label, vcu0_t bytes) {
 		stxp char digits[] = "0123456789ABCDEF";
 		char text[64 * 3 + 1] = {};
-		cnst ::llc::u2_t count = bytes.size() < 64 ? bytes.size() : 64;
-		for(::llc::u2_t iByte = 0; iByte < count; ++iByte) {
+		cnst u2_t count = bytes.size() < 64 ? bytes.size() : 64;
+		for(u2_t iByte = 0; iByte < count; ++iByte) {
 			text[iByte * 3 + 0] = digits[bytes[iByte] >> 4];
 			text[iByte * 3 + 1] = digits[bytes[iByte] & 15];
 			text[iByte * 3 + 2] = ' ';
 		}
 		always_printf("%.*s: %u bytes; showing %u%s\n%s", LLC_VIEW_ARGS(label), bytes.size(), count, count < bytes.size() ? " (prefix only)" : "", text);
 	}
-struct STestLogCapture {
-	::llc::s2_t SavedStdOut = -1;
-	::llc::s2_t SavedStdErr = -1;
-	bool Active = false;
-	STestLogCapture() = default;
-	~STestLogCapture();
-	STestLogCapture(cnst STestLogCapture &) = delete;
-	STestLogCapture & operator=(cnst STestLogCapture &) = delete;
-	::llc::err_t open(::llc::vcst_t fileName);
-	::llc::err_t close();
-};
+	stct STestLogCapture {
+		s2_t SavedStdOut = -1;
+		s2_t SavedStdErr = -1;
+		bool Active = false;
 
-struct STestSuiteReport {
-	::llc::vcst_t Name, Folder;
-	::llc::err_t Status = 0, ReportStatus = 0;
-	::llc::u3_t Microseconds = 0;
-	::llc::u2_t Checks = 0, Failures = 0, Groups = 0;
-};
-struct STestRunReport {
-	::llc::string Folder;
-	::llc::aobj<STestSuiteReport> Suites;
-	bool SuccessDetails = false;
-};
+		~STestLogCapture() { close(); }
+		STestLogCapture() = default;
+		STestLogCapture(cnst STestLogCapture &) = delete;
+
+		STestLogCapture & operator=(cnst STestLogCapture &) = delete;
+
+		err_t open(vcst_t fileName);
+		err_t close();
+	};
+
+	stct STestSuiteReport {
+		vcst_t Name, Folder;
+		err_t Status = 0, ReportStatus = 0;
+		u3_t Microseconds = 0;
+		u2_t Checks = 0, Failures = 0, Groups = 0;
+	};
+	stct STestRunReport {
+		string Folder;
+		aobj<STestSuiteReport> Suites;
+		bool SuccessDetails = false;
+	};
 
 
 	err_t testSuiteReportWrite(vcst_t folder, cnst STestSuiteReport & report, cnst ATestError & results);
@@ -132,33 +135,33 @@ struct STestRunReport {
 tplt<tpnm TFunction>
 stct STestSuite {
 	TFunction		& Function;
-	::llc::vcst_t	Name, Folder;
+	vcst_t	Name, Folder;
 };
 
 tplt<tpnm TFunction>
-sinx	STestSuite<TFunction>	testSuite			(TFunction & function, ::llc::vcst_t name, ::llc::vcst_t folder) nxpt { rtrn {function, name, folder}; }
+sinx	STestSuite<TFunction>	testSuite			(TFunction & function, vcst_t name, vcst_t folder) nxpt { rtrn {function, name, folder}; }
 
 tplt<tpnm TFunction>
-sttc ::llc::err_t testSuiteRun(ATestError & results, STestRunReport & run, ::llc::view<cnst ::llc::vcst_t> selectedSuites, cnst STestSuite<TFunction> & suite) {
+sttc err_t testSuiteRun(ATestError & results, STestRunReport & run, view<cnst vcst_t> selectedSuites, cnst STestSuite<TFunction> & suite) {
 	if(selectedSuites.size() && -1 == selectedSuites.find(suite.Name))
 		rtrn 0;
 	STestSuiteReport report = {suite.Name, suite.Folder};
-	::llc::string folder;
-	if_fail_fe(::llc::pathNameCompose(run.Folder, suite.Folder, folder));
-	if(::llc::failed(report.Status = ::llc::pathCreate(folder))) {
+	string folder;
+	if_fail_fe(pathNameCompose(run.Folder, suite.Folder, folder));
+	if(failed(report.Status = pathCreate(folder))) {
 		report.Status = report.ReportStatus = -1;
 		if_fail_fe(run.Suites.push_back(report));
 		error_printf("Cannot create suite folder '%.*s'.", LLC_VIEW_ARGS(folder));
 		rtrn -1;
 	}
 	ATestError suiteResults;
-	::llc::string logPath;
-	::llc::err_t captureStatus = ::llc::pathNameCompose(folder, "console.log", logPath);
+	string logPath;
+	err_t captureStatus = pathNameCompose(folder, "console.log", logPath);
 	STestLogCapture capture;
 	if(0 <= captureStatus)
 		captureStatus = capture.open(logPath);
 	{
-		::llc::STimer timer;
+		STimer timer;
 		try { report.Status = suite.Function(suiteResults, folder); }
 		catch(...) { report.Status = -1; error_printf("%s", "Unhandled suite exception."); }
 		timer.Frame();
@@ -172,20 +175,20 @@ sttc ::llc::err_t testSuiteRun(ATestError & results, STestRunReport & run, ::llc
 			if(item.Count)
 				error_printf("FAIL %.*s::%.*s(%" LLC_FMT_S3 ") x %u: %.*s", LLC_VIEW_ARGS(item.EnumName), LLC_VIEW_ARGS(item.ValueName), item.Value, item.Count, LLC_VIEW_ARGS(item.Description));
 		}
-		if(::llc::failed(report.Status) || report.Failures)
+		if(failed(report.Status) || report.Failures)
 			error_printf("%.*s() failed: result:%i, %u/%u checks passed.", LLC_VIEW_ARGS(suite.Name), report.Status, report.Checks - report.Failures, report.Checks);
 		else
 			always_printf("%.*s() result OK in %" LLC_FMT_U3 " us: %u checks passed.", LLC_VIEW_ARGS(suite.Name), report.Microseconds, report.Checks);
 	}
-	captureStatus = ::llc::min(captureStatus, capture.close());
-	report.ReportStatus = ::llc::min(report.ReportStatus, captureStatus);
-	try { report.ReportStatus = ::llc::min(report.ReportStatus, testSuiteReportWrite(folder, report, suiteResults)); }
+	captureStatus = min(captureStatus, capture.close());
+	report.ReportStatus = min(report.ReportStatus, captureStatus);
+	try { report.ReportStatus = min(report.ReportStatus, testSuiteReportWrite(folder, report, suiteResults)); }
 	catch(...) { report.ReportStatus = -1; error_printf("Could not serialize suite '%.*s'.", LLC_VIEW_ARGS(suite.Name)); }
 	if_fail_fe(run.Suites.push_back(report));
 	for(cnst auto & item : suiteResults)
 		if_fail_fe(results.push_back(item));
 	always_printf("Suite %.*s: %u checks, %u failures, status:%i, reporting:%i.", LLC_VIEW_ARGS(suite.Name), report.Checks, report.Failures, report.Status, report.ReportStatus);
-	rtrn (::llc::failed(report.Status) || ::llc::failed(report.ReportStatus) || report.Failures) ? -1 : 0;
+	rtrn (failed(report.Status) || failed(report.ReportStatus) || report.Failures) ? -1 : 0;
 }
 
 
@@ -200,8 +203,8 @@ sttc ::llc::err_t testSuiteRun(ATestError & results, STestRunReport & run, ::llc
 			status = [&]() -> err_t {
 				aobj<vcst_t> selectedSuites;
 				if_fail_fe(testRunPrepare(runtimeValues, run, selectedSuites));
-				::llc::string logPath;
-				captureStatus = ::llc::pathNameCompose(run.Folder, "console.log", logPath);
+				string logPath;
+				captureStatus = pathNameCompose(run.Folder, "console.log", logPath);
 				if(0 <= captureStatus)
 					captureStatus = capture.open(logPath);
 				for(cnst vcst_t & selectedSuite : selectedSuites) {
@@ -211,20 +214,22 @@ sttc ::llc::err_t testSuiteRun(ATestError & results, STestRunReport & run, ::llc
 				ATestError results;
 				err_t result = 0;
 				STimer testTimer;
-				((result = ::llc::min(result, testSuiteRun(results, run, selectedSuites, suites))), ...);
+				((result = min(result, testSuiteRun(results, run, selectedSuites, suites))), ...);
 				testTimer.Frame();
 				rtrn testRunSummary(results, result, testTimer.LastTimeMicroseconds);
 			}();
 		}
 		catch(...) { status = -1; error_printf("%s", "Runner setup or execution exception."); }
 		timer.Frame();
-		status = ::llc::min(status, captureStatus);
-		status = ::llc::min(status, testRunFinish(run, status, timer.LastTimeMicroseconds));
+		status = min(status, captureStatus);
+		status = min(status, testRunFinish(run, status, timer.LastTimeMicroseconds));
 		captureStatus = capture.close();
-		rtrn ::llc::min(status, captureStatus);
+		rtrn min(status, captureStatus);
 	}
 } // namespace
 
 #define LLC_TEST_SUITE(funcSuite) ::llc::testSuite(test_##funcSuite, #funcSuite, #funcSuite)
+
+usns llc;
 
 #endif // LLC_TEST_CORE_H

@@ -96,7 +96,7 @@ namespace llc
 
 #pragma pack(push, 1)
 	tplt<tpnm _tInt = u2_t, u0_t widthField = uint_width_field_size<_tInt>()>
-	struct packed_uint { 
+	stct packed_uint { 
 		static_assert(_tInt(-1) > _tInt(0), "packed_uint<> requires an unsigned integer type.");
 
 		tydf _tInt		T;
@@ -111,10 +111,10 @@ namespace llc
 		inxp			packed_uint		(u0_t tailWidth, u0_t multiplier, T tail)	: TailWidth(tailWidth), Multiplier(multiplier), Tail(tail) {}
 
 		tplt<tpnm TView>
-		TView			cu8				()	const 				{ return {(u0_c*)(void*)this, ValueWidth()}; }
+		TView			cu8				()	cnst 				{ return {(u0_c*)(void*)this, ValueWidth()}; }
 
-		ndix	u0_t	ValueWidth		()	const	noexcept	{ return u0_t(1 + TailWidth); }
-		ndsc	T		Value			()	const	noexcept	{
+		ndix	u0_t	ValueWidth		()	csnx	{ return u0_t(1 + TailWidth); }
+		ndsc	T		Value			()	csnx	{
 			if(0 == TailWidth)
 				return Multiplier;
 
@@ -128,12 +128,12 @@ namespace llc
 	tydf packed_uint<u2_t> pku2_t, packedu32; tdcs pku2_t pku2_c;
 	tydf packed_uint<u3_t> pku3_t, packedu64; tdcs pku3_t pku3_c;
 
-	//nsix ::llc::packedu16	int_pack	(const u1_t value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
+	//nsix ::llc::packedu16	int_pack	(cnst u1_t value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
 	//nsix ::llc::packedu32	int_pack	(u2_c value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
-	//nsix ::llc::packedu64	int_pack	(const u3_t value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
-	//nsix ::llc::packedi16	int_pack	(const int16_t  value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
-	//nsix ::llc::packedi32	int_pack	(const int32_t  value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
-	//nsix ::llc::packedi64	int_pack	(const int64_t  value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
+	//nsix ::llc::packedu64	int_pack	(cnst u3_t value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
+	//nsix ::llc::packedi16	int_pack	(cnst ::llc::s1_t  value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
+	//nsix ::llc::packedi32	int_pack	(cnst ::llc::s2_t  value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
+	//nsix ::llc::packedi64	int_pack	(cnst ::llc::s3_t  value) { return {uint_tail_width(value), uint_tail_multiplier(value), uint_tail_base(value)}; } 
 }
 
 #endif // LLC_PACKED_INT_H

@@ -11,7 +11,7 @@
 
 namespace llc
 {
-	struct SProcessHandles {
+	stct SProcessHandles {
 #if defined(LLC_WINDOWS)
 		HANDLE				ChildStd_IN_Read		= INVALID_HANDLE_VALUE;
 		HANDLE				ChildStd_IN_Write		= INVALID_HANDLE_VALUE;
@@ -29,16 +29,16 @@ namespace llc
 #endif
 	};
 
-	struct SProcess {
+	stct SProcess {
 #if defined(LLC_WINDOWS)
 		PROCESS_INFORMATION	ProcessInfo				= {};
 		STARTUPINFOA		StartInfo				= {sizeof(STARTUPINFOA)};
 #elif defined(LLC_LINUX)
-		struct {
+		stct {
 			s2_t				hProcess				= -1;
 			s2_t				hThread				= -1;
 		} ProcessInfo;
-		struct {
+		stct {
 			int					hStdError				= -1;
 			int					hStdOutput				= -1;
 			int					hStdInput				= -1;
@@ -48,8 +48,8 @@ namespace llc
 #endif
 	};
 
-	struct SProcessBrokerState;
-	struct SProcessBroker {
+	stct SProcessBrokerState;
+	stct SProcessBroker {
 		string					CommandLine;
 		string					CommandLineApp;
 		pobj<SProcessBrokerState>	State;

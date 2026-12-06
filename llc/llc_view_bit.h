@@ -8,7 +8,7 @@ namespace llc
 {
 #pragma pack(push, 1)
 	tplt <tpnm _tInt>
-	struct bit_proxy {
+	stct bit_proxy {
 		tydf	_tInt			T;
 
 		T							& Element;
@@ -28,7 +28,7 @@ namespace llc
 	}
 
 	tplt<tpnm _tInt, u0_t offsetField = bit_offset_field_size<_tInt>()>
-	struct bit_iterator {
+	stct bit_iterator {
 		tydf	_tInt			T;
 
 		stxp	u2_t			ELEMENT_BITS	= szof(T) * 8;
@@ -82,10 +82,10 @@ namespace llc
 		inln	TIter		begin			()			nxpt	{ return Count ? TIter{Data, Data + round_up(Count, ELEMENT_BITS), Data, 0, Count % ELEMENT_BITS} : TIter{}; }
 		inln	TIter		end				()			nxpt	{ return Count ? TIter{Data, Data + round_up(Count, ELEMENT_BITS), Data + Count / ELEMENT_BITS, Count % ELEMENT_BITS, Count % ELEMENT_BITS} : TIter{}; }
 		//
-		inxp	TIterConst	begin			()	cnst	nxpt	{ return Count ? TIterConst{Data, Data + round_up(Count, ELEMENT_BITS), Data, 0, Count % ELEMENT_BITS} : TIterConst{}; }
-		inxp	TIterConst	end				()	cnst	nxpt	{ return Count ? TIterConst{Data, Data + round_up(Count, ELEMENT_BITS), Data + Count / ELEMENT_BITS, Count % ELEMENT_BITS, Count % ELEMENT_BITS} : TIterConst{}; }
+		inxp	TIterConst	begin			()	csnx	{ return Count ? TIterConst{Data, Data + round_up(Count, ELEMENT_BITS), Data, 0, Count % ELEMENT_BITS} : TIterConst{}; }
+		inxp	TIterConst	end				()	csnx	{ return Count ? TIterConst{Data, Data + round_up(Count, ELEMENT_BITS), Data + Count / ELEMENT_BITS, Count % ELEMENT_BITS, Count % ELEMENT_BITS} : TIterConst{}; }
 
-		inxp	u2_c&		size			()	cnst	nxpt	{ return Count; }
+		inxp	u2_c&		size			()	csnx	{ return Count; }
 	};
 #pragma pack(pop)
 

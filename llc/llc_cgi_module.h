@@ -19,7 +19,7 @@ LLC_DECLARE_MODULE_FUNCTION(llc_moduleUpdate	, void	* customApplication, ::llc::
 nmsp llc
 {
 #pragma pack(push, 1)
-	struct SCGIModule : public SModuleBase {
+	stct SCGIModule : public SModuleBase {
 		LLCMFND(, llc_moduleTitle	, Title		)	= 0;
 		LLCMFND(, llc_moduleVersion	, Version	)	= 0;
 		LLCMFND(, llc_moduleCreate	, Create	)	= 0;

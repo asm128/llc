@@ -14,7 +14,7 @@
 nmsp llc
 {
 	tplt <tpnm _tUnit>
-	struct SModelGeometry {
+	stct SModelGeometry {
 		apod<tri3<_tUnit>>	Positions									;
 		apod<n3  <_tUnit>>	NormalsTriangle								;
 		apod<tri3<_tUnit>>	NormalsVertex								;
@@ -22,13 +22,13 @@ nmsp llc
 	};
 
 	tplt <tpnm _tElement, tpnm _tIndex>
-	struct SModelBufferIndexed {
+	stct SModelBufferIndexed {
 		apod<_tIndex>	Indices										;
 		apod<_tElement>	Values										;
 	};
 
 	tplt <tpnm _tAxis, tpnm _tIndex>
-	struct SModelGeometryIndexed {
+	stct SModelGeometryIndexed {
 		SModelBufferIndexed<n3	<_tAxis>, _tIndex>	Positions					;
 		SModelBufferIndexed<n3	<_tAxis>, _tIndex>	NormalsTriangle				;
 		SModelBufferIndexed<tri3	<_tAxis>, _tIndex>	NormalsVertex				;
@@ -38,7 +38,7 @@ nmsp llc
 	};
 
 	tplt <tpnm _tUnit>
-	struct SModelPivot {
+	stct SModelPivot {
 		n3	<_tUnit>	Scale		;
 		quat	<_tUnit>	Orientation	;
 		n3	<_tUnit>	Position	;
@@ -86,7 +86,7 @@ nmsp llc
 	}
 
 
-	struct SRenderCache {
+	stct SRenderCache {
 		apod<n2s1_t>	TrianglePixelCoords			= {};
 		apod<trif2_t>	TrianglePixelWeights		= {};
 		apod<n2s1_t>	WireframePixelCoords		= {};
@@ -102,25 +102,25 @@ nmsp llc
 		u2_t					PixelsSkipped				= 0;
 	};
 
-	struct SColorsMaterial {
+	stct SColorsMaterial {
 		a8bgra				Ambient				= {};
 		a8bgra				Diffuse				= {};
 		a8bgra				Specular			= {};
 	};
 
-	struct SLightsDirectional {
+	stct SLightsDirectional {
 		apod<n3f2_t>	Directions			= {};
 		SColorsMaterial		Colors				= {};
 	};
 
-	struct SLightsPoint {
+	stct SLightsPoint {
 		apod<n3f2_t>	Directions			= {};
 		apod<n3f2_t>	Positions			= {};
 		apod<n3f2_t>	Attenuation			= {};
 		SColorsMaterial		Colors				= {};
 	};
 
-	struct SLightsSpot {
+	stct SLightsSpot {
 		apod<n3f2_t>	Directions			= {};
 		apod<n3f2_t>	Positions			= {};
 		apod<n3f2_t>	Attenuation			= {};
@@ -128,20 +128,20 @@ nmsp llc
 		SColorsMaterial		Colors				= {};
 	};
 
-	struct SSceneGeometries {
+	stct SSceneGeometries {
 		apod<SModelGeometry<f2_t>>	Polyhedron	= {};
 		SModelGeometry<f2_t>				Box			= {};
 		apod<SModelGeometry<f2_t>>	Grid		= {};
 		apod<SModelGeometry<f2_t>>	Models		= {};
 	};
 
-	struct SSceneLights	{
+	stct SSceneLights	{
 		SLightsDirectional	LightsDirectional	= {};
 		SLightsPoint			LightsPoint			= {};
 		SLightsSpot			LightsSpot			= {};
 	};
 
-	struct SSceneCamera {
+	stct SSceneCamera {
 		SCameraPoints		Points								;
 		SCameraVectors		Vectors								;
 		minmaxf2_t			NearFar								;
@@ -156,13 +156,13 @@ nmsp llc
 		, SCENE_OBJECT_TYPE_MODEL
 		};
 	);
-	struct SSceneObject {
+	stct SSceneObject {
 		SCENE_OBJECT_TYPE	Type;
 		s2_t						IndexTransform;
 		s2_t						Geometry;
 	};
 
-	struct SSceneTransforms {
+	stct SSceneTransforms {
 		m4f2_t				Viewport								= {};
 		m4f2_t				ViewportInverse							= {};
 		m4f2_t				ViewportInverseCentered					= {};
@@ -172,7 +172,7 @@ nmsp llc
 		m4f2_t				View									= {};
 	};
 
-	struct SScene {
+	stct SScene {
 		apod<SSceneObject>		Objects						= {};
 		SSceneGeometries					Geometries					= {};
 		SSceneLights						Lights						= {};

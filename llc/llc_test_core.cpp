@@ -29,9 +29,7 @@ sttc u3_t TestSeedOverride = {};
 sttc bool TestSeedOverrideEnabled = false;
 u3_t testSeed(u3_t fallback) { rtrn TestSeedOverrideEnabled ? TestSeedOverride : fallback; }
 
-STestLogCapture::~STestLogCapture() { close(); }
-
-::llc::err_t STestLogCapture::open(::llc::vcst_t fileName) {
+llc::err_t STestLogCapture::open(::llc::vcst_t fileName) {
 	if_true_fe(Active);
 	if_true_fe(0 == fileName.size());
 	if(0 != ::fflush(stdout) || 0 != ::fflush(stderr))
@@ -78,10 +76,10 @@ STestLogCapture::~STestLogCapture() { close(); }
 	rtrn 0;
 }
 
-::llc::err_t STestLogCapture::close() {
+llc::err_t STestLogCapture::close() {
 	if(false == Active)
 		rtrn 0;
-	::llc::err_t result = 0;
+	llc::err_t result = 0;
 	if(0 != ::fflush(stdout) || 0 != ::fflush(stderr))
 		result = -1;
 	cnst int stdOut = llc_test_fileno(stdout);
@@ -95,7 +93,7 @@ STestLogCapture::~STestLogCapture() { close(); }
 	rtrn result;
 }
 
-::llc::err_t testJSONString(::llc::vcst_t text, ::llc::string & result) {
+llc::err_t testJSONString(::llc::vcst_t text, ::llc::string & result) {
 	result.clear();
 	if_fail_fe(result.push_back('"'));
 	stxp char hex[] = "0123456789abcdef";
@@ -108,12 +106,12 @@ STestLogCapture::~STestLogCapture() { close(); }
 	rtrn result.push_back('"');
 }
 
-sttc ::llc::err_t testReportWrite(::llc::vcst_t folder, ::llc::vcst_t filename, ::llc::vcst_t contents) {
+sttc llc::err_t testReportWrite(::llc::vcst_t folder, ::llc::vcst_t filename, ::llc::vcst_t contents) {
 	::llc::string path;
 	if_fail_fe(::llc::pathNameCompose(folder, filename, path));
 	rtrn ::llc::fileFromMemory(path, contents);
 }
-sttc ::llc::err_t testSummaryJSON(cnst STestSuiteReport & report, ::llc::asc_t & output) {
+sttc llc::err_t testSummaryJSON(cnst STestSuiteReport & report, ::llc::asc_t & output) {
 	::llc::string name, folder;
 	if_fail_fe(testJSONString(report.Name, name));
 	if_fail_fe(testJSONString(report.Folder, folder));
@@ -128,7 +126,7 @@ sttc ::llc::err_t testSummaryJSON(cnst STestSuiteReport & report, ::llc::asc_t &
 		, ",\"failed\":", report.Failures
 		, ",\"result_groups\":", report.Groups);
 }
-::llc::err_t testSuiteReportWrite(::llc::vcst_t folder, cnst STestSuiteReport & report, cnst ATestError & results) {
+llc::err_t testSuiteReportWrite(::llc::vcst_t folder, cnst STestSuiteReport & report, cnst ATestError & results) {
 	::llc::string json;
 	if_fail_fe(testSummaryJSON(report, json));
 	if_fail_fe(::llc::append_string(json, ",\"schema_version\":1,\"results\":["));
@@ -150,7 +148,7 @@ sttc ::llc::err_t testSummaryJSON(cnst STestSuiteReport & report, ::llc::asc_t &
 	rtrn testReportWrite(folder, "results.json", json);
 }
 
-sttc ::llc::err_t testRunFolder(::llc::vcst_t parent, ::llc::string & folder) {
+sttc llc::err_t testRunFolder(::llc::vcst_t parent, ::llc::string & folder) {
 	::llc::string name;
 	if_fail_fe(::llc::timeStringFormat("llc_test_core_{yy}{MM}{dd}_{hh}{mm}{ss}{ff}", ::llc::timeCurrentInMs(), name));
 	folder.clear();
@@ -158,7 +156,7 @@ sttc ::llc::err_t testRunFolder(::llc::vcst_t parent, ::llc::string & folder) {
 	rtrn ::llc::pathCreate(folder);
 }
 
-sttc ::llc::err_t testRunReportWrite(cnst STestRunReport & run, ::llc::err_t status, ::llc::u3_t duration, bool seedEnabled, ::llc::u3_t seed) {
+sttc llc::err_t testRunReportWrite(cnst STestRunReport & run, llc::err_t status, ::llc::u3_t duration, bool seedEnabled, ::llc::u3_t seed) {
 	::llc::u3_t checks = 0, failures = 0;
 	::llc::string suites;
 	for(cnst auto & suite : run.Suites) {
@@ -202,7 +200,7 @@ err_t testRunPrepare(SRuntimeValues & runtimeValues, STestRunReport & run, aobj<
 		::llc::vcst_t seedText = {};
 		if_fail_fe(::llc::argsOptionValue(runtimeValues.EntryPointArgs, "seed", seedText));
 		::llc::u3_t seed = {};
-		cnst ::llc::err_t digits = ::llc::parseIntegerDecimal(seedText, seed);
+		cnst llc::err_t digits = ::llc::parseIntegerDecimal(seedText, seed);
 		stxp ::llc::vcst_t seedMaximum = "18446744073709551615";
 		::llc::u2_t significantOffset = 0;
 		while(significantOffset < seedText.size() && '0' == seedText[significantOffset])
@@ -249,7 +247,7 @@ GDEFINE_ENUM_VALUED(TEST_REPORT_RESULT, OUTER_TEXT, 0, "The outer descriptor cap
 GDEFINE_ENUM_VALUED(TEST_REPORT_RESULT, INNER_TEXT, 1, "The nested descriptor capture must isolate its stdout and stderr bytes.");
 GDEFINE_ENUM_VALUED(TEST_REPORT_RESULT, ROOT_ERROR, 2, "Report-writing errors must survive in a descriptor log.");
 
-::llc::err_t llc::test_reporting(ATestError & errors, ::llc::vcst_t outputFolder) {
+llc::err_t llc::test_reporting(ATestError & errors, ::llc::vcst_t outputFolder) {
 	::llc::string outerPath, innerPath;
 	if_fail_fe(::llc::pathNameCompose(outputFolder, "capture_outer.log", outerPath));
 	if_fail_fe(::llc::pathNameCompose(outputFolder, "capture_inner.log", innerPath));
@@ -273,13 +271,11 @@ GDEFINE_ENUM_VALUED(TEST_REPORT_RESULT, ROOT_ERROR, 2, "Report-writing errors mu
 	::fflush(stderr);
 	if_fail_fe(outer.close());
 
-	::llc::au0_t outerBytes, innerBytes;
+	::llc::string	outerBytes, innerBytes;
 	if_fail_fe(::llc::fileToMemory(outerPath, outerBytes));
 	if_fail_fe(::llc::fileToMemory(innerPath, innerBytes));
-	stxp ::llc::sc_c expectedOuter[] = "stdout\nstderr\nframework\nrestored\n";
-	stxp ::llc::sc_c expectedInner[] = "inner-out\ninner-err\n";
-	cnst ::llc::vcu0_c outerExpected = {(cnst ::llc::u0_t*)expectedOuter, ::llc::size(expectedOuter) - 1};
-	cnst ::llc::vcu0_c innerExpected = {(cnst ::llc::u0_t*)expectedInner, ::llc::size(expectedInner) - 1};
+	stxp ::llc::vcst_c outerExpected = "stdout\nstderr\nframework\nrestored\n";
+	stxp ::llc::vcst_c innerExpected = "inner-out\ninner-err\n";
 	LLC_TEST_CHECK(errors, TEST_REPORT_RESULT_OUTER_TEXT, outerBytes != outerExpected);
 	LLC_TEST_CHECK(errors, TEST_REPORT_RESULT_INNER_TEXT, innerBytes != innerExpected);
 
@@ -293,8 +289,8 @@ GDEFINE_ENUM_VALUED(TEST_REPORT_RESULT, ROOT_ERROR, 2, "Report-writing errors mu
 	if_fail_fe(::llc::pathNameCompose(outputFolder, "report_write_failure.log", failurePath));
 	STestLogCapture failureCapture;
 	if_fail_fe(failureCapture.open(failurePath));
-	cnst ::llc::err_t reportResult = testRunReportWrite(failedRun, -1, 0, false, 0);
-	cnst ::llc::err_t closeResult = failureCapture.close();
+	cnst llc::err_t reportResult = testRunReportWrite(failedRun, -1, 0, false, 0);
+	cnst llc::err_t closeResult = failureCapture.close();
 	::llc::au0_t saved;
 	if_fail_fe(::llc::fileToMemory(failurePath, saved));
 	LLC_TEST_CHECK(errors, TEST_REPORT_RESULT_ROOT_ERROR, 0 <= reportResult || ::llc::failed(closeResult) || !saved.size());

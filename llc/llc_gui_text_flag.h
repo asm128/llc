@@ -1,4 +1,4 @@
-#include "llc_gui_control_state.h"
+#include "llc_gui_core.h"
 
 #ifndef LLC_GUI_TEXT_FLAG_H_23627
 #define LLC_GUI_TEXT_FLAG_H_23627
@@ -34,7 +34,7 @@ nmsp llc
 	GDEFINE_ENUM_TYPE(EVENT_GUI_TEXT, u0_t);
 	GDEFINE_ENUM_VALUE(EVENT_GUI_TEXT, StateChange, 3);
 
-	struct SChangeTextState {
+	stct SChangeTextState {
 		cid_t			IdControl	= -1;
 		u2_t			IdCharacter	= (u2_t)-1;
 		GUI_TEXT_FLAG	Clear		= {};
@@ -45,10 +45,10 @@ nmsp llc
 		SChangeTextState stateChange = {iControl, iCharacter};
 		stateChange.Clear = bit_clear(oldState, newState);
 		stateChange.Set = bit_clear(newState, oldState);
-		return eventEnqueueChild(queue, SYSTEM_EVENT_GUI, EVENT_GUI_TEXT_StateChange, stateChange);
+		return eventEnqueueChild(queue, EVENT_SYSTEM_GUI, EVENT_GUI_TEXT_StateChange, stateChange);
 	}
 
-	struct STextState {
+	stct STextState {
 		cid_t			Parent	= -1;	// Logical text-state parent; unrelated to the spatial control hierarchy.
 		GUI_TEXT_FLAG	Flag	= {};
 		GUI_TEXT_FLAG	Mask	= GUI_TEXT_FLAG_All;

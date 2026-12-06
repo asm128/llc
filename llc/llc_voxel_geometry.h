@@ -7,7 +7,7 @@
 
 nmsp llc
 {
-	struct SVoxelGeometry {
+	stct SVoxelGeometry {
 		::llc::SGeometryBuffers						Geometry			= {};
 		::llc::au2_t								VoxelIndices		= {};
 		::llc::au2_t								FaceIndices			= {};

@@ -1,17 +1,20 @@
+#define LLC_INFO_PRINTF_ENABLED
+
 #include "llc_virtual_keyboard.h"
 
-::llc::err_t	llc::virtualKeyboardHandleEvent	(cnst ::llc::SVirtualKeyboard & keyboard, ::llc::cid_t iControl, ::llc::TQueueSystemEvent & events) {
-	for(::llc::u2_t iCharacter = 0; iCharacter < keyboard.Characters.size(); ++iCharacter) {
-		if(iControl == keyboard.Characters[iCharacter].IdControl) {
-			if_fail_fe(::llc::eventEnqueueTextChar(events, keyboard.Characters[iCharacter].Character));
-			rtrn 1;
-		}
+llc::err_t 		llc::virtualKeyboardHandleEvent	(cnst SVirtualKeyboard & vk, cid_t iControl, apod<SVirtualKeyboardEvent> & events) {
+	cnst cid_t			idKeyFirst			= vk.IdRoot + 1;
+	cnst cid_t			idKeyStop			= cid_t(idKeyFirst + vk.Keys.size());
+	if(in_range<cid_t>(iControl, idKeyFirst, idKeyStop)) {
+		s2_c				iKey				= iControl - idKeyFirst;
+		u1_c				key					= vk.Keys[iKey];
+		info_printf("Virtual key %i: %c (%i)", iKey, key, key);
+		return 1 + events.push_back({VK_EVENT_Release, VK_SCANCODE(key)});
 	}
-	for(::llc::u2_t iCommand = 0; iCommand < keyboard.Commands.size(); ++iCommand) {
-		if(iControl == keyboard.Commands[iCommand].IdControl) {
-			if_fail_fe(::llc::eventEnqueueKeyboardDown(events, (::llc::u0_t)keyboard.Commands[iCommand].Key));
-			rtrn 1;
-		}
+	else if(in_range<s2_t>(iControl, idKeyStop, idKeyStop + get_value_count<VK_SCANCODE>())) {
+		cnst VK_SCANCODE	key					= VK_SCANCODE(iControl - idKeyStop);
+		info_printf("Virtual scancode: %s (%i)", get_value_namep(key), key);
+		return 1 + events.push_back({VK_EVENT_Edit, key});
 	}
-	rtrn 0;
+	return 0;
 }

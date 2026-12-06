@@ -34,7 +34,7 @@ LLC_USING_APOD();
 LLC_USING_VIEW();
 LLC_USING_TYPEINT();
 
-llc::err_t		llc::with			(vcst_c & filepath, vcst_t mode, const function<err_t(FILE*&)> & funcFile)	{ 
+llc::err_t		llc::with			(vcst_c & filepath, vcst_t mode, cnst function<err_t(FILE*&)> & funcFile)	{ 
 	FILE				* fp				= {};
 	if_fail_fe(fopen_s(fp, filepath, mode)); if_null_ve(-1, fp);
 	err_t				result;
@@ -48,7 +48,7 @@ stxp llc::vcst_t	LLC_OPEN_MODE_READ		= "rb";
 stxp llc::vcst_t	LLC_OPEN_MODE_WRITE		= "wb";
 stxp llc::vcst_t	LLC_OPEN_MODE_APPEND	= "ab+";
 
-llc::err_t	llc::fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & fileBytes, u2_t maxSize, uint64_t offset) {
+llc::err_t	llc::fileToMemory		(vcst_c & folderPath, vcst_c & fileName, au0_t & fileBytes, u2_t maxSize, u3_t offset) {
 	string			filePath			= {};
 	if_fail_fef(pathNameCompose(folderPath, fileName, filePath), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
 	if_fail_fef(fileToMemory(filePath, fileBytes, maxSize, offset), "folderPath: '%.*s', fileName: '%.*s'.", LLC_VIEW_ARGS(folderPath), LLC_VIEW_ARGS(fileName));
@@ -98,7 +98,7 @@ s3_t	llc::fileSize			(vcst_c & fileName)			{
 		fclose(fp);
 		return -1;
 	}
-	const s3_t			fileSize				= llc::ftell(fp);
+	cnst s3_t			fileSize				= llc::ftell(fp);
 	if(0 > fileSize)
 		error_printf("Unknown error reading '%.*s'.", LLC_VIEW_ARGS(fileName));
 	fclose(fp);
@@ -108,7 +108,7 @@ s3_t	llc::fileSize			(vcst_c & fileName)			{
 
 llc::err_t	llc::fileLastWriteTime	(vcst_c & fileName, s3_t & modified) {
 #ifdef LLC_WINDOWS
-	struct _stat64	fileStatus	= {};
+	stct _stat64	fileStatus	= {};
 	if(_stat64(fileName.begin(), &fileStatus))
 		rtrn 1;
 	modified = (s3_t)fileStatus.st_mtime;
@@ -117,7 +117,7 @@ llc::err_t	llc::fileLastWriteTime	(vcst_c & fileName, s3_t & modified) {
 	(void)modified;
 	rtrn 1;
 #else
-	struct stat		fileStatus	= {};
+	stct stat		fileStatus	= {};
 	if(stat(fileName.begin(), &fileStatus))
 		rtrn 1;
 	modified = (s3_t)fileStatus.st_mtime;
@@ -224,14 +224,14 @@ llc::err_t	llc::fileToMemory			(vcst_c & usfileName, au0_t & fileInMemory, u2_t 
 	s2_t				fileErr;
 	if_true_vef(0 < fileErr ? -fileErr : fileErr, (fileErr = fopen_s(fp, usfileName, ::LLC_OPEN_MODE_READ)) || 0 == fp, "Cannot open file: %.*s.", LLC_VIEW_ARGS(usfileName));
 	::llc::fseek(fp, 0, FSEEK_END);
-	const s3_t				fileSize					= ::llc::ftell(fp);
+	cnst s3_t				fileSize					= ::llc::ftell(fp);
 	llc_fail_if_lt(LLC_FMT_LT_S3, fileSize, 0);
 	llc_fail_if_ge(LLC_FMT_GE_S3, s2_t(offset), fileSize);
 	u2_c				maxRead				= (u2_t)min((s3_t)maxSize, fileSize - (s3_t)offset);
 	llc_fail_if_ne(LLC_FMT_NE_S3, 0, fseek(fp, offset, FSEEK_SET));
 	err_t	result				= 0;
 	if_failed(fileInMemory.resize(maxRead)) {
-		error_printf("File too large? : %llu.", (uint64_t)fileSize);
+		error_printf("File too large? : %llu.", (u3_t)fileSize);
 		result					= -1;
 	}
 	else {
@@ -269,7 +269,7 @@ llc::err_t	llc::fileFromMemory			(vcst_c & usfileName, vcu0_c & fileInMemory, bo
 #	endif // LLC_ESP32 || LLC_ESP8266
 #else // !LLC_ARDUINO
 	::FILE				* fp				= 0;
-	const int32_t				fileErr				= llc::fopen_s(fp, fileName, append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
+	cnst ::llc::s2_t				fileErr				= llc::fopen_s(fp, fileName, append ? LLC_OPEN_MODE_APPEND : LLC_OPEN_MODE_WRITE);
 	if_true_vwf((fileErr > 0) ? -fileErr : fileErr, 0 != fileErr || 0 == fp, "Failed to create '%.*s' for %s.", LLC_VIEW_ARGS(fileName), append ? "appending" : "writing");
 	if(fileInMemory.size() != fwrite(fileInMemory.begin(), 1, fileInMemory.size(), fp)) {
 		error_printf("Failed to write '%.*s'. Disk full? File size: %" LLC_FMT_U2 ".", LLC_VIEW_ARGS(fileName), fileInMemory.size());

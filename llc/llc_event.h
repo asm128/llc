@@ -10,7 +10,7 @@
 
 namespace llc
 {
-    tpl_t struct SEventView {
+    tpl_t stct SEventView {
         tdfT(_t);
         tydf    SEventView<T>    TEView;
         T        Type            = {};
@@ -117,17 +117,6 @@ namespace llc
     tplt<tpnm TParent, tpnm TChild>          stin err_t eventEnqueueChild (TEventQueue<TParent> & eventQueue, TParent parentType, TChild childType, vstr_c & eventData)    { rtrn eventEnqueueChild(eventQueue, parentType, childType, eventData.tplt as<u0_c>()); }
     tplt<tpnm TParent, tpnm TChild, u2_t N>  stin err_t eventEnqueueChild (TEventQueue<TParent> & eventQueue, TParent parentType, TChild childType, sc_c (&eventData)[N])  { rtrn eventEnqueueChild(eventQueue, parentType, childType, vcst_t{eventData}); }
 
-    tydf SEvent            <RESULT>     SEventResult;
-    tydf SEventView        <RESULT>     SEViewResult;
-    tydf FEventHandler     <RESULT>     FEventResult;
-    tydf FEventHandlerConst<RESULT>     FEventResultConst;
-    tydf SEvent            <COMMAND>    SEventCommand;
-    tydf SEventView        <COMMAND>    SEViewCommand;
-    tydf FEventHandler     <COMMAND>    FEventCommand;
-    tydf FEventHandlerConst<COMMAND>    FEventCommandConst;
 }
-
-#define llc_warning_unhandled_event(eventUnhandled)    warning_printf("Unhandled '%s' event: '%s' (0x%llX)(%lli)(%c)"    , get_enum_namep((eventUnhandled).Type), get_value_namep((eventUnhandled).Type), (u3_t)(eventUnhandled).Type, (s3_t)(eventUnhandled).Type, char((eventUnhandled).Type ? (eventUnhandled).Type : ' '))
-#define llc_warning_not_implemented(eventUnhandled) warning_printf("Implement for '%s'! '%s' (0x%llX)(%lli)(%c)"    , get_enum_namep((eventUnhandled).Type), get_value_namep((eventUnhandled).Type), (u3_t)(eventUnhandled).Type, (s3_t)(eventUnhandled).Type, char((eventUnhandled).Type ? (eventUnhandled).Type : ' '))
 
 #endif // LLC_EVENT_H_23627

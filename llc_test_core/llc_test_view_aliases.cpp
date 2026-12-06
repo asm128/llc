@@ -12,9 +12,9 @@
 
 GDEFINE_ENUM_TYPE(VIEW_ALIAS_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, MUTABLE_ELEMENT		, 0, "A mutable view alias names the wrong element type.");
-GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, CONST_ELEMENT		, 1, "A const-element view alias did not preserve element constness.");
-GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, MUTABLE_TOP_CONST	, 2, "A mutable-element view's top-level const alias names the wrong type.");
-GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, CONST_TOP_CONST		, 3, "A const-element view's top-level const alias names the wrong type.");
+GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, CONST_ELEMENT		, 1, "A cnst-element view alias did not preserve element constness.");
+GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, MUTABLE_TOP_CONST	, 2, "A mutable-element view's top-level cnst alias names the wrong type.");
+GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, CONST_TOP_CONST		, 3, "A cnst-element view's top-level cnst alias names the wrong type.");
 GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, SIGNED_CHAR_IDENTITY	, 4, "The signed byte type does not share the platform's signed character representation.");
 GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, SIGNED_BYTE_VIEW		, 5, "A signed byte view alias names the wrong raw view type.");
 GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, TEXT_VIEW_IDENTITY	, 6, "A semantic text view collapsed into its raw signed byte representation.");
@@ -26,7 +26,7 @@ GDEFINE_ENUM_VALUED(VIEW_ALIAS_TEST_RESULT, TEXT_VIEW_IDENTITY	, 6, "A semantic 
 	LLC_TEST_CHECKF(errors, VIEW_ALIAS_TEST_RESULT_CONST_TOP_CONST	, (false == ::std::is_same_v<::llc::constConstAlias, cnst ::llc::constAlias>)		, "Alias:%s.", #constConstAlias); \
 } while(0)
 
-::llc::err_t test_view_aliases(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
+llc::err_t test_view_aliases(::llc::ATestError & errors, [[maybe_unused]] ::llc::vcst_t outputFolder) {
 	LLC_TEST_CHECK(errors, VIEW_ALIAS_TEST_RESULT_SIGNED_CHAR_IDENTITY, (false == ::std::is_same_v<::llc::s0_t, ::llc::sc_t>));
 	LLC_TEST_CHECK(errors, VIEW_ALIAS_TEST_RESULT_SIGNED_BYTE_VIEW, (false == ::std::is_same_v<::llc::vs0_t, ::llc::view<::llc::s0_t>>));
 	LLC_TEST_CHECK(errors, VIEW_ALIAS_TEST_RESULT_SIGNED_BYTE_VIEW, (false == ::std::is_same_v<::llc::vcs0_t, ::llc::view<cnst ::llc::s0_t>>));
