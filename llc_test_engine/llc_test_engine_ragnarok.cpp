@@ -5,6 +5,8 @@
 #include "llc_ro_map.h"
 #include "llc_ro_gnd.h"
 
+usns llc;
+
 GDEFINE_ENUM_TYPE(RAGNAROK_GAT_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(RAGNAROK_GAT_RESULT, FIXTURE			, 1, "The in-memory GAT fixture could not be assembled.");
 GDEFINE_ENUM_VALUED(RAGNAROK_GAT_RESULT, LOAD				, 2, "A valid GAT 1.2 stream must load and report its consumed bytes.");

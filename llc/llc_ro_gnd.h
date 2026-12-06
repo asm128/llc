@@ -123,7 +123,7 @@ nmsp llc
 		u2_t				nTotalChunkCount					;	// Stores the total chunks contained in a map
 	};
 
-	CTTI_ENUM(TILE_FACE_FACING,
+	//CTTI_ENUM(TILE_FACE_FACING,
 	enum TILE_FACE_FACING
 		{ TILE_FACE_FACING_TOP
 		, TILE_FACE_FACING_FRONT

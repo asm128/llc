@@ -1,5 +1,7 @@
 #include "llc_test_engine_fixture.h"
 
+usns llc;
+
 GDEFINE_ENUM_TYPE(ENGINE_MANAGER_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ENGINE_MANAGER_RESULT, CREATE          ,  1, "Manager creation must return the next index and keep parallel arrays aligned.");
 GDEFINE_ENUM_VALUED(ENGINE_MANAGER_RESULT, DEFAULTS        ,  2, "New manager entries must have safe default IDs and transforms.");

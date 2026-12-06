@@ -8,6 +8,8 @@
 #include <dxgi1_4.h>
 #include <cstring>
 
+usns llc;
+
 GDEFINE_ENUM_TYPE(D3D_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(D3D_TEST_RESULT, DEVICE_VALIDATE			,  0, "d3dDeviceValidate() disagreed with the device and current-default adapter state.");
 GDEFINE_ENUM_VALUED(D3D_TEST_RESULT, TEXTURE_RESULT				,  1, "d3dCreateTextureDynamic() rejected a valid 2x2 BGRA grid.");

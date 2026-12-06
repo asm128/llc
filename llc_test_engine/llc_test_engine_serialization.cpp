@@ -2,6 +2,8 @@
 #include "llc_file.h"
 #include "llc_path.h"
 
+usns llc;
+
 GDEFINE_ENUM_TYPE(ENGINE_SERIAL_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(ENGINE_SERIAL_RESULT, SAVE             ,  1, "Saving a valid engine manager must succeed.");
 GDEFINE_ENUM_VALUED(ENGINE_SERIAL_RESULT, PREFIX           ,  2, "Save must append without changing earlier output bytes.");
