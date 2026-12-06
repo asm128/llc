@@ -1,11 +1,11 @@
-#include "gpk_cgi.h"
-#include "gpk_cgi_module.h"
-#include "gpk_string_helper.h"
+#include "llc_cgi.h"
+#include "llc_cgi_module.h"
+#include "llc_string_helper.h"
 
-#include "gpk_parse.h"
+#include "llc_parse.h"
 
-using nmsp gpk;
-//sttc gpk::err_t 							metrics_split			(cnst view_const_string& input_string, n2<s2_t>& output_metrics)												{
+usns llc;
+//sttc llc::err_t 							metrics_split			(cnst view_const_string& input_string, n2<s2_t>& output_metrics)												{
 //	u2_t 												iChar					= 0;
 //	for(iChar = 0; iChar < input_string.size(); ++iChar) {
 //		if('x' == input_string[iChar]) {
@@ -27,7 +27,7 @@ using nmsp gpk;
 //	return 0;
 //}
 
-gpk::err_t 							genHTMLModuleOutput				(SCGIFramework & framework, string & output){
+llc::err_t 							genHTMLModuleOutput				(SCGIFramework & framework, string & output){
 	//sc_t									buffer[4096]					= {};
 	SCGIModule						module;
 	vcst_t							moduleName						= framework.ModuleName;
@@ -42,7 +42,7 @@ gpk::err_t 							genHTMLModuleOutput				(SCGIFramework & framework, string & ou
 	return 0;
 }
 
-stxp	::gpk::vcst_c		html_script				=
+stxp	::llc::vcst_c		html_script				=
 	"\n<script>"
 	"\nfunction bootstrap() {"
     "\nvar url = [self.location.protocol, '//', self.location.host, self.location.pathname].join('');"
@@ -51,7 +51,7 @@ stxp	::gpk::vcst_c		html_script				=
 	"\n</script>"
 	;
 
-gpk::err_t 									processKeyVal					(SCGIFramework& framework, gpk::kv<gpk::vcst_t>  keyVal)	{
+llc::err_t 									processKeyVal					(SCGIFramework& framework, llc::kv<llc::vcst_t>  keyVal)	{
 	if(0 == keyVal.Key.size())
 		return -1;
 
@@ -70,27 +70,27 @@ gpk::err_t 									processKeyVal					(SCGIFramework& framework, gpk::kv<gpk::vc
 
 int													cgiBootstrap			(SCGIFramework & framework, string & output)										{
 	cnst SCGIRuntimeValues							& runtimeValues			= framework.RuntimeValues;
-	cnst ::gpk::view<cnst ::gpk::kv<::gpk::vcst_t>>	queryStringKeyVals		= runtimeValues.QueryStringKeyVals;
+	cnst ::llc::view<cnst ::llc::kv<::llc::vcst_t>>	queryStringKeyVals		= runtimeValues.QueryStringKeyVals;
 	if(framework.Bootstrapped) {
 		if_fail_fe(::genHTMLModuleOutput(framework, output));
 	}
 	else {
 		sc_t													buffer[4096]		= {};
-		output.append(buffer, ::gpk::sprintf_s(buffer, "%s",
+		output.append(buffer, ::llc::sprintf_s(buffer, "%s",
 			"<html>"
 			"\n<head>"
 		));
-		output.append(buffer, ::gpk::sprintf_s(buffer, html_script, framework.ModuleName.size() ? framework.ModuleName.begin() : "test_cgi_module"));
-		output.append(buffer, ::gpk::sprintf_s(buffer, "%s",
+		output.append(buffer, ::llc::sprintf_s(buffer, html_script, framework.ModuleName.size() ? framework.ModuleName.begin() : "test_cgi_module"));
+		output.append(buffer, ::llc::sprintf_s(buffer, "%s",
 			"\n<link rel=\"stylesheet\" href=\"./page.css\">"
 			"\n</head>"
 		));
-		output.append(buffer, ::gpk::sprintf_s(buffer, "\n<body style=\"width:100%%; height:100%%; background-color:#4040C0; \" %s>", framework.Bootstrapped ? "" : "onload=\"bootstrap()\"" ));
-		output.append(buffer, ::gpk::sprintf_s(buffer, "\n<h4>Booting %.*s...</h4>", GPK_VIEW_ARGS(framework.ModuleName)));
+		output.append(buffer, ::llc::sprintf_s(buffer, "\n<body style=\"width:100%%; height:100%%; background-color:#4040C0; \" %s>", framework.Bootstrapped ? "" : "onload=\"bootstrap()\"" ));
+		output.append(buffer, ::llc::sprintf_s(buffer, "\n<h4>Booting %.*s...</h4>", LLC_VIEW_ARGS(framework.ModuleName)));
 		vcst_t							querystring;
 		find("QUERY_STRING", queryStringKeyVals, querystring);
 		if(querystring.size()) {
-			output.append(buffer, ::gpk::sprintf_s(buffer, "\n<h4>QueryString (%u): %.*s</h4>", querystring.size(), GPK_VIEW_ARGS(querystring)));
+			output.append(buffer, ::llc::sprintf_s(buffer, "\n<h4>QueryString (%u): %.*s</h4>", querystring.size(), LLC_VIEW_ARGS(querystring)));
 		}
 		cnst view<vcst_t>		keyvalviews			= runtimeValues.QueryStringElements;
 		for(u2_t  iChar = 0; iChar < keyvalviews.size(); ++iChar) {
@@ -113,9 +113,9 @@ int													cgiBootstrap			(SCGIFramework & framework, string & output)					
 		output.append(buffer, formatForSize({contentype		.begin(), contentype	.size()}, buffer, "\n<h2>CONTENT_TYPE: "	, "</h2>"));
 		output.append(buffer, ::sprintf_s(buffer, "\n<h2>Client area size: %u x %u</h2>", (u2_t )framework.TargetSize.x, (u2_t )framework.TargetSize.y));
 		output.append(buffer, ::sprintf_s(buffer, "\n<h4>Bootstrapped: %s</h4>"			, framework.Bootstrapped ? "true" : "false"));
-		output.append(buffer, ::sprintf_s(buffer, "\n<h4>IP: %u.%u.%u.%u:%u</h4>"		, GPK_IPV4_EXPAND(framework.RuntimeValues.RemoteIP)));
+		output.append(buffer, ::sprintf_s(buffer, "\n<h4>IP: %u.%u.%u.%u:%u</h4>"		, LLC_IPV4_EXPAND(framework.RuntimeValues.RemoteIP)));
 		output.append(buffer, ::sprintf_s(buffer, "\n<h4>String IP: %s</h4>"			, remoteIP	.begin()));
-		output.append(buffer, ::sprintf_s(buffer, "\n<h4>String Port: %.*s</h4>"			, GPK_VIEW_ARGS(remotePORT)));
+		output.append(buffer, ::sprintf_s(buffer, "\n<h4>String Port: %.*s</h4>"			, LLC_VIEW_ARGS(remotePORT)));
 		output.append(buffer, ::sprintf_s(buffer, "\n<h4>Bootstrapped: %s</h4>"			, framework.Bootstrapped ? "true" : "false"));
 
 		//int														argc					= __argc;
@@ -147,16 +147,16 @@ int													cgiBootstrap			(SCGIFramework & framework, string & output)					
 				if(0 == content_body.size())
 					break;
 				content_body.push_back(0);
-				output.append(buffer, ::sprintf_s(buffer, "\n<h1>content_body (%u:%u/%u:%u): %.*s</h1>", iChar - iOffset, content_body.size(), runtimeValues.Content.Length, runtimeValues.Content.Body.size(), GPK_VIEW_ARGS(content_body)));
+				output.append(buffer, ::sprintf_s(buffer, "\n<h1>content_body (%u:%u/%u:%u): %.*s</h1>", iChar - iOffset, content_body.size(), runtimeValues.Content.Length, runtimeValues.Content.Body.size(), LLC_VIEW_ARGS(content_body)));
 			}
 		}
-		output.append(buffer, ::sprintf_s(buffer, "\n<h1>content_body (Raw:%u:%u): %.*s</h1>", runtimeValues.Content.Length, runtimeValues.Content.Body.size(), GPK_VIEW_ARGS(runtimeValues.Content.Body)));
+		output.append(buffer, ::sprintf_s(buffer, "\n<h1>content_body (Raw:%u:%u): %.*s</h1>", runtimeValues.Content.Length, runtimeValues.Content.Body.size(), LLC_VIEW_ARGS(runtimeValues.Content.Body)));
 		output.append(buffer, ::sprintf_s(buffer, "\n%s\n", "</body>\n</html>"));
 	}
 	return 0;
 }
 
-sttc ::gpk::err_t									cgiMain				(::gpk::SRuntimeValues & runtimeValues)	{
+sttc ::llc::err_t									cgiMain				(::llc::SRuntimeValues & runtimeValues)	{
 	SCGIFramework									framework			= {runtimeValues};
 	if_fail_fe(cgiRuntimeValuesLoad(framework.RuntimeValues));
 	cnst array_obj<vcst_t>			& keyvalviews			= framework.RuntimeValues.QueryStringElements;
@@ -170,12 +170,12 @@ sttc ::gpk::err_t									cgiMain				(::gpk::SRuntimeValues & runtimeValues)	{
 	string									html;
 	if_fail_fe(::cgiBootstrap(framework, html));
 	html.push_back('\0');
-	printf("%.*s", GPK_VIEW_ARGS(html));
+	printf("%.*s", LLC_VIEW_ARGS(html));
 	::std::putc(0, stdout);
 	return 0;
 }
 
-GPK_OS_ENTRY_POINT(::cgiMain);
+LLC_OS_ENTRY_POINT(::cgiMain);
 
 // 17070035
 // 0810-122-2666

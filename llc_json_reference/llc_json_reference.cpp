@@ -93,12 +93,12 @@ static llc::err_t demoJSONNavigation(const llc::SJSONReader& reader) {
         printf("    part[%u]           : %.*s\n", i, LLC_VIEW_ARGS(parts[i]));
     printSection("JSON comparisons (library diagnostics follow)");
     fflush(stdout);
-    if_true_fef(1 != llc::jsonCompareNumber	(*reader.Tree[ageIndex]     , *reader.Tree[ageIndex]    , reader.View)			            		, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareArray	(*reader.Tree[itemsIndex]   , *reader.Tree[itemsIndex]  , reader.View)			                	, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareObject	(*reader.Tree[0]            , *reader.Tree[0]           , reader.View)						    	, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareNumber	(*reader.Tree[ageIndex]	    , reader.View               , *reader.Tree[ageIndex], reader.View)		, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareArray	(*reader.Tree[itemsIndex]	, reader.View               , *reader.Tree[itemsIndex], reader.View)	, "%s", "JSON comparison failed.");
-    if_true_fef(1 != llc::jsonCompareObject	(*reader.Tree[0]			, reader.View               , *reader.Tree[0], reader.View)		    	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareNumber	(*reader[ageIndex]     , *reader[ageIndex]    , reader.View)			            		, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareArray	(*reader[itemsIndex]   , *reader[itemsIndex]  , reader.View)			                	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareObject	(*reader[0]            , *reader.Tree[0]           , reader.View)						    	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareNumber	(*reader[ageIndex]	    , reader.View               , *reader.Tree[ageIndex], reader.View)		, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareArray	(*reader[itemsIndex]	, reader.View               , *reader.Tree[itemsIndex], reader.View)	, "%s", "JSON comparison failed.");
+    if_true_fef(1 != llc::jsonCompareObject	(*reader[0]			, reader.View               , *reader.Tree[0], reader.View)		    	, "%s", "JSON comparison failed.");
     printf("  comparisons        : 6 passed\n");
     return 0;
 }
