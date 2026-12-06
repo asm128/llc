@@ -338,23 +338,24 @@ sttc	cid_t	controlProcessInput		(SGUI & gui, cnst SInput & input, cid_t iControl
 	return controlHovered;
 }
 
-llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEventSystem> sysEvents)	{
+sttc llc::err_t 	guiProcessInputState	(SGUI & gui, cnst SInput & input, b8_t firstEvent)	{
 	if(0 == gui.Controls.LastSize.LengthSquared()) 
 		return 0;
 
-	gui.Controls.EventQueue.clear();
+	if(firstEvent)
+		gui.Controls.EventQueue.clear();
 	// shouldn't this be somewhere else? gui.Controls.StatesPrevious = gui.Controls.States;
 	if_fail_e(guiUpdateMetrics(gui, gui.Controls.LastSize, false));
 	cid_t				controlHovered			= -1;
 	acid					rootControlsToProcess	= {};
 	rootControlsToProcess.reserve(1000);
-	(void)sysEvents;
 	for(u2_t iControl = 0, countControls = gui.Controls.States.size(); iControl < countControls; ++iControl) {	// Only process root parents
 		cnst SControlState	& controlState			= gui.Controls.States[iControl];
 		if(controlState.IsUnused())
 			continue;
 
-		gui.Controls.SetAction((cid_t)iControl, false);
+		if(firstEvent)
+			gui.Controls.SetAction((cid_t)iControl, false);
 
 		if(controlState.IsDisabled())
 			continue;
@@ -424,4 +425,35 @@ llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEvent
 	//		if_fail_fe(eventEnqueueGuiControlStateChange(gui.Controls.EventQueue, (cid_t)iControl, statePrevious, stateCurrent));
 	//}
 	return controlHovered;
+}
+
+llc::err_t 		llc::guiProcessInput	(SGUI & gui, cnst SInput & input, vpobj<SEventSystem> sysEvents)	{
+	SInput				eventInput	= {};
+	eventInput.MouseCurrent = eventInput.MousePrevious = input.MousePrevious;
+	b8_t				firstEvent	= true;
+	if_fail_fe(sysEvents.for_each([&](cnst auto & event) -> err_t {
+		if(!event || event->Type != EVENT_SYSTEM_Mouse)
+			rtrn 0;
+		if_fail_fe(eventExtractAndHandle<EVENT_MOUSE>(*event, [&](cnst auto & mouseEvent) -> err_t {
+			if(mouseEvent.Type == EVENT_MOUSE_Position) {
+				eventInput.MousePrevious = eventInput.MouseCurrent;
+				vcu0_t			data	= mouseEvent.Data;
+				if_fail_fe(loadPOD(data, eventInput.MouseCurrent.Position));
+			}
+			else if(mouseEvent.Type == EVENT_MOUSE_Down || mouseEvent.Type == EVENT_MOUSE_Up || mouseEvent.Type == EVENT_MOUSE_DoubleClick) {
+				if_true_fef(mouseEvent.Data.size() != 1 || mouseEvent.Data[0] >= eventInput.MouseCurrent.ButtonState.size(), "%s", "Invalid mouse button event.");
+				eventInput.MousePrevious = eventInput.MouseCurrent;
+				eventInput.MouseCurrent.ButtonState[mouseEvent.Data[0]] = mouseEvent.Type != EVENT_MOUSE_Up;
+			}
+			else
+				rtrn 0;
+			if_fail_fe(::guiProcessInputState(gui, eventInput, firstEvent));
+			firstEvent = false;
+			rtrn 0;
+		}));
+		rtrn 0;
+	}));
+	eventInput.MousePrevious = eventInput.MouseCurrent;
+	eventInput.MouseCurrent = input.MouseCurrent;
+	return ::guiProcessInputState(gui, eventInput, firstEvent);
 }
