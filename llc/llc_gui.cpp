@@ -269,6 +269,15 @@ llc::err_t 		llc::controlUpdateMetricsTopToDown							(SGUI & gui, cid_t iContro
 	return 0;
 }
 
+llc::err_t		llc::guiUpdateMetrics									(SGUI & gui, cnst n2u1_t & targetSize, b8_t forceUpdate)								{
+	for(u2_t iControl = 0; iControl < gui.Controls.States.size(); ++iControl)
+		if(controlInvalid(gui.Controls, gui.Controls.States[iControl].Parent) && false == controlInvalid(gui.Controls, (cid_t)iControl))
+			if_fail_fef(controlUpdateMetricsTopToDown(gui, (cid_t)iControl, targetSize, forceUpdate), "Failed to update metrics for control %i", iControl);
+	gui.Controls.LastSize = targetSize;
+	gui.LastZoom = gui.Zoom;
+	return 0;
+}
+
 sttc	cid_t	updateGUIControlHovered	(SGUI & gui, cid_t iControl, SControlState & controlState, cnst SInput & inputSystem, b8_t disabled)	nxpt	{
 	if(controlState.IsHovered()) {
 		if(inputSystem.ButtonDown(0) && false == controlState.IsPressed())
