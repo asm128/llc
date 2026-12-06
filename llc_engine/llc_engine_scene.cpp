@@ -162,7 +162,7 @@ sttc	::llc::err_t	drawBuffers
 	return 0;
 }
 
-::llc::err_t			llc::SEngineScene::BuildRenderList
+llc::err_t   llc::SEngineScene::BuildRenderList
 	( const ::llc::n3f2_t		& cameraPosition
 	, const ::llc::n3f2_t		& cameraFront
 	, ::llc::SRenderNodeList	& renderList
@@ -190,7 +190,7 @@ sttc	::llc::err_t	drawBuffers
 	return 0;
 }
 
-::llc::err_t			llc::drawScene									
+llc::err_t   llc::drawScene									
 	( ::llc::g8bgra				backBufferColors
 	, ::llc::gu2_t				backBufferDepth
 	, ::llc::SEngineRenderCache	& renderCache
@@ -272,7 +272,7 @@ sttc	::llc::err_t	drawBuffers
 	return 0;
 }
 
-::llc::err_t			llc::createBuffers	
+llc::err_t   llc::createBuffers	
 	( const ::llc::SGeometryBuffers		& geometry
 	, ::llc::pobj<::llc::SRenderBuffer>	& pIndicesVertex
 	, ::llc::pobj<::llc::SRenderBuffer>	& pVertices
@@ -305,7 +305,7 @@ sttc	::llc::err_t	drawBuffers
 	return 0;
 }
 
-::llc::err_t			llc::createBuffers
+llc::err_t   llc::createBuffers
 	( ::llc::SRenderBufferManager	& bufferManager 
 	, const ::llc::SGeometryBuffers	& geometry
 	, ::llc::u2_t						& iIndicesVertex
@@ -322,7 +322,7 @@ sttc	::llc::err_t	drawBuffers
 	return 0;
 }
 
-::llc::err_t			llc::SEngineScene::CreateRenderNode
+llc::err_t   llc::SEngineScene::CreateRenderNode
 	( const ::llc::SGeometryBuffers		& geometry
 	, const ::llc::vcst_t				name 
 	, bool								createSkin

@@ -328,7 +328,7 @@ sttc	void			threadServer			(void* pServerInstance)				{
 	}
 }
 
-::llc::err_t			llc::serverStart		(::llc::SSocketServer& serverInstance, u1_t port, s1_t adapterIndex, ::llc::TRANSPORT_PROTOCOL protocol)		{
+llc::err_t   llc::serverStart		(::llc::SSocketServer& serverInstance, u1_t port, s1_t adapterIndex, ::llc::TRANSPORT_PROTOCOL protocol)		{
 	serverInstance.Listen		= true;
 	serverInstance.Address.Port	= port;
 	serverInstance.AdapterIndex	= adapterIndex;
@@ -337,7 +337,7 @@ sttc	void			threadServer			(void* pServerInstance)				{
 	return 0;
 }
 
-::llc::err_t			llc::serverStop			(::llc::SSocketServer& serverInstance)		{
+llc::err_t   llc::serverStop			(::llc::SSocketServer& serverInstance)		{
 	serverInstance.Listen	= false;
 	if(::llc::TRANSPORT_PROTOCOL_TCP == serverInstance.Protocol) {
 		serverInstance.Socket.close();
@@ -357,7 +357,7 @@ sttc	void			threadServer			(void* pServerInstance)				{
 	return 0;
 }
 
-::llc::err_t			llc::serverPayloadCollect(::llc::SSocketServer & server, ::llc::aobj<::llc::apobj<::llc::SMessage>> & receivedMessages)		{
+llc::err_t   llc::serverPayloadCollect(::llc::SSocketServer & server, ::llc::aobj<::llc::apobj<::llc::SMessage>> & receivedMessages)		{
 	lock_guard			lock					(server.Mutex);
 	if_fail_fe(receivedMessages.resize(server.Clients.size()));
 	for(u2_t iClient = 0, countClients = server.Clients.size(); iClient < countClients; ++iClient) {

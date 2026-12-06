@@ -67,7 +67,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 //-----------------------------------------------------------------------------------------
 // Initialize the audio by creating the XAudio2 device, mastering voice, etc.
 //-----------------------------------------------------------------------------------------
-::llc::err_t			llc::AUDIO_STATE::InitAudio() {
+llc::err_t   llc::AUDIO_STATE::InitAudio() {
 	llc_hrcall(CoInitializeEx( nullptr, COINIT_MULTITHREADED ));
 
 #ifdef USING_XAUDIO2_7_DIRECTX
@@ -237,7 +237,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 //-----------------------------------------------------------------------------
 // Prepare a looping wave
 //-----------------------------------------------------------------------------
-::llc::err_t			llc::AUDIO_STATE::PrepareAudio(::llc::vcst_t wavname) {
+llc::err_t   llc::AUDIO_STATE::PrepareAudio(::llc::vcst_t wavname) {
 	safe_destroySourceVoice(SourceVoice);
 
 	// Read in the wave file
@@ -274,7 +274,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 //-----------------------------------------------------------------------------
 // Perform per-frame update of audio
 //-----------------------------------------------------------------------------
-::llc::err_t			llc::AUDIO_STATE::UpdateAudio(double fElapsedTime) {
+llc::err_t   llc::AUDIO_STATE::UpdateAudio(double fElapsedTime) {
 	if( nFrameToApply3DAudio == 0 ) {
 		// Calculate listener orientation in x-z plane
 		if (vListenerPos.x != listener.Position.x
@@ -344,7 +344,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	return S_OK;
 }
 
-::llc::err_t			llc::AUDIO_STATE::SetReverb(int nReverb) {
+llc::err_t   llc::AUDIO_STATE::SetReverb(int nReverb) {
 	if( nReverb < 0 || nReverb >= NUM_PRESETS )
 		return E_FAIL;
 
@@ -357,7 +357,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	return S_OK;
 }
 
-::llc::err_t			llc::AUDIO_STATE::PauseAudio(bool resume) { 
+llc::err_t   llc::AUDIO_STATE::PauseAudio(bool resume) { 
 	if(resume && false == Playing) 
 		XAudio2->StartEngine();
 	else if(Playing && false == resume) 
@@ -367,7 +367,7 @@ stxp	XAUDIO2FX_REVERB_I3DL2_PARAMETERS	g_PRESET_PARAMS[::llc::NUM_PRESETS]	=
 	return 0; 
 }
 
-::llc::err_t			llc::AUDIO_STATE::CleanupAudio	()					{
+llc::err_t   llc::AUDIO_STATE::CleanupAudio	()					{
 	safe_destroySourceVoice(SourceVoice);	
 	safe_destroyVoice(pSubmixVoice);	
 	safe_destroyVoice(pMasterVoice);

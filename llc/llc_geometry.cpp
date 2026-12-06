@@ -5,7 +5,7 @@
 #include "llc_view_n3.h"
 #include "llc_sphere.h"
 
-::llc::err_t			llc::geometryBuildBox		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsBox & params) {
+llc::err_t   llc::geometryBuildBox		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsBox & params) {
 	const ::llc::u2_t				offsetPositions				= geometry.Positions		.size(); geometry.Positions			.resize(offsetPositions			+ 24);
 	const ::llc::u2_t				offsetNormals				= geometry.Normals			.size(); geometry.Normals			.resize(offsetNormals			+ 24);
 	const ::llc::u2_t				offsetTextureCoords			= geometry.TextureCoords	.size(); geometry.TextureCoords		.resize(offsetTextureCoords		+ 24);
@@ -53,7 +53,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	});
 	return 0;
 }
-::llc::err_t			llc::geometryBuildGrid		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsGrid & params) {
+llc::err_t   llc::geometryBuildGrid		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsGrid & params) {
 	const ::llc::u2_t				vertexOffset				= geometry.Positions.size();
 	const ::llc::n2u1_t			vertexCount					= params.CellCount + ::llc::n2u1_t{1, 1};
 
@@ -72,7 +72,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	});
 	return ::geometryBuildGridIndices(geometry.PositionIndices, vertexOffset, params.CellCount, params.Reverse, params.Outward); 
 }
-::llc::err_t			llc::geometryBuildSphere	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsSphere & params) {
+llc::err_t   llc::geometryBuildSphere	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsSphere & params) {
 	const ::llc::u2_t				 vertexOffset				= geometry.Positions.size();
 	const ::llc::n2u1_t			vertexCount					= params.CellCount + ::llc::n2u1_t{1, 1};
 
@@ -96,7 +96,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	}
 	return ::geometryBuildGridIndices(geometry.PositionIndices, vertexOffset, params.CellCount, false, false); 
 }
-::llc::err_t			llc::geometryBuildCircleSide(::llc::SGeometryBuffers & geometry, const ::llc::SParamsCircle & params) {
+llc::err_t   llc::geometryBuildCircleSide(::llc::SGeometryBuffers & geometry, const ::llc::SParamsCircle & params) {
 	const ::llc::u2_t				vertexOffset				= geometry.Positions.size();
 	const ::llc::u2_t				vertexCount					= (::llc::u2_t)params.Slices + 1;
 	const double				cellUnits					= 1.0 / params.Slices;
@@ -121,7 +121,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 
 	return 0; 
 }
-::llc::err_t			llc::geometryBuildCylinderWall	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsCylinderWall & params) {
+llc::err_t   llc::geometryBuildCylinderWall	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsCylinderWall & params) {
 	const ::llc::u2_t				vertexOffset				= geometry.Positions.size();
 	const ::llc::n2u1_t			vertexCount					= params.CellCount + ::llc::n2u1_t{1, 1};
 
@@ -146,7 +146,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	return ::geometryBuildGridIndices(geometry.PositionIndices, vertexOffset, params.CellCount, false, false); 
 }
 //
-::llc::err_t			llc::geometryBuildFigure0	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsHelix & params) { //(::llc::SGeometryQuads & geometry, ::llc::u2_t stacks, ::llc::u2_t slices, float radius, const ::llc::n3f2_t & gridCenter)	{
+llc::err_t   llc::geometryBuildFigure0	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsHelix & params) { //(::llc::SGeometryQuads & geometry, ::llc::u2_t stacks, ::llc::u2_t slices, float radius, const ::llc::n3f2_t & gridCenter)	{
 	const ::llc::u2_t				vertexOffset				= geometry.Positions.size();
 	const ::llc::n2u1_t			vertexCount					= params.CellCount + ::llc::n2u1_t{1, 1};
 
@@ -176,7 +176,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	}
 	return 0;
 }
-::llc::err_t			llc::geometryBuildHelixHalf	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsHelix & params) {
+llc::err_t   llc::geometryBuildHelixHalf	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsHelix & params) {
 	const ::llc::u2_t				vertexOffset				= geometry.Positions.size();
 	const ::llc::n2u1_t			vertexCount					= params.CellCount + ::llc::n2u1_t{1, 1};
 
@@ -207,7 +207,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	}
 	return 0;
 }
-::llc::err_t			llc::geometryBuildHelix		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsHelix & params)	{
+llc::err_t   llc::geometryBuildHelix		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsHelix & params)	{
 	const ::llc::u2_t				vertexOffset				= geometry.Positions.size();
 	const ::llc::u2_t				normalOffset				= geometry.Normals.size();
 	const ::llc::u2_t				indexOffset				= geometry.PositionIndices.size();
@@ -224,7 +224,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	geometry.Normals	.for_each([](::llc::n3f2_t & coord){ coord.z *= -1; coord.y *= -1; return 0; }, normalOffset + normalCount);
 	return 0;
 }
-::llc::err_t			llc::geometryBuildRingSide	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsRingSide & params) {
+llc::err_t   llc::geometryBuildRingSide	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsRingSide & params) {
 	const ::llc::u2_t				vertexOffset				= geometry.Positions.size();
 	::llc::SParamsGrid			paramsGrid					= {{}, {params.Slices, 1}, params.Reverse};
 	if_fail_fef(llc::geometryBuildGrid(geometry, paramsGrid), "params.Slices: %i", params.Slices);
@@ -244,21 +244,21 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	);
 	return 0;
 }
-::llc::err_t			llc::geometryBuildRingFlat	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsRingSide & params) {
+llc::err_t   llc::geometryBuildRingFlat	(::llc::SGeometryBuffers & geometry, const ::llc::SParamsRingSide & params) {
 	if_fail_fe(llc::geometryBuildRingSide(geometry, params));
 	::llc::SParamsRingSide		paramsSide					= params;
 	paramsSide.Reverse		= true;
 	if_fail_fe(llc::geometryBuildRingSide(geometry, paramsSide));
 	return 0;
 }
-::llc::err_t			llc::geometryBuildDisc(::llc::SGeometryBuffers & geometry, const ::llc::SParamsDisc & params) {
+llc::err_t   llc::geometryBuildDisc(::llc::SGeometryBuffers & geometry, const ::llc::SParamsDisc & params) {
 	::llc::SParamsCircle		paramsSide					= params;
 	if_fail_fe(llc::geometryBuildCircleSide(geometry, params));
 	paramsSide.Reverse		= true;
 	if_fail_fe(llc::geometryBuildCircleSide(geometry, paramsSide));
 	return 0;
 }
-::llc::err_t			llc::geometryBuildRing		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsTube & params) {
+llc::err_t   llc::geometryBuildRing		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsTube & params) {
 	::llc::SParamsRingSide		paramsSide					= {};
 	paramsSide.Origin		= params.Origin;
 	paramsSide.Slices		= params.CellCount.x;
@@ -289,7 +289,7 @@ sttc	::llc::err_t	geometryBuildGridIndices	(::llc::apod<_tIndex> & positionIndic
 	if_fail_fe(llc::geometryBuildRingSide(geometry, paramsSide));
 	return 0;
 }
-::llc::err_t			llc::geometryBuildCylinder		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsCylinderWall & params) {
+llc::err_t   llc::geometryBuildCylinder		(::llc::SGeometryBuffers & geometry, const ::llc::SParamsCylinderWall & params) {
 	::llc::SParamsCircle		cap							= {};
 	cap.Origin				= params.Origin;
 	cap.Radius				= params.Radius.Min;

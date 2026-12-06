@@ -1,12 +1,12 @@
 #include "llc_planetary_system.h"
 
-::llc::err_t			llc::planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, ::llc::vcst_t jsonFilePath) { 
+llc::err_t   llc::planetarySystemSetup	(::llc::SPlanetarySystem & planetarySystem, ::llc::vcst_t jsonFilePath) { 
 	::llc::SJSONFile			jsonFile					= {};
 	if_fail_fe(llc::jsonFileRead(jsonFile, jsonFilePath));
 	return ::llc::planetarySystemSetup(planetarySystem, jsonFile.Reader);
 }
 
-::llc::err_t			llc::planetarySystemSetup	(::llc::SPlanetarySystem & solarSystem, const ::llc::SJSONReader & jsonData) {
+llc::err_t   llc::planetarySystemSetup	(::llc::SPlanetarySystem & solarSystem, const ::llc::SJSONReader & jsonData) {
 	::llc::aobj<vcst_t>				stellarBodyNames			= {};
 	::llc::as2_t					stellarBodyIndices;
 	if_fail_fe(llc::jsonObjectKeyList(jsonData, 0, stellarBodyIndices, stellarBodyNames));

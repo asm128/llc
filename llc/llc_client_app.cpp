@@ -16,7 +16,7 @@
 	return ::llc::loadClientConfig(jsonConfig, parentNode, client.RemoteIp, client.RemotePort, client.Adapter);
 }
 
-::llc::err_t		llc::setupGUI			(::llc::SClientUI & clientUI, ::llc::SGUI & gui)		{
+llc::err_t  llc::setupGUI			(::llc::SClientUI & clientUI, ::llc::SGUI & gui)		{
 	if_fail_fe(clientUI.Root = ::llc::controlCreateLayout(gui));
 
 	stxp	::llc::n2u1_t	CONTROL_SIZE			= {192, 20};
@@ -25,7 +25,7 @@
 	return 0;
 }
 
-::llc::err_t		llc::clientConnect		(::llc::SClient & client, ::llc::SGUI & gui) {
+llc::err_t  llc::clientConnect		(::llc::SClient & client, ::llc::SGUI & gui) {
 	if_fail_fe(llc::tcpipAddress(client.RemoteIp, client.RemotePort, client.SocketClient.AddressConnect));
 	if_fail_fe(llc::parseIntegerDecimal(client.Adapter, client.SocketClient.AdapterIndex));
 	if_fail_fe(llc::clientConnect(client.SocketClient)); 

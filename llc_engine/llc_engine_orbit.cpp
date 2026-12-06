@@ -1,12 +1,12 @@
 #include "llc_engine_orbit.h"
 
-::llc::err_t			llc::initOrbitRotation	(::llc::SBodyForces & orbitForces, ::llc::AXIS rotationAxis, const ::llc::quatf2_t & orbitOrientation, double rotation_period, double rotation_unit) {
+llc::err_t   llc::initOrbitRotation	(::llc::SBodyForces & orbitForces, ::llc::AXIS rotationAxis, const ::llc::quatf2_t & orbitOrientation, double rotation_period, double rotation_unit) {
 	orbitForces				= {};	
 	::llc::orbitRotation(rotationAxis, rotation_period, rotation_unit, orbitOrientation, orbitForces.Rotation);
 	return 0;
 }
 
-::llc::err_t			llc::initOrbitCenter	(::llc::SBodyCenter & orbitCenter, ::llc::AXIS rotationAxis, double orbitalInclination, double orbitRadius) {
+llc::err_t   llc::initOrbitCenter	(::llc::SBodyCenter & orbitCenter, ::llc::AXIS rotationAxis, double orbitalInclination, double orbitRadius) {
 	orbitCenter				= {};
 	::llc::orientationFromEuler(rotationAxis, orbitalInclination, orbitCenter.Orientation);
 	switch(rotationAxis) {
@@ -20,7 +20,7 @@
 	return 0;
 }
 
-::llc::err_t			llc::initOrbiterOrbit	(::llc::SBodyCenter & orbitCenter, ::llc::SBodyForces & orbitForces, double orbitalInclination, double rotationPeriod, double rotationUnit) {
+llc::err_t   llc::initOrbiterOrbit	(::llc::SBodyCenter & orbitCenter, ::llc::SBodyForces & orbitForces, double orbitalInclination, double rotationPeriod, double rotationUnit) {
 	orbitCenter				= {};
 	orbitForces				= {};	
 	::llc::orientationFromEuler	(::llc::AXIS_X_POSITIVE, orbitalInclination, orbitCenter.Orientation);
@@ -28,7 +28,7 @@
 	return 0;
 }
 
-::llc::err_t			llc::initOrbiterCenter	(::llc::SBodyCenter & planetCenter, double orbitalInclination, double orbitRadius, double radiusScale) {
+llc::err_t   llc::initOrbiterCenter	(::llc::SBodyCenter & planetCenter, double orbitalInclination, double orbitRadius, double radiusScale) {
 	::llc::initOrbitCenter(planetCenter, ::llc::AXIS_X_POSITIVE, orbitalInclination, orbitRadius * radiusScale);
 	planetCenter			= {};
 	planetCenter.Position.x	= float(radiusScale * orbitRadius);
@@ -51,7 +51,7 @@ sttc	::llc::err_t	initOrbiterBodyWithGravityCenter
 	return 0;
 }
 
-::llc::err_t			llc::createOrbiter
+llc::err_t   llc::createOrbiter
 	( ::llc::SRigidBodyIntegrator	& bodies
 	, ::llc::AXIS					orbitalInclinationAxis
 	, ::llc::AXIS					obliquityToOrbitAxis

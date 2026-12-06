@@ -12,16 +12,16 @@ LLC_USING_TYPEINT();
 
 stxp	double			ASTRONOMICAL_UNIT_SCALE		= 1.0 / 149597870700;
 
-::llc::err_t			llc::planetarySystemSetup(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, const ::llc::SJSONReader & jsonData, ::llc::vcst_t imageFolder)	{
+llc::err_t   llc::planetarySystemSetup(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, const ::llc::SJSONReader & jsonData, ::llc::vcst_t imageFolder)	{
 	if_fail_fef(llc::planetarySystemSetup(planetarySystem.PlanetarySystem, jsonData), "%.*s", (int)jsonData.Reader.View[0].size(), jsonData.Reader.View[0].begin());
 	return ::llc::planetarySystemSetup(planetarySystem.PlanetarySystem, planetarySystem.EntityMap, engine, imageFolder);
 }
-::llc::err_t			llc::planetarySystemSetup(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, ::llc::vcst_t jsonFilePath, ::llc::vcst_t imageFolder)				{
+llc::err_t   llc::planetarySystemSetup(::llc::SEnginePlanetarySystem & planetarySystem, ::llc::SEngine & engine, ::llc::vcst_t jsonFilePath, ::llc::vcst_t imageFolder)				{
 	if_fail_fef(llc::planetarySystemSetup(planetarySystem.PlanetarySystem, jsonFilePath), "%s", jsonFilePath.begin());						
 	return ::llc::planetarySystemSetup(planetarySystem.PlanetarySystem, planetarySystem.EntityMap, engine, imageFolder);
 }
 
-::llc::err_t			llc::planetarySystemSetup(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
+llc::err_t   llc::planetarySystemSetup(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
 	stxp	uint8_t				MAX_COLORS				= 16;
 	stxp	::llc::astatic<::llc::bgra, MAX_COLORS>	PLANET_COLORS	=
 		{ ::llc::YELLOW
@@ -73,7 +73,7 @@ sttc	::llc::err_t	createOrbiterBody		(::llc::SEngine & engine, const ::llc::vcst
 	return iEntity;
 }
 
-::llc::err_t			llc::planetarySystemCreateEntities(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
+llc::err_t   llc::planetarySystemCreateEntities(const ::llc::SPlanetarySystem & solarSystem, ::llc::SPlanetarySystemEntityMap & entityMap, ::llc::SEngine & engine, ::llc::vcst_t imageFolder) {
 	::llc::string				fileName				= {};
 
 	{	// Background sphere map
@@ -277,7 +277,7 @@ sttc	::llc::err_t	initSkin				(::llc::SEngine & engine, ::llc::rgbaf color, int3
 	return 0;
 }
 
-::llc::err_t			llc::planetarySystemReset
+llc::err_t   llc::planetarySystemReset
 	( const ::llc::SPlanetarySystem				& solarSystem	
 	, const ::llc::SPlanetarySystemEntityMap	& entityMap
 	, ::llc::SEngine							& engine		

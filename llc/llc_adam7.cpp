@@ -1,6 +1,6 @@
 #include "llc_adam7.h"
 
-::llc::err_t			llc::adam7ScaleIndex
+llc::err_t   llc::adam7ScaleIndex
 	( ::llc::s2_t			iImage
 	, ::llc::n2u2_t		& offsetMultiplier
 	, ::llc::n2u2_t		& offsetBase

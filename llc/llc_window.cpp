@@ -7,7 +7,7 @@
 #include "llc_system_key.h"
 #include <filesystem>
 
-::llc::err_t			llc::windowScreenshotHotkey(::llc::SWindow & window, ::llc::vcst_t programName, ::llc::vcst_t screenshotDirectory) {
+llc::err_t   llc::windowScreenshotHotkey(::llc::SWindow & window, ::llc::vcst_t programName, ::llc::vcst_t screenshotDirectory) {
 	cnst ::llc::SInput & input = *window.Input;
 	cnst ::llc::u0_t ctrl = ::llc::SYSTEM_KEY_Control, shift = ::llc::SYSTEM_KEY_Shift, s = 'S';
 	if(false == (input.KeyboardPrevious.KeyState[ctrl] && input.KeyboardPrevious.KeyState[shift] && input.KeyboardPrevious.KeyState[s]
@@ -44,7 +44,7 @@
 	rtrn 0;
 }
 
-::llc::err_t			llc::windowSaveFramebuffer(::llc::SWindow & window) {
+llc::err_t   llc::windowSaveFramebuffer(::llc::SWindow & window) {
 	if_zero_fe(window.ScreenshotFile.size());
 	if_null_fe(window.BackBuffer.get_ref());
 	if_zero_fe(window.BackBuffer->Color.View.size());
@@ -89,7 +89,7 @@ LLC_USING_TYPEINT();
 }
 #endif
 
-::llc::err_t			llc::fullScreenExit			(::llc::SWindow & window) {
+llc::err_t   llc::fullScreenExit			(::llc::SWindow & window) {
 	if(false == window.FullScreen)
 		return 0;
 
@@ -117,7 +117,7 @@ LLC_USING_TYPEINT();
 	return 0;
 }
 
-::llc::err_t			llc::fullScreenEnter		(::llc::SWindow & window) {
+llc::err_t   llc::fullScreenEnter		(::llc::SWindow & window) {
 	if(window.FullScreen)
 		return 1;
 
@@ -417,7 +417,7 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 }
 #endif
 
-::llc::err_t			llc::windowUpdateTick		(::llc::SWindow& displayInstance)											{
+llc::err_t   llc::windowUpdateTick		(::llc::SWindow& displayInstance)											{
 	bool						quit						= false;
 #if defined(LLC_WINDOWS)
 	::MSG						msg							= {};
@@ -547,7 +547,7 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 	return quit ? 1 : 0;
 }
 
-::llc::err_t			llc::windowUpdate		(::llc::SWindow& displayInstance)											{
+llc::err_t   llc::windowUpdate		(::llc::SWindow& displayInstance)											{
 	::llc::view<::llc::pobj<::llc::SEventSystem>> events = displayInstance.EventQueue;
 	if_fail_fe(events.for_each([&displayInstance](cnst ::llc::pobj<::llc::SEventSystem> & event) -> ::llc::err_t {
 		if_null_fe(event.get_ref());
@@ -636,7 +636,7 @@ sttc	llc::err_t framebufferInputUpdate		(::llc::SWindow & window, int inputDevic
 }
 #endif // LLC_WINDOWS
 
-::llc::err_t			llc::windowPresentTarget					(::llc::SWindow& displayInstance, const ::llc::g8bgra& targetToPresent)		{
+llc::err_t   llc::windowPresentTarget					(::llc::SWindow& displayInstance, const ::llc::g8bgra& targetToPresent)		{
 	(void)displayInstance; (void)targetToPresent;
 #if defined(LLC_WINDOWS)
 	::HWND					windowHandle								= displayInstance.PlatformDetail.WindowHandle;

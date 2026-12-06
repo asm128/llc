@@ -1075,23 +1075,23 @@ sttc	::llc::err_t	defilterNonInterlaced		(::llc::SPNGData & pngData, u2_t bytesP
 	return 0;
 }
 
-::llc::err_t			llc::pngDecode				(::llc::SPNGData & pngData, ::llc::img8bgra & out_Texture) {
+llc::err_t   llc::pngDecode				(::llc::SPNGData & pngData, ::llc::img8bgra & out_Texture) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	if_fail_fe(out_Texture.resize(imageHeader.Size));
 	return llc::pngDecode(pngData, out_Texture.View);
 }
-::llc::err_t			llc::pngDecode				(::llc::SPNGData & pngData, ::llc::imgu1_t & out_Texture) {
+llc::err_t   llc::pngDecode				(::llc::SPNGData & pngData, ::llc::imgu1_t & out_Texture) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	if_fail_fe(out_Texture.resize(imageHeader.Size));
 	return llc::pngDecode(pngData, out_Texture.View);
 }
-::llc::err_t			llc::pngDecode				(::llc::SPNGData & pngData, ::llc::imgu0_t & out_Texture) {
+llc::err_t   llc::pngDecode				(::llc::SPNGData & pngData, ::llc::imgu0_t & out_Texture) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	if_fail_fe(out_Texture.resize(imageHeader.Size));
 	return llc::pngDecode(pngData, out_Texture.View);
 }
 
-::llc::err_t			llc::pngDecode				(::llc::SPNGData & pngData, ::llc::g8bgra out_Texture) {
+llc::err_t   llc::pngDecode				(::llc::SPNGData & pngData, ::llc::g8bgra out_Texture) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	if(imageHeader.MethodInterlace)
 		return ::pngDecodeInterlaced
@@ -1112,7 +1112,7 @@ sttc	::llc::err_t	defilterNonInterlaced		(::llc::SPNGData & pngData, u2_t bytesP
 			);
 }
 
-::llc::err_t			llc::pngDecode				(::llc::SPNGData & pngData, ::llc::gu1_t out_Texture) {
+llc::err_t   llc::pngDecode				(::llc::SPNGData & pngData, ::llc::gu1_t out_Texture) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	if(imageHeader.MethodInterlace)
 		return ::pngDecodeInterlaced
@@ -1133,7 +1133,7 @@ sttc	::llc::err_t	defilterNonInterlaced		(::llc::SPNGData & pngData, u2_t bytesP
 			);
 }
 
-::llc::err_t			llc::pngDecode				(::llc::SPNGData & pngData, ::llc::gu0_t out_Texture) {
+llc::err_t   llc::pngDecode				(::llc::SPNGData & pngData, ::llc::gu0_t out_Texture) {
 	::llc::SPNGIHDR				& imageHeader				= pngData.Header;
 	if(imageHeader.MethodInterlace)
 		return ::pngDecodeInterlaced
@@ -1167,7 +1167,7 @@ stxp	u2_t		INFLATE_CHUNK_SIZE			= DEFLATE_CHUNK_SIZE;
 stxp	u2_t		DEFLATE_CHUNK_SIZE			= 1024 * 1024 * 1;
 stxp	u2_t		INFLATE_CHUNK_SIZE			= DEFLATE_CHUNK_SIZE;
 #endif
-::llc::err_t			llc::pngFileLoad			(::llc::SPNGData & pngData, const ::llc::vcu0_t & source	)	{
+llc::err_t   llc::pngFileLoad			(::llc::SPNGData & pngData, const ::llc::vcu0_t & source	)	{
 	::llc::au2_t					indicesIDAT;
 	if_fail_fef(::pngActualFileLoad(source, pngData, indicesIDAT), "%s", "Failed to read png stream! Corrupt file?");
 	::llc::au0_t					& imageDeflated				= pngData.Deflated;
@@ -1193,7 +1193,7 @@ stxp	u2_t		INFLATE_CHUNK_SIZE			= DEFLATE_CHUNK_SIZE;
 	return 0;
 }
 
-::llc::err_t			llc::pngFileLoad			(::llc::SPNGData & pngData, const ::llc::vcst_t & filename	)	{
+llc::err_t   llc::pngFileLoad			(::llc::SPNGData & pngData, const ::llc::vcst_t & filename	)	{
 	::llc::au0_t					fileInMemory				= {};
 	if_fail_fe(llc::fileToMemory(filename, fileInMemory));
 	return ::llc::pngFileLoad(pngData, fileInMemory);
@@ -1221,13 +1221,13 @@ stxp	u2_t		INFLATE_CHUNK_SIZE			= DEFLATE_CHUNK_SIZE;
 	return ::llc::pngFileLoad(pngData, fileInMemory.as<u0_c>(), out_Data, out_View);
 }
 
-::llc::err_t			llc::pngFileLoad			(::llc::SPNGData & pngData, const ::llc::vcu0_t & source, ::llc::img8bgra & out_Texture) {
+llc::err_t   llc::pngFileLoad			(::llc::SPNGData & pngData, const ::llc::vcu0_t & source, ::llc::img8bgra & out_Texture) {
 	if_fail_fe(llc::pngFileLoad(pngData, source));
 	if_fail_fe(out_Texture.resize(pngData.Header.Size));
 	return ::llc::pngDecode(pngData, out_Texture.View);
 }
 
-::llc::err_t			llc::pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcst_t & filename, ::llc::img8bgra & out_Texture)	{
+llc::err_t   llc::pngFileLoad	(::llc::SPNGData & pngData, const ::llc::vcst_t & filename, ::llc::img8bgra & out_Texture)	{
 	if_fail_fef(llc::pngFileLoad(pngData, filename), "%s", ::llc::string(filename).begin());
 	if_fail_fe(out_Texture.resize(pngData.Header.Size));
 	return ::llc::pngDecode(pngData, out_Texture.View);

@@ -20,7 +20,7 @@
 	}
 }
 
-::llc::err_t			llc::wcstombs					(::llc::apod<char> & output, const ::llc::view<wchar_t> input)	{
+llc::err_t   llc::wcstombs					(::llc::apod<char> & output, const ::llc::view<wchar_t> input)	{
 	if(0 == input.size())
 		return 0;
 
@@ -35,7 +35,7 @@
 	return sizeNeededForMultiByte;
 }
 
-::llc::err_t			llc::mbstowcs					(::llc::apod<wchar_t> & output, ::llc::vcs0_t input)	{
+llc::err_t   llc::mbstowcs					(::llc::apod<wchar_t> & output, ::llc::vcs0_t input)	{
 	if(0 == input.size())
 		return 0;
 

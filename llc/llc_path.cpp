@@ -29,7 +29,7 @@ stxp	::llc::u2_t LLC_MAX_PATH = 256;
 
 
 //
-::llc::err_t			llc::pathCreate				(::llc::vcst_t pathName, sc_c separator) {
+llc::err_t   llc::pathCreate				(::llc::vcst_t pathName, sc_c separator) {
 	if_zero_fw(pathName.size());
 #ifndef LLC_ATMEL
 	char						folder[LLC_MAX_PATH]		= {};
@@ -63,7 +63,7 @@ stxp	::llc::u2_t LLC_MAX_PATH = 256;
 	return 0;
 }
 
-::llc::err_t			llc::findLastSlash			(::llc::vcst_t path)		{
+llc::err_t   llc::findLastSlash			(::llc::vcst_t path)		{
 	int32_t						indexOfStartOfFileName0		= ::llc::rfind('\\', path);
 	int32_t						indexOfStartOfFileName1		= ::llc::rfind('/', path);
 	return
@@ -72,7 +72,7 @@ stxp	::llc::u2_t LLC_MAX_PATH = 256;
 		::llc::max(indexOfStartOfFileName0, indexOfStartOfFileName1)
 		;
 }
-::llc::err_t			llc::pathStem				(::llc::vcst_t path, ::llc::vcst_t & stem) {
+llc::err_t   llc::pathStem				(::llc::vcst_t path, ::llc::vcst_t & stem) {
 	::llc::vcst_t filename = {};
 	if_fail_fe(::llc::pathFilename(path, filename));
 	if_zero_fef(filename.size(), "Path has no filename:'%.*s'.", (int)path.size(), path.begin());
@@ -86,7 +86,7 @@ stxp	::llc::u2_t LLC_MAX_PATH = 256;
 stxp	bool			pathSeparator			(::llc::sc_c value) { rtrn '/' == value || '\\' == value; }
 stxp	bool			pathDriveLetter			(::llc::sc_c value) { rtrn ('A' <= value && value <= 'Z') || ('a' <= value && value <= 'z'); }
 
-::llc::err_t			llc::pathBegin				(::llc::vcst_t path, ::llc::vcst_t & output) {
+llc::err_t   llc::pathBegin				(::llc::vcst_t path, ::llc::vcst_t & output) {
 	::llc::u2_t					prefixSize				= 0;
 	if(path.size() && ::pathSeparator(path[0])) {
 		prefixSize							= 1;
@@ -136,7 +136,7 @@ sttc	::llc::err_t 	appendPathNormalized		(::llc::vcst_t path, ::llc::asc_t & out
 	rtrn written;
 }
 
-::llc::err_t			llc::pathNormalize			(::llc::vcst_t path, ::llc::string & output, sc_c separator) {
+llc::err_t   llc::pathNormalize			(::llc::vcst_t path, ::llc::string & output, sc_c separator) {
 	if_true_fef(false == ::pathSeparator(separator), "Invalid separator: '%c'.", separator);
 	if_fail_fe(::validatePathSeparators(path, true));
 	if(0 == path.size())
@@ -201,7 +201,7 @@ sttc	::llc::err_t 	appendPathNormalized		(::llc::vcst_t path, ::llc::asc_t & out
 	rtrn output.size();
 }
 
-::llc::err_t			llc::pathAbsolute			(::llc::vcst_t path, ::llc::string & output, sc_c separator) {
+llc::err_t   llc::pathAbsolute			(::llc::vcst_t path, ::llc::string & output, sc_c separator) {
 	if_zero_fef(path.size(), "%s", "Empty path.");
 	if_true_fef(false == ::pathSeparator(separator), "Invalid separator: '%c'.", separator);
 	if_fail_fe(::validatePathSeparators(path, true));
@@ -224,7 +224,7 @@ sttc	::llc::err_t 	appendPathNormalized		(::llc::vcst_t path, ::llc::asc_t & out
 #endif
 }
 //
-::llc::err_t			llc::pathNameCompose		(::llc::vcst_t path, ::llc::vcst_t fileName, ::llc::asc_t & out_composed)		{
+llc::err_t   llc::pathNameCompose		(::llc::vcst_t path, ::llc::vcst_t fileName, ::llc::asc_t & out_composed)		{
 	if_fail_fe(::validatePathSeparators(path, true));
 	if_fail_fe(::validatePathSeparators(fileName, 0 == path.size()));
 	::llc::u2_t				pathLength				= 0;
@@ -246,11 +246,11 @@ sttc	::llc::err_t 	appendPathNormalized		(::llc::vcst_t path, ::llc::asc_t & out
 	rtrn out_composed.size();
 }
 
-::llc::err_t			llc::pathNameCompose		(::llc::vcst_t path, ::llc::vcst_t fileName, ::llc::string & out_composed)		{
+llc::err_t   llc::pathNameCompose		(::llc::vcst_t path, ::llc::vcst_t fileName, ::llc::string & out_composed)		{
 	rtrn ::llc::pathNameCompose(path, fileName, static_cast<::llc::asc_t &>(out_composed));
 }
 
-::llc::err_t			llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<vcst_t> & output, ::llc::vcst_c extension)					{
+llc::err_t   llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<vcst_t> & output, ::llc::vcst_c extension)					{
 	llc_path_debug("extension=\"%.*s\"", (int)extension.size(), extension.begin());
 	for(::llc::u2_t iFile = 0; iFile < input.Files.size(); ++iFile) {
 		::llc::vcst_c			& fileName					= input.Files[iFile];
@@ -270,7 +270,7 @@ sttc	::llc::err_t 	appendPathNormalized		(::llc::vcst_t path, ::llc::asc_t & out
 	return 0;
 }
 
-::llc::err_t			llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<string> & output, ::llc::vcst_c extension)					{
+llc::err_t   llc::pathList				(const ::llc::SPathContents & input, ::llc::aobj<string> & output, ::llc::vcst_c extension)					{
 	llc_path_debug("extension=\"%.*s\"", (int)extension.size(), extension.begin());
 	for(::llc::u2_t iFile = 0; iFile < input.Files.size(); ++iFile) {
 		::llc::vcst_c			& fileName					= input.Files[iFile];
@@ -386,11 +386,11 @@ sttc ::llc::err_t		pathListNative			(::llc::vcst_t pathToList, ::llc::SPathConte
 	rtrn 0;
 }
 
-::llc::err_t			llc::pathList				(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, ::llc::vcst_c extension)						{
+llc::err_t   llc::pathList				(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, ::llc::vcst_c extension)						{
 	rtrn ::llc::pathList(pathToList, pathContents, [](::llc::b8_t, ::llc::vcst_c &) { rtrn 0; }, extension);
 }
 
-::llc::err_t			llc::pathList				(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, ::llc::function<err_t(bool, vcst_c&)> onItem, ::llc::vcst_c extension)						{
+llc::err_t   llc::pathList				(::llc::vcst_t pathToList, ::llc::SPathContents & pathContents, ::llc::function<err_t(bool, vcst_c&)> onItem, ::llc::vcst_c extension)						{
 	::llc::vcst_t				pathBegin;
 	if_fail_fe(::llc::pathBegin(pathToList, pathBegin));
 	cnst bool					removeTrailingSlash		= pathToList.size() > pathBegin.size() && ::pathSeparator(pathToList[pathToList.size() - 1]);
@@ -449,7 +449,7 @@ sttc ::llc::err_t		pathTreeBuild			(::llc::SPathTree & output, ::llc::vcu2_t len
 	rtrn 0;
 }
 
-::llc::err_t			llc::pathList			(SPathTree & output, vcst_t pathToList, function<err_t(bool, vcst_c&)> filter) {
+llc::err_t   llc::pathList			(SPathTree & output, vcst_t pathToList, function<err_t(bool, vcst_c&)> filter) {
 	// Keep a caller-supplied view into output alive across Reset().
 	output.Root = pathToList;
 	if_fail_fe(output.Reset());
@@ -461,7 +461,7 @@ sttc ::llc::err_t		pathTreeBuild			(::llc::SPathTree & output, ::llc::vcu2_t len
 	rtrn scanned;
 }
 
-::llc::err_t			llc::pathList			(SPathTree & output, vcst_t pathToList, vcst_t extension) {
+llc::err_t   llc::pathList			(SPathTree & output, vcst_t pathToList, vcst_t extension) {
 	string suffix = extension;
 	rtrn pathList(output, pathToList, [&](bool folder, vcst_c & entry) -> err_t {
 		if(folder || !suffix.size())

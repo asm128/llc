@@ -1,5 +1,6 @@
 #include "llc_gui_control_table.h"
 
+usns llc;
 
 llc::err_t 	llc::controlTextSet		(SControlTable & controls, cid_t iControl, vcst_t text)				{
     vcst_t			& oldText				= controls.Text[iControl].Text;
@@ -60,14 +61,14 @@ llc::err_t 		llc::controlInvalid			(cnst SControlTable & controls, cid_t iContro
         return -1;
     return 0;
 }
-sttc	llc::err_t	actualControlUpdate		    (::llc::SControlTable & controls, ::llc::cid_t iControl) {
-	::llc::SControlImage	& controlImage				= controls.Images[iControl];
-	::llc::n2u2_c			imageMetrics				= controls.Views[iControl].metrics();
+sttc	llc::err_t	actualControlUpdate		    (SControlTable & controls, cid_t iControl) {
+	SControlImage	& controlImage				= controls.Images[iControl];
+	n2u2_c			imageMetrics				= controls.Views[iControl].metrics();
 	if(0 == (imageMetrics.x | imageMetrics.y))
 		rtrn 0;
 	if(0 == controlImage.ImageInvertY)
 		rtrn 0;
-	::llc::img8bgra			& inverted					= controls.Temp[iControl]->Color;
+	img8bgra			& inverted					= controls.Temp[iControl]->Color;
 	if_fail_fe(inverted.resize(imageMetrics));
 	rtrn 0;
 }
@@ -86,7 +87,7 @@ llc::err_t			llc::controlUpdateHierarchy	(SControlTable & controls, cid_t iContr
 	}
 	rtrn 0;
 }
-llc::err_t 		llc::controlDelete		(SControlTable & controls, cid_t iControl, b8_t recursive)			{
+llc::err_t 		llc::controlDelete		(::llc::SControlTable & controls, cid_t iControl, b8_t recursive)			{
     if_fail_fef(controlInvalid(controls, iControl), "Invalid control id: %u.", iControl);
     info_printf("Deleting control id: %i.", iControl);
     if(recursive) { // Delete children first.
@@ -241,31 +242,31 @@ llc::err_t			llc::SControlTable::Save		(au0_t & output) const {
     if_true_fef(controlCount != Images     .size(), "Images.size():%u, controlCount:%u.", Images     .size(), controlCount);
     if_true_fef(controlCount != Children   .size(), "Children.size():%u, controlCount:%u.", Children   .size(), controlCount);
 
-    if_fail_fe(::llc::saveView(output, States));
+    if_fail_fe(saveView(output, States));
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::saveView(output, TextState[iControl]), "iControl: %u", iControl);
+        if_fail_fef(saveView(output, TextState[iControl]), "iControl: %u", iControl);
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::saveView(output, Identifier[iControl]), "iControl: %u", iControl);
+        if_fail_fef(saveView(output, Identifier[iControl]), "iControl: %u", iControl);
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::saveView(output, vcst_t{Script[iControl]}), "iControl: %u", iControl);
-    if_fail_fe(::llc::saveView(output, Constraints));
-    if_fail_fe(::llc::saveView(output, Placement));
-    if_fail_fe(::llc::saveView(output, Area));
-    if_fail_fe(::llc::saveView(output, Draw));
+        if_fail_fef(saveView(output, vcst_t{Script[iControl]}), "iControl: %u", iControl);
+    if_fail_fe(saveView(output, Constraints));
+    if_fail_fe(saveView(output, Placement));
+    if_fail_fe(saveView(output, Area));
+    if_fail_fe(saveView(output, Draw));
     for(u2_t iControl = 0; iControl < controlCount; ++iControl) {
         cnst SControlText & text = Text[iControl];
-        if_fail_fef(::llc::saveView(output, text.Text), "iControl: %u", iControl);
-        if_fail_fef(::llc::savePOD(output, text.Align), "iControl: %u", iControl);
-        if_fail_fef(::llc::savePOD(output, text.Selection), "iControl: %u", iControl);
-        if_fail_fef(::llc::savePOD(output, text.FontSelected), "iControl: %u", iControl);
+        if_fail_fef(saveView(output, text.Text), "iControl: %u", iControl);
+        if_fail_fef(savePOD(output, text.Align), "iControl: %u", iControl);
+        if_fail_fef(savePOD(output, text.Selection), "iControl: %u", iControl);
+        if_fail_fef(savePOD(output, text.FontSelected), "iControl: %u", iControl);
     }
     for(u2_t iControl = 0; iControl < controlCount; ++iControl) {
         n2u2_c imageMetrics = Views[iControl].metrics();
-        if_fail_fef(::llc::savePOD(output, imageMetrics), "iControl: %u", iControl);
+        if_fail_fef(savePOD(output, imageMetrics), "iControl: %u", iControl);
     }
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::saveView(output, Children[iControl]), "iControl: %u", iControl);
-    if_fail_fe(::llc::savePacked(output, EventQueue.size()));
+        if_fail_fef(saveView(output, Children[iControl]), "iControl: %u", iControl);
+    if_fail_fe(savePacked(output, EventQueue.size()));
     for(u2_t iEvent = 0; iEvent < EventQueue.size(); ++iEvent) {
         cnst SEventSystem * event = EventQueue[iEvent];
         if(event) {
@@ -279,38 +280,38 @@ llc::err_t			llc::SControlTable::Save		(au0_t & output) const {
 }
 
 llc::err_t			llc::SControlTable::Load		(vcu0_t & input) {
-    if_fail_fe(::llc::loadView(input, States));
+    if_fail_fe(loadView(input, States));
     u2_c				controlCount			= States.size();
-    if_fail_fe(::llc::resize
+    if_fail_fe(resize
         ( controlCount
         , TextState, Identifier, Script, Constraints, Placement
         , Area, Draw, Text, Images, Views, Temp, Children
         ));
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::loadView(input, TextState[iControl]), "iControl: %u", iControl);
+        if_fail_fef(loadView(input, TextState[iControl]), "iControl: %u", iControl);
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::loadView(input, Identifier[iControl]), "iControl: %u", iControl);
+        if_fail_fef(loadView(input, Identifier[iControl]), "iControl: %u", iControl);
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::loadView(input, (::llc::asc_t&)Script[iControl]), "iControl: %u", iControl);
-    if_fail_fe(::llc::loadView(input, Constraints));
-    if_fail_fe(::llc::loadView(input, Placement));
-    if_fail_fe(::llc::loadView(input, Area));
-    if_fail_fe(::llc::loadView(input, Draw));
+        if_fail_fef(loadView(input, (asc_t&)Script[iControl]), "iControl: %u", iControl);
+    if_fail_fe(loadView(input, Constraints));
+    if_fail_fe(loadView(input, Placement));
+    if_fail_fe(loadView(input, Area));
+    if_fail_fe(loadView(input, Draw));
     for(u2_t iControl = 0; iControl < controlCount; ++iControl) {
         SControlText & text = Text[iControl];
-        if_fail_fef(::llc::loadView(input, text.Text), "iControl: %u", iControl);
-        if_fail_fef(::llc::loadPOD(input, text.Align), "iControl: %u", iControl);
-        if_fail_fef(::llc::loadPOD(input, text.Selection), "iControl: %u", iControl);
-        if_fail_fef(::llc::loadPOD(input, text.FontSelected), "iControl: %u", iControl);
+        if_fail_fef(loadView(input, text.Text), "iControl: %u", iControl);
+        if_fail_fef(loadPOD(input, text.Align), "iControl: %u", iControl);
+        if_fail_fef(loadPOD(input, text.Selection), "iControl: %u", iControl);
+        if_fail_fef(loadPOD(input, text.FontSelected), "iControl: %u", iControl);
     }
     for(u2_t iControl = 0; iControl < controlCount; ++iControl) {
         n2u2_t imageMetrics = {};
-        if_fail_fef(::llc::loadPOD(input, imageMetrics), "iControl: %u", iControl);
+        if_fail_fef(loadPOD(input, imageMetrics), "iControl: %u", iControl);
     }
     for(u2_t iControl = 0; iControl < controlCount; ++iControl)
-        if_fail_fef(::llc::loadView(input, Children[iControl]), "iControl: %u", iControl);
+        if_fail_fef(loadView(input, Children[iControl]), "iControl: %u", iControl);
     u2_t eventCount = {};
-    if_fail_fe(::llc::loadPacked(input, eventCount));
+    if_fail_fe(loadPacked(input, eventCount));
     if_fail_fe(EventQueue.resize(eventCount));
     for(u2_t iEvent = 0; iEvent < eventCount; ++iEvent)
         if_fail_fef(EventQueue[iEvent]->Load(input), "iEvent: %u", iEvent);

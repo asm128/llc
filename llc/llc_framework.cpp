@@ -108,7 +108,7 @@ sttc ::llc::err_t frameworkScaleControlsUpdate(::llc::SFramework & framework, ::
 	gui.Zoom.DPI = framework.PlatformDetail.DPI * (framework.SliderDPI.ValueCurrent * .01);
 	rtrn 0;
 }
-::llc::err_t			llc::updateFramework						(::llc::SFramework& framework)													{
+llc::err_t   llc::updateFramework						(::llc::SFramework& framework)													{
 	if(0 == framework.GUI.get_ref())
 		framework.GUI.create();
 	::llc::SWindow				& mainWindow								= framework.RootWindow;
@@ -625,7 +625,7 @@ sttc	llc::err_t framebufferWindowCreate				(SWindow & window) {
 }
 #endif
 
-::llc::err_t			llc::mainWindowDestroy						(::llc::SWindow& mainWindow)				{
+llc::err_t   llc::mainWindowDestroy						(::llc::SWindow& mainWindow)				{
 #if defined(LLC_WINDOWS)
 	::DestroyWindow(mainWindow.PlatformDetail.WindowHandle);
 	::llc::windowUpdate(mainWindow);
@@ -651,7 +651,7 @@ sttc	llc::err_t framebufferWindowCreate				(SWindow & window) {
 	return 0;
 }
 
-::llc::err_t			llc::mainWindowCreate	(::llc::SWindow& mainWindow, ::llc::SRuntimeValuesDetail & runtimeValues, ::llc::pobj<SInput>& displayInput)	{
+llc::err_t   llc::mainWindowCreate	(::llc::SWindow& mainWindow, ::llc::SRuntimeValuesDetail & runtimeValues, ::llc::pobj<SInput>& displayInput)	{
 	if(0 == displayInput.get_ref())
 		displayInput.create();
 

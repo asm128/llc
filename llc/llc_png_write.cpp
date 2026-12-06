@@ -4,7 +4,7 @@
 
 using llc::u0_t, llc::u2_t;
 
-::llc::err_t			llc::pngFileWrite		(const ::llc::gc8bgra & in_imageView, ::llc::au0_t & out_Bytes)		{
+llc::err_t   llc::pngFileWrite		(const ::llc::gc8bgra & in_imageView, ::llc::au0_t & out_Bytes)		{
 	stxp	u0_c		signature	[8]			= {0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a};
 	::llc::au0_t				safe_Bytes				= {};
 	safe_Bytes.append(signature);

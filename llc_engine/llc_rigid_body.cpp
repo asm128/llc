@@ -2,7 +2,7 @@
 #include "llc_apod_serialize.h"
 #include "llc_axis.h"
 
-::llc::err_t			llc::SRigidBodyIntegrator::Load	(::llc::vcu0_t & input) { 
+llc::err_t   llc::SRigidBodyIntegrator::Load	(::llc::vcu0_t & input) { 
 	if_fail_fe(llc::loadView(input, Frames			));
 	if_fail_fe(llc::loadView(input, Flags			));
 	if_fail_fe(llc::loadView(input, Forces			));
@@ -13,7 +13,7 @@
 	return 0;											
 }
 
-::llc::err_t			llc::SRigidBodyIntegrator::Save	(::llc::au0_t & output) const { 
+llc::err_t   llc::SRigidBodyIntegrator::Save	(::llc::au0_t & output) const { 
 	if_fail_fe(llc::saveView(output, Frames			));
 	if_fail_fe(llc::saveView(output, Flags			));
 	if_fail_fe(llc::saveView(output, Forces			));
@@ -61,7 +61,7 @@ void					llc::updateTransform	(::llc::SBodyCenter & bodyTransform, ::llc::m4f2_t
 	transformLocal.SetTranslation(bodyTransform.Position, false);
 }
 
-::llc::err_t			llc::integrateForces	(double duration, ::llc::SBodyFrame & bodyFrame, ::llc::SBodyForces & bodyForce, const ::llc::SBodyMass & bodyMass) {
+llc::err_t   llc::integrateForces	(double duration, ::llc::SBodyFrame & bodyFrame, ::llc::SBodyForces & bodyForce, const ::llc::SBodyMass & bodyMass) {
 	// -- Calculate linear acceleration from force inputs.
 	bodyFrame.LastFrameAcceleration	= bodyForce.Acceleration;
 	bodyFrame.LastFrameAcceleration.AddScaled(bodyFrame.AccumulatedForce, bodyMass.InverseMass);
@@ -79,7 +79,7 @@ void					llc::updateTransform	(::llc::SBodyCenter & bodyTransform, ::llc::m4f2_t
 	return 0;
 }
 
-::llc::err_t			llc::integratePosition	(double duration, double durationHalfSquared, ::llc::SBodyFlags & bodyFlags, ::llc::SBodyCenter & bodyTransform, const ::llc::SBodyForces & bodyForces) {
+llc::err_t   llc::integratePosition	(double duration, double durationHalfSquared, ::llc::SBodyFlags & bodyFlags, ::llc::SBodyCenter & bodyTransform, const ::llc::SBodyForces & bodyForces) {
 	bodyTransform.Position		.AddScaled(bodyForces.Velocity, duration);
 	bodyTransform.Position		.AddScaled(bodyForces.Velocity, durationHalfSquared);
 	bodyTransform.Orientation	.AddScaled(bodyForces.Rotation, duration);	// Update angular position.

@@ -90,7 +90,7 @@ sttc	::llc::err_t	roRSMNodeLoad
 	return 0;
 }
 
-::llc::err_t			llc::roRSMLoad				(::llc::SRORSM & output, ::llc::vcu0_t input) {
+llc::err_t   llc::roRSMLoad				(::llc::SRORSM & output, ::llc::vcu0_t input) {
 	output						= {};
 	::llc::astsc_t<4>		magic				= {};
 	if_fail_fe(::llc::loadPOD(input, magic));

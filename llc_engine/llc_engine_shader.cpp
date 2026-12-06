@@ -26,7 +26,7 @@ sttc	::llc::rgbaf	shaderSample			(const ::llc::SPSIn & inPS, const ::llc::n2f2_t
 	return lightFactor ? diffuserMaterial * (float)lightFactor : ::llc::BLACK;
 }
 
-::llc::err_t			llc::psSolid
+llc::err_t   llc::psSolid
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -39,7 +39,7 @@ sttc	::llc::rgbaf	shaderSample			(const ::llc::SPSIn & inPS, const ::llc::n2f2_t
 	return 0;
 }
 
-::llc::err_t			llc::psHidden
+llc::err_t   llc::psHidden
 	( const ::llc::SEngineSceneConstants	& /*constants*/
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -50,7 +50,7 @@ sttc	::llc::rgbaf	shaderSample			(const ::llc::SPSIn & inPS, const ::llc::n2f2_t
 	return 0;
 }
 
-::llc::err_t			llc::psGrid
+llc::err_t   llc::psGrid
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -71,7 +71,7 @@ sttc	::llc::rgbaf	shaderSample			(const ::llc::SPSIn & inPS, const ::llc::n2f2_t
 	return 0;
 }
 
-::llc::err_t			llc::psGridRuler
+llc::err_t   llc::psGridRuler
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -102,7 +102,7 @@ sttc	::llc::rgbaf	shaderSample			(const ::llc::SPSIn & inPS, const ::llc::n2f2_t
 	}
 }
 
-::llc::err_t			llc::psCylinderIn
+llc::err_t   llc::psCylinderIn
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -202,7 +202,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return materialColor;
 }
 
-::llc::err_t			llc::psCylinder
+llc::err_t   llc::psCylinder
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -216,7 +216,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return 0;
 }
 
-::llc::err_t			llc::psSphereAxis
+llc::err_t   llc::psSphereAxis
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -243,7 +243,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return 0;
 }
 
-::llc::err_t			llc::psSphereSolid
+llc::err_t   llc::psSphereSolid
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -252,7 +252,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return 0;
 }
 
-::llc::err_t			llc::psSphereMeridian
+llc::err_t   llc::psSphereMeridian
 	( const ::llc::SEngineSceneConstants	& constants
 	, const ::llc::SPSIn					& inPS
 	, ::llc::bgra							& outputPixel
@@ -303,7 +303,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return 0;
 }
 
-::llc::err_t			llc::psOrbit
+llc::err_t   llc::psOrbit
 	( const ::llc::SEngineSceneConstants & constants
 	, const ::llc::SPSIn & inPS
 	, ::llc::bgra & outputPixel
@@ -326,7 +326,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return 0;
 }
 
-::llc::err_t			llc::psSunfire
+llc::err_t   llc::psSunfire
 	( const ::llc::SEngineSceneConstants & constants
 	, const ::llc::SPSIn & inPS
 	, ::llc::bgra & outputPixel
@@ -345,7 +345,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return 0;
 }
 
-::llc::err_t			llc::psGravityCenter
+llc::err_t   llc::psGravityCenter
 	( const ::llc::SEngineSceneConstants & constants
 	, const ::llc::SPSIn & inPS
 	, ::llc::bgra & outputPixel
@@ -368,7 +368,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return 0;
 }
 
-::llc::err_t			llc::psSun
+llc::err_t   llc::psSun
 	( const ::llc::SEngineSceneConstants & constants
 	, const ::llc::SPSIn & inPS
 	, ::llc::bgra & outputPixel
@@ -429,7 +429,7 @@ sttc	::llc::rgbaf	shaderPlanet			(const ::llc::SEngineSceneConstants & constants
 	return ::llc::psCloud(constants, inPS, outputPixel);
 }
 
-::llc::err_t			llc::psBackgroundMilkyWay
+llc::err_t   llc::psBackgroundMilkyWay
 	( const ::llc::SEngineSceneConstants & constants
 	, const ::llc::SPSIn & inPS
 	, ::llc::bgra & outputPixel

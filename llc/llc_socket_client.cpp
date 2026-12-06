@@ -101,13 +101,13 @@ sttc	void												threadUpdateClient							(void* pClient)						{
 	client.Connection.State												= ::llc::CONNECTION_STATE_DISCONNECTED;
 }
 
-::llc::err_t			llc::clientUpdate							(::llc::SSocketClient & client)		{
+llc::err_t   llc::clientUpdate							(::llc::SSocketClient & client)		{
 	if_true_vef(-1, client.Connection.State != ::llc::CONNECTION_STATE_IDLE, "Not connected. Current state: %s.", ::llc::get_value_name(client.Connection.State).begin());
 	client.CacheSent.clear(); client.CacheSend.clear();
 	return ::llc::connectionSendQueue(client.Connection, client.Socket, client.CacheSent, client.CacheSend);
 }
 
-::llc::err_t			llc::clientDisconnect						(::llc::SSocketClient & client)		{
+llc::err_t   llc::clientDisconnect						(::llc::SSocketClient & client)		{
 	int																sa_length									= sizeof(struct sockaddr_in);
 	sockaddr_in														sa_server									= {AF_INET,};
 	::llc::tcpipAddressToSockaddr(client.Socket.Address, sa_server);
@@ -124,7 +124,7 @@ sttc	void												threadUpdateClient							(void* pClient)						{
 	return 0;
 }
 
-::llc::err_t			llc::clientConnect							(::llc::SSocketClient & client)		{
+llc::err_t   llc::clientConnect							(::llc::SSocketClient & client)		{
 	u2_t						attempts									= 0;
 	stxp	u2_t												MAX_ATTEMPTS								= 1;
 	client.Connection.State												= ::llc::CONNECTION_STATE_HANDSHAKE;

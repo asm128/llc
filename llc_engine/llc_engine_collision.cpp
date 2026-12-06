@@ -63,7 +63,7 @@ sttc	::llc::err_t	collisionDetectAny		(const ::llc::SRigidBodyIntegrator & integ
 	return result;
 }
 
-::llc::err_t			llc::collisionDetect	(const ::llc::SEngine & engine, double totalSeconds, ::llc::apod<::llc::SContact> & contactsDetected) {
+llc::err_t   llc::collisionDetect	(const ::llc::SEngine & engine, double totalSeconds, ::llc::apod<::llc::SContact> & contactsDetected) {
 	uint32_t					count					= contactsDetected.size();
 	for(::llc::SContact	contact	= {totalSeconds}; contact.EntityA < engine.Entities.size(); ++contact.EntityA) {
 		const ::llc::SEntity	& entityA				= engine.Entities[contact.EntityA];

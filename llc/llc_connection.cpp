@@ -8,7 +8,7 @@
 
 usns llc;
 
-::llc::err_t			llc::connectionPushData				(::llc::SConnection & client, ::llc::SClientQueue & queue, vcu0_t data, b8_t bEncrypt, b8_t bCompress, u0_t retryCount) {
+llc::err_t   llc::connectionPushData				(::llc::SConnection & client, ::llc::SClientQueue & queue, vcu0_t data, b8_t bEncrypt, b8_t bCompress, u0_t retryCount) {
 	if_true_fef(data.size() > ::llc::UDP_PAYLOAD_SIZE_LIMIT, "%s", "Invalid payload size.");
 
 	::llc::pobj<::llc::SMessage>	message;
@@ -33,7 +33,7 @@ usns llc;
 	return 0;
 }
 
-::llc::err_t			llc::connectionPayloadCollect		(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & receivedMessages)	{
+llc::err_t   llc::connectionPayloadCollect		(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & receivedMessages)	{
 	if(0 == client.KeyPing || client.State == ::llc::CONNECTION_STATE_HANDSHAKE)
 		return 1;
 
@@ -192,7 +192,7 @@ stxp	u2_t		UDP_PAYLOAD_SENT_LIFETIME			= 1000000; // microseconds
 	return 0;
 }
 
-::llc::err_t			llc::connectionSendQueue			(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & messageCacheSend, cnst ::llc::FConnectionSend & send)				{
+llc::err_t   llc::connectionSendQueue			(::llc::SConnection & client, ::llc::apobj<::llc::SMessage> & messageCacheSent, ::llc::apobj<::llc::SMessage> & messageCacheSend, cnst ::llc::FConnectionSend & send)				{
 	::llc::apobj<::llc::SMessage>	& queueToSend						= client.Queue.Send;
 
 	lock_guard					lock								(client.Queue.MutexSend);
@@ -445,7 +445,7 @@ sttc	::llc::err_t	handlePAYLOAD						(::llc::SCommand & command, ::llc::SConnect
 	}
 }
 
-::llc::err_t			llc::connectionHandleCommand		(::llc::SConnection & client, ::llc::SCommand & command, cnst ::llc::FConnectionReceive & receive, ::llc::au0_t & receiveBuffer)		{
+llc::err_t   llc::connectionHandleCommand		(::llc::SConnection & client, ::llc::SCommand & command, cnst ::llc::FConnectionReceive & receive, ::llc::au0_t & receiveBuffer)		{
 	::llc::vcst_t							labelCommand						= ::llc::get_value_name(command.Command);
 	::llc::vcst_t							labelType							= ::llc::get_value_name(command.Type	);
 	(void)labelCommand	;
