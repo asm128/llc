@@ -236,7 +236,7 @@ namespace llc
 			if_fail_fe(Text .Initialize(DeviceResources));
 			return 0;
 		}
-		::llc::error_t			Initialize				(::llc::SWindow & window, const ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
+		::llc::err_t			Initialize				(::llc::SWindow & window, const ::llc::pobj<::llc::SEngineGraphics> & engineGraphics)	{ return Initialize(window.PlatformDetail.WindowHandle, engineGraphics); }
 
 		// Notifies renderers that device resources need to be released.
 		void					ReleaseDeviceResources	()	{

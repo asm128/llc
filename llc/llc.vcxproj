@@ -399,7 +399,6 @@
     <ClCompile Include="llc_particle.cpp" />
     <ClCompile Include="llc_path.cpp" />
     <ClCompile Include="llc_process_broker.cpp" />
-    <ClCompile Include="llc_typeint.cpp" />
     <ClCompile Include="llc_spi.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">

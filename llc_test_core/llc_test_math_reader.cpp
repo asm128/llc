@@ -2,6 +2,12 @@
 #include "llc_math_reader.h"
 #include "llc_parse.h"
 #include "llc_expression.h"
+#include "llc_json.h"
+#include "llc_xml_reader.h"
+
+::llc::err_t test_expression(::llc::ATestError & errors, ::llc::vcst_t outputFolder);
+::llc::err_t test_json(::llc::ATestError & errors, ::llc::vcst_t outputFolder);
+::llc::err_t test_xml(::llc::ATestError & errors, ::llc::vcst_t outputFolder);
 
 GDEFINE_ENUM_TYPE(MATH_READER_TEST_RESULT, ::llc::u0_t);
 GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, RULES    , 0, "Math configuration did not install generic rules.");
@@ -10,6 +16,9 @@ GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, CORPUS   , 2, "Generic reader did n
 GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, FEATURES , 3, "Course corpus lacks required math notation.");
 GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, BINARY   , 4, "The same rules machinery did not match binary signatures.");
 GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, EXISTING , 5, "The migrated strip-literal reader changed behavior.");
+GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, JSON_RULES, 6, "The JSON reader rule migration changed behavior.");
+GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, XML_RULES , 7, "The XML reader rule migration changed behavior.");
+GDEFINE_ENUM_VALUED(MATH_READER_TEST_RESULT, EXPRESSION_RULES, 8, "The expression reader rule migration changed behavior.");
 
 stct SMathReaderExercise { ::llc::vcst_t Source, Expression; };
 stxp SMathReaderExercise mathReaderExercises[] = {
@@ -79,6 +88,37 @@ sttc ::llc::err_t binaryRuleCheck(::llc::vcst_t source, ::llc::vcst_t magic) {
 	::llc::asc_t formatted;
 	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_EXISTING, ::llc::failed(::llc::expressionStringFormat("\\{hh}:{mm}", [](::llc::vcst_c & key, ::llc::vcst_t & value) { if(key != "mm") rtrn -1; value = "04"; rtrn 0; }, formatted)));
 	LLC_TEST_CHECKF(errors, MATH_READER_TEST_RESULT_EXISTING, formatted != ::llc::vcst_t{"\\{hh}:04"}, "formatted:%.*s", LLC_VIEW_ARGS(formatted));
+	cnst ::llc::vcst_t jsonText = "{\"name\":\"value\",\"array\":[1,true,null,{\"nested\":\"x\"}],\"escaped\":\"a\\u0041\"}";
+	::llc::SJSONReader jsonReader; ::llc::asc_t jsonRoundTrip;
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_JSON_RULES, ::llc::failed(::llc::jsonParse(jsonReader, jsonText, ::llc::JSON_PARSE_STRICT)));
+	LLC_TEST_CHECK(errors, MATH_READER_TEST_RESULT_JSON_RULES, 0 == jsonReader.Reader.Rule.size() || jsonReader.Reader.Token.size() != jsonReader.Reader.View.size() || jsonReader.Reader.Token.size() != jsonReader.Reader.Tree.size());
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_JSON_RULES, ::llc::failed(::llc::jsonWrite(jsonReader[0], jsonReader.Reader.View, jsonRoundTrip)));
+	LLC_TEST_CHECKF(errors, MATH_READER_TEST_RESULT_JSON_RULES, jsonRoundTrip != jsonText, "expected:%.*s actual:%.*s", LLC_VIEW_ARGS(jsonText), LLC_VIEW_ARGS(jsonRoundTrip));
+	cnst ::llc::vcst_t xmlText = "<?xml version=\"1.0\"?><Root attribute=\"value\"><Child>text</Child><Child/></Root>";
+	::llc::SXMLReader xmlReader; ::llc::vcst_t xmlValue;
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_XML_RULES, ::llc::failed(::llc::xmlParse(xmlReader, xmlText)));
+	cnst ::llc::err_t rootNode = ::llc::xmlNodeChild(xmlReader, xmlText, 0, "Root");
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_XML_RULES, ::llc::failed(rootNode));
+	LLC_TEST_CHECK(errors, MATH_READER_TEST_RESULT_XML_RULES, 0 == xmlReader.Rule.size() || xmlReader.State.NestLevel || -1 != xmlReader.State.IndexCurrentElement || 0 != xmlReader.State.CurrentElement);
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_XML_RULES, ::llc::failed(::llc::xmlNodeAttribute(xmlReader, xmlText, rootNode, "attribute", xmlValue)));
+	LLC_TEST_CHECKF(errors, MATH_READER_TEST_RESULT_XML_RULES, xmlValue != "value", "attribute:%.*s", LLC_VIEW_ARGS(xmlValue));
+	cnst ::llc::err_t childNode = ::llc::xmlNodeChild(xmlReader, xmlText, rootNode, "Child");
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_XML_RULES, ::llc::failed(childNode));
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_XML_RULES, ::llc::failed(::llc::xmlNodeText(xmlReader, xmlText, childNode, xmlValue)));
+	LLC_TEST_CHECKF(errors, MATH_READER_TEST_RESULT_XML_RULES, xmlValue != "text", "text:%.*s", LLC_VIEW_ARGS(xmlValue));
+	cnst ::llc::vcst_t expressions[] =
+		{ "application.test_udp"
+		, "weight == bpm"
+		, "children[('1')] == children['1']"
+		, "!(alive) && (married || alive)"
+		, "married && alive ? !alive : 'unknown'"
+		, "parents['1'].property.(properties[!!!selection.active || married ? '1' : (selection.index)].name)"
+		};
+	LLC_TEST_REQUIRE(errors, MATH_READER_TEST_RESULT_EXPRESSION_RULES, ::llc::failed(::llc::view<cnst ::llc::vcst_t>{expressions}.for_each([&](cnst ::llc::vcst_t & expression) {
+		::llc::SExpressionReader expressionReader; cnst ::llc::err_t result = ::llc::expressionReaderParse(expressionReader, expression, ::llc::EXPRESSION_PARSE_LLC);
+		LLC_TEST_CHECKF(errors, MATH_READER_TEST_RESULT_EXPRESSION_RULES, ::llc::failed(result) || 0 == expressionReader.Reader.Rule.size() || expressionReader.Reader.Token.size() != expressionReader.Reader.View.size() || expressionReader.Reader.Token.size() != expressionReader.Reader.Tree.size(), "expression:%.*s result:%i tokens:%u views:%u tree:%u", LLC_VIEW_ARGS(expression), result, expressionReader.Reader.Token.size(), expressionReader.Reader.View.size(), expressionReader.Reader.Tree.size());
+		rtrn 0;
+	})));
 	always_printf("Generic rules tokenized %u/500 literal OpenStax exercises and four binary signatures.", passed);
 	rtrn 0;
 }
@@ -86,9 +126,12 @@ sttc ::llc::err_t binaryRuleCheck(::llc::vcst_t source, ::llc::vcst_t magic) {
 #ifdef LLC_MATH_READER_STANDALONE
 int main() {
 	::llc::ATestError errors;
-	cnst ::llc::err_t status = test_math_reader(errors, {});
+	cnst ::llc::err_t statusMath = test_math_reader(errors, {});
+	cnst ::llc::err_t statusExpression = test_expression(errors, ".\\x64.Debug");
+	cnst ::llc::err_t statusJSON = test_json(errors, {});
+	cnst ::llc::err_t statusXML = test_xml(errors, {});
 	cnst ::llc::u2_t failures = ::llc::testErrorCount(errors);
-	always_printf("Reader rules standalone: %u checks, %u failures, status:%i.", ::llc::testCheckCount(errors), failures, status);
-	rtrn (::llc::failed(status) || failures) ? 1 : 0;
+	always_printf("Reader rules standalone: %u checks, %u failures, status:%i/%i/%i/%i.", ::llc::testCheckCount(errors), failures, statusMath, statusExpression, statusJSON, statusXML);
+	rtrn (::llc::failed(statusMath) || ::llc::failed(statusExpression) || ::llc::failed(statusJSON) || ::llc::failed(statusXML) || failures) ? 1 : 0;
 }
 #endif

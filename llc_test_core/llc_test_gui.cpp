@@ -613,7 +613,7 @@ sttc ::llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t outp
 	cnst ::llc::cid_t parent = ::llc::controlCreate(gui);
 	cnst ::llc::cid_t child = ::llc::controlCreateChild(gui, parent);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, parent < 0 || child < 0, "Parent:%i child:%i.", parent, child);
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 == gui.Colors || gui.Colors->Palettes.size() <= (::llc::u2_t)gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING], "%s", "Default palettes missing.");
+	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_PALETTE, 0 == gui.Colors || 0 <= ::llc::view<cnst ::llc::s1_t>{gui.Colors->DefaultColors}.find([&](cnst ::llc::s1_t & iPalette) { rtrn (::llc::u2_t)iPalette >= gui.Colors->Palettes.size(); }), "%s", "Default palettes missing.");
 	cnst ::llc::bgra colorNormal = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_NORMAL]][::llc::UI_CONTROL_AREA_BACKGROUND];
 	cnst ::llc::bgra colorDragging = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_DRAGGING]][::llc::UI_CONTROL_AREA_BACKGROUND];
 	cnst ::llc::bgra colorSelectedDragging = gui.Colors->Palettes[gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_SELECTED_DRAGGING]][::llc::UI_CONTROL_AREA_BACKGROUND];
