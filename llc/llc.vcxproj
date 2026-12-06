@@ -114,7 +114,6 @@
     <ClInclude Include="llc_component_scene.h" />
     <ClInclude Include="llc_coord.h" />
     <ClInclude Include="llc_cpow.h" />
-    <ClInclude Include="llc_ctti.h" />
     <ClInclude Include="llc_datatype.h" />
     <ClInclude Include="llc_debug.h" />
     <ClInclude Include="llc_deflate.h" />
@@ -136,7 +135,6 @@
     <ClInclude Include="llc_gltf.h" />
     <ClInclude Include="llc_grid_color.h" />
     <ClInclude Include="llc_gui_control.h" />
-    <ClInclude Include="llc_gui_control_state.h" />
     <ClInclude Include="llc_gui_image_flag.h" />
     <ClInclude Include="llc_gui_json_control.h" />
     <ClInclude Include="llc_gui_text_flag.h" />

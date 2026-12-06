@@ -249,20 +249,18 @@ namespace llc
         camelCase(uncased, camelCased);
         return get_enum<TEnum>().get_value(camelCased);
     }
-    tplt<tpnm TEnum>	ndsi	u2_t			get_value_count		()							nxpt	{ return get_enum<TEnum>().Values.size(); }
-    tplt<tpnm TEnum>	ndsi	vcst_t			get_value_label		(const TEnum & statusBit)			{ return get_enum<TEnum>().get_value_label(statusBit); }
-    tplt<tpnm TEnum>	ndsi	vcst_t			get_value_namev		(const TEnum & statusBit)			{ return get_enum<TEnum>().get_value_label(statusBit); }
-    tplt<tpnm TEnum>	ndsi	sc_c*			get_value_namep		(const TEnum & statusBit)			{ return get_enum<TEnum>().get_value_label(statusBit).begin(); }
-    tplt<tpnm TEnum>	ndsi	vcst_t			get_value_descv		(const TEnum & statusBit)			{ return get_enum<TEnum>().get_value_desc (statusBit); }
-    tplt<tpnm TEnum>	ndsi	sc_c*			get_value_descp		(const TEnum & statusBit)			{ return get_enum<TEnum>().get_value_desc (statusBit).begin(); }
-    tplt<tpnm TEnum>	ndsi	view<vcst_c>	get_value_labels	()							nxpt	{ return get_enum<TEnum>().Names; }
-    tplt<tpnm TEnum>	ndsi	view<vcst_c>	get_value_names		()							nxpt	{ return get_enum<TEnum>().Names; }
-    tplt<tpnm TEnum>	ndsi	view<vcst_c>	get_value_descs		()							nxpt	{ return get_enum<TEnum>().Names; }
-    tplt<tpnm TEnum>	ndsi	int32_t			get_value_index		(const TEnum & statusBit)			{ return get_enum<TEnum>().get_value_index(statusBit); }
-    tplt<tpnm TEnum>	ndsi	vcst_t			get_enum_namev		()							nxpt	{ return get_enum<TEnum>().Name;			}
-    tplt<tpnm TEnum>	ndsi	vcst_t			get_enum_namev		(const TEnum & )			nxpt	{ return get_enum<TEnum>().Name;			}
-    tplt<tpnm TEnum>	ndsi	sc_c*			get_enum_namep		()							nxpt	{ return get_enum<TEnum>().Name.begin();	}
-    tplt<tpnm TEnum>	ndsi	sc_c*			get_enum_namep		(const TEnum & )			nxpt	{ return get_enum<TEnum>().Name.begin();	}
+    tplTndsi	u2_t		    get_value_count	    ()						nxpt	{ return get_enum<T>().Values.size(); }
+    tplTndsi	vcst_t		    get_value_name	    (cnst T & statusBit)			{ return get_enum<T>().get_value_label(statusBit); }
+    tplTndsi	vcst_t		    get_value_desc	    (cnst T & statusBit)			{ return get_enum<T>().get_value_desc (statusBit); }
+    tplTndsi	vcst_t		    get_enum_name	    (cnst T & )			    nxpt	{ return get_enum<T>().Name;			}
+    tplTndsi	sc_c*		    get_value_namep	    (cnst T & statusBit)			{ return get_enum<T>().get_value_label(statusBit).begin(); }
+    tplTndsi	sc_c*		    get_value_descp	    (cnst T & statusBit)			{ return get_enum<T>().get_value_desc (statusBit).begin(); }
+    tplTndsi	view<vcst_c>    get_value_labels    ()						nxpt	{ return get_enum<T>().Names; }
+    tplTndsi	view<vcst_c>    get_value_names	    ()						nxpt	{ return get_enum<T>().Names; }
+    tplTndsi	view<vcst_c>    get_value_descs	    ()						nxpt	{ return get_enum<T>().Names; }
+    tplTndsi	int32_t		    get_value_index	    (const T & statusBit)			{ return get_enum<T>().get_value_index(statusBit); }
+    tplTndsi	sc_c*		    get_enum_namep	    ()						nxpt	{ return get_enum<T>().Name.begin();	}
+    tplTndsi	sc_c*		    get_enum_namep	    (const T & )			nxpt	{ return get_enum<T>().Name.begin();	}
 
     tplTstct genum_value_auto {
         T		Value				= enum_definition<T>::INVALID_VALUE;
@@ -393,10 +391,10 @@ namespace llc
 #define LLC_ENUM_END() \
             };	\
 
-#define CTTI_ENUM(EnumName, IntType, ...)                                   \
-    enum EnumName : IntType {__VA_ARGS__};                                  \
-    GDEFINE_ENUM_TYPE(EnumName, IntType);                                   \
-    stxp EnumName       __llc_ctti_##EnumName     []    = {__VA_ARGS__};    \
-    stxp ::llc::vcst_c  __llc_ctti_##EnumName##_str     = #__VA_ARGS__;
+//#define CTTI_ENUM(EnumName, IntType, ...)                                   \
+//    enum EnumName : IntType {__VA_ARGS__};                                  \
+//    GDEFINE_ENUM_TYPE(EnumName, IntType);                                   \
+//    stxp EnumName       __llc_ctti_##EnumName     []    = {__VA_ARGS__};    \
+//    stxp ::llc::vcst_c  __llc_ctti_##EnumName##_str     = #__VA_ARGS__;
 
 #endif // LLC_ENUM_H_23627

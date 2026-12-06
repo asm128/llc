@@ -27,7 +27,7 @@
 #endif
 
 #if (!defined(LLC_ST)) && !defined(LLC_CMSIS) && !defined(LLC_ESP32) && !defined(LLC_ATMEL) && !defined(LLC_ARDUINO) && !defined(LLC_WINDOWS) && !defined(LLC_LINUX) && !defined(LLC_ANDROID)
-#	error "Unsupported platform."
+#	warning "Unsupported platform."
 #	define LLC_UNKNOWN
 #endif
 
@@ -144,7 +144,9 @@
 #define tplTsttc		tplT	sttc
 #define tplTinln		tplT	inln
 #define tplTinxp		tplT	inxp
+#define tplTndsc		tplT	ndsc
 #define tplTstin		tplT	stin
+#define tplTndsi		tplT	ndsi
 #define tplTusng		tplT	usng
 #define tplTndsx		tplT	ndsx
 #define tplTsinx		tplT	sinx
@@ -154,7 +156,9 @@
 #define tplT2sttc		tplT2	sttc
 #define tplT2inln		tplT2	inln
 #define tplT2inxp		tplT2	inxp
+#define tplT2ndsc		tplT2	ndsc
 #define tplT2stin		tplT2	stin
+#define tplT2ndsi		tplT2	ndsi
 #define tplT2usng		tplT2	usng
 #define tplT2ndsx		tplT2	ndsx
 #define tplT2sinx		tplT2	sinx
@@ -283,31 +287,5 @@
 #define LLC_FMT_LT_U32	LLC_FMT_U32_LT_U32
 #define LLC_FMT_LT_I64	LLC_FMT_I64_LT_I64
 #define LLC_FMT_LT_U64	LLC_FMT_U64_LT_U64
-
-// Legacy -- Compat
-#define cnstnxpt	csnx
-#define cnstvltl	csvl
-#define unsgnd		unsd
-#define operatr		oper
-#define cnstxpr		cxpr
-#define inlcxpr		inxp
-#define stacxpr		stxp
-#define stainli		stin
-#define stincxp		sinx
-#define prtctd		prtc
-#define privte		prvt
-#define nodscrd		ndsc
-#define ndsttic		ndst
-#define ndinlne		ndin
-#define ndcnxpr		ndxp
-#define ndstain		ndsi
-#define ndstcxp		ndsx
-#define ndincxp		ndix
-#define ndstinx		nsix
-#define tplTstruct	tplTstct
-#define tplTndstcxp	tplTndsx
-#define tplTstincxp	tplTsinx
-#define tplTstacxpr	tplTstxp
-#define tplTndstinx	tplTnsix
 
 #endif	//	LLC_PLATFORM_GLOBALS_H_23627
