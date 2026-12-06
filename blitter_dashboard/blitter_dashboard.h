@@ -1,18 +1,16 @@
-#include "gpk_framework.h"
-#include "gpk_dialog.h"
-#include "gpk_dialog_controls.h"
-#include "gpk_gui_inputbox.h"
-#include "gpk_gui_control_list.h"
+#include "llc_framework.h"
+#include "llc_dialog.h"
+#include "llc_dialog_controls.h"
+#include "llc_gui_inputbox.h"
+#include "llc_gui_control_list.h"
 #include "blitter.h"
-
-#include <mutex>
 
 #ifndef BLITTER_DASHBOARD_H_23627
 #define BLITTER_DASHBOARD_H_23627
 
 namespace blt
 {
-	GPK_USING_TYPEINT();
+	LLC_USING_TYPEINT();
 
 	enum DASHBOARD_COMMAND : s2_t {
 		DASHBOARD_COMMAND_Load,
@@ -23,23 +21,23 @@ namespace blt
 	};
 
 	struct SBlitterDashboard {
-		::gpk::mutex					LockRender			= {};
-		::gpk::SFramework			Framework;
-		::gpk::pobj<::gpk::rtbgra8d32>	Offscreen			= {};
+		::llc::mutex					LockRender			= {};
+		::llc::SFramework			Framework;
+		::llc::pobj<::llc::rtbgra8d32>	Offscreen			= {};
 
-		::gpk::SDialog				DialogMain			= {};
-		::gpk::SInputBox			ConfigInput			= {};
-		::gpk::SControlList			Commands				= {};
-		::gpk::SControlList			DatabaseRows			= {};
-		::gpk::cid_t				IdTitle					= ::gpk::CID_INVALID;
-		::gpk::cid_t				IdStatus				= ::gpk::CID_INVALID;
-		::gpk::cid_t				Viewport				= ::gpk::CID_INVALID;
+		::llc::SDialog				DialogMain			= {};
+		::llc::SInputBox			ConfigInput			= {};
+		::llc::SControlList			Commands				= {};
+		::llc::SControlList			DatabaseRows			= {};
+		::llc::cid_t				IdTitle					= ::llc::CID_INVALID;
+		::llc::cid_t				IdStatus				= ::llc::CID_INVALID;
+		::llc::cid_t				Viewport				= ::llc::CID_INVALID;
 
-		::gpk::string				StatusText			= {};
-		::gpk::aobj<::gpk::string>	DatabaseRowText		= {};
+		::llc::string				StatusText			= {};
+		::llc::aobj<::llc::string>	DatabaseRowText		= {};
 		::blt::SBlitter				Blitter				= {};
 
-									SBlitterDashboard		(::gpk::SRuntimeValues & runtimeValues) : Framework(runtimeValues) {}
+									SBlitterDashboard		(::llc::SRuntimeValues & runtimeValues) : Framework(runtimeValues) {}
 	};
 }
 
