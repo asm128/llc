@@ -426,7 +426,6 @@
     gui.Controls.Placement[id].Border = gpk.rect4();
     gui.Controls.Placement[id].Margin = gpk.rect4();
     gui.Controls.Constraints[id].AttachSizeToControl = {x: id, y: id};
-    gui.Controls.Draw[id].NoClient = 1;
     gui.Controls.States[id].Mask &= ~gpk.GUI_CONTROL_FLAG.Hovered;
     if (parent !== gpk.CID_INVALID) gpk.controlSetParent(gui.Controls, id, parent);
     return id;

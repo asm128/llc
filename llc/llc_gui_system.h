@@ -81,7 +81,6 @@ nmsp llc
 			SControlPlacement & placement = gui.Controls.Placement[idGrid];
 			placement.Border = {};
 			placement.Margin = {};
-			gui.Controls.Draw[idGrid].NoClient = true;
 			gui.Controls.States[idGrid].Mask &= ~GUI_CONTROL_FLAG_Hovered;
 			if(parent != CID_INVALID)
 				if_fail_fe(controlSetParent(gui.Controls,  idGrid, parent));

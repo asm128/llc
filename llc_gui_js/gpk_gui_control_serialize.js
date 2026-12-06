@@ -114,7 +114,7 @@
     return value;
   }
   function writeDraw(writer, value) {
-    writer.u8((value.ColorMode & 0x03) | ((value.FrameOut ? 1 : 0) << 2) | ((value.NoBorder ? 1 : 0) << 3) | ((value.NoClient ? 1 : 0) << 4) | ((value.UseNewPalettes ? 1 : 0) << 5));
+    writer.u8((value.ColorMode & 0x03) | ((value.FrameOut ? 1 : 0) << 2) | ((value.NoBorder ? 1 : 0) << 3) | ((value.UseNewPalettes ? 1 : 0) << 4));
     writer.i16(value.ColorTheme);
     for (let index = 0; index < gpk.GUI_CONTROL_PALETTE.COUNT; ++index) writer.i16(value.Palettes[index]);
   }
@@ -124,8 +124,7 @@
     value.ColorMode = flags & 0x03;
     value.FrameOut = (flags >>> 2) & 1;
     value.NoBorder = (flags >>> 3) & 1;
-    value.NoClient = (flags >>> 4) & 1;
-    value.UseNewPalettes = (flags >>> 5) & 1;
+    value.UseNewPalettes = (flags >>> 4) & 1;
     value.ColorTheme = reader.i16();
     value.Palettes = Array.from({length: gpk.GUI_CONTROL_PALETTE.COUNT}, () => reader.i16());
     return value;

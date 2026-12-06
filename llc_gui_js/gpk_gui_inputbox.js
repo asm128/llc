@@ -46,7 +46,7 @@
   }
   gpk.inputBoxCreate = function (input, gui, parent = -1) {
     input.IdRoot = gpk.controlCreate(gui); gui.Controls.States[input.IdRoot].Mask &= ~gpk.GUI_CONTROL_FLAG.Hovered;
-    gui.Controls.Placement[input.IdRoot].Border = gpk.rect4(); gui.Controls.Placement[input.IdRoot].Margin = gpk.rect4(); gui.Controls.Draw[input.IdRoot].NoClient = 1;
+    gui.Controls.Placement[input.IdRoot].Border = gpk.rect4(); gui.Controls.Placement[input.IdRoot].Margin = gpk.rect4();
     input.IdText = gpk.controlCreate(gui); gui.Controls.Placement[input.IdText].Border = gpk.rect4(2,2,2,2); gui.Controls.Placement[input.IdText].Margin = gpk.rect4(1,1,1,1);
     gui.Controls.Placement[input.IdText].Area.Size = {x: 0, y: 22}; gui.Controls.Text[input.IdText].Align = gpk.ALIGN.CENTER;
     gpk.virtualKeyboardSetup437(gui, input.VirtualKeyboard); gui.Controls.SetHidden(input.VirtualKeyboard.IdRoot, false);

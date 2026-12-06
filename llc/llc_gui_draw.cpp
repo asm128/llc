@@ -5,24 +5,6 @@
 #include "llc_gui_text.h"
 #include "llc_rect_align.h"
 #include "llc_view_color.h"
-#include "llc_raster_lh.h"
-
-tplt<tpnm _tCoord, tpnm _tColor>
-sttc ::llc::err_t drawRectangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::rect2<_tCoord> & rectangle, cnst ::llc::rect2s2_t & clip) {
-	cnst ::llc::rect2s2_t bounds = rectangle.s2().Intersection(clip).Intersection({{}, target.metrics().s2()});
-	::llc::n2s2_t{1, bounds.Size.y}.for_each([&](cnst ::llc::n2s2_t & row) { target[bounds.Offset.y + row.y].fill(color, bounds.Offset.x, bounds.Offset.x + bounds.Size.x); });
-	rtrn bounds.Size.Area();
-}
-
-tplt<tpnm _tCoord, tpnm _tColor>
-sttc ::llc::err_t drawControlTriangle(::llc::grid<_tColor> & target, cnst _tColor & color, cnst ::llc::tri2<_tCoord> & triangle, cnst ::llc::rect2s2_t & clip) {
-	rtrn ::llc::rasterTriangle(target.metrics(), triangle, [&](cnst ::llc::n2u2_t & cell) -> ::llc::err_t {
-		if(!::llc::in_range(cell.s2(), clip))
-			rtrn 0;
-		target[cell] = color;
-		rtrn 1;
-	});
-}
 
 sttc	llc::err_t	controlTextDraw		(::llc::SGUI & gui, ::llc::s2_t iControl, ::llc::g8bgra & target, ::llc::b8_t bDisabled, cnst ::llc::rect2s2_t & clip)				{
     ::llc::SControlState		& controlState		= gui.Controls.States	[iControl];
@@ -41,7 +23,7 @@ sttc	llc::err_t	controlTextDraw		(::llc::SGUI & gui, ::llc::s2_t iControl, ::llc
 			: ::llc::GUI_CONTROL_PALETTE_NORMAL
 			];
         colorFace				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_TEXT_FACE]];
-		colorBack				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_CLIENT]];
+		colorBack				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND]];
     }
     else {
         cnst ::llc::astatic<::llc::bgra, ::llc::UI_CONTROL_AREA_COUNT>	& colorCombo											=
@@ -49,7 +31,7 @@ sttc	llc::err_t	controlTextDraw		(::llc::SGUI & gui, ::llc::s2_t iControl, ::llc
 				[::llc::paletteIndexFromState(bDisabled, controlState)]]
                 ;
         colorFace				= colorCombo[::llc::UI_CONTROL_AREA_TEXT_FACE];
-		colorBack				= colorCombo[::llc::UI_CONTROL_AREA_CLIENT];
+		colorBack				= colorCombo[::llc::UI_CONTROL_AREA_TEXT_BACKGROUND];
     }
 
     ::llc::SControlArea		& controlMetrics	= gui.Controls.Area[iControl];
@@ -84,7 +66,7 @@ sttc	llc::err_t	controlTextDraw		(::llc::SGUI & gui, ::llc::s2_t iControl, ::llc
 		if(false == textStates[iCharacter].IsSelected() && false == textStates[iCharacter].IsSwapColors())
 			continue;
 		cnst ::llc::rect2s1_t characterRectangle = {{(::llc::s1_t)(rectText.Offset.x + selectedFont.CharSize.x * iCharacter), rectText.Offset.y}, selectedFont.CharSize.s1()};
-		::drawRectangle(target, textStates[iCharacter].IsSwapColors() ? colorFace : colorSelectedBack, characterRectangle, clip);
+			::llc::drawRectangle(target, textStates[iCharacter].IsSwapColors() ? colorFace : colorSelectedBack, characterRectangle, clip);
 	}
     if_fail_fe(llc::textLineRaster(target.metrics(), selectedFont.CharSize, rectText, selectedFont.Texture, controlText.Text, dstCoords));
 	if_fail_fe(dstCoords.for_each([&](cnst ::llc::n2u1_t & dstCoord) {
@@ -174,10 +156,9 @@ llc::err_t	    llc::controlDraw				(SGUI & gui, cid_t iControl, g8bgra & target,
         for(u2_t iElement = 0; iElement < GUI_CONTROL_AREA_OLD_COUNT; ++iElement) {
             if( iElement == GUI_CONTROL_AREA_OLD_CLIENT
              || (controlDraw.NoBorder && iElement != GUI_CONTROL_AREA_OLD_BACKGROUND)
-             || ((controlDraw.NoClient || !bit_true(gui.Controls.States[iControl].Mask, GUI_CONTROL_FLAG_DrawClient)) && iElement == GUI_CONTROL_AREA_OLD_BACKGROUND)
             )
                 continue;
-			::drawRectangle(target, colors[iElement], controlMetrics.Rectangles[iElement], clip);
+			::llc::drawRectangle(target, colors[iElement], controlMetrics.Rectangles[iElement], clip);
         }
     }
     s2_t						colorIndices [8]				=
@@ -192,7 +173,7 @@ llc::err_t	    llc::controlDraw				(SGUI & gui, cid_t iControl, g8bgra & target,
         };
     if(false == controlDraw.NoBorder && controlNCSpacing(gui.Controls.Placement[iControl]).Area()) {
         for(u2_t iTri = 0; iTri < 8; ++iTri)
-			::drawControlTriangle(target, colors[colorIndices[iTri]], controlMetrics.Triangles[iTri], clip);
+			::llc::drawTriangle(target, colors[colorIndices[iTri]], controlMetrics.Triangles[iTri], clip);
     }
 
     cnst SControlImage	& controlImage			= gui.Controls.Images[iControl];

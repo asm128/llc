@@ -334,12 +334,11 @@ llc::err_t llc::json(SControlPlacement & output, cnst SJSONReader & reader, u2_t
 
 llc::err_t llc::json(cnst SControlDraw & input, asc_t & output) {
 	LLC_GUI_JSON_SAVE_BEGIN(SControlDraw);
-	cnst u0_t colorMode = input.ColorMode, frameOut = input.FrameOut, noBorder = input.NoBorder, noClient = input.NoClient;
+	cnst u0_t colorMode = input.ColorMode, frameOut = input.FrameOut, noBorder = input.NoBorder;
 	cnst u0_t zero = 0;
 	if_fail_fe(jsonWriteField(output, "ColorMode", colorMode, zero, separator));
 	if_fail_fe(jsonWriteField(output, "FrameOut", frameOut, zero, separator));
 	if_fail_fe(jsonWriteField(output, "NoBorder", noBorder, zero, separator));
-	if_fail_fe(jsonWriteField(output, "NoClient", noClient, zero, separator));
 	LLC_GUI_JSON_SAVE_FIELD(UseNewPalettes);
 	LLC_GUI_JSON_SAVE_FIELD(ColorTheme);
 	LLC_GUI_JSON_SAVE_FIELD(Palettes);
@@ -347,16 +346,14 @@ llc::err_t llc::json(cnst SControlDraw & input, asc_t & output) {
 }
 llc::err_t llc::json(SControlDraw & output, cnst SJSONReader & reader, u2_t iNode) {
 	LLC_GUI_JSON_LOAD_BEGIN(SControlDraw);
-	u0_t colorMode = {}, frameOut = {}, noBorder = {}, noClient = {};
+	u0_t colorMode = {}, frameOut = {}, noBorder = {};
 	if_fail_fe(jsonReadField(reader, iNode, "ColorMode", colorMode));
 	if_fail_fe(jsonReadField(reader, iNode, "FrameOut", frameOut));
 	if_fail_fe(jsonReadField(reader, iNode, "NoBorder", noBorder));
-	if_fail_fe(jsonReadField(reader, iNode, "NoClient", noClient));
-	if_true_fe(colorMode > 3 || frameOut > 1 || noBorder > 1 || noClient > 1);
+	if_true_fe(colorMode > 3 || frameOut > 1 || noBorder > 1);
 	loaded.ColorMode = colorMode;
 	loaded.FrameOut = frameOut;
 	loaded.NoBorder = noBorder;
-	loaded.NoClient = noClient;
 	b8_t useNewPalettes = {};
 	if_fail_fe(jsonReadField(reader, iNode, "UseNewPalettes", useNewPalettes));
 	loaded.UseNewPalettes = useNewPalettes;

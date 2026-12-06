@@ -114,7 +114,6 @@ llc::err_t llc::guiControlGridArrange
 			: rect2s1_t{{(s1_t)(iList * (cellSize.x + spacing.x)), 0}, {cellSize.x, gridSize.y}}
 			;
 		listPlacement.Align = ALIGN_TOP_LEFT;
-		gui.Controls.Draw[idList].NoClient = true;
 		gui.Controls.States[idList].Mask &= ~GUI_CONTROL_FLAG_Hovered;
 		cnst acid & controls = gui.Controls.Children[idList];
 		for(u2_t iControl = 0; iControl < controls.size(); ++iControl) {
@@ -257,7 +256,6 @@ llc::cid_t			llc::guiCreateDropdown			(SGUI & gui, view<acid> system, view<vcst_
 	SControlConstraints	& constraints				= gui.Controls.Constraints[idDropdown];
 	constraints.DockToControl.Left					= idAnchor;
 	constraints.DockToControl.Bottom					= idAnchor;
-	gui.Controls.Draw[idDropdown].NoClient			= true;
 	gui.Controls.States[idDropdown].Mask				&= ~GUI_CONTROL_FLAG_Hovered;
 	gui.Controls.States[idDropdown].Mask				&= ~GUI_CONTROL_FLAG_Action;
 	acid				idOptions					= {};

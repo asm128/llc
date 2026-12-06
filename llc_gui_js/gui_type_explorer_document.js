@@ -122,7 +122,6 @@
           "Align": "TOP_LEFT"
         },
         "Draw": {
-          "NoClient": 1,
           "NoBorder": 1
         },
         "Text": {

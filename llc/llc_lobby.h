@@ -99,7 +99,7 @@ nmsp llc
 
 											SLobbyClient		()	{
 			SGUI								 & gui				= *Dialog.GUI;
-			gui.Controls.Draw[Dialog.Root].NoBorder = gui.Controls.Draw[Dialog.Root].NoClient = true;
+			gui.Controls.Draw[Dialog.Root].NoBorder = true;
 			acid	controls;
 			if_fail_e(guiCreateControlList<UI_LOBBY_USER>(gui, Dialog.Root, {240U, 22U}, {}, ALIGN_TOP_RIGHT, ALIGN_TOP_RIGHT, controls));
 			if_fail_e(inputBoxCreate(InputBox, gui, Dialog.Root));

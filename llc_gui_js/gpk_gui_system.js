@@ -54,7 +54,7 @@
     for (let listIndex = 0; listIndex < lists.length; ++listIndex) {
       const list = lists[listIndex], listPlacement = gui.Controls.Placement[list];
       listPlacement.Area = horizontal ? gpk.rect2(0, listIndex * (cellSize.y + spacing.y), gridSize.x, cellSize.y) : gpk.rect2(listIndex * (cellSize.x + spacing.x), 0, cellSize.x, gridSize.y);
-      listPlacement.Align = gpk.ALIGN.TOP_LEFT; gui.Controls.Draw[list].NoClient = 1; gui.Controls.States[list].Mask &= ~gpk.GUI_CONTROL_FLAG.Hovered;
+      listPlacement.Align = gpk.ALIGN.TOP_LEFT; gui.Controls.States[list].Mask &= ~gpk.GUI_CONTROL_FLAG.Hovered;
       const controls = gui.Controls.Children[list];
       for (let index = 0; index < controls.length; ++index) {
         const id = controls[index], placement = gui.Controls.Placement[id], constraints = gui.Controls.Constraints[id];
@@ -110,7 +110,7 @@
   };
   gpk.guiControlGridCreate = function (gui, labels, parent, direction, columnCount, cellSize, spacing = gpk.v2(), offset = gpk.v2(), align = gpk.ALIGN.TOP_LEFT, textAlign = gpk.ALIGN.CENTER) {
     const grid = gpk.controlCreate(gui), placement = gui.Controls.Placement[grid]; placement.Border = gpk.rect4(); placement.Margin = gpk.rect4();
-    gui.Controls.Draw[grid].NoClient = 1; gui.Controls.States[grid].Mask &= ~gpk.GUI_CONTROL_FLAG.Hovered; if (parent !== -1) gpk.controlSetParent(gui.Controls, grid, parent);
+    gui.Controls.States[grid].Mask &= ~gpk.GUI_CONTROL_FLAG.Hovered; if (parent !== -1) gpk.controlSetParent(gui.Controls, grid, parent);
     const rows = Math.ceil(labels.length / columnCount), horizontal = direction === gpk.DIRECTION.RIGHT || direction === gpk.DIRECTION.LEFT;
     const listCount = horizontal ? rows : columnCount, capacity = horizontal ? columnCount : rows;
     for (let list = 0; list < listCount; ++list) {
@@ -127,7 +127,7 @@
     }
     const dropdown = gpk.controlCreateChild(gui, parent), placement = gui.Controls.Placement[dropdown], constraints = gui.Controls.Constraints[dropdown];
     placement.Border = gpk.rect4(); placement.Margin = gpk.rect4(); placement.Area.Size = {x: args.Area.Size.x, y: args.Area.Size.y * labels.length};
-    constraints.DockToControl.Left = anchor; constraints.DockToControl.Bottom = anchor; gui.Controls.Draw[dropdown].NoClient = 1;
+    constraints.DockToControl.Left = anchor; constraints.DockToControl.Bottom = anchor;
     gui.Controls.States[dropdown].Mask &= ~gpk.GUI_CONTROL_FLAG.Hovered; gui.Controls.States[dropdown].Mask &= ~gpk.GUI_CONTROL_FLAG.Action;
     gpk.guiCreateControlList(gui, gpk.DIRECTION.DOWN, labels, dropdown, args, textAlign, []); gui.Controls.SetHidden(dropdown, true); system[gpk.GUI_TYPE.Dropdown].push(dropdown); return dropdown;
   };

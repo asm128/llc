@@ -21,7 +21,6 @@ llc::err_t llc::controlGridInitialize(SGUI & gui, SControlGrid & grid, cid_t par
 	SControlPlacement & placement = gui.Controls.Placement[grid.IdControl];
 	placement.Border = {};
 	placement.Margin = {};
-	gui.Controls.Draw[grid.IdControl].NoClient = true;
 	gui.Controls.States[grid.IdControl].Mask &= ~GUI_CONTROL_FLAG_Hovered;
 	if(parent != CID_INVALID)
 		if_fail_fe(controlSetParent(gui, grid.IdControl, parent));
@@ -82,7 +81,6 @@ llc::err_t llc::controlGridArrange
 			: rect2s1_t{{(s1_t)(iList * (cellSize.x + spacing.x)), 0}, {cellSize.x, gridSize.y}}
 			;
 		listPlacement.Align = ALIGN_TOP_LEFT;
-		gui.Controls.Draw[list.IdControl].NoClient = true;
 		gui.Controls.States[list.IdControl].Mask &= ~GUI_CONTROL_FLAG_Hovered;
 		for(u2_t iControl = 0; iControl < list.IdControls.size(); ++iControl) {
 			cnst cid_t idControl = list.IdControls[iControl];

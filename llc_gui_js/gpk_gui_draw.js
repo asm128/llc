@@ -136,7 +136,7 @@
     const disabled = gpk.controlDisabled(gui.Controls, id), metrics = gui.Controls.Area[id], draw = gui.Controls.Draw[id];
     const colors = fillColors(gui, id, disabled), old = gpk.GUI_CONTROL_AREA_OLD;
     for (let element = 0; element < old.COUNT; ++element) {
-      if ((draw.NoBorder && element !== old.CLIENT) || (draw.NoClient && element === old.CLIENT)) continue;
+      if (element === old.CLIENT || (draw.NoBorder && element !== old.BACKGROUND)) continue;
       gpk.drawRectangle(target, colors[element], metrics.Rectangles[element]);
     }
     const indices = [old.BORDER_TOP, old.BORDER_LEFT, old.BORDER_TOP, old.BORDER_RIGHT, old.BORDER_LEFT, old.BORDER_BOTTOM, old.BORDER_RIGHT, old.BORDER_BOTTOM];

@@ -8,7 +8,6 @@ llc::cid_t			llc::controlCreateLayout(SGUI & gui, cid_t parent) {
 	gui.Controls.Placement	[controlId].Border				= 
 	gui.Controls.Placement	[controlId].Margin				= {};
 	gui.Controls.Constraints[controlId].AttachSizeToControl	= {controlId, controlId};
-	gui.Controls.Draw		[controlId].NoClient			= true;
 	gui.Controls.States		[controlId].Mask				&= ~GUI_CONTROL_FLAG_Hovered;
 
 	if(parent != CID_INVALID)

@@ -33,7 +33,6 @@
       this.ColorMode = gpk.GUI_COLOR_MODE.Default;
       this.FrameOut = 0;
       this.NoBorder = 0;
-      this.NoClient = 0;
       this.UseNewPalettes = 0;
       this.ColorTheme = 0;
       this.Palettes = Array.from({length: gpk.GUI_CONTROL_PALETTE.COUNT}, (_, index) => defaultColors && index < defaultColors.length ? defaultColors[index] : index);

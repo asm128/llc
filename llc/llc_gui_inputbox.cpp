@@ -144,8 +144,6 @@ llc::err_t 		llc::inputBoxCreate		(SInputBox & inputBox, SGUI & gui, cid_t iPare
 	gui.Controls.Placement	[inputBox.IdRoot].Border	= {};
 	gui.Controls.Placement	[inputBox.IdRoot].Margin	= {};
 	//gui.Controls.Draw		[inputBox.IdRoot].NoBorder	= true;
-	gui.Controls.Draw		[inputBox.IdRoot].NoClient	= true;
-
 	if_fail_fe(inputBox.IdText = controlCreate(gui));
 	gui.Controls.Placement	[inputBox.IdText].Border	= {2, 2, 2, 2};
 	gui.Controls.Placement	[inputBox.IdText].Margin	= {1, 1, 1, 1};

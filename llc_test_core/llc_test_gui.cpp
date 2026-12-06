@@ -53,7 +53,6 @@ GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, HIT_ELIGIBILITY    , 39, "Hidden or disable
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, INPUT_SEQUENCE     , 40, "GUI hover, press, release, or action sequencing is inconsistent.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, INPUT_STABILITY    , 41, "Stable input retained stale events or changed control state.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DRAW_PALETTE       , 42, "Control state selected the wrong drawing palette.");
-GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DRAW_CLIENT        , 43, "Client drawing or suppression changed the wrong pixels.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DRAW_BORDER        , 44, "Border drawing or suppression changed the wrong pixels.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DRAW_ORDER         , 45, "GUI hierarchy drawing order is inconsistent.");
 GDEFINE_ENUM_VALUED(GUI_TEST_RESULT, DRAW_CLIP          , 46, "GUI drawing escaped the target or control intersection.");
@@ -98,7 +97,7 @@ sttc llc::err_t testGUIHierarchyClipping(::llc::ATestError & errors) {
 	cnst ::llc::cid_t controls[] = {parent, child};
 	if_fail_fe(::llc::vccid{controls}.for_each([&](::llc::cid_t id) {
 		gui.Controls.Placement[id].Border = gui.Controls.Placement[id].Margin = {};
-		gui.Controls.Draw[id].NoBorder = gui.Controls.Draw[id].NoClient = true;
+		gui.Controls.Draw[id].NoBorder = true;
 		gui.Controls.Text[id].Text = {};
 		rtrn 0;
 	}));
@@ -655,30 +654,11 @@ sttc llc::err_t testGUIDrawCore(::llc::ATestError & errors, ::llc::vcst_t output
 	gui.Controls.States[parent].Flag = {};
 	cnst ::llc::bgra untouched = {1, 2, 3, 4};
 	target.View.fill(untouched);
-	gui.Controls.Draw[parent].NoClient = true;
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
-	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_CLIENT, 0 > ::llc::guiDraw(gui, target.View), "%s", "Client suppression failed.");
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_CLIENT, target.View[6][7] != untouched);
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_BORDER, target.View[2][7] == untouched);
-	target.View.fill(untouched);
-	gui.Controls.Draw[parent].NoClient = false;
 	gui.Controls.Draw[parent].NoBorder = true;
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_METRICS, 0 > ::llc::guiUpdateMetrics(gui, target.metrics().u1(), false), "%s", "Pre-draw metrics failed.");
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_BORDER, 0 > ::llc::guiDraw(gui, target.View), "%s", "Border suppression failed.");
 	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_BORDER, target.View[2][7] != untouched);
-	LLC_TEST_CHECK(errors, GUI_TEST_RESULT_DRAW_CLIENT, target.View[6][7] == untouched);
 	gui.Controls.Draw[parent].NoBorder = false;
-	cnst ::llc::GUI_CONTROL_FLAG drawModes[] = {{}, ::llc::GUI_CONTROL_FLAG_DrawClient};
-	cnst ::llc::GUI_CONTROL_FLAG savedMask = gui.Controls.States[parent].Mask;
-	if_fail_fe((::llc::view<cnst ::llc::GUI_CONTROL_FLAG>{drawModes}).for_each([&](cnst ::llc::GUI_CONTROL_FLAG & mode) {
-		gui.Controls.States[parent].Mask = ::llc::bit_clear(savedMask, ::llc::GUI_CONTROL_FLAG_DrawClient) | mode;
-		target.View.fill(untouched);
-		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_DRAW_CLIENT, 0 > ::llc::guiDraw(gui, target.View), "Draw mask:%u.", (::llc::u2_t)mode);
-		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_CLIENT, (target.View[6][7] != untouched) != (0 != ::llc::bit_true(mode, ::llc::GUI_CONTROL_FLAG_DrawClient)), "Draw mask:%u.", (::llc::u2_t)mode);
-		LLC_TEST_CHECKF(errors, GUI_TEST_RESULT_DRAW_BORDER, target.View[2][7] == untouched, "Draw mask:%u.", (::llc::u2_t)mode);
-		rtrn 0;
-	}));
-	gui.Controls.States[parent].Mask = savedMask;
 	gui.Controls.SetHidden(child, false);
 	gui.Controls.Draw[child].Palettes[::llc::GUI_CONTROL_PALETTE_NORMAL] = gui.Colors->DefaultColors[::llc::GUI_CONTROL_PALETTE_HOVER];
 	target.View.fill({});
@@ -717,7 +697,7 @@ sttc llc::err_t testGUIDrawText(::llc::ATestError & errors) {
 		gui.Colors->Palettes[iState][::llc::UI_CONTROL_AREA_TEXT_FACE] = colors[iState];
 	}
 	gui.Controls.Draw[control].UseNewPalettes = true;
-	gui.Controls.Draw[control].NoClient = gui.Controls.Draw[control].NoBorder = true;
+	gui.Controls.Draw[control].NoBorder = true;
 	gui.Controls.Placement[control].Area = {{2, 2}, {10, 8}};
 	gui.Controls.Placement[control].Margin = gui.Controls.Placement[control].Border = {};
 	gui.Controls.Text[control].Text = "A";
@@ -780,7 +760,7 @@ sttc llc::err_t testGUIDrawImage(::llc::ATestError & errors) {
 	::llc::SGUI gui = {};
 	cnst ::llc::cid_t control = ::llc::controlCreate(gui);
 	LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_CREATE, control < 0, "Control result:%i.", control);
-	gui.Controls.Draw[control].NoClient = gui.Controls.Draw[control].NoBorder = true;
+	gui.Controls.Draw[control].NoBorder = true;
 	gui.Controls.Text[control].Text = {};
 	gui.Controls.Placement[control].Area = {{2, 2}, {10, 8}};
 	gui.Controls.Placement[control].Margin = gui.Controls.Placement[control].Border = {};
@@ -1113,7 +1093,7 @@ sttc llc::err_t testGUIVisualScene(::llc::ATestError & errors, ::llc::vcst_t out
 	gui.Controls.Placement[title].Area = {{20, 16}, {912, 32}};
 	gui.Controls.Placement[title].Margin = gui.Controls.Placement[title].Border = {};
 	gui.Controls.Draw[title].UseNewPalettes = true;
-	gui.Controls.Draw[title].NoClient = gui.Controls.Draw[title].NoBorder = true;
+	gui.Controls.Draw[title].NoBorder = true;
 	gui.Controls.Text[title].Align = ::llc::ALIGN_CENTER;
 	::llc::img8bgra target;
 	if_fail_fe(target.resize(::llc::n2u2_t{960, 600}));
