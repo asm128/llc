@@ -918,9 +918,6 @@
     <ClInclude Include="llc_gui_core.h">
       <Filter>gui</Filter>
     </ClInclude>
-    <ClInclude Include="llc_gui_desktop.h">
-      <Filter>gui</Filter>
-    </ClInclude>
     <ClInclude Include="llc_gui_image.h">
       <Filter>gui</Filter>
     </ClInclude>
@@ -1230,9 +1227,6 @@
       <Filter>base</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_control_json.cpp">
-      <Filter>gui</Filter>
-    </ClCompile>
-    <ClCompile Include="llc_gui_desktop.cpp">
       <Filter>gui</Filter>
     </ClCompile>
     <ClCompile Include="llc_gui_system.cpp">

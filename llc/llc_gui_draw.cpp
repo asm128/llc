@@ -33,7 +33,13 @@ sttc	llc::err_t	controlTextDraw		(::llc::SGUI & gui, ::llc::s2_t iControl, ::llc
         cnst ::llc::SControlTheme	& theme				= (*gui.Colors->ControlThemes)[(0 == controlDraw.ColorTheme) ? gui.ThemeDefault : controlDraw.ColorTheme - 1];
         cnst ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>	
                                     & colorCombo		= theme.ColorCombos
-			[::llc::paletteIndexFromState(bDisabled, controlState)];
+			[ bDisabled                 ? ::llc::GUI_CONTROL_PALETTE_DISABLED
+			: controlState.IsDragging() ? ::llc::GUI_CONTROL_PALETTE_DRAGGING
+			: controlState.IsPressed () ? ::llc::GUI_CONTROL_PALETTE_PRESSED
+			: controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED
+			: controlState.IsHovered () ? ::llc::GUI_CONTROL_PALETTE_HOVER
+			: ::llc::GUI_CONTROL_PALETTE_NORMAL
+			];
         colorFace				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_TEXT_FACE]];
 		colorBack				= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_CLIENT]];
     }
@@ -127,7 +133,14 @@ sttc	llc::err_t	fillColorTableNew				(::llc::SGUI & gui, ::llc::GUI_COLOR_MODE c
 sttc	llc::err_t	fillColorTableOld				(::llc::SGUI & gui, ::llc::GUI_COLOR_MODE colorMode, cnst ::llc::SControlState & controlState, cnst ::llc::SControlDraw & controlDraw, bool disabled, ::llc::v8bgra & colors)					{
     cnst ::llc::SControlTheme	& theme							= (*gui.Colors->ControlThemes)[(0 == controlDraw.ColorTheme) ? gui.ThemeDefault : controlDraw.ColorTheme - 1];
     cnst ::llc::astu2_t<::llc::UI_CONTROL_AREA_COUNT>	
-                                & colorCombo					= theme.ColorCombos[::llc::paletteIndexFromState(disabled, controlState)];
+                                & colorCombo					= theme.ColorCombos
+		[ disabled                  ? ::llc::GUI_CONTROL_PALETTE_DISABLED
+		: controlState.IsDragging() ? ::llc::GUI_CONTROL_PALETTE_DRAGGING
+		: controlState.IsPressed () ? ::llc::GUI_CONTROL_PALETTE_PRESSED
+		: controlState.IsSelected() ? ::llc::GUI_CONTROL_PALETTE_SELECTED
+		: controlState.IsHovered () ? ::llc::GUI_CONTROL_PALETTE_HOVER
+		: ::llc::GUI_CONTROL_PALETTE_NORMAL
+		];
     colors[::llc::GUI_CONTROL_AREA_OLD_BACKGROUND	]	= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_BACKGROUND	]];
     colors[::llc::GUI_CONTROL_AREA_OLD_CLIENT		]	= (*gui.Colors->Palette)[colorCombo[::llc::UI_CONTROL_AREA_CLIENT		]];
     if(colorMode == ::llc::GUI_COLOR_MODE_3D || colorMode == ::llc::GUI_COLOR_MODE_Default)

@@ -56,7 +56,6 @@
     <ClInclude Include="llc_gauge_n3.h" />
     <ClInclude Include="llc_grid_serialize.h" />
     <ClInclude Include="llc_gui_core.h" />
-    <ClInclude Include="llc_gui_desktop.h" />
     <ClInclude Include="llc_gui_image.h" />
     <ClInclude Include="llc_gui_json.h" />
     <ClInclude Include="llc_gui_keyboard.h" />
@@ -367,7 +366,6 @@
     <ClCompile Include="llc_gltf.cpp">
       <ExcludedFromBuild>true</ExcludedFromBuild>
     </ClCompile>
-    <ClCompile Include="llc_gui_desktop.cpp" />
     <ClCompile Include="llc_gui_inputbox.cpp" />
     <ClCompile Include="llc_gui_slider.cpp" />
     <ClCompile Include="llc_gui_system.cpp" />

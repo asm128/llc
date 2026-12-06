@@ -1164,6 +1164,40 @@ sttc llc::err_t testGUIControlJSON(::llc::ATestError & errors) {
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(restored, roundTrip));
 	::llc::vcst_t roundTripText = {roundTrip.begin(), roundTrip.size()};
 	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, roundTripText != actual);
+	#define LLC_TEST_GUI_JSON_ROUNDTRIP(TYPE, CHANGE) { \
+		::llc::TYPE source = {}; CHANGE; \
+		::llc::asc_t encoded = {}; \
+		LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(source, encoded)); \
+		::llc::vcst_t encodedView = {encoded.begin(), encoded.size()}; \
+		::llc::SJSONReader parsed = {}; \
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::jsonParse(parsed, encodedView, ::llc::JSON_PARSE_STRICT), "Type:%s JSON:%.*s", #TYPE, LLC_VIEW_ARGS(encodedView)); \
+		::llc::TYPE decoded = {}; \
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(decoded, parsed), "Type:%s JSON:%.*s", #TYPE, LLC_VIEW_ARGS(encodedView)); \
+		::llc::asc_t reproduced = {}; \
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(decoded, reproduced), "Type:%s", #TYPE); \
+		::llc::vcst_t reproducedView = {reproduced.begin(), reproduced.size()}; \
+		LLC_TEST_REQUIREF(errors, GUI_TEST_RESULT_JSON_CONTROL, encodedView != reproducedView, "Type:%s JSON:%.*s", #TYPE, LLC_VIEW_ARGS(encodedView)); \
+	}
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlPlacement, { source.Area.Offset.x = 17; source.RelativeBorderSize = ::llc::GUI_CONTROL_LIMIT_Outer; });
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlDraw, { source.ColorTheme = 4; source.UseNewPalettes = true; source.Palettes[3] = 8; });
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlRectangle, source.Local.Size.x = 24);
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlArea, source.Rectangles[2].Offset.y = 13);
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlConstraints, { source.DockToControl.Right = 4; source.AttachSizeToText.x = true; });
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlText, source.Text = "borrowed text");
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlTheme, source.ColorCombos[2][3] = 6);
+	LLC_TEST_GUI_JSON_ROUNDTRIP(SControlImage, { source.ImageOffset.x = 7; source.ImageInvertX = 1; });
+	#undef LLC_TEST_GUI_JSON_ROUNDTRIP
+	::llc::asc_t textJSON = {};
+	::llc::SControlText sourceText = {}, loadedText = {};
+	sourceText.Text = "borrowed text";
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(sourceText, textJSON));
+	::llc::vcst_t textJSONView = {textJSON.begin(), textJSON.size()};
+	::llc::SJSONReader textReader = {};
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::jsonParse(textReader, textJSONView, ::llc::JSON_PARSE_STRICT));
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, 0 > ::llc::json(loadedText, textReader));
+	cnst ::llc::err_t textNode = ::llc::jsonObjectValueGet(textReader, 0, "Text");
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, textNode < 0);
+	LLC_TEST_REQUIRE(errors, GUI_TEST_RESULT_JSON_CONTROL, loadedText.Text.begin() != textReader.Reader.View[textNode].begin());
 	rtrn 0;
 }
 
