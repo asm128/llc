@@ -17,7 +17,7 @@ nmsp llc
     tplT        err_t   saveView    (au0_t & output, cnst view<T> & viewToSerialize)	{
         err_t                   counterWidth    = 0;
         if_fail_fe(counterWidth = savePacked(output, viewToSerialize.size()));
-        if_fail_fe(output.append(viewToSerialize.bytes()));
+        if_fail_fe(output.append(viewToSerialize.as<u0_c>()));
         return counterWidth + viewToSerialize.byte_count();
     }
     tpl_vtArgs  err_t   saveViews    (au0_t & output, _tArgs&&... args)	{ 
@@ -50,25 +50,6 @@ nmsp llc
             if_fail_fe(save(output, index, map[index]));
         return 0;
     }
-	tplTstin	err_t	save		(au0_t & output, cnst T & input)						{ rtrn savePOD(output, input); }
-	tplTstin	err_t	save		(au0_t & output, cnst view<cnst T> & input)		{ rtrn saveView(output, input); }
-	tplTstin	err_t	save		(au0_t & output, cnst apod<T> & input)			{ rtrn saveView(output, input); }
-	tplTstin	err_t	save		(au0_t & output, cnst view<cnst view<T>> & input) {
-		u2_c oldSize = output.size();
-		if_fail_fe(input.for_each([&](cnst view<T> & entry) { rtrn saveView(output, entry); }));
-		rtrn output.size() - oldSize;
-	}
-	tplTstin	err_t	save		(au0_t & output, cnst view<cnst view<cnst T>> & input) {
-		u2_c oldSize = output.size();
-		if_fail_fe(input.for_each([&](cnst view<cnst T> & entry) { rtrn saveView(output, entry); }));
-		rtrn output.size() - oldSize;
-	}
-	tpl_vtArgs requires(sizeof...(_tArgs) > 1)
-	            err_t	save		(au0_t & output, _tArgs&&... args) {
-		err_t                   err = 0;
-		cnst s2_t results[] = {(err = failed(err) ? err : save(output, args))..., 0};
-		rtrn failed(err) ? err : sum(vcs2_t{results});
-	}
 	tplT		err_t	saveUInt					(au0_t & output, cnst T & input)				{ 
 		cnst packed_uint<T>			packedInput					= input; 
 		return savePacked(output, packedInput); 
@@ -89,15 +70,32 @@ nmsp llc
 		((result = failed(result) ? result : load(input, output)), ...);
 		rtrn failed(result) ? result : 0;
 	}
-    tplTstin    err_t   save        (au0_t & output, cnst T & input)                        { if_fail_fe(savePOD(output, input)); }
-    tplTstin    err_t   save        (au0_t & output, cnst view<cnst T> & input)             { if_fail_fe(saveView(output, input)); }
-    tplTstin    err_t   save        (au0_t & output, cnst view<cnst view<T>> & input)       { rtrn input.for_each([&](cnst T & entry){ rtrn saveView(output, entry); }); }
-    tplTstin    err_t   save        (au0_t & output, cnst view<cnst view<cnst T>> & input)  { rtrn input.for_each([&](cnst T & entry){ rtrn saveView(output, entry); }); }
+    tplTstin    err_t   save        (au0_t & output, cnst T & input)						{ rtrn savePOD(output, input); }
+	tplTstin	err_t	save		(au0_t & output, cnst view<cnst T> & input)		        { rtrn saveView(output, input); }
+	tplTstin	err_t	save		(au0_t & output, cnst apod<T> & input)			        { rtrn saveView(output, input); }
+    //tplTstin    err_t   save        (au0_t & output, cnst view<cnst view<T>> & input)       { rtrn input.for_each([&](cnst T & entry){ rtrn saveView(output, entry); }); }
+    //tplTstin    err_t   save        (au0_t & output, cnst view<cnst view<cnst T>> & input)  { rtrn input.for_each([&](cnst T & entry){ rtrn saveView(output, entry); }); }
+	//tplTstin	err_t	save		(au0_t & output, cnst view<cnst view<T>> & input) {
+	//	u2_c oldSize = output.size();
+	//	if_fail_fe(input.for_each([&](cnst view<T> & entry) { rtrn saveView(output, entry); }));
+	//	rtrn output.size() - oldSize;
+	//}
+	//tplTstin	err_t	save		(au0_t & output, cnst view<cnst view<cnst T>> & input) {
+	//	u2_c oldSize = output.size();
+	//	if_fail_fe(input.for_each([&](cnst view<cnst T> & entry) { rtrn saveView(output, entry); }));
+	//	rtrn output.size() - oldSize;
+	//}
     tpl_vtArgs  err_t   save        (au0_t & output, _tArgs&&... args)	{ 
         err_t					    err			= 0;
         s2_c					    results[]	= {err = (failed(err) ? -1 : save(output, args))..., 0}; 
         rtrn failed(err) ? err : sum(vcs2_t{results});
     }
+	tpl_vtArgs requires(sizeof...(_tArgs) > 1)
+	            err_t	save		(au0_t & output, _tArgs&&... args) {
+		err_t                   err = 0;
+		cnst s2_t results[] = {(err = failed(err) ? err : save(output, args))..., 0};
+		rtrn failed(err) ? err : sum(vcs2_t{results});
+	}
     //err_t					keyValConstStringSerialize	(view<cnst keyval<vcst_t>> keyVals, view<vcst_c> keysToSave, au0_t & output);
 } // nmsp
 
