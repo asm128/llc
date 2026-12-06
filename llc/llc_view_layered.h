@@ -17,22 +17,22 @@ nmsp llc
 		// Constructors
 		inxp				view_layered	()			nxpt	= default;
 		inln				view_layered	(_tElement * dataElements, u2_t layerWidth, u2_t layerHeight, u2_t layerCount)	: Data{dataElements}, Size{layerWidth, layerHeight, layerCount}, LayerSize(layerWidth * layerHeight) {
-			if_true_tef(0 == dataElements && 0 != Size.x && 0 != Size.y && 0 != Size.z, "{%" LLC_FMT_U32 ", %" LLC_FMT_U32 ", %" LLC_FMT_U32 "}", Size.x, Size.y, Size.z);	// Throw if we received invalid parameters in order to prevent further malfunctioning.
+			if_true_tef(0 == dataElements && 0 != Size.x && 0 != Size.y && 0 != Size.z, "{%" LLC_FMT_U2 ", %" LLC_FMT_U2 ", %" LLC_FMT_U2 "}", Size.x, Size.y, Size.z);	// Throw if we received invalid parameters in order to prevent further malfunctioning.
 		}
 
 		inln				view_layered	(_tElement * dataElements, cnst ::llc::n3u2_t viewSize)								: Data{dataElements}, Size{viewSize}, LayerSize(viewSize.x * viewSize.y) {
-			if_true_tef(0 == dataElements && 0 != Size.x && 0 != Size.y && 0 != Size.z, "{%" LLC_FMT_U32 ", %" LLC_FMT_U32 ", %" LLC_FMT_U32 "}", Size.x, Size.y, Size.z);	// Throw if we received invalid parameters in order to prevent further malfunctioning.
+			if_true_tef(0 == dataElements && 0 != Size.x && 0 != Size.y && 0 != Size.z, "{%" LLC_FMT_U2 ", %" LLC_FMT_U2 ", %" LLC_FMT_U2 "}", Size.x, Size.y, Size.z);	// Throw if we received invalid parameters in order to prevent further malfunctioning.
 		}
 
 		// Operators
 		::llc::grid<_tElement>	oper[]		(u2_t layer)																			{
 			if_true_te(0 == Data);
-			if_true_tef(layer >= Size.z, "%" LLC_FMT_U32 " > %" LLC_FMT_U32 ".", layer, Size.z);
+			if_true_tef(layer >= Size.z, "%" LLC_FMT_U2 " > %" LLC_FMT_U2 ".", layer, Size.z);
 			return ::llc::grid<_tElement		>(&Data[layer * LayerSize], Size.x, Size.y);
 		}
 		::llc::grid<cnst _tElement>		oper[]		(u2_t layer)														cnst				{
 			if_true_te(0 == Data);
-			if_true_tef(layer >= Size.z, "%" LLC_FMT_U32 " > %" LLC_FMT_U32 ".", layer, Size.z);
+			if_true_tef(layer >= Size.z, "%" LLC_FMT_U2 " > %" LLC_FMT_U2 ".", layer, Size.z);
 			return ::llc::grid<cnst _tElement>(&Data[layer * LayerSize], Size.x, Size.y);
 		}
 
