@@ -27,7 +27,7 @@ namespace llc																								\
 				::llc::pobj<_mainClass>	app;																\
 				if_true_fe(0 == app.create(runtimeValues));													\
 				info_printf("%s", "Initializing application instance.");									\
-				llc_necs(::setup(*app));																	\
+				if_fail_fe(::setup(*app));																	\
 				info_printf("%s", "Application instance initialized successfully. Executing main loop...");	\
 				while(true) {																				\
 					llc::err_t			updateResult		= ::update(*app, false);					\
@@ -80,7 +80,7 @@ namespace llc																								\
 		}																										\
 		else {																									\
 			llc_sync_increment(runtimeState.RenderThreadUsers);	/* Report we're alive	*/						\
-			llc_necs(::threadRenderStart(runtimeState));														\
+			if_fail_fe(::threadRenderStart(runtimeState));														\
 			info_printf("%s", "Application instance initialized successfully. Executing main loop...");			\
 			while(true) {																						\
 				updateResult	= ::update(*runtimeState.Application, false);									\
@@ -111,12 +111,12 @@ namespace llc																								\
 			info_printf("%s", "Initializing application instance.");					\
 			if(::llc::failed(::setup(*runtimeState.Application))) {						\
 				error_printf("%s", "Setup() Failed!");									\
-				llc_necs(::cleanup(*runtimeState.Application));							\
+				if_fail_fe(::cleanup(*runtimeState.Application));							\
 				return -1;																\
 			}																			\
 			::lrt_Loop(runtimeState);													\
 			info_printf("%s", "Cleaning up application instance...");					\
-			llc_necs(::cleanup(*runtimeState.Application));								\
+			if_fail_fe(::cleanup(*runtimeState.Application));								\
 		}																				\
 		info_printf("%s", "Application instance destroyed.");							\
 		return 0;																		\
