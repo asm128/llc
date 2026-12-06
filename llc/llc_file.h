@@ -46,7 +46,7 @@ namespace llc
 			}
 			if_true_fef(fseek(File, 0, SEEK_END), "Failed to seek to end of file. %s.", "why?");
 			u3_c fileSize = ftell(File);
-			if_true_block_logf(error_printf, Offset > fileSize, Offset = fileSize, "Offset: %" LLC_FMT_U64 ". fileSize: %" LLC_FMT_U64 ".", Offset, fileSize);
+			if_true_block_logf(error_printf, Offset > fileSize, Offset = fileSize, "Offset: %" LLC_FMT_U3 ". fileSize: %" LLC_FMT_U3 ".", Offset, fileSize);
 			if_true_fe(fseek(File, Offset, SEEK_SET));
 			return fileSize;
 		}
