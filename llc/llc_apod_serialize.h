@@ -17,7 +17,7 @@ nmsp llc
     tplT        err_t   saveView    (au0_t & output, cnst view<T> & viewToSerialize)	{
         err_t                   counterWidth    = 0;
         if_fail_fe(counterWidth = savePacked(output, viewToSerialize.size()));
-        if_fail_fe(output.append(viewToSerialize.as<u0_c>()));
+        if_fail_fe(output.append(viewToSerialize.tplt as<u0_c>()));
         return counterWidth + viewToSerialize.byte_count();
     }
     tpl_vtArgs  err_t   saveViews    (au0_t & output, _tArgs&&... args)	{ 
