@@ -191,10 +191,10 @@ sttc ::llc::err_t						initHandles				(::brt::SProcessHandles & handles) {
 }
 
 sttc llc::err_t	cgiBootstrap	(cnst ::llc::SCGIRuntimeValues & runtimeValues, ::SThreadStateRead & appState)										{
-	::llc::au0_t								environmentBlock		= {};
+	::llc::asc_t								environmentBlock		= {};
 	{	// Prepare CGI environment and request content packet to send to the service.
-		if_fail_fef(::llc::environmentBlockFromEnviron(environmentBlock), "%s", "Failed");
-		environmentBlock.append(runtimeValues.Content.Body.as<u0_c>());
+		if_fail_fef(::llc::environmentBlock(environmentBlock));
+		environmentBlock.append(runtimeValues.Content.Body.as<sc_c>());
 		environmentBlock.push_back(0);
 	}
 	::llc::string								szCmdlineApp;
