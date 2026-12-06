@@ -24,6 +24,7 @@ nmsp llc
         aobj<SControlText		>	Text				= {};
         aobj<SControlImage		>	Images				= {};
         aobj<acid				>	Children			= {};
+		acid						RootControls		= {};
         //
         apobj<SEventSystem		>	EventQueue			= {};
         //
@@ -80,6 +81,16 @@ nmsp llc
     err_t			controlInstanceReset        (SControlTable & controlTable, cid_t iControl, vs1_t defaultColors);
     ndsi	err_t	controlToFront              (SControlTable & controls, cid_t iControl) {
         cid_t			iParent		= controlParent(controls, iControl);
+		if(CID_INVALID == iParent) {
+			cnst err_t rootIndex = controls.RootControls.find(iControl);
+			if(rootIndex >= 0) {
+				if((u2_t)rootIndex + 1 == controls.RootControls.size())
+					rtrn 0;
+				if_fail_fe(controls.RootControls.remove(rootIndex));
+			}
+			if_fail_fe(controls.RootControls.push_back(iControl));
+			rtrn 0;
+		}
         if_fail_fe(controlSetParent(controls, iControl, -1));
         if_fail_fe(controlSetParent(controls, iControl, iParent));
         return 0;

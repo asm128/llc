@@ -30,9 +30,16 @@ nmsp llc
 		astcid<VIEWPORT_CONTROL_COUNT>	IdControls		= {};
 		cid_t					IdDesktopElement	= (s2_t)-1;
 		GUI_CONTROL_TYPE		ControlType			= (GUI_CONTROL_TYPE)-1;
+		n2s1_t					UnfoldedSize		= {};
 	};
 
-	err_t 		viewportInitialize		(SGUI & gui, SViewport & viewport);
+	cid_t		viewportControl		(cnst SGUI & gui, cid_t idViewport, VIEWPORT_CONTROL control);
+	cid_t		viewportCreate		(SGUI & gui, cid_t idParent = CID_INVALID);
+	b8_t		viewportIsPressed	(cnst SGUI & gui, cnst SViewport & viewport)		nxpt;
+	err_t		viewportActivate	(SGUI & gui, cid_t idParent, view<cnst SViewport> viewports, u0_t iViewport);
+	err_t		viewportFold			(SGUI & gui, SViewport & viewport);
+	err_t 		viewportInitialize	(SGUI & gui, SViewport & viewport);
+	err_t		viewportUpdate		(SGUI & gui, cnst SInput & input, SViewport & viewport);
 #pragma pack(pop)
 }
 

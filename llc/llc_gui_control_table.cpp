@@ -117,6 +117,9 @@ llc::err_t 		llc::controlDelete		(::llc::SControlTable & controls, cid_t iContro
     if_true_ef(childrenRemoved > 1, "Parent should not reference a child control more than once. References found: %i.", childrenRemoved);
 #endif
     controls.SetUnused(iControl, true);
+	cnst err_t rootIndex = controls.RootControls.find(iControl);
+	if(rootIndex >= 0)
+		if_fail_fe(controls.RootControls.remove(rootIndex));
     return 0;
 }
 
@@ -128,6 +131,11 @@ llc::err_t		llc::controlSetParent	(SControlTable & controls, cid_t iControl, cid
         return 0;
 
     control.Parent		= iParent;
+	if(CID_INVALID == oldParent) {
+		cnst err_t rootIndex = controls.RootControls.find(iControl);
+		if(rootIndex >= 0)
+			if_fail_fe(controls.RootControls.remove(rootIndex));
+	}
     if((u2_t)oldParent < controls.States.size() && false == controls.IsUnused(oldParent)) {
         acid					& children				= controls.Children[oldParent];
         cnst err_t              iChild                 = children.find(iControl);
@@ -138,6 +146,7 @@ llc::err_t		llc::controlSetParent	(SControlTable & controls, cid_t iControl, cid
     }
     if(controlInvalid(controls, iParent)) {
         if_true_vef(-1, -1 != iParent, "Invalid parent control id: %u.", iParent);
+		if_fail_fe(controls.RootControls.push_back(iControl));
         return 0;
     }
 
@@ -205,6 +214,7 @@ llc::cid_t			llc::controlCreate		(SControlTable & controlTable, vs1_t defaultCol
     for(u2_t iControl = 0; iControl < controlTable.States.size(); ++iControl) {
         if(controlTable.IsUnused((cid_t)iControl)) {
             if_fail_fef(controlInstanceReset(controlTable, (cid_t)iControl, defaultColors), "iControl: %i", iControl);
+			if_fail_fe(controlTable.RootControls.push_back((cid_t)iControl));
             return (cid_t)iControl;
         }
     }
@@ -226,6 +236,7 @@ llc::cid_t			llc::controlCreate		(SControlTable & controlTable, vs1_t defaultCol
         , controlTable.Children
         ) - 1);
     if_fail_fe(controlInstanceReset(controlTable, (cid_t)iControl, defaultColors));
+	if_fail_fe(controlTable.RootControls.push_back((cid_t)iControl));
     return (cid_t)iControl;
 }
 
@@ -281,6 +292,12 @@ llc::err_t			llc::SControlTable::Save		(au0_t & output) cnst {
 
 llc::err_t			llc::SControlTable::Load		(vcu0_t & input) {
     if_fail_fe(loadView(input, States));
+	RootControls.clear();
+	if_fail_fe(States.enumerate([&](u2_t iControl, cnst SControlState & state) -> err_t {
+		if(false == state.IsUnused() && controlInvalid(*this, state.Parent))
+			if_fail_fe(RootControls.push_back((cid_t)iControl));
+		rtrn 0;
+	}));
     u2_c				controlCount			= States.size();
     if_fail_fe(resize
         ( controlCount
